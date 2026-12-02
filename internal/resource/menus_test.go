@@ -3,6 +3,7 @@ package resource
 import (
 	"encoding/json"
 	"os"
+	"reflect"
 	"slices"
 	"sort"
 	"strings"
@@ -157,6 +158,44 @@ func TestFormsMatchTheirMenus(t *testing.T) {
 					}
 				}
 			})
+		}
+	}
+}
+
+// THE TWO ROUTE FORMS WRITE THE SAME PROPERTIES WHERE BOTH MENUS TAKE THEM.
+//
+// Route and Route6 are one form over two menus, so a property the IPv4 form
+// writes and /ipv6/route also accepts belongs on the IPv6 form too. The Node
+// declaration left `routing-table` off route6, which TestFormsMatchTheirMenus
+// cannot see: it allows subsets, and a missing field is a subset. Only the
+// placeholder may differ, because the examples are per family.
+func TestRoute6WritesWhatRouteWrites(t *testing.T) {
+	rec := readMenuRecording(t, "testdata/menu-properties.json")
+	v6 := rec.Menus[Route6.Menu]
+	if len(v6.Props) == 0 {
+		t.Fatalf("no recording of %s", Route6.Menu)
+	}
+	same := func(a, b Field) bool {
+		a.Placeholder, b.Placeholder = "", ""
+		return reflect.DeepEqual(a, b)
+	}
+	for _, f := range Route.Fields {
+		if f.ROS == "" || f.Display || !slices.Contains(v6.Props, f.ROS) {
+			continue
+		}
+		var got *Field
+		for i := range Route6.Fields {
+			if Route6.Fields[i].Name == f.Name {
+				got = &Route6.Fields[i]
+			}
+		}
+		switch {
+		case got == nil:
+			t.Errorf("route writes %s and %s add accepts it, but route6 has no %s field",
+				f.ROS, Route6.Menu, f.Name)
+		case !same(f, *got):
+			t.Errorf("route6's %s differs from route's beyond its placeholder:\n route:  %+v\n route6: %+v",
+				f.Name, f, *got)
 		}
 	}
 }

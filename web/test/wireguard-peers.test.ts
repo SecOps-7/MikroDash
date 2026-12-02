@@ -115,6 +115,48 @@ check('a comma separated allowed list is split before comparing', () => {
   assert.ok(clash.has('a') && clash.has('b'), 'an overlap inside a comma separated list was missed');
 });
 
+// IPv6 (#172). An address has many spellings and WireGuard masks every allowed
+// address to its network, so the comparison is of prefixes. As strings, each
+// clash below was missed.
+check('the same IPv6 prefix is a clash however it is spelled', () => {
+  const clash = mod.overlappingPeers([
+    peer({ publicKey: 'a', allowedIp: '10.0.0.2/32,fd00::2/128' }),
+    peer({ publicKey: 'b', allowedIp: 'FD00:0:0:0::2/128' }),
+    peer({ publicKey: 'c', allowedIp: '2001:db8:1::/48' }),
+    peer({ publicKey: 'd', allowedIp: '2001:DB8:1:0::/48' }),
+    peer({ publicKey: 'e', allowedIp: '::ffff:10.0.0.7/128' }),
+    peer({ publicKey: 'f', allowedIp: '::ffff:a00:7' }),
+  ]);
+  assert.ok(clash.has('a') && clash.has('b'), 'fd00::2/128 and FD00:0:0:0::2/128 were not flagged');
+  assert.ok(clash.has('c') && clash.has('d'), 'two spellings of one /48 were not flagged');
+  assert.ok(clash.has('e') && clash.has('f'), 'a dotted IPv4 tail and its hex spelling were not flagged');
+});
+
+check('a bare address and host bits are the prefix WireGuard routes', () => {
+  const clash = mod.overlappingPeers([
+    peer({ publicKey: 'a', allowedIp: '10.0.0.2' }),
+    peer({ publicKey: 'b', allowedIp: '10.0.0.2/32' }),
+    peer({ publicKey: 'c', allowedIp: 'fd00:1::5/64' }),
+    peer({ publicKey: 'd', allowedIp: 'fd00:1::/64' }),
+  ]);
+  assert.ok(clash.has('a') && clash.has('b'), 'a bare address and its /32 were not flagged');
+  assert.ok(clash.has('c') && clash.has('d'), 'fd00:1::5/64 and fd00:1::/64 route the same /64 and were not flagged');
+});
+
+check('different prefixes and different families are not a clash', () => {
+  const clash = mod.overlappingPeers([
+    // NESTED, so deliberate: a site prefix and a host route inside it.
+    peer({ publicKey: 'a', allowedIp: 'fd00::/64' }),
+    peer({ publicKey: 'b', allowedIp: 'fd00::5/128' }),
+    // THE SAME BITS IN TWO FAMILIES are two different routes.
+    peer({ publicKey: 'c', allowedIp: '0.0.0.0/0' }),
+    peer({ publicKey: 'd', allowedIp: '::/0' }),
+    // TEXT THAT IS NOT AN ADDRESS is still compared, as text.
+    peer({ publicKey: 'e', allowedIp: 'fd00::g/64' }),
+  ]);
+  for (const k of ['a', 'b', 'c', 'd', 'e']) assert.ok(!clash.has(k), k + ' was flagged');
+});
+
 // ── the panel is hidden until its tab is chosen ─────────────────────────────
 fire('router:switched', { activeId: 'r1' });
 fire('area:update', {

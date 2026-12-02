@@ -90,10 +90,16 @@ function hsBadge(handshake: string, state: string): string {
  * kernel matched - permanently, and with no error anywhere. The router does not
  * refuse the configuration and RouterOS's own interface says nothing.
  *
- * Only EXACT duplicates are reported, per interface. A genuine overlap between
+ * Only the SAME PREFIX is reported, per interface. A genuine overlap between
  * different prefixes (10.0.0.0/24 against 10.0.0.5/32) is frequently deliberate
  * - a site router plus a host route through it - so flagging those would train
  * the operator to ignore the warning, which is worse than having none.
+ *
+ * "The same prefix" is compared as a prefix, not as text (`prefixKey`). An IPv6
+ * address has many spellings - `fd00::2/128`, `FD00:0::2/128`, `fd00::2` - and
+ * WireGuard masks every allowed address to its network, so `10.0.0.5/24` and
+ * `10.0.0.0/24` are one route too. Compared as strings, each of those pairs was
+ * a clash the warning missed.
  */
 export function overlappingPeers(rows: readonly Tunnel[]): Set<string> {
   const seen = new Map<string, string[]>();
@@ -101,7 +107,7 @@ export function overlappingPeers(rows: readonly Tunnel[]): Set<string> {
     for (const a of String(t.allowedIp || '').split(',')) {
       const addr = a.trim();
       if (!addr) continue;
-      const key = (t.interface || '') + '|' + addr;
+      const key = (t.interface || '') + '|' + prefixKey(addr);
       const keys = seen.get(key) || [];
       keys.push(t.publicKey);
       seen.set(key, keys);
@@ -112,6 +118,64 @@ export function overlappingPeers(rows: readonly Tunnel[]): Set<string> {
     if (keys.length > 1) keys.forEach((k) => out.add(k));
   }
   return out;
+}
+
+/** The bytes of a dotted IPv4 address, or null. */
+function v4Bytes(s: string): number[] | null {
+  if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(s)) return null;
+  const b = s.split('.').map(Number);
+  return b.every((n) => n <= 255) ? b : null;
+}
+
+/** The sixteen bytes of an IPv6 address, `::` and a dotted IPv4 tail included, or null. */
+function v6Bytes(s: string): number[] | null {
+  const halves = s.split('::');
+  if (halves.length > 2) return null;
+  const groups = (h: string | undefined): number[] | null => {
+    if (!h) return [];
+    const out: number[] = [];
+    const parts = h.split(':');
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i] as string;
+      if (i === parts.length - 1 && p.includes('.')) {
+        const v4 = v4Bytes(p);
+        if (!v4) return null;
+        out.push(v4[0]! * 256 + v4[1]!, v4[2]! * 256 + v4[3]!);
+      } else if (/^[0-9a-f]{1,4}$/i.test(p)) {
+        out.push(parseInt(p, 16));
+      } else {
+        return null;
+      }
+    }
+    return out;
+  };
+  const head = groups(halves[0]);
+  const tail = groups(halves[1]);
+  if (!head || !tail) return null;
+  const fill = 8 - head.length - tail.length;
+  if (halves.length === 2 ? fill < 1 : fill !== 0) return null;
+  const all = [...head, ...new Array(halves.length === 2 ? fill : 0).fill(0), ...tail];
+  return all.flatMap((g) => [g >> 8, g & 255]);
+}
+
+/**
+ * One allowed address as the prefix it routes: the family, the network bytes
+ * with the host bits cleared, and the length (a bare address is a host route).
+ * Text that is not an address comes back as itself, lower-cased, so it is still
+ * compared, only less cleverly.
+ */
+function prefixKey(text: string): string {
+  const [addr = '', len, extra] = text.trim().split('/');
+  const bytes = extra === undefined ? (v4Bytes(addr) || v6Bytes(addr)) : null;
+  if (!bytes) return text.trim().toLowerCase();
+  const bits = bytes.length * 8;
+  const n = len === undefined ? bits : /^\d{1,3}$/.test(len) ? Number(len) : NaN;
+  if (!(n >= 0 && n <= bits)) return text.trim().toLowerCase();
+  const net = bytes.map((b, i) => {
+    const keep = Math.max(0, Math.min(8, n - i * 8));
+    return b & ((0xff << (8 - keep)) & 0xff);
+  });
+  return (bytes.length === 4 ? 'v4 ' : 'v6 ') + net.join('.') + '/' + n;
 }
 
 const COLS = [
