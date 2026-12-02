@@ -138,6 +138,20 @@ assert.ok(/pill-err sec-svc/.test(c.surfaceCard(report)), 'a plaintext service i
 assert.strictEqual(c.sortValue(report.findings[1], 'severity'), 0, 'critical does not sort first');
 assert.strictEqual(c.openLink(report.findings[2]), '', 'a finding with no page got a link');
 
+// THE FIREWALL CARD LISTS EVERY IPv6 FIREWALL CHECK (#172), each under a short
+// label rather than its long title. The ids are read from the Go catalogue, so
+// the next IPv6 check fails here until the card shows it too.
+const goChecks = fs.readFileSync(path.join(ROOT, 'internal', 'secscan', 'checks.go'), 'utf8');
+const v6 = [...goChecks.matchAll(/ID:\s*"(fw\.ipv6-[a-z-]+)"/g)].map((m) => m[1]);
+assert.ok(v6.length >= 5, 'the IPv6 firewall checks were not found in checks.go: ' + v6.join(', '));
+const fwCard = c.firewallCard({ ...report, findings: v6.map((id) => f(id, 'high', 'fail')) });
+for (const id of v6) {
+  const line = new RegExp('<div class="sec-check st-fail" title="T ' + id.replace(/\./g, '\\.') + '">' +
+    '<span class="sec-check-mark">[^<]*</span>([^<]*)</div>').exec(fwCard);
+  assert.ok(line, 'the firewall card does not list ' + id);
+  assert.ok(/^IPv6 /.test(line[1]), id + ' is listed under its long title, not a short label: ' + line[1]);
+}
+
 // LEAVING THE PAGE stops its age ticker (and lets this test exit).
 doc.dispatchEvent({ type: 'mikrodash:pagechange', detail: 'dashboard' });
 

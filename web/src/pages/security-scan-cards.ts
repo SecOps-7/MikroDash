@@ -80,6 +80,10 @@ const SHORT: Record<string, string> = {
   'fw.dns-open-resolver': 'DNS not open to the WAN',
   'fw.wan-in-lan': 'WAN and LAN lists apart',
   'fw.ipv6-input': 'IPv6 input covered',
+  'fw.ipv6-input-established': 'IPv6 established accepted',
+  'fw.ipv6-input-invalid': 'IPv6 invalid dropped on input',
+  'fw.ipv6-forward': 'IPv6 forward covered',
+  'fw.ipv6-forward-invalid': 'IPv6 invalid dropped on forward',
 };
 
 /** A check as a ticked, crossed or unknown line. */
@@ -112,7 +116,8 @@ export function surfaceCard(r: Report): string {
 /** The firewall baseline as a checklist. */
 export function firewallCard(r: Report): string {
   return checks(r, ['fw.input-default-drop', 'fw.input-established', 'fw.input-invalid', 'fw.forward-wan',
-    'fw.forward-invalid', 'fw.dns-open-resolver', 'fw.wan-in-lan', 'fw.ipv6-input']);
+    'fw.forward-invalid', 'fw.dns-open-resolver', 'fw.wan-in-lan', 'fw.ipv6-input', 'fw.ipv6-input-established',
+    'fw.ipv6-input-invalid', 'fw.ipv6-forward', 'fw.ipv6-forward-invalid']);
 }
 
 function fact(label: string, value: string, bad = false): string {
