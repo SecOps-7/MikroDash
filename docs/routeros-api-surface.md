@@ -312,7 +312,8 @@ carries a small file's contents.
 | `/ipv6/firewall/mangle` | fwMangle6 | firewall | add, set, remove, move, enable, disable |
 | `/ipv6/firewall/nat` | fwNat6 | firewall | add, set, remove, move, enable, disable |
 | `/ipv6/firewall/raw` | fwRaw6 | firewall | add, set, remove, move, enable, disable |
-| `/ipv6/pool` | ipv6Pool | ip-pools | read only (#172) |
+| `/ipv6/pool` | ipv6Pool | ip-pools | add, set, remove (#172; dynamic rows read-only) |
+| `/ipv6/pool/used` | ipv6PoolUsed | ip-pools | read only (#172) |
 | `/ipv6/neighbor` | ipv6Neighbor | arp (Neighbors) | read only (#172) |
 | `/ipv6/nd` | ipv6Nd | ip-addresses | read only (#172) |
 | `/ipv6/nd/prefix` | ipv6NdPrefix | ip-addresses | read only (#172) |

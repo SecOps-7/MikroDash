@@ -3605,6 +3605,7 @@ var byKey = map[string]*Resource{
 	FWMangle6.Key:           FWMangle6,
 	FWRaw6.Key:              FWRaw6,
 	// The rest of /ipv6, read-only (#172): ipv6.go.
+	IPv6PoolUsed.Key:  IPv6PoolUsed,
 	IPv6Pool.Key:      IPv6Pool,
 	IPv6Neighbor.Key:  IPv6Neighbor,
 	IPv6ND.Key:        IPv6ND,

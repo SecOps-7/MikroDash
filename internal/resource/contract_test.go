@@ -52,6 +52,7 @@ var formContract = map[*Resource]struct {
 	// carry no guard, as their IPv4 counterparts do not; the IPv6 address list
 	// carries listLockout, as the IPv4 one does.
 	IPv6Pool:      {identity: "name"},
+	IPv6PoolUsed:  {identity: "pool,prefix"},
 	IPv6Neighbor:  {identity: "address,interface"},
 	IPv6ND:        {identity: "interface"},
 	IPv6NDPrefix:  {identity: "prefix,interface"},

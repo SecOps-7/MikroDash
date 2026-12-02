@@ -1,0 +1,24 @@
+{
+ "collector": "areas",
+ "resource": "ipv6PoolUsed",
+ "router": {
+  "model": "CHR",
+  "osVersion": "7.25.2"
+ },
+ "note": "Captured from the CHR test router (RouterOS 7.25.2) for #172. A pool (2001:db8:abcd::/48, RFC 3849) and one address drawn from it on the lab bridge (from-pool, ::1/64) were created FOR the capture, tagged by comment, and removed afterwards; nothing else on the router was changed. The row shows the owner (Address) and the interface it was drawn for, and carries an id.",
+ "exchanges": [
+  {
+   "cmd": "/ipv6/pool/used/print",
+   "params": [],
+   "rows": [
+    {
+     ".id": "*1",
+     "pool": "md-fixture-pool",
+     "prefix": "2001:db8:abcd::/64",
+     "owner": "Address",
+     "info": "internal"
+    }
+   ]
+  }
+ ]
+}

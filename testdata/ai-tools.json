@@ -358,6 +358,12 @@
       "page": "ip-pools"
     },
     {
+      "name": "list_ipv6PoolUsed",
+      "access": "read",
+      "resource": "ipv6PoolUsed",
+      "page": "ip-pools"
+    },
+    {
       "name": "list_logAction",
       "access": "read",
       "resource": "logAction",

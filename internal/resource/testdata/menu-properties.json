@@ -888,6 +888,17 @@
    ],
    "values": {}
   },
+  "/ipv6/pool/used": {
+   "verb": "print",
+   "props": [
+    "about",
+    "info",
+    "owner",
+    "pool",
+    "prefix"
+   ],
+   "values": {}
+  },
   "/ipv6/route": {
    "verb": "add",
    "props": [

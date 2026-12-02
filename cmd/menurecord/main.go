@@ -67,7 +67,7 @@ var recorded = []string{"bridge", "bridgePort", "vlan", "route", "route6", "dhcp
 	"wifiNet", "capsProvisioning", "capsConfig", "capsSecurity", "capsChannel", "capsDatapath",
 	// The /ipv6 resources (#172): a view-only one is recorded as `print`, the
 	// fields the menu returns; a writable one as `add`, like every form.
-	"ipv6Pool", "ipv6Neighbor", "ipv6Nd", "ipv6NdPrefix", "dhcpv6Server", "dhcpv6Binding",
+	"ipv6Pool", "ipv6PoolUsed", "ipv6Neighbor", "ipv6Nd", "ipv6NdPrefix", "dhcpv6Server", "dhcpv6Binding",
 	"dhcpv6Client", "addressList6"}
 
 type menu struct {

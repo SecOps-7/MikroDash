@@ -55,6 +55,20 @@ var IPv6Pool = &Resource{
 	Check: addressFamily6("prefix"),
 }
 
+// IPv6PoolUsed is /ipv6/pool/used: which part of a pool each owner holds (an
+// address drawn from it, a DHCPv6 binding). The router's own bookkeeping, so
+// read-only. Its rows carry an id (RouterOS 7.25.2, CHR Test).
+var IPv6PoolUsed = readOnly(&Resource{
+	Key: "ipv6PoolUsed", Page: "ip-pools", Label: "IPv6 Pool Use",
+	Title: "IPv6 Pool Use", Menu: "/ipv6/pool/used", Identity: []string{"pool", "prefix"},
+	Fields: []Field{
+		shown("pool", "pool", "Pool", TypeText),
+		shown("prefix", "prefix", "Prefix", TypeText),
+		shown("owner", "owner", "Owner", TypeText),
+		shown("info", "info", "Info", TypeText),
+	},
+})
+
 // IPv6Neighbor is /ipv6/neighbor: the IPv6 counterpart of the ARP table.
 // `router` is a neighbor that has announced itself as one.
 var IPv6Neighbor = readOnly(&Resource{

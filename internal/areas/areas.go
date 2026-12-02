@@ -170,6 +170,8 @@ var declared = []Area{
 			// IPv6 (#172): a delegated prefix's dynamic pool shows here too.
 			{Resource: "ipv6Pool", Title: "IPv6", IPv6: true,
 				Columns: []string{"name", "prefix", "prefixLength", "validLifetime", "preferredLifetime", "dynamic", "comment"}},
+			{Resource: "ipv6PoolUsed", Title: "IPv6 Used", IPv6: true,
+				Columns: []string{"pool", "prefix", "owner", "info"}},
 		},
 		// A pool changes when somebody edits it. Sixty seconds is the
 		// configuration cadence the bridges and VLAN collectors use.

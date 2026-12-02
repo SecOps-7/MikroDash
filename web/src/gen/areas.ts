@@ -54,6 +54,7 @@ export const AREAS: readonly Area[] = [
     tables: [
       { resource: "ipPool", title: "IPv4", columns: ["name", "ranges", "used", "total", "nextPool", "comment"], ordered: false, pills: {} },
       { resource: "ipv6Pool", title: "IPv6", columns: ["name", "prefix", "prefixLength", "validLifetime", "preferredLifetime", "dynamic", "comment"], ordered: false, pills: { "dynamic": "info" } },
+      { resource: "ipv6PoolUsed", title: "IPv6 Used", columns: ["pool", "prefix", "owner", "info"], ordered: false, pills: {} },
     ],
     panels: [],
   },
