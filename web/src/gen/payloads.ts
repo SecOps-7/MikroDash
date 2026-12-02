@@ -1059,6 +1059,7 @@ export interface PPPSecret {
   profile: string;
   localAddress: string;
   remoteAddress: string;
+  remoteIpv6Prefix: string;
   callerId: string;
   routes: string;
   limitIn: number | null;
