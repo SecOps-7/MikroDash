@@ -713,43 +713,40 @@
    "values": {}
   },
   "/ipv6/dhcp-client": {
-   "verb": "print",
+   "verb": "add",
    "props": [
-    "about",
     "accept-prefix-without-address",
     "add-default-route",
-    "address",
     "allow-reconfigure",
     "check-gateway",
     "comment",
+    "copy-from",
     "custom-duid",
     "custom-iana-id",
     "custom-iapd-id",
     "default-route-distance",
     "default-route-tables",
     "dhcp-options",
-    "dhcp-server-v6",
     "disabled",
-    "duid",
-    "dynamic",
     "interface",
-    "invalid",
     "pool-name",
     "pool-prefix-length",
-    "prefix",
     "prefix-address-lists",
     "prefix-hint",
     "rapid-commit",
-    "reconfigure-key",
-    "reconfigure-last-counter",
     "request",
     "script",
-    "status",
     "use-interface-duid",
     "use-peer-dns",
     "validate-server-duid"
    ],
-   "values": {}
+   "values": {
+    "request": [
+     "address",
+     "info",
+     "prefix"
+    ]
+   }
   },
   "/ipv6/dhcp-server": {
    "verb": "add",
@@ -816,18 +813,16 @@
    "values": {}
   },
   "/ipv6/nd": {
-   "verb": "print",
+   "verb": "add",
    "props": [
-    "about",
     "advertise-dns",
     "advertise-mac-address",
     "comment",
-    "default",
+    "copy-from",
     "disabled",
     "dns",
     "hop-limit",
     "interface",
-    "invalid",
     "managed-address-configuration",
     "mtu",
     "other-configuration",
@@ -839,20 +834,29 @@
     "reachable-time",
     "retransmit-interval"
    ],
-   "values": {}
+   "values": {
+    "advertise-dns": [
+     "no",
+     "self",
+     "yes"
+    ],
+    "ra-preference": [
+     "high",
+     "low",
+     "medium"
+    ]
+   }
   },
   "/ipv6/nd/prefix": {
-   "verb": "print",
+   "verb": "add",
    "props": [
     "6to4-interface",
-    "about",
     "autonomous",
     "comment",
+    "copy-from",
     "dhcp6-pd-preferred",
     "disabled",
-    "dynamic",
     "interface",
-    "invalid",
     "on-link",
     "preferred-lifetime",
     "prefix",

@@ -1259,7 +1259,8 @@ var portedGuards = map[string]bool{
 	"routePath": true, "addressPath": true, "queueThrottle": true, "selfAccount": true,
 	"listLockout": true, "serviceLockout": true, "certLockout": true, "codeGate": true,
 	"rulePath": true, "ipsecPath": true, "tunnelDefault": true, "dhcpClientPath": true,
-	"tableInUse": true, "fileName": true,
+	"tableInUse": true, "fileName": true, "slaacPath": true,
+	"dhcpv6ClientPath": true,
 }
 
 // errUnportedGuard is returned when a resource declares a guard this server
@@ -1360,6 +1361,10 @@ func (cn *conn) guardVerdict(kind string, res *resource.Resource, action string,
 		v = cn.tunnelDefaultVerdict(res, action, values, before)
 	case "dhcpClientPath":
 		v = cn.dhcpClientVerdict(res, action, values, before)
+	case "slaacPath":
+		v = cn.slaacVerdict(res, action, values, before)
+	case "dhcpv6ClientPath":
+		v = cn.dhcpv6ClientVerdict(res, action, values, before)
 	case "addressPath":
 		v = cn.addressVerdict(res, action, values, before)
 	case "queueThrottle":
@@ -1587,11 +1592,12 @@ func tableDecision(res *resource.Resource, action string, values, before map[str
 // it installs: 0.0.0.0/0 through the client's own interface, present while the
 // client is enabled with the option on. The route guard then answers exactly as
 // it would for the same static route — including leaving a management address on
-// a connected subnet alone, which does not depend on the default route.
+// a connected subnet alone, which does not depend on the default route. An
+// /ipv6 menu's client (the DHCPv6 client, #172) installs ::/0 instead.
 func (cn *conn) tunnelDefaultVerdict(res *resource.Resource, action string,
 	values, before map[string]string) guard.Verdict {
 
-	defaultRoute := tunnelDefaultRoute
+	defaultRoute := func(v map[string]string) guard.RouteChange { return tunnelDefaultRouteOf(res, v) }
 	var was, now guard.RouteChange
 	if before != nil {
 		was = defaultRoute(histValues(res.RowValues(before)))
@@ -1609,6 +1615,17 @@ func (cn *conn) tunnelDefaultVerdict(res *resource.Resource, action string,
 		}
 	}
 	return guard.CheckRouteEdit(active, addrs, []string{cn.rsession.Username()}, action, was, now)
+}
+
+// tunnelDefaultRouteOf is tunnelDefaultRoute in the resource's family: ::/0 for
+// a client in an /ipv6 menu, which the DHCPv6 client's add-default-route adds
+// ("a default route (::/0) through the DHCPv6 server", its CLI reference).
+func tunnelDefaultRouteOf(res *resource.Resource, v map[string]string) guard.RouteChange {
+	r := tunnelDefaultRoute(v)
+	if r.Present && strings.HasPrefix(res.Menu, "/ipv6/") {
+		r.Dst = "::/0"
+	}
+	return r
 }
 
 // tunnelDefaultRoute is the default route a tunnel client installs: present while

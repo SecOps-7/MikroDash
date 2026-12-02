@@ -60,6 +60,7 @@ var commandSources = map[string]string{
 	"wifiscan.go":         "WiFi scan",
 	"wireguard.go":        "Pages",
 	"resource.go":         "Pages",
+	"ipv6_guards.go":      "Pages",
 	"area_group.go":       "Pages",
 	"history.go":          "Pages",
 	"rosusers.go":         "Pages",

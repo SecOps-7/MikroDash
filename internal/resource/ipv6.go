@@ -5,18 +5,18 @@ import (
 	"strings"
 )
 
-// ── THE REST OF /ipv6, READ-ONLY (#172) ─────────────────────────────────────
+// ── THE REST OF /ipv6 (#172) ────────────────────────────────────────────────
 //
 // IPv6 pools, neighbors, Neighbor Discovery, the DHCPv6 server and client, and
 // the IPv6 address list, each shown as an IPv6 tab on the page that holds its
-// IPv4 counterpart (the operator's decision D1, 2026-12-02). Read-only for now:
-// no create, no edit, no remove, so nothing here can write to a router. Writes
-// come later, each with the guard it needs.
+// IPv4 counterpart (the operator's decision D1, 2026-12-02). Each was read-only
+// at first; a menu became writable with the guard it needs, and the ones still
+// built with readOnly are the router's own bookkeeping.
 //
-// Every property name is the router's own: the completion of `print`'s
-// `proplist` on CHR Test, RouterOS 7.25.2, held to
-// internal/resource/testdata/menu-properties.json by TestFormsMatchTheirMenus.
-// Every field is Display, because nothing is sent.
+// Every property name is the router's own, recorded off CHR Test by
+// cmd/menurecord and held to internal/resource/testdata/menu-properties.json by
+// TestFormsMatchTheirMenus: what `add` accepts for a form, what `print`'s
+// `proplist` completes for a view, whose every field is Display.
 
 // readOnly is what makes a resource view-only: no add, no set, no remove.
 func readOnly(r *Resource) *Resource {
@@ -87,44 +87,80 @@ var IPv6Neighbor = readOnly(&Resource{
 })
 
 // IPv6ND is /ipv6/nd: Router Advertisement per interface, which is how hosts
-// on a LAN learn their prefix and their default router.
-var IPv6ND = readOnly(&Resource{
+// on a LAN learn their prefix and their default router. `interface=all` is the
+// default entry, covering every interface without one of its own. Guarded by
+// slaacPath: removing, disabling or moving the advertisement that covers the
+// interface MikroDash arrives on over IPv6 ends its SLAAC address when that
+// address's lifetime runs out (internal/guard/ndguard.go). `default` marks the
+// router's own `all` entry.
+var IPv6ND = &Resource{
 	Key: "ipv6Nd", Page: "ip-addresses", Label: "Router Advertisement",
 	Title: "Router Advertisement", Menu: "/ipv6/nd", Identity: []string{"interface"},
+	Guard: []string{"slaacPath"},
 	Fields: []Field{
-		shown("interface", "interface", "Interface", TypeText),
-		shown("raInterval", "ra-interval", "RA Interval", TypeText),
-		shown("raLifetime", "ra-lifetime", "RA Lifetime", TypeText),
-		shown("managedAddressConfiguration", "managed-address-configuration", "Managed Address", TypeBool),
-		shown("otherConfiguration", "other-configuration", "Other Configuration", TypeBool),
-		shown("advertiseDns", "advertise-dns", "Advertise DNS", TypeBool),
-		shown("advertiseMacAddress", "advertise-mac-address", "Advertise MAC", TypeBool),
-		shown("hopLimit", "hop-limit", "Hop Limit", TypeText),
-		shown("mtu", "mtu", "MTU", TypeText),
+		{Name: "interface", ROS: "interface", Label: "Interface", Type: TypeText, Required: true, Placeholder: "bridge",
+			OptionsFrom: &OptionsFrom{Menu: "/interface", Value: "name", Suggest: true},
+			Help:        "An interface, or all for every interface without an entry of its own."},
+		{Name: "raInterval", ROS: "ra-interval", Label: "RA Interval", Type: TypeText, Placeholder: "3m20s-10m",
+			Help: "The range unsolicited advertisements are sent within."},
+		{Name: "raLifetime", ROS: "ra-lifetime", Label: "RA Lifetime", Type: TypeText, Placeholder: "30m",
+			Help: "How long hosts keep this router as a default router; none means it is not one."},
+		{Name: "raPreference", ROS: "ra-preference", Label: "RA Preference", Type: TypeSelect,
+			Options: []string{"low", "medium", "high"}},
+		{Name: "managedAddressConfiguration", ROS: "managed-address-configuration", Label: "Managed Address",
+			Type: TypeBool, Clearable: true, Help: "Tells hosts to take addresses from DHCPv6."},
+		{Name: "otherConfiguration", ROS: "other-configuration", Label: "Other Configuration", Type: TypeBool,
+			Clearable: true, Help: "Tells hosts to take other settings, such as DNS, from DHCPv6."},
+		{Name: "advertiseDns", ROS: "advertise-dns", Label: "Advertise DNS", Type: TypeSelect,
+			Options: []string{"no", "yes", "self"}},
+		{Name: "dns", ROS: "dns", Label: "DNS Servers", Type: TypeText, Clearable: true, Placeholder: "2001:db8::53",
+			Help: "Advertised when Advertise DNS is yes; empty advertises the router's own DNS servers."},
+		{Name: "advertiseMacAddress", ROS: "advertise-mac-address", Label: "Advertise MAC", Type: TypeBool, Clearable: true},
+		{Name: "hopLimit", ROS: "hop-limit", Label: "Hop Limit", Type: TypeText, Placeholder: "unspecified"},
+		{Name: "mtu", ROS: "mtu", Label: "MTU", Type: TypeText, Placeholder: "unspecified"},
+		{Name: "disabled", ROS: "disabled", Label: "Disabled", Type: TypeBool, Clearable: true},
+		// SHOWN, NOT WRITTEN. `add` and `set` accept `comment` here, and
+		// RouterOS 7.25.2 (CHR Test, 2026-12-02) answers both without an error
+		// and stores nothing: a form field would be a box that never keeps
+		// what is typed into it.
+		shown("comment", "comment", "Comment", TypeText),
 		shown("default", "default", "Default", TypeBool),
 		shown("invalid", "invalid", "Invalid", TypeBool),
-		shown("disabled", "disabled", "Disabled", TypeBool),
-		shown("comment", "comment", "Comment", TypeText),
 	},
-})
+}
 
-// IPv6NDPrefix is /ipv6/nd/prefix: the prefixes those advertisements carry.
-var IPv6NDPrefix = readOnly(&Resource{
+// IPv6NDPrefix is /ipv6/nd/prefix: the prefixes those advertisements carry. A
+// dynamic row is the one an /ipv6/address with `advertise` makes, and changes
+// with that address, so it is read-only here. Guarded by slaacPath: removing,
+// disabling, or turning `autonomous` off on the prefix MikroDash's IPv6 address
+// sits in, on the interface it arrives on, ends that address when its valid
+// lifetime runs out. `prefix` takes `none` (options only, RouterOS 7.21), so it
+// is text, held to IPv6 by addressFamily6.
+var IPv6NDPrefix = &Resource{
 	Key: "ipv6NdPrefix", Page: "ip-addresses", Label: "Advertised Prefix",
 	Title: "Advertised Prefix", Menu: "/ipv6/nd/prefix", Identity: []string{"prefix", "interface"},
+	Guard:          []string{"slaacPath"},
+	ReadOnlyWhen:   func(r map[string]string) bool { return r["dynamic"] == "true" },
+	ReadOnlyReason: "dynamic",
 	Fields: []Field{
-		shown("prefix", "prefix", "Prefix", TypeText),
-		shown("interface", "interface", "Interface", TypeText),
-		shown("onLink", "on-link", "On Link", TypeBool),
-		shown("autonomous", "autonomous", "Autonomous", TypeBool),
-		shown("validLifetime", "valid-lifetime", "Valid Lifetime", TypeText),
-		shown("preferredLifetime", "preferred-lifetime", "Preferred Lifetime", TypeText),
+		{Name: "prefix", ROS: "prefix", Label: "Prefix", Type: TypeText, Required: true, Placeholder: "2001:db8:1::/64",
+			Help: "The prefix to advertise, or none to advertise options only."},
+		{Name: "interface", ROS: "interface", Label: "Interface", Type: TypeText, Required: true,
+			OptionsFrom: &OptionsFrom{Menu: "/interface", Value: "name"}},
+		{Name: "onLink", ROS: "on-link", Label: "On Link", Type: TypeBool, Clearable: true,
+			Help: "Tells hosts the prefix is reachable on this link without the router."},
+		{Name: "autonomous", ROS: "autonomous", Label: "Autonomous", Type: TypeBool, Clearable: true,
+			Help: "Lets hosts form their own address from the prefix (SLAAC)."},
+		{Name: "validLifetime", ROS: "valid-lifetime", Label: "Valid Lifetime", Type: TypeText, Placeholder: "4w2d"},
+		{Name: "preferredLifetime", ROS: "preferred-lifetime", Label: "Preferred Lifetime", Type: TypeText,
+			Placeholder: "1w"},
+		{Name: "comment", ROS: "comment", Label: "Comment", Type: TypeText, Clearable: true},
+		{Name: "disabled", ROS: "disabled", Label: "Disabled", Type: TypeBool, Clearable: true},
 		shown("dynamic", "dynamic", "Dynamic", TypeBool),
 		shown("invalid", "invalid", "Invalid", TypeBool),
-		shown("disabled", "disabled", "Disabled", TypeBool),
-		shown("comment", "comment", "Comment", TypeText),
 	},
-})
+	Check: addressFamily6("prefix"),
+}
 
 // DHCPv6Server is /ipv6/dhcp-server: the DHCPv6 servers this router runs, which
 // hand out prefixes (prefix delegation) and addresses. Editable like the IPv4
@@ -190,24 +226,43 @@ var DHCPv6Binding = &Resource{
 
 // DHCPv6Client is /ipv6/dhcp-client: how this router asks its uplink for IPv6,
 // and the prefix it was delegated. `prefix` carries the prefix with its
-// remaining lifetime, as the manual's DHCPv6 Client page shows.
-var DHCPv6Client = readOnly(&Resource{
+// remaining lifetime, as the manual's DHCPv6 Client page shows. Guarded by
+// dhcpv6ClientPath (removing, disabling, or changing the request or the pool of
+// the client whose delegated prefix holds MikroDash's own address, or whose
+// address MikroDash dials: internal/guard/dhcpv6clientguard.go) and by
+// tunnelDefault, which judges add-default-route as the ::/0 route it installs,
+// as for the IPv4 client. `script` is left out on purpose: it is RouterOS code,
+// and code goes behind codeGate, which this form does not carry. A dynamic
+// client is read-only.
+var DHCPv6Client = &Resource{
 	Key: "dhcpv6Client", Page: "dhcp-clients", Label: "DHCPv6 Client",
 	Title: "DHCPv6 Client", Menu: "/ipv6/dhcp-client", Identity: []string{"interface"},
+	Guard:          []string{"dhcpv6ClientPath", "tunnelDefault"},
+	ReadOnlyWhen:   func(r map[string]string) bool { return r["dynamic"] == "true" },
+	ReadOnlyReason: "dynamic",
 	Fields: []Field{
-		shown("interface", "interface", "Interface", TypeText),
+		{Name: "interface", ROS: "interface", Label: "Interface", Type: TypeText, Required: true,
+			OptionsFrom: &OptionsFrom{Menu: "/interface", Value: "name"}},
+		{Name: "request", ROS: "request", Label: "Request", Type: TypeMulti, Required: true,
+			Options: []string{"address", "prefix", "info"},
+			Help:    "address: an address for this interface; prefix: a delegated prefix, into the pool below; info: other settings only."},
+		{Name: "poolName", ROS: "pool-name", Label: "Pool", Type: TypeText, Placeholder: "isp6",
+			Help: "The dynamic pool the delegated prefix is put into."},
+		{Name: "poolPrefixLength", ROS: "pool-prefix-length", Label: "Pool Prefix Length", Type: TypeInt,
+			Min: intp(1), Max: intp(128), Placeholder: "64", Help: "The size of each part the pool hands out."},
+		{Name: "addDefaultRoute", ROS: "add-default-route", Label: "Add Default Route", Type: TypeBool, Clearable: true,
+			Help: "Adds ::/0 through the DHCPv6 server."},
+		{Name: "usePeerDns", ROS: "use-peer-dns", Label: "Use Peer DNS", Type: TypeBool, Clearable: true},
+		{Name: "comment", ROS: "comment", Label: "Comment", Type: TypeText, Clearable: true},
+		{Name: "disabled", ROS: "disabled", Label: "Disabled", Type: TypeBool, Clearable: true},
 		shown("status", "status", "Status", TypeText),
-		shown("request", "request", "Request", TypeText),
 		shown("prefix", "prefix", "Prefix", TypeText),
 		shown("address", "address", "Address", TypeText),
-		shown("poolName", "pool-name", "Pool", TypeText),
 		shown("dhcpServerV6", "dhcp-server-v6", "Server", TypeText),
 		shown("dynamic", "dynamic", "Dynamic", TypeBool),
 		shown("invalid", "invalid", "Invalid", TypeBool),
-		shown("disabled", "disabled", "Disabled", TypeBool),
-		shown("comment", "comment", "Comment", TypeText),
 	},
-})
+}
 
 // AddressList6 is /ipv6/firewall/address-list: the entries the IPv6 firewall
 // matches against. Guarded like the IPv4 list by listLockout, read against the
