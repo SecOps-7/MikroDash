@@ -24,6 +24,7 @@ import (
 
 	"mikrodash/internal/guard"
 	"net"
+	"net/netip"
 	"regexp"
 	"slices"
 	"sort"
@@ -52,8 +53,20 @@ const (
 	// TypeCidr accepts an address OR a prefix — `0.0.0.0/0` and `198.51.100.1`
 	// are both valid destinations for a route.
 	TypeCidr Type = "cidr"
-	TypeInt  Type = "int"
-	TypeBool Type = "bool"
+	// TypeHost is ONE IPv4 address, IPv6 address or DNS name: what RouterOS
+	// calls `address (flags=46D)`, a WireGuard peer's endpoint. A port is
+	// refused, because the port has a field of its own (or, for a client
+	// endpoint, is the interface's listen port) and `host:port` reads to the
+	// router as a host name it will never resolve.
+	TypeHost Type = "host"
+	// TypeAddrList is a comma list of IPv4 and IPv6 addresses or prefixes, the
+	// families mixed freely: `multi { address (flags=46/) }`, WireGuard's
+	// allowed and client addresses. Each item is checked as TypeCidr checks
+	// one, and the list is rejoined without spaces, which is how the router
+	// prints it, so a form typed `a, b` does not read as a change next time.
+	TypeAddrList Type = "addrlist"
+	TypeInt      Type = "int"
+	TypeBool     Type = "bool"
 	// TypeFlag is a PRESENCE flag: RouterOS reports it by the key being there
 	// (`fib=""`) or not, and a `no` does not clear it — measured on
 	// /routing/table's fib, where `set fib=no` changes nothing. It renders as a
@@ -576,6 +589,21 @@ func (f Field) check(raw string) (string, string) {
 			return "", "is not an address or prefix"
 		}
 		return s, ""
+	case TypeHost:
+		return checkHost(s)
+	case TypeAddrList:
+		var items []string
+		for _, part := range strings.Split(s, ",") {
+			part = strings.TrimSpace(part)
+			if part == "" {
+				return "", "has an empty entry between commas"
+			}
+			if !addrOrPrefix(part) {
+				return "", fmt.Sprintf("names %q, which is not an IPv4 or IPv6 address or prefix", part)
+			}
+			items = append(items, part)
+		}
+		return strings.Join(items, ","), ""
 	case TypeInt:
 		n, err := strconv.Atoi(s)
 		if err != nil {
@@ -3172,9 +3200,17 @@ var WgPeer = &Resource{
 		{Name: "name", ROS: "name", Label: "Name", Type: TypeText, Clearable: true,
 			Help: "RouterOS 7.15 and later. Not unique — see the note above."},
 		{Name: "publicKey", ROS: "public-key", Label: "Public Key", Type: TypeWgKey, Required: true},
+		// ── THE ADDRESS FIELDS ARE CHECKED, EITHER FAMILY ────────────────
+		//
+		// They were free text, so IPv6 passed, and so did anything else: a
+		// typo reached the router as a trap or, worse, as a host name. The
+		// manual types them (CLI reference, /interface/wireguard/peers): the
+		// endpoints are `address (flags=46D)`, an IPv4 or IPv6 address or a
+		// host name, and the address lists `multi { address (flags=46/) }`.
 		{Name: "allowedAddress", ROS: "allowed-address", Label: "Allowed Addresses",
-			Type: TypeText, Required: true, Placeholder: "10.0.0.2/32"},
-		{Name: "endpointAddress", ROS: "endpoint-address", Label: "Endpoint", Type: TypeText},
+			Type: TypeAddrList, Required: true, Placeholder: "10.0.0.2/32, fd00::2/128"},
+		{Name: "endpointAddress", ROS: "endpoint-address", Label: "Endpoint", Type: TypeHost,
+			Placeholder: "vpn.example.com or 2001:db8::7"},
 		{Name: "endpointPort", ROS: "endpoint-port", Label: "Endpoint Port", Type: TypeInt,
 			Min: intp(1), Max: intp(65535)},
 		{Name: "persistentKeepalive", ROS: "persistent-keepalive", Label: "Keepalive",
@@ -3201,7 +3237,7 @@ var WgPeer = &Resource{
 		// blank one used to be sent as a clear on every save, so a rename on an
 		// older router was refused for a property it did not have.
 		{Name: "clientAddress", ROS: "client-address", Label: "Client Address",
-			Type: TypeText, Clearable: true, ClearIfHeld: true, Placeholder: "10.0.0.2/32",
+			Type: TypeAddrList, Clearable: true, ClearIfHeld: true, Placeholder: "10.0.0.2/32",
 			Help: "the address the client gives its own tunnel interface"},
 		{Name: "clientDns", ROS: "client-dns", Label: "Client DNS", Type: TypeText, Clearable: true, ClearIfHeld: true},
 		// ── HOST ONLY. THE ROUTER APPENDS THE PORT ITSELF ────────────────
@@ -3213,15 +3249,16 @@ var WgPeer = &Resource{
 		// a config the client accepts and can never connect with.
 		//
 		// The placeholder and help say so, because the field's NAME invites the
-		// mistake and nothing on the router refuses it.
+		// mistake and nothing on the router refuses it. TypeHost refuses it
+		// here, on save, which is the only place it can be caught.
 		{Name: "clientEndpoint", ROS: "client-endpoint", Label: "Client Endpoint",
-			Type: TypeText, Clearable: true, ClearIfHeld: true, Placeholder: "vpn.example.com",
+			Type: TypeHost, Clearable: true, ClearIfHeld: true, Placeholder: "vpn.example.com",
 			Help: "host only — the router appends the interface's listen port. " +
 				"A port here is emitted twice and the client cannot connect."},
 		{Name: "clientKeepalive", ROS: "client-keepalive", Label: "Client Keepalive",
 			Type: TypeText, Clearable: true, ClearIfHeld: true, Placeholder: "25s"},
 		{Name: "clientAllowedAddress", ROS: "client-allowed-address",
-			Label: "Client Allowed Addresses", Type: TypeText, Clearable: true, ClearIfHeld: true,
+			Label: "Client Allowed Addresses", Type: TypeAddrList, Clearable: true, ClearIfHeld: true,
 			Help: "RouterOS 7.21 and later. What the client routes into the tunnel; " +
 				"older routers always send everything."},
 		// RouterOS 7.25 ("wireguard - add the client-mtu parameter"). Measured on
@@ -3348,6 +3385,54 @@ var macRe = regexp.MustCompile(`^([0-9A-F]{2}:){5}[0-9A-F]{2}$`)
 // wgKeyRe is the Node validator's pattern verbatim — 43 base64 characters and a
 // trailing '='. Written the same odd way it is written there (42 then 1) so the
 // two read as the same rule rather than as two rules that happen to agree.
+// hostLabelRe is one DNS label: letters, digits and inner hyphens, at most 63.
+var hostLabelRe = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$`)
+
+// addrOrPrefix is one item of a TypeAddrList. The value is never normalised to
+// its network address, for TypeCidr's reason: RouterOS stores what it was given.
+// A zone (`fe80::1%ether1`) is refused: it names a link, and an allowed or
+// client address is a routing prefix, not a next hop.
+func addrOrPrefix(s string) bool {
+	if strings.Contains(s, "/") {
+		_, err := netip.ParsePrefix(s)
+		return err == nil
+	}
+	a, err := netip.ParseAddr(s)
+	return err == nil && a.Zone() == ""
+}
+
+// checkHost is TypeHost: an IPv4 or IPv6 address, or a DNS name.
+//
+// A name whose last label is all digits is refused, so `10.0.0.300` fails as a
+// bad address instead of passing as a host name nothing can resolve.
+func checkHost(s string) (string, string) {
+	if a, err := netip.ParseAddr(s); err == nil {
+		if a.Zone() != "" {
+			return "", "is not an IPv4 or IPv6 address or a host name"
+		}
+		return s, ""
+	}
+	if strings.HasPrefix(s, "[") {
+		return "", "takes the address without brackets or a port"
+	}
+	if strings.Count(s, ":") == 1 {
+		return "", "takes no port: give the address or host name alone"
+	}
+	name := strings.TrimSuffix(s, ".")
+	labels := strings.Split(name, ".")
+	ok := name != "" && len(name) <= 253
+	for _, l := range labels {
+		ok = ok && hostLabelRe.MatchString(l)
+	}
+	if last := labels[len(labels)-1]; ok && strings.Trim(last, "0123456789") == "" {
+		ok = false
+	}
+	if !ok {
+		return "", "is not an IPv4 or IPv6 address or a host name"
+	}
+	return s, ""
+}
+
 var wgKeyRe = regexp.MustCompile(`^[A-Za-z0-9+/]{42}[A-Za-z0-9+/]=$`)
 
 // ActionsFor is the keys of the actions THIS row offers, judged on the row as
