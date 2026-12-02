@@ -479,7 +479,11 @@ Wi-Fi history and the watch list read nothing themselves: they read the wireless
 lease and ARP collectors' payloads, which their holds keep running only on the
 routers that use them (`internal/server/fleet_holds.go`). Paths are from the RouterOS manual's CLI reference (v7.26). The trace reads
 the address list, mangle and route menus only for a viewer granted the Address
-Lists, Firewall and Routing pages on that router, and follows IPv4 only.
+Lists, Firewall and Routing pages on that router. It follows A answers through the
+`/ip` menus and AAAA answers through the `/ipv6` ones, each family only when the cache
+holds an answer of it: a static entry's `address-list` puts a client's AAAA answers on
+`/ipv6/firewall/address-list` under the same list name, as `<addr>/128` (measured on
+RouterOS 7.25.2, #172; the router's own `:resolve` adds nothing to either list).
 
 | Command | Proplist or arguments | Used by |
 |---|---|---|
@@ -491,6 +495,9 @@ Lists, Firewall and Routing pages on that router, and follows IPv4 only.
 | `/ip/firewall/address-list/print` | `=.proplist=.id,list,address,timeout,dynamic,disabled,comment` `?list=<list>` `?address=<addr>` | route trace |
 | `/ip/firewall/mangle/print` | `=.proplist=.id,chain,action,dst-address-list,new-routing-mark,passthrough,packets,bytes,disabled,comment` `?dst-address-list=<list>` | route trace, domain routing |
 | `/ip/route/print` | `=.proplist=.id,dst-address,gateway,distance,active,disabled,routing-table` `?routing-table=<mark>` | route trace; domain routing, once a minute on a router that feeds the list (`dnsrouting_api.go`) |
+| `/ipv6/firewall/address-list/print` | the IPv4 proplist, `?list=<list>` `?address=<addr>` `?address=<addr>/128` `?#\|` `?#&` | route trace, AAAA answers |
+| `/ipv6/firewall/mangle/print` | the IPv4 proplist, `?dst-address-list=<list>` | route trace, AAAA answers |
+| `/ipv6/route/print` | the IPv4 proplist, `?routing-table=<mark>` | route trace, AAAA answers |
 | `/ip/dns/static/print` | `=count-only=` `?address-list=<list>` | domain routing: whether the router feeds the list, every half hour |
 | `/ip/firewall/address-list/print` | `=count-only=` `?list=<list>` | domain routing, the list's size |
 | `/interface/wifi/capsman/remote-cap/print` | `=.proplist=.id,identity` `?identity=<cap>` | CAP upgrade (`capversions_api.go`) |

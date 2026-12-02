@@ -192,28 +192,113 @@ func TestSeveralAnsweringEntriesAreListedNotPicked(t *testing.T) {
 	}
 }
 
-// TestTheChainIsIPv4AndSaysSo. Only /ip/firewall/mangle and /ip/route are read,
-// so an AAAA answer is reported and not followed, and no IPv6 menu is asked.
-func TestTheChainIsIPv4AndSaysSo(t *testing.T) {
-	var asked []string
-	exec := traceRouter(&asked)
-	v6 := func(cmd routeros.Cmd) ([]routeros.Reply, error) {
-		if cmd.Path == "/ip/dns/cache/print" && strings.Contains(strings.Join(cmd.Args, " "), "?name=www.example.com") {
-			return []routeros.Reply{{"name": "www.example.com", "type": "AAAA", "data": "2001:db8::1", "ttl": "5m"},
-				{"name": "www.example.com", "type": "A", "data": "198.51.100.10", "ttl": "5m"}}, nil
+// v6Router is traceRouter answering AAAA as well, when `withA` also A, and
+// holding the IPv6 chain: one of the two AAAA answers on to_vpn in the form
+// measured on RouterOS 7.25.2 (`<addr>/128`), a mangle rule marking vpn6, and an
+// active route in that table.
+func v6Router(asked *[]string, withA bool) func(routeros.Cmd) ([]routeros.Reply, error) {
+	exec := traceRouter(asked)
+	return func(cmd routeros.Cmd) ([]routeros.Reply, error) {
+		args := strings.Join(cmd.Args, " ")
+		switch cmd.Path {
+		case "/ip/dns/cache/print":
+			if !strings.Contains(args, "?name=www.example.com") {
+				return nil, nil
+			}
+			*asked = append(*asked, cmd.Path)
+			rows := []routeros.Reply{{"name": "www.example.com", "type": "AAAA", "data": "2001:db8::1", "ttl": "5m"},
+				{"name": "www.example.com", "type": "AAAA", "data": "2001:db8::2", "ttl": "5m"}}
+			if withA {
+				rows = append(rows, routeros.Reply{"name": "www.example.com", "type": "A", "data": "198.51.100.10", "ttl": "5m"})
+			}
+			return rows, nil
+		case "/ipv6/firewall/address-list/print":
+			*asked = append(*asked, cmd.Path)
+			if strings.Contains(args, "?list=to_vpn") && strings.Contains(args, "?address=2001:db8::1/128") {
+				return []routeros.Reply{{"list": "to_vpn", "address": "2001:db8::1/128", "dynamic": "true"}}, nil
+			}
+			return nil, nil
+		case "/ipv6/firewall/mangle/print":
+			*asked = append(*asked, cmd.Path)
+			return []routeros.Reply{{".id": "*7", "action": "mark-routing", "new-routing-mark": "vpn6",
+				"dst-address-list": "to_vpn", "packets": "9"}}, nil
+		case "/ipv6/route/print":
+			*asked = append(*asked, cmd.Path)
+			if strings.Contains(args, "?routing-table=vpn6") {
+				return []routeros.Reply{{"dst-address": "::/0", "gateway": "wg0", "routing-table": "vpn6",
+					"active": "true"}}, nil
+			}
+			return nil, nil
 		}
 		return exec(cmd)
 	}
-	tr, err := traceDomain(context.Background(), v6, "www.example.com", allAccess)
+}
+
+// TestAnAAAAAnswerIsFollowedThroughTheIPv6Menus. A static entry's address list
+// takes the AAAA answers of a client's query on /ipv6/firewall/address-list
+// (measured on RouterOS 7.25.2, #172), so the trace follows them through the
+// IPv6 list, mangle and route menus as it follows A answers through the IPv4
+// ones, and reads each family's chain only when that family was answered.
+func TestAnAAAAAnswerIsFollowedThroughTheIPv6Menus(t *testing.T) {
+	var asked []string
+	tr, err := traceDomain(context.Background(), v6Router(&asked, true), "www.example.com", allAccess)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(tr.Steps[1].Text, "IPv4 only") {
-		t.Errorf("the resolved step does not say AAAA is not followed: %q", tr.Steps[1].Text)
+	want := "Static entry:ok Resolved:ok Address list:ok Mangle:ok Route:fail " +
+		"Address list (IPv6):warn Mangle (IPv6):ok Route (IPv6):ok"
+	if got := traceStates(tr); got != want {
+		t.Errorf("steps = %s\nwant    %s\n%+v", got, want, tr.Steps)
+	}
+	if !strings.Contains(tr.Steps[1].Text, "2001:db8::1") || !strings.Contains(tr.Steps[1].Text, "198.51.100.10") {
+		t.Errorf("the resolved step does not name both families' answers: %q", tr.Steps[1].Text)
+	}
+	if len(tr.Listed6) != 1 || len(tr.Mangle6) != 1 || len(tr.Routes6) != 1 {
+		t.Errorf("IPv6 chain = %+v %+v %+v", tr.Listed6, tr.Mangle6, tr.Routes6)
+	}
+	if len(tr.Listed) != 1 || tr.Listed[0]["address"] != "198.51.100.10" {
+		t.Errorf("an IPv6 row reached the IPv4 chain, or the IPv4 one went missing: %+v", tr.Listed)
+	}
+
+	// Only AAAA answers: the IPv6 chain alone, and no IPv4 menu read past the cache.
+	asked = nil
+	tr, err = traceDomain(context.Background(), v6Router(&asked, false), "www.example.com", allAccess)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "Static entry:ok Resolved:ok Address list (IPv6):warn Mangle (IPv6):ok Route (IPv6):ok"; traceStates(tr) != want {
+		t.Errorf("AAAA only: steps = %s\nwant    %s", traceStates(tr), want)
+	}
+	for _, p := range asked {
+		if strings.HasPrefix(p, "/ip/firewall") || p == "/ip/route/print" {
+			t.Errorf("an IPv4 chain menu was read with no A answer: %s", p)
+		}
+	}
+
+	// Only A answers: no IPv6 menu is read.
+	asked = nil
+	if _, err := traceDomain(context.Background(), traceRouter(&asked), "www.example.com", allAccess); err != nil {
+		t.Fatal(err)
 	}
 	for _, p := range asked {
 		if strings.Contains(p, "ipv6") {
-			t.Errorf("an IPv6 menu was read: %s", p)
+			t.Errorf("an IPv6 menu was read with no AAAA answer: %s", p)
+		}
+	}
+
+	// A viewer without Address Lists, Firewall or Routing is told so for the
+	// IPv6 links too, and they are not read.
+	asked = nil
+	tr, err = traceDomain(context.Background(), v6Router(&asked, false), "www.example.com", traceAccess{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "Static entry:ok Resolved:ok Address list (IPv6):skip Mangle (IPv6):skip"; traceStates(tr) != want {
+		t.Errorf("withheld: steps = %s\nwant    %s", traceStates(tr), want)
+	}
+	for _, p := range asked {
+		if strings.Contains(p, "ipv6") {
+			t.Errorf("the router was asked for %s on behalf of a viewer who may not read it", p)
 		}
 	}
 }
