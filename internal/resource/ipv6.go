@@ -231,8 +231,9 @@ var AddressList6 = &Resource{
 	Check: addressFamily6("address"),
 }
 
-// addressFamily6 refuses an IPv4 address or prefix in an /ipv6 menu's field, so
-// a write is refused here with a sentence rather than at the router. A DNS name
+// addressFamily6 refuses an IPv4 address or prefix in a field that takes IPv6
+// only (an /ipv6 menu's, or a PPP secret's remote-ipv6-prefix), so a write is
+// refused here with a sentence rather than at the router. A DNS name
 // is let through: the address list takes one.
 func addressFamily6(field string) func(map[string]string) []Error {
 	return func(v map[string]string) []Error {
@@ -245,7 +246,7 @@ func addressFamily6(field string) func(map[string]string) []Error {
 			host = s[:i]
 		}
 		if a, err := netip.ParseAddr(host); err == nil && a.Is4() {
-			return []Error{{Field: field, Message: "is an IPv4 address; this is an IPv6 menu"}}
+			return []Error{{Field: field, Message: "is an IPv4 address; this field takes IPv6"}}
 		}
 		return nil
 	}

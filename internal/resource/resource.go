@@ -1255,6 +1255,15 @@ var PPPSecret = &Resource{
 			Type: TypeIP, Clearable: true},
 		{Name: "remoteAddress", ROS: "remote-address", Label: "Remote Address",
 			Type: TypeIP, Clearable: true},
+		// `IPv6/0..128 (IPv6 prefix)` in the command tree, and added to the ND
+		// prefix list on the client's interface (PPP AAA). TypeCidr takes either
+		// family, so the resource's Check refuses IPv4. CLEARED WITH THE BANG: an
+		// empty value is not an IPv6 prefix, and a typed property refusing `=x=`
+		// is what the integers did on the CHR; `=!x=` removes it, and is sent only
+		// when the stored row holds one. Not yet measured on a router.
+		{Name: "remoteIpv6Prefix", ROS: "remote-ipv6-prefix", Label: "Remote IPv6 Prefix",
+			Type: TypeCidr, Clearable: true, ClearBang: true, Placeholder: "2001:db8:1::/64",
+			Help: "advertised to the client for SLAAC"},
 		// A MAC for PPPoE and an IP for PPTP/L2TP, so it cannot be TypeMac.
 		{Name: "callerId", ROS: "caller-id", Label: "Caller ID", Type: TypeText,
 			Clearable: true, Help: "MAC address for PPPoE, IP address for PPTP and L2TP"},
@@ -1277,6 +1286,7 @@ var PPPSecret = &Resource{
 		{Name: "comment", ROS: "comment", Label: "Comment", Type: TypeText, Clearable: true},
 		{Name: "disabled", ROS: "disabled", Label: "Disabled", Type: TypeBool, Clearable: true},
 	},
+	Check: addressFamily6("remoteIpv6Prefix"),
 }
 
 // PPPProfile is the settings block a secret points at — issue #125.
