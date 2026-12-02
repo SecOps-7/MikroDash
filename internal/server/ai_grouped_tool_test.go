@@ -29,18 +29,29 @@ func callTool(name, args string) aiprovider.ToolCall {
 	return tc
 }
 
-// WITHOUT `list`, THE TOOL ANSWERS EACH LIST, from one read of three fields.
+// WITHOUT `list`, THE TOOL ANSWERS EACH LIST, from the page's summary reads:
+// one field of every row, then of the dynamic and of the disabled rows.
 func TestTheAddressListToolAnswersEachListWithoutReadingEveryField(t *testing.T) {
-	cn, sent := groupedToolConn(t, func(routeros.Cmd) []routeros.Reply {
-		return []routeros.Reply{{"list": "prod_blocklist", "dynamic": "false", "disabled": "false"},
-			{"list": "prod_blocklist", "dynamic": "false", "disabled": "false"},
-			{"list": "Trusted IPs", "dynamic": "false", "disabled": "true"}}
+	cn, sent := groupedToolConn(t, func(cmd routeros.Cmd) []routeros.Reply {
+		switch strings.Join(cmd.Args, " ") {
+		case "=.proplist=list":
+			return []routeros.Reply{{"list": "prod_blocklist"}, {"list": "prod_blocklist"}, {"list": "Trusted IPs"}}
+		case "=.proplist=list ?disabled=true":
+			return []routeros.Reply{{"list": "Trusted IPs"}}
+		}
+		return nil
 	})
 	out := cn.runAITool(cn.scope(), callTool("list_addressList", `{}`))
-	if len(*sent) != 1 || strings.Join((*sent)[0].Args, " ") != "=.proplist=list,dynamic,disabled" {
-		t.Fatalf("sent %v; want one print of list, dynamic and disabled only", *sent)
+	var reads []string
+	for _, c := range *sent {
+		reads = append(reads, strings.Join(c.Args, " "))
 	}
-	for _, want := range []string{`"name":"prod_blocklist","count":2`, `"name":"Trusted IPs","count":1`, `"totalRows":3`, "list_addressList again"} {
+	if got, want := strings.Join(reads, " | "),
+		"=.proplist=list | =.proplist=list ?dynamic=true | =.proplist=list ?disabled=true"; got != want {
+		t.Fatalf("sent %s; want %s", got, want)
+	}
+	for _, want := range []string{`"name":"prod_blocklist","count":2`,
+		`"name":"Trusted IPs","count":1,"dynamic":0,"disabled":1`, `"totalRows":3`, "list_addressList again"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("the answer lacks %s: %s", want, out)
 		}
