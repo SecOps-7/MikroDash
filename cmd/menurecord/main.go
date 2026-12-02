@@ -32,7 +32,9 @@
 // ── WHAT IS RECORDED ───────────────────────────────────────────────────────
 //
 // For each resource below: every argument its menu's `add` accepts (`set` for a
-// form that never creates a row), and, for each field the form declares with a
+// form that never creates a row; for a view that never writes at all, every
+// field `print` returns, from the completion of its `proplist`), and, for each
+// field the form declares with a
 // FIXED list, the values the router completes for it. Values are recorded only
 // for those fields, never for every argument: a completion also lists the
 // router's own objects (its interfaces, bridges and peers), which are not a
@@ -62,7 +64,11 @@ import (
 // recorded are the resources whose menus this tool records, by key. The gate
 // fails when the recording and its own list disagree, in either direction.
 var recorded = []string{"bridge", "bridgePort", "vlan", "route", "route6", "dhcpLease", "wgPeer",
-	"wifiNet", "capsProvisioning", "capsConfig", "capsSecurity", "capsChannel", "capsDatapath"}
+	"wifiNet", "capsProvisioning", "capsConfig", "capsSecurity", "capsChannel", "capsDatapath",
+	// The read-only /ipv6 views (#172): recorded as `print`, the fields the menu
+	// returns, since nothing is ever sent to them.
+	"ipv6Pool", "ipv6Neighbor", "ipv6Nd", "ipv6NdPrefix", "dhcpv6Server", "dhcpv6Binding",
+	"dhcpv6Client", "addressList6"}
 
 type menu struct {
 	Verb   string              `json:"verb"`
@@ -115,21 +121,24 @@ func main() {
 			fmt.Fprintln(os.Stderr, "no resource", key)
 			os.Exit(1)
 		}
-		verb := "add"
-		if res.NoCreate {
-			verb = "set"
-		}
+		verb := Verb(res)
 		path := strings.ReplaceAll(strings.Trim(res.Menu, "/"), "/", ",") + "," + verb
 		m := menu{Verb: verb, Values: map[string][]string{}}
-		rows, err := inspect(c, "child", path)
+		var err error
+		if verb == "print" {
+			m.Props, err = shownItems(c, path+",proplist")
+		} else {
+			var rows []routeros.Reply
+			rows, err = inspect(c, "child", path)
+			for _, r := range rows {
+				if r["node-type"] == "arg" {
+					m.Props = append(m.Props, r["name"])
+				}
+			}
+		}
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "%s: %v\n", res.Menu, err)
 			os.Exit(1)
-		}
-		for _, r := range rows {
-			if r["node-type"] == "arg" {
-				m.Props = append(m.Props, r["name"])
-			}
 		}
 		if len(m.Props) == 0 {
 			fmt.Fprintf(os.Stderr, "%s %s lists no arguments: is the menu on this router?\n", res.Menu, verb)
@@ -140,18 +149,11 @@ func main() {
 			if f.ROS == "" || len(fixedList(f)) == 0 {
 				continue
 			}
-			rows, err := inspect(c, "completion", path+","+f.ROS)
+			vals, err := shownItems(c, path+","+f.ROS)
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "%s %s: %v\n", res.Menu, f.ROS, err)
 				os.Exit(1)
 			}
-			var vals []string
-			for _, r := range rows {
-				if r["show"] == "true" && r["style"] != "syntax-meta" && r["completion"] != "" {
-					vals = append(vals, r["completion"])
-				}
-			}
-			sort.Strings(vals)
 			m.Values[f.ROS] = vals
 		}
 		rec.Menus[res.Menu] = m
@@ -177,6 +179,35 @@ func fixedList(f resource.Field) []string {
 		return f.OptionsFrom.Values
 	}
 	return f.Options
+}
+
+// Verb is what a resource is recorded against: `add` for a form that creates,
+// `set` for one that only edits, `print` for a view that never writes.
+func Verb(res *resource.Resource) string {
+	switch {
+	case res.NoCreate && res.NoEdit:
+		return "print"
+	case res.NoCreate:
+		return "set"
+	}
+	return "add"
+}
+
+// shownItems is the router's completion at path: the items it shows, sorted,
+// without the syntax tokens (`" $ ( [`) and the hidden ones.
+func shownItems(c *routeros.Client, path string) ([]string, error) {
+	rows, err := inspect(c, "completion", path)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, r := range rows {
+		if r["show"] == "true" && r["style"] != "syntax-meta" && r["completion"] != "" {
+			out = append(out, r["completion"])
+		}
+	}
+	sort.Strings(out)
+	return out, nil
 }
 
 func inspect(c *routeros.Client, request, path string) ([]routeros.Reply, error) {

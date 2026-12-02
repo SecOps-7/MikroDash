@@ -53,7 +53,9 @@ type menuRecording struct {
 // list must agree in both directions.
 var routerHeld = map[string][]*Resource{
 	"testdata/menu-properties.json": {Bridge, BridgePort, Vlan, Route, Route6, DHCPLease, WgPeer, WifiNet,
-		CapsProvisioningRes, CapsConfig, CapsSecurity, CapsChannel, CapsDatapath},
+		CapsProvisioningRes, CapsConfig, CapsSecurity, CapsChannel, CapsDatapath,
+		// The read-only /ipv6 views (#172), held to what `print` returns.
+		IPv6Pool, IPv6Neighbor, IPv6ND, IPv6NDPrefix, DHCPv6Server, DHCPv6Binding, DHCPv6Client, AddressList6},
 	"testdata/wireless-properties.json": {WlNet, WlSecProfile},
 }
 
@@ -101,16 +103,22 @@ func TestFormsMatchTheirMenus(t *testing.T) {
 				if !ok {
 					t.Fatalf("%s has no recording of %s: re-run the recorder", path, res.Menu)
 				}
-				if verb := map[bool]string{false: "add", true: "set"}[res.NoCreate]; want.Verb != verb {
+				if verb := recordedVerb(res); want.Verb != verb {
 					t.Errorf("%s was recorded for %s, and the form uses %s", res.Menu, want.Verb, verb)
 				}
 				withList := map[string]bool{}
 				for _, f := range res.Fields {
-					if f.Display || f.ROS == "" {
+					// A VIEW SHOWS WHAT `print` RETURNS, so there every field is held,
+					// shown ones included; a form is held only on what it sends.
+					if f.ROS == "" || (f.Display && want.Verb != "print") {
 						continue
 					}
 					if !slices.Contains(want.Props, f.ROS) {
-						t.Errorf("the form writes %s, which %s %s refuses", f.ROS, res.Menu, want.Verb)
+						if want.Verb == "print" {
+							t.Errorf("the view shows %s, which %s print does not return", f.ROS, res.Menu)
+						} else {
+							t.Errorf("the form writes %s, which %s %s refuses", f.ROS, res.Menu, want.Verb)
+						}
 					}
 					list := nonEmpty(fixedList(f))
 					if len(list) == 0 {
@@ -151,6 +159,18 @@ func TestFormsMatchTheirMenus(t *testing.T) {
 			})
 		}
 	}
+}
+
+// recordedVerb is the verb cmd/menurecord records a resource against: `add` for
+// a form that creates, `set` for one that only edits, `print` for a view.
+func recordedVerb(res *Resource) string {
+	switch {
+	case res.NoCreate && res.NoEdit:
+		return "print"
+	case res.NoCreate:
+		return "set"
+	}
+	return "add"
 }
 
 func nonEmpty(in []string) []string {
