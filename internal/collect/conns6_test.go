@@ -2,6 +2,7 @@ package collect
 
 import (
 	"slices"
+	"sync"
 	"testing"
 	"time"
 
@@ -112,5 +113,66 @@ func TestAnIPv6LanPrefixDoesNotSwitchOffTheIPv4Fallback(t *testing.T) {
 	}
 	if !srcs["2001:db8:1::10"] {
 		t.Errorf("the IPv6 LAN device was not counted: %v", srcs)
+	}
+}
+
+// lockedV6 is v6Router behind a lock: Apps reads its DNS cache on a goroutine
+// of its own, beside the reading.
+type lockedV6 struct {
+	mu sync.Mutex
+	r  *v6Router
+}
+
+func (l *lockedV6) Connected() bool { return true }
+func (l *lockedV6) Do(cmd routeros.Cmd) ([]routeros.Reply, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.r.Do(cmd)
+}
+
+// TestAppsCountsAnIPv6LanClient (#172, the operator's decision of 2026-12-02).
+// Apps Usage joins the IPv6 half like Connections and Bandwidth: an IPv6 client
+// inside a LAN prefix, talking out, is app traffic, beside the IPv4 clients.
+func TestAppsCountsAnIPv6LanClient(t *testing.T) {
+	six := []routeros.Reply{{".id": "*5", "src-address": "2001:db8:1::10", "dst-address": "2001:db8:9::1",
+		"protocol": "tcp", "dst-port": "443", "orig-bytes": "1000", "repl-bytes": "1000"}}
+	r := &lockedV6{r: &v6Router{disabled: "false", conns: six, asked: map[string]int{}}}
+	a := NewApps(r, Emit{}, nil, nil, 1000).WithIPv6(NewConnsV6(r, func() bool { return true }))
+
+	v4 := func(b string) []routeros.Reply {
+		return []routeros.Reply{{".id": "*1", "src-address": "192.168.88.20", "dst-address": "203.0.113.9",
+			"protocol": "tcp", "dst-port": "443", "orig-bytes": b, "repl-bytes": b}}
+	}
+	a.build(v4("1000"), appsM+1000)
+	r.mu.Lock()
+	six[0]["orig-bytes"], six[0]["repl-bytes"] = "201000", "201000"
+	r.mu.Unlock()
+	a.build(v4("201000"), appsM+2000)
+
+	got := map[string]bool{}
+	for _, c := range a.Clients() {
+		got[c.IP] = true
+	}
+	if !got["2001:db8:1::10"] {
+		t.Errorf("the IPv6 LAN client's traffic was not counted: clients %v", got)
+	}
+	if !got["192.168.88.20"] {
+		t.Errorf("the IPv4 client went uncounted beside an IPv6 prefix: clients %v", got)
+	}
+}
+
+// TestAnIPv6LanPrefixDoesNotSwitchOffTheAppsFallback. SumApps counts IPv4
+// sources in RFC 1918 until the DHCP networks are known, as Bandwidth does; an
+// IPv6 LAN prefix in the list must not switch that off.
+func TestAnIPv6LanPrefixDoesNotSwitchOffTheAppsFallback(t *testing.T) {
+	s := SumApps(AppsInput{
+		Rates: []ConnRate{
+			{Src: "192.168.88.20", Dst: "203.0.113.9", Proto: "tcp", DstPort: "443", RxMbps: 3},
+			{Src: "2001:db8:1::10", Dst: "2001:db8:9::1", Proto: "tcp", DstPort: "443", RxMbps: 5},
+		},
+		LanCidrs: []string{"2001:db8:1::/64"},
+	})
+	if s.all.rx != 8 {
+		t.Errorf("counted %v Mbps, want 8: the IPv4 device under the RFC 1918 fallback and the IPv6 one", s.all.rx)
 	}
 }

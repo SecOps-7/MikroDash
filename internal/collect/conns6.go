@@ -14,13 +14,15 @@ import (
 // ConnsV6 is the IPv6 half of the connection table (#172), shared by the three
 // collectors that read the IPv4 half: Connections, Bandwidth and Apps Usage.
 //
-// ── READ ONLY WHILE ONE OF THEIR PAGES IS OPEN (the operator's decision D4) ──
+// ── READ WHILE ONE OF THEIR PAGES IS OPEN, OR APPS USAGE RECORDS ───────────
 //
 // The connection table is the heaviest read this app makes, and the IPv6 one is
-// a second table on top of it. It is read only while somebody has Connections,
-// Bandwidth or Apps Usage open: not for a Dashboard card, and not for Apps
-// Usage's stored history, so the history stays IPv4 until that is decided on its
-// own. Not on a router with IPv6 turned off either (IPv6Probe).
+// a second table on top of it. It is read while somebody has Connections,
+// Bandwidth or Apps Usage open (the operator's decision D4), and while Apps
+// Usage records the router's stored history (Reporting on, 2026-12-02): the
+// live view and the history are one window, so both hold IPv6 for every minute
+// or for none. Not for a Dashboard card on its own, and not on a router with
+// IPv6 turned off (IPv6Probe). The session decides (session.wantsConns6).
 //
 // ── ONE READ FOR THREE ──────────────────────────────────────────────────────
 //
@@ -61,7 +63,7 @@ var (
 )
 
 // NewConnsV6 builds the shared IPv6 half. `want` is "is Connections, Bandwidth
-// or Apps Usage open on this router".
+// or Apps Usage open on this router, or is Apps Usage recording it".
 func NewConnsV6(ros Reader, want func() bool) *ConnsV6 {
 	return &ConnsV6{ros: ros, want: want}
 }

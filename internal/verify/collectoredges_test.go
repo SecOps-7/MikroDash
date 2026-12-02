@@ -70,11 +70,13 @@ func TestCollectorEdgesAreDeclared(t *testing.T) {
 			"apps":      "the LAN ranges: only a local device talking out is app traffic",
 		},
 		// The IPv6 half of the connection table (#172): its rows join each
-		// reading and its LAN prefixes the LAN ranges. Apps Usage is not here on
-		// purpose: its stored history must not gain IPv6 only while a page is open.
+		// reading and its LAN prefixes the LAN ranges. Apps Usage joined on
+		// 2026-12-02, once the read also followed its stored history (Reporting),
+		// so the history holds IPv6 for every minute rather than the watched ones.
 		"conns6": {
 			"conns":     "the IPv6 connection rows and the IPv6 LAN prefixes, via WithIPv6",
 			"bandwidth": "the IPv6 connection rows and the IPv6 LAN prefixes, via WithIPv6",
+			"apps":      "the IPv6 connection rows and the IPv6 LAN prefixes, via WithIPv6",
 		},
 		"system":   {"topology": "identity and gauges, via WithSources"},
 		"firewall": {"queues": "the FastTrack summary, via FilterRowSource"},

@@ -275,7 +275,7 @@ type OwnerLookup func(ip string) (num uint, org string, ok bool)
 type AppsInput struct {
 	Rates []ConnRate
 	// LanCidrs: only traffic FROM these is counted, as on the Bandwidth page;
-	// RFC 1918 when the DHCP networks are not known yet.
+	// RFC 1918 is added when no IPv4 range is known yet (the DHCP networks).
 	LanCidrs []string
 	Names    map[string][]string
 	Owner    OwnerLookup
@@ -396,9 +396,13 @@ func (s *appsSum) addScaled(src *appsSum, k float64, detail bool) {
 
 // SumApps sums one reading's connection rates by application, in Mbps. Pure.
 func SumApps(in AppsInput) *appsSum {
+	// The fallback is decided on the IPv4 ranges alone, as Bandwidth's is
+	// (#172): an IPv6 LAN prefix says nothing about whether the DHCP networks
+	// are known, and letting one switch the fallback off would leave every IPv4
+	// device uncounted.
 	cidrs := in.LanCidrs
-	if len(cidrs) == 0 {
-		cidrs = bandwidthRFC1918
+	if !hasIPv4Cidr(cidrs) {
+		cidrs = append(append([]string{}, bandwidthRFC1918...), cidrs...)
 	}
 	out := newAppsSum()
 	type key struct{ dst, proto, port string }
@@ -883,6 +887,8 @@ type Apps struct {
 	cat    *apps.Catalogue
 	cache  *roscache.Cache
 	pollMs *pollInterval
+	// v6 is the IPv6 half of the connection table (#172); nil reads IPv4 only.
+	v6 *ConnsV6
 
 	mu       sync.Mutex
 	prev     map[string]bwPrev
@@ -920,6 +926,11 @@ func (a *Apps) WithOwner(fn OwnerLookup) *Apps { a.owner = fn; return a }
 
 // WithARP attaches the IP->MAC join used to name devices.
 func (a *Apps) WithARP(x ARPByIP) *Apps { a.arp = x; return a }
+
+// WithIPv6 adds the IPv6 half of the connection table (ConnsV6), shared with
+// Connections and Bandwidth: its rows join the reading and its LAN prefixes the
+// LAN ranges.
+func (a *Apps) WithIPv6(v *ConnsV6) *Apps { a.v6 = v; return a }
 
 // OnMinute registers a callback for every minute the window closes: the
 // stored history adds its bytes to the hour. Called outside the lock.
@@ -968,6 +979,9 @@ func (a *Apps) refreshNames() {
 
 // build folds one reading into the window and sends the window.
 func (a *Apps) build(rows []routeros.Reply, now int64) {
+	// THE IPv6 HALF IS READ BEFORE THE LOCK: it is a router read.
+	rows = a.v6.With(rows, a.pollMs.duration())
+	lan := append(lanCidrsOf(a.nets), a.v6.LanPrefixes()...)
 	a.refreshNames()
 	a.dnsMu.Lock()
 	names, dnsAt := a.names, a.dnsAt
@@ -979,7 +993,7 @@ func (a *Apps) build(rows []routeros.Reply, now int64) {
 	if cat == nil {
 		cat = apps.Current()
 	}
-	sum := SumApps(AppsInput{Rates: rates, LanCidrs: lanCidrsOf(a.nets), Names: names, Owner: a.owner, Cat: cat})
+	sum := SumApps(AppsInput{Rates: rates, LanCidrs: lan, Names: names, Owner: a.owner, Cat: cat})
 	closed, send := a.window.add(sum, now, a.pollMs.ms())
 	var p *AppUsagePayload
 	if send {
