@@ -1200,8 +1200,16 @@ func managementPathOf(sn *session.Session) guard.ManagementPath {
 	// No proplist: selfPath needs `actual-interface`, which no page asks for.
 	// It differs from `interface` exactly where it matters — an address on a
 	// bridge reports the physical port as the actual one.
-	if rows, err := sn.Exec(routeros.Cmd{Path: "/ip/address/print"}); err == nil {
-		addrs = rows
+	//
+	// BOTH FAMILIES (#172). A session that reaches the router over IPv6 sits
+	// behind an /ipv6/address prefix, and reading /ip/address alone left its
+	// path unresolved, so fwGuard and selfPath let a write that cuts it through
+	// unchecked. /ipv6/address has `actual-interface` too. A router with IPv6
+	// off answers with an error or nothing, and the IPv4 answer stands.
+	for _, menu := range []string{"/ip/address/print", "/ipv6/address/print"} {
+		if rows, err := sn.Exec(routeros.Cmd{Path: menu}); err == nil {
+			addrs = append(addrs, rows...)
+		}
 	}
 	return guard.ResolveManagementInterfaces(active, addrs, []string{sn.Username()})
 }

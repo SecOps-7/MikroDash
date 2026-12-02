@@ -230,6 +230,14 @@ func (s *Session) SetWatchForTest(connected bool, wifi *collect.Wireless, arp *c
 	s.arp = arp
 }
 
+// SetUsernameForTest gives a test session the username it signs in as, so a
+// test can drive what the write guards resolve from /user/active.
+func (s *Session) SetUsernameForTest(name string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.cfg.Username = name
+}
+
 // SetTrafficForTest gives a test session a traffic collector, so a test can
 // drive which interface a viewer is subscribed to.
 func (s *Session) SetTrafficForTest(t *collect.Traffic) {
