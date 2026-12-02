@@ -3313,8 +3313,13 @@ var Route = &Resource{
 	},
 }
 
-// Route6 mirrors the `route6` entry. Same shape, different menu — and no
-// routing-table picker, which the live declaration also omits.
+// Route6 mirrors the `route6` entry. Same shape, different menu.
+//
+// It carries the routing-table picker Route has. The Node declaration omitted
+// it, so an IPv6 route could only ever be written to `main`, but /ipv6/route
+// add accepts `routing-table` exactly as /ip/route does (recorded off 7.25.2 in
+// internal/resource/testdata/menu-properties.json), and /routing/table is one
+// list both families share. TestRoute6WritesWhatRouteWrites holds the two forms together.
 var Route6 = &Resource{
 	Key: "route6", Page: "routing", Label: "IPv6 Route",
 	Title: "IPv6 Route", Menu: "/ipv6/route", Identity: []string{"dstAddress"},
@@ -3330,6 +3335,8 @@ var Route6 = &Resource{
 			Required: true, Placeholder: "fe80::1%ether1"},
 		{Name: "distance", ROS: "distance", Label: "Distance", Type: TypeInt,
 			Min: intp(1), Max: intp(255), Placeholder: "1"},
+		{Name: "routingTable", ROS: "routing-table", Label: "Routing Table", Type: TypeText,
+			Placeholder: "main", OptionsFrom: &OptionsFrom{Menu: "/routing/table", Value: "name"}},
 		{Name: "comment", ROS: "comment", Label: "Comment", Type: TypeText, Clearable: true},
 		{Name: "disabled", ROS: "disabled", Label: "Disabled", Type: TypeBool, Clearable: true},
 	},
