@@ -215,8 +215,8 @@ type Session struct {
 	apps         *collect.Apps
 	traffic      *collect.Traffic
 	conns        *collect.Connections
-	// conns6 is the IPv6 half of the connection table, shared by conns and
-	// bandwidth (#172).
+	// conns6 is the IPv6 half of the connection table, shared by conns,
+	// bandwidth and apps (#172).
 	conns6 *collect.ConnsV6
 	// arp has no payload and no page: it is the IP<->MAC join four collectors
 	// read in memory. See internal/collect/arp.go.
@@ -968,6 +968,29 @@ func (m *Manager) publicIPFor(routerID string) func(string) {
 	return func(ip string) { fn(routerID, ip) }
 }
 
+// wantsConns6 is whether the IPv6 half of the connection table is read now
+// (#172).
+//
+// ── A PAGE, OR APPS USAGE'S STORED HISTORY ──────────────────────────────────
+//
+// The operator's decision D4 reads it only while Connections, Bandwidth or Apps
+// Usage is open, never for a Dashboard card. Apps Usage adds the second term
+// (2026-12-02): its live view and its stored history are one window, so IPv6
+// read only while the page is open would reach the history for exactly the
+// minutes somebody happened to be watching. So it is also read for as long as
+// the Apps collector runs for Reporting, which is the session's own `history`
+// hold asking for `apps` (historyFeeds), and only where Apps is enabled for
+// this router. A router with neither reads no IPv6 connection table.
+//
+// The read is shared, so on a Reporting router the Connections and Bandwidth
+// cards take the IPv6 rows too: the reading is already there.
+func (s *Session) wantsConns6() bool {
+	if s.roomsOccupied(collect.Rooms{"page-connections", "page-bandwidth", "page-apps"}) {
+		return true
+	}
+	return s.conf().Enabled["apps"] && s.NeededForHolds("apps")
+}
+
 // appUsageFor binds the app usage recorder to one router, or returns nil.
 func (m *Manager) appUsageFor(routerID string) func(collect.AppMinute) {
 	fn := m.onAppUsage
@@ -1367,14 +1390,9 @@ func (m *Manager) Acquire(routerID string) (*Session, error) {
 	// they SUBSCRIBE TO THE SAME MENU with identical proplists, so the demand set
 	// coalesces them. `ConnTable`, the hand-built snapshot that used to do this,
 	// is gone: it was the right mechanism before there was a general one.
-	// THE IPv6 HALF (#172, the operator's decision D4): read only while the
-	// Connections or Bandwidth page is open, never for a Dashboard card. Apps
-	// Usage stays IPv4 for now: its live view and its stored history are one
-	// window, so IPv6 added only while the page is open would reach the history
-	// for exactly the minutes somebody happened to be watching.
-	s.conns6 = collect.NewConnsV6(reader{s: s}, func() bool {
-		return m.h.Occupants(room+"page-connections") > 0 || m.h.Occupants(room+"page-bandwidth") > 0
-	})
+	// THE IPv6 HALF (#172): read while Connections, Bandwidth or Apps Usage is
+	// open, or while Apps records this router's history. See wantsConns6.
+	s.conns6 = collect.NewConnsV6(reader{s: s}, s.wantsConns6)
 	s.conns = collect.NewConnections(reader{s: s}, emit, s.dhcpLeases, s.dhcpNetworks, s.conf().Poll["conns"]).
 		// The heavy per-country and per-source indexes are built only when
 		// somebody is on the Connections page. The hub's room occupancy is the
@@ -1400,6 +1418,7 @@ func (m *Manager) Acquire(routerID string) (*Session, error) {
 	s.apps = collect.NewApps(reader{s: s}, emit, s.dhcpLeases, s.dhcpNetworks, s.conf().Poll["apps"]).
 		WithOwner(ownerLookup()).
 		WithARP(s.arp).
+		WithIPv6(s.conns6).
 		// Every closed minute to the stored history, which keeps them while
 		// the feature is on (internal/server/apps_history.go).
 		OnMinute(m.appUsageFor(s.RouterID))

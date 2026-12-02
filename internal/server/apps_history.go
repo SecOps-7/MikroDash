@@ -17,8 +17,9 @@ package server
 // (session.historyFeeds) and the recorder below keeps the minutes of exactly
 // the routers declareReporting says are on. The cost, per router with
 // Reporting on: its connection table read continuously (the read Connections
-// and Bandwidth share, so a router whose pages are open pays nothing extra)
-// and its DNS cache once a minute.
+// and Bandwidth share, so a router whose pages are open pays nothing extra),
+// its IPv6 connection table too where IPv6 is on (#172, so every recorded
+// minute holds both families), and its DNS cache once a minute.
 //
 // ── WHERE THE BYTES COME FROM ───────────────────────────────────────────────
 //

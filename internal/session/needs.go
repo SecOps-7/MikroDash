@@ -83,8 +83,8 @@ type Reasons struct {
 // `app_usage` rows (internal/server/apps_history.go). Since 2026-11-12 app
 // usage is recorded for exactly the routers with Reporting on (the operator),
 // not by a switch of its own; the cost is that router's connection table read
-// continuously (the read Connections and Bandwidth share) and its DNS cache
-// once a minute.
+// continuously (the read Connections and Bandwidth share), its IPv6 half too
+// where IPv6 is on (session.wantsConns6), and its DNS cache once a minute.
 var historyFeeds = []string{"traffic", "ping", "apps"}
 
 // devicesFeeds are what the Devices page reads per router: the system reading
