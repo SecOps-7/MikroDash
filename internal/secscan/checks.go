@@ -469,24 +469,49 @@ var Checks = []Check{
 		Title: "IPv6 is enabled and its input chain does not drop the rest",
 		Why:   "IPv6 addresses are globally routable: an open IPv6 input chain exposes the router however tight the IPv4 one is.",
 		Fix:   "End the IPv6 input chain with a drop for everything not from the LAN, or disable IPv6.",
-		Link:  "firewall", Menus: []string{"/ipv6/settings", "/ipv6/firewall/filter"},
-		Eval: func(in Inputs) (Status, []string) {
-			s, ok := in.one("/ipv6/settings")
-			if !ok {
-				return Unknown, nil
-			}
-			if yes(s["disable-ipv6"]) {
-				return Pass, nil
-			}
-			rows, ok := in.get("/ipv6/firewall/filter")
-			if !ok {
-				return Unknown, nil
-			}
-			if endsInDrop(rows, "input") {
-				return Pass, nil
-			}
-			return Fail, []string{"no drop or reject that catches the rest of the IPv6 input chain"}
-		},
+		Link:  "firewall", Menus: ipv6FwMenus,
+		Eval: ipv6Has("input", endsInDrop, "no drop or reject that catches the rest of the IPv6 input chain"),
+	},
+	// The IPv6 counterparts of the IPv4 chain checks above, on the same two
+	// menus fw.ipv6-input already reads. The defconf's IPv6 filter has every one
+	// of these rules, so a router that kept it passes them all.
+	{
+		ID: "fw.ipv6-input-established", Category: "Firewall", Severity: Medium,
+		Title: "IPv6 is enabled and its input chain does not accept established connections",
+		Why:   "Without it, replies to the router's own IPv6 traffic are judged rule by rule, and a final drop breaks them.",
+		Fix:   "Put accept connection-state=established,related,untracked at the top of the IPv6 input chain.",
+		Link:  "firewall", Menus: ipv6FwMenus,
+		Eval: ipv6Has("input", acceptsEstablished, "no accept for established,related in the IPv6 input chain"),
+	},
+	{
+		ID: "fw.ipv6-input-invalid", Category: "Firewall", Severity: Low,
+		Title: "IPv6 is enabled and its input chain does not drop invalid packets",
+		Why:   "Invalid packets are malformed or out of state, and are a common probe.",
+		Fix:   "Add drop connection-state=invalid near the top of the IPv6 input chain.",
+		Link:  "firewall", Menus: ipv6FwMenus,
+		Eval: ipv6Has("input", dropsInvalid, "no drop for connection-state=invalid in the IPv6 input chain"),
+	},
+	// THE FORWARD DROP IS THE ONE THAT MATTERS MOST. IPv4 behind NAT is
+	// unreachable from outside by default; an IPv6 LAN host has a global address,
+	// so without this drop every one of them is open to the internet. Only a
+	// catch-all is accepted (the defconf's drop in-interface-list=!LAN): the
+	// IPv4 check's other form keys on connection-nat-state=!dstnat, which has no
+	// IPv6 meaning.
+	{
+		ID: "fw.ipv6-forward", Category: "Firewall", Severity: High,
+		Title: "IPv6 is enabled and its forward chain does not drop the rest",
+		Why:   "IPv6 LAN hosts have globally routable addresses and no NAT in front of them: without a final drop, the internet reaches every one.",
+		Fix:   "End the IPv6 forward chain with a drop for everything not from the LAN (the defconf's drop in-interface-list=!LAN), or disable IPv6.",
+		Link:  "firewall", Menus: ipv6FwMenus,
+		Eval: ipv6Has("forward", endsInDrop, "no drop or reject that catches the rest of the IPv6 forward chain"),
+	},
+	{
+		ID: "fw.ipv6-forward-invalid", Category: "Firewall", Severity: Low,
+		Title: "IPv6 is enabled and its forward chain does not drop invalid packets",
+		Why:   "Invalid packets are malformed or out of state, and the LAN should not see them.",
+		Fix:   "Add drop connection-state=invalid to the IPv6 forward chain.",
+		Link:  "firewall", Menus: ipv6FwMenus,
+		Eval: ipv6Has("forward", dropsInvalid, "no drop for connection-state=invalid in the IPv6 forward chain"),
 	},
 	ipSetting("fw.rp-filter", "Reverse-path filtering is off", "rp-filter", "no",
 		"Without it the router accepts packets with spoofed source addresses on the wrong interface.",
@@ -898,6 +923,31 @@ func macCheck(id, title, menu, why string) Check {
 func fwHas(chain string, has func([]Row, string) bool, missing string) func(Inputs) (Status, []string) {
 	return func(in Inputs) (Status, []string) {
 		rows, ok := in.get("/ip/firewall/filter")
+		if !ok {
+			return Unknown, nil
+		}
+		if has(rows, chain) {
+			return Pass, nil
+		}
+		return Fail, []string{missing}
+	}
+}
+
+// ipv6FwMenus are what every IPv6 firewall check reads.
+var ipv6FwMenus = []string{"/ipv6/settings", "/ipv6/firewall/filter"}
+
+// ipv6Has is fwHas for the IPv6 filter. A router with IPv6 disabled passes: a
+// chain that carries no traffic cannot let any through.
+func ipv6Has(chain string, has func([]Row, string) bool, missing string) func(Inputs) (Status, []string) {
+	return func(in Inputs) (Status, []string) {
+		s, ok := in.one("/ipv6/settings")
+		if !ok {
+			return Unknown, nil
+		}
+		if yes(s["disable-ipv6"]) {
+			return Pass, nil
+		}
+		rows, ok := in.get("/ipv6/firewall/filter")
 		if !ok {
 			return Unknown, nil
 		}

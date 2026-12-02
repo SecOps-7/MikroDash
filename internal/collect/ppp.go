@@ -88,11 +88,12 @@ var (
 	//
 	// The proplist is the enforcement point, not a convention: an explicit list
 	// is the difference between "we chose not to show it" and "we never asked
-	// for it". `/ppp/secret` also carries `remote-ipv6-prefix`, which nothing
-	// renders yet and which is therefore left out rather than carried unused.
+	// for it". `remote-ipv6-prefix` is the account's IPv6 counterpart of
+	// `remote-address` (the prefix handed to the client for SLAAC, per the PPP AAA
+	// reference), so the secrets table shows it beside that column.
 	pppSecretCmd = routeros.Cmd{Path: "/ppp/secret/print", Args: []string{
-		"=.proplist=.id,name,service,profile,local-address,remote-address,caller-id," +
-			"routes,limit-bytes-in,limit-bytes-out,comment,disabled"}}
+		"=.proplist=.id,name,service,profile,local-address,remote-address," +
+			"remote-ipv6-prefix,caller-id,routes,limit-bytes-in,limit-bytes-out,comment,disabled"}}
 )
 
 // Config is re-read every N ticks; sessions are read every tick.
@@ -163,13 +164,16 @@ type PPPSecret struct {
 	Profile       string `json:"profile"`
 	LocalAddress  string `json:"localAddress"`
 	RemoteAddress string `json:"remoteAddress"`
-	CallerID      string `json:"callerId"`
-	Routes        string `json:"routes"`
-	LimitIn       *int   `json:"limitIn"`
-	LimitOut      *int   `json:"limitOut"`
-	Comment       string `json:"comment"`
-	Disabled      bool   `json:"disabled"`
-	Connected     bool   `json:"connected"`
+	// RemoteIPv6Prefix is empty for an account that hands out no IPv6 prefix,
+	// which is every account on a router where nobody set one.
+	RemoteIPv6Prefix string `json:"remoteIpv6Prefix"`
+	CallerID         string `json:"callerId"`
+	Routes           string `json:"routes"`
+	LimitIn          *int   `json:"limitIn"`
+	LimitOut         *int   `json:"limitOut"`
+	Comment          string `json:"comment"`
+	Disabled         bool   `json:"disabled"`
+	Connected        bool   `json:"connected"`
 }
 
 // ID IS CARRIED ON THE PROFILE AND NOT ON THE SERVER, which is the difference
@@ -400,8 +404,8 @@ func (p *PPP) loadConfig() {
 		secrets = append(secrets, PPPSecret{
 			ID: r[".id"], Name: r["name"], Service: r["service"],
 			Profile: r["profile"], LocalAddress: r["local-address"],
-			RemoteAddress: r["remote-address"], CallerID: r["caller-id"],
-			Routes: r["routes"], Comment: r["comment"],
+			RemoteAddress: r["remote-address"], RemoteIPv6Prefix: r["remote-ipv6-prefix"],
+			CallerID: r["caller-id"], Routes: r["routes"], Comment: r["comment"],
 			LimitIn: pppLimit(r["limit-bytes-in"]), LimitOut: pppLimit(r["limit-bytes-out"]),
 			Disabled: boolOf(r["disabled"]),
 		})
@@ -552,7 +556,7 @@ func (p *PPP) build(rows []routeros.Reply) (*PPPPayload, string) {
 	// is suppressed. The operator saves and the table does not move.
 	for _, s := range secrets {
 		fp.WriteString(s.ID + "|" + s.Name + "|" + s.Service + "|" + s.Profile + "|" +
-			s.LocalAddress + "|" + s.RemoteAddress + "|" + s.Comment + "|" +
+			s.LocalAddress + "|" + s.RemoteAddress + "|" + s.RemoteIPv6Prefix + "|" + s.Comment + "|" +
 			strconv.FormatBool(s.Disabled) + "|" + strconv.FormatBool(s.Connected) + ";")
 	}
 	for _, pr := range p.profiles {

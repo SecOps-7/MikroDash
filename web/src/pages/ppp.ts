@@ -46,6 +46,8 @@ const COLS_SECRET: SortCol[] = [
   { key: 'profile', label: 'Profile' },
   { key: 'localAddress', label: 'Local' },
   { key: 'remoteAddress', label: 'Remote' },
+  // The account's IPv6 counterpart of Remote: the prefix handed to the client.
+  { key: 'remoteIpv6Prefix', label: 'Remote IPv6' },
   { key: 'comment', label: 'Comment' },
 ];
 
@@ -172,7 +174,7 @@ export function initPppPage(socket: Socket, isVisible: (page: string) => boolean
     const rows = all.filter((s) => {
       if (!q) return true;
       return (s.name + ' ' + s.profile + ' ' + s.localAddress + ' ' +
-        s.remoteAddress + ' ' + s.callerId + ' ' + s.comment)
+        s.remoteAddress + ' ' + s.remoteIpv6Prefix + ' ' + s.callerId + ' ' + s.comment)
         .toLowerCase().indexOf(q) !== -1;
     }).slice().sort((a, b) => {
       const av = secretSortVal(a, secretSort.col);
@@ -207,9 +209,10 @@ export function initPppPage(socket: Socket, isVisible: (page: string) => boolean
         '<td>' + state + '</td>' +
         '<td>' + esc(s.name) + '</td>' +
         '<td>' + pill(s.service || 'any', 'rx') + '</td>' +
-        cell(s.profile) + cell(s.localAddress) + cell(s.remoteAddress) + cell(s.comment) +
+        cell(s.profile) + cell(s.localAddress) + cell(s.remoteAddress) +
+        cell(s.remoteIpv6Prefix) + cell(s.comment) +
       '</tr>';
-    }).join('') : '<tr><td colspan="7" class="empty-state">' +
+    }).join('') : '<tr><td colspan="8" class="empty-state">' +
       esc(q ? 'No secrets match that search.' : empty) + '</td></tr>';
   }
 

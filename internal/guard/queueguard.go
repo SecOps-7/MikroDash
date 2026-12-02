@@ -42,6 +42,7 @@ package guard
 import (
 	"encoding/json"
 	"math"
+	"net/netip"
 	"regexp"
 	"sort"
 	"strconv"
@@ -154,11 +155,11 @@ func v4ToInt(ip string) (uint32, bool) {
 // CIDRContains answers whether `cidr` contains `ip`.
 //
 // THREE-VALUED ON PURPOSE, which is why it returns two bools. The second is
-// `decided`; false means UNDECIDABLE — an interface-name target, an IPv6/IPv4
-// mismatch, or anything unparseable. An undecidable answer must not be recorded
-// as "no", because the two have different meanings to a reader even though both
-// end in "no warning". Keeping them apart is what lets a test prove which branch
-// it exercised.
+// `decided`; false means UNDECIDABLE: an interface-name target or anything
+// unparseable. (An IPv6/IPv4 mismatch is decided; see cidrContainsV6.) An
+// undecidable answer must not be recorded as "no", because the two have
+// different meanings to a reader even though both end in "no warning". Keeping
+// them apart is what lets a test prove which branch it exercised.
 func CIDRContains(cidr, ip string) (contains, decided bool) {
 	raw := strings.TrimSpace(cidr)
 	if raw == "" {
@@ -170,10 +171,11 @@ func CIDRContains(cidr, ip string) (contains, decided bool) {
 		bitsPart = slash[1]
 	}
 
-	// IPv6 on either side: not attempted. Simple queues can hold v6 targets, and
-	// getting v6 containment subtly wrong is worse than declining to answer.
+	// IPv6 on either side goes to net/netip rather than the dotted-quad
+	// arithmetic below, which is kept for IPv4 because its quirks are the
+	// original's and the corpus pins them.
 	if strings.Contains(netPart, ":") || strings.Contains(ip, ":") {
-		return false, false
+		return cidrContainsV6(netPart, bitsPart, len(slash) > 1, ip)
 	}
 
 	net, okNet := v4ToInt(netPart)
@@ -202,6 +204,60 @@ func CIDRContains(cidr, ip string) (contains, decided bool) {
 	}
 	mask := ^uint32(0) << (32 - bits)
 	return net&mask == addr&mask, true
+}
+
+// cidrContainsV6 is CIDRContains when either side is written as IPv6.
+//
+// A v4-mapped address (::ffff:10.0.0.53) is the IPv4 host it maps: it never
+// appears on the wire, only in a dual-stack socket's view of an IPv4 peer, so it
+// is unmapped and judged by the IPv4 path.
+//
+// Families are never crossed, and a mismatch is DECIDED, not undecidable: a
+// queue aimed at an IPv6 prefix cannot match the packets of an IPv4 session, nor
+// the reverse, so "does not cover" is the true answer rather than a guess. Both
+// sides must still parse; an interface name stays undecidable whatever the
+// address is.
+//
+// Unlike the IPv4 path, an empty suffix ("2001:db8::/") is refused: the IPv4
+// reading of it as /0 is the original's Number("") accident, and copying an
+// accident into a new family would make it a rule.
+func cidrContainsV6(netPart, bitsPart string, hasBits bool, ip string) (contains, decided bool) {
+	addr, err := netip.ParseAddr(strings.TrimSpace(ip))
+	if err != nil || addr.Zone() != "" {
+		return false, false
+	}
+	addr = addr.Unmap()
+
+	if !strings.Contains(netPart, ":") {
+		// An IPv4 prefix: decide whether it is a real one by the IPv4 path, then
+		// answer for the address's own family.
+		if addr.Is4() {
+			return CIDRContains(cidrOf(netPart, bitsPart, hasBits), addr.String())
+		}
+		if _, ok := CIDRContains(cidrOf(netPart, bitsPart, hasBits), "0.0.0.0"); !ok {
+			return false, false
+		}
+		return false, true
+	}
+
+	if !hasBits {
+		bitsPart = "128"
+	}
+	p, err := netip.ParsePrefix(netPart + "/" + bitsPart)
+	if err != nil {
+		return false, false
+	}
+	// A v4-mapped PREFIX is still an IPv6 target to the router, so it is not
+	// unmapped, and Contains returns false for an IPv4 address against it.
+	return p.Masked().Contains(addr), true
+}
+
+// cidrOf puts a split prefix back together as it was written.
+func cidrOf(netPart, bitsPart string, hasBits bool) string {
+	if hasBits {
+		return netPart + "/" + bitsPart
+	}
+	return netPart
 }
 
 // ── The warning ─────────────────────────────────────────────────────────────

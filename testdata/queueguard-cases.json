@@ -252,12 +252,12 @@
     {
       "cidr": "2001:db8::/32",
       "ip": "10.0.0.53",
-      "want": null
+      "want": false
     },
     {
       "cidr": "10.0.0.0/24",
       "ip": "2001:db8::1",
-      "want": null
+      "want": false
     },
     {
       "cidr": "10.0.0.256/24",

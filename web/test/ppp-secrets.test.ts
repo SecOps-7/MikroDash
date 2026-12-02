@@ -25,6 +25,9 @@
  *
  * 5. THE BADGE COUNTS ACCOUNTS, NOT SEARCH HITS.
  *
+ * 9. THE IPv6 PREFIX HAS ITS OWN COLUMN, beside the IPv4 remote address it is
+ *    the counterpart of, sorts, and is found by the search box (#172).
+ *
  * The real page module is bundled and driven; nothing here reimplements it.
  */
 
@@ -74,7 +77,7 @@ function secret(over) {
   return Object.assign({
     id: '*A', name: 'alice', service: 'pppoe', profile: 'for-pppoe',
     localAddress: '10.0.0.1', remoteAddress: '10.0.0.50', callerId: '',
-    routes: '', limitIn: null, limitOut: null, comment: '', disabled: false,
+    remoteIpv6Prefix: '', routes: '', limitIn: null, limitOut: null, comment: '', disabled: false,
     connected: false,
   }, over || {});
 }
@@ -269,6 +272,41 @@ function boot() {
     'the Add slot did not come back to Secrets');
   restore();
   say('ok  the tab strip moves the panels, the Add slot and the announcement');
+}
+
+// ── 9. the account's IPv6 prefix is a column of its own (#172) ─────────────
+{
+  const { doc, send, restore } = boot();
+  send(payload([
+    secret({ id: '*1', name: 'alice', remoteIpv6Prefix: '2001:db8:1::/64' }),
+    secret({ id: '*2', name: 'bob' }),
+  ]));
+  const head = String(doc.nodes.pppSecretThead.innerHTML);
+  assert.ok(/Remote IPv6/.test(head), 'no Remote IPv6 header:\n' + head);
+  const html = String(doc.nodes.pppSecretTable.innerHTML);
+  assert.ok(html.includes('<td>2001:db8:1::/64</td>'), 'the prefix is not in a cell of its own:\n' + html);
+  const rows = html.split('</tr>').filter((r) => r.includes('<tr'));
+  const cells = (r) => (r.match(/<td/g) || []).length;
+  assert.strictEqual(cells(rows[0]), 8, 'alice\'s row does not have eight cells:\n' + rows[0]);
+  assert.strictEqual(cells(rows[1]), 8, 'an account with no prefix lost its cell:\n' + rows[1]);
+
+  // The search box finds an account by its prefix.
+  doc.nodes.pppSecretSearch.value = '2001:db8:1::';
+  send(payload([
+    secret({ id: '*1', name: 'alice', remoteIpv6Prefix: '2001:db8:1::/64' }),
+    secret({ id: '*2', name: 'bob' }),
+  ]));
+  const found = String(doc.nodes.pppSecretTable.innerHTML);
+  assert.ok(found.includes('alice') && !found.includes('bob'),
+    'searching for the prefix did not narrow the table to its account:\n' + found);
+  doc.nodes.pppSecretSearch.value = '';
+
+  // The empty state spans every column.
+  send(payload([]));
+  assert.ok(String(doc.nodes.pppSecretTable.innerHTML).includes('colspan="8"'),
+    'the empty state does not span the eight columns');
+  restore();
+  say('ok  the IPv6 prefix renders, searches, and keeps the row eight cells wide');
 }
 
 fs.rmSync(OUT, { force: true });
