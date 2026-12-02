@@ -1,5 +1,10 @@
 package resource
 
+import (
+	"net/netip"
+	"strings"
+)
+
 // ── THE REST OF /ipv6, READ-ONLY (#172) ─────────────────────────────────────
 //
 // IPv6 pools, neighbors, Neighbor Discovery, the DHCPv6 server and client, and
@@ -25,22 +30,30 @@ func shown(name, ros, label string, t Type) Field {
 }
 
 // IPv6Pool is /ipv6/pool: the prefixes this router hands out, a delegated
-// prefix's dynamic pool among them, with its lifetimes.
-var IPv6Pool = readOnly(&Resource{
+// prefix's dynamic pool among them, with its lifetimes. Editable like /ip/pool,
+// which carries no guard either: a pool going away stops new assignments, it
+// does not take an existing address away. A dynamic pool is the DHCPv6
+// client's, and read-only.
+var IPv6Pool = &Resource{
 	Key: "ipv6Pool", Page: "ip-pools", Label: "IPv6 Pool",
 	Title: "IPv6 Pool", Menu: "/ipv6/pool", Identity: []string{"name"},
+	ReadOnlyWhen:   func(r map[string]string) bool { return r["dynamic"] == "true" },
+	ReadOnlyReason: "dynamic",
 	Fields: []Field{
-		shown("name", "name", "Name", TypeText),
-		shown("prefix", "prefix", "Prefix", TypeText),
-		shown("prefixLength", "prefix-length", "Prefix Length", TypeText),
+		{Name: "name", ROS: "name", Label: "Name", Type: TypeText, Required: true, Placeholder: "lan-pd"},
+		{Name: "prefix", ROS: "prefix", Label: "Prefix", Type: TypeCidr, Required: true, Placeholder: "2001:db8:100::/48",
+			Help: "The prefix the pool hands parts of out."},
+		{Name: "prefixLength", ROS: "prefix-length", Label: "Prefix Length", Type: TypeInt, Required: true,
+			Min: intp(1), Max: intp(128), Placeholder: "64", Help: "The size of each part handed out, usually 64."},
+		{Name: "comment", ROS: "comment", Label: "Comment", Type: TypeText, Clearable: true},
 		shown("actualPrefix", "actual-prefix", "Actual Prefix", TypeText),
 		shown("validLifetime", "valid-lifetime", "Valid Lifetime", TypeText),
 		shown("preferredLifetime", "preferred-lifetime", "Preferred Lifetime", TypeText),
 		shown("dynamic", "dynamic", "Dynamic", TypeBool),
 		shown("inactive", "inactive", "Inactive", TypeBool),
-		shown("comment", "comment", "Comment", TypeText),
 	},
-})
+	Check: addressFamily6("prefix"),
+}
 
 // IPv6Neighbor is /ipv6/neighbor: the IPv6 counterpart of the ARP table.
 // `router` is a neighbor that has announced itself as one.
@@ -100,44 +113,66 @@ var IPv6NDPrefix = readOnly(&Resource{
 })
 
 // DHCPv6Server is /ipv6/dhcp-server: the DHCPv6 servers this router runs, which
-// hand out prefixes (prefix delegation) and addresses.
-var DHCPv6Server = readOnly(&Resource{
+// hand out prefixes (prefix delegation) and addresses. Editable like the IPv4
+// server, which has no lockout guard either: a server going away stops handing
+// out, it does not cut a path. `binding-script` is left out on purpose: a script
+// is code, and code goes behind codeGate, which this form does not carry.
+var DHCPv6Server = &Resource{
 	Key: "dhcpv6Server", Page: "dhcp-servers", Label: "DHCPv6 Server",
 	Title: "DHCPv6 Server", Menu: "/ipv6/dhcp-server", Identity: []string{"name"},
+	ReadOnlyWhen:   func(r map[string]string) bool { return r["dynamic"] == "true" },
+	ReadOnlyReason: "dynamic",
 	Fields: []Field{
-		shown("name", "name", "Name", TypeText),
-		shown("interface", "interface", "Interface", TypeText),
-		shown("prefixPool", "prefix-pool", "Prefix Pool", TypeText),
-		shown("addressPool", "address-pool", "Address Pool", TypeText),
-		shown("leaseTime", "lease-time", "Lease Time", TypeText),
+		{Name: "name", ROS: "name", Label: "Name", Type: TypeText, Required: true, Placeholder: "dhcp6-lan"},
+		{Name: "interface", ROS: "interface", Label: "Interface", Type: TypeText, Required: true,
+			OptionsFrom: &OptionsFrom{Menu: "/interface", Value: "name"}},
+		{Name: "prefixPool", ROS: "prefix-pool", Label: "Prefix Pool", Type: TypeText,
+			OptionsFrom: &OptionsFrom{Menu: "/ipv6/pool", Value: "name"},
+			Help:        "The pool prefixes are delegated from."},
+		{Name: "addressPool", ROS: "address-pool", Label: "Address Pool", Type: TypeText,
+			OptionsFrom: &OptionsFrom{Menu: "/ipv6/pool", Value: "name"},
+			Help:        "The pool single addresses are handed out from, if any."},
+		{Name: "leaseTime", ROS: "lease-time", Label: "Lease Time", Type: TypeText, Placeholder: "30m"},
+		{Name: "comment", ROS: "comment", Label: "Comment", Type: TypeText, Clearable: true},
+		{Name: "disabled", ROS: "disabled", Label: "Disabled", Type: TypeBool, Clearable: true},
 		shown("dynamic", "dynamic", "Dynamic", TypeBool),
 		shown("invalid", "invalid", "Invalid", TypeBool),
-		shown("disabled", "disabled", "Disabled", TypeBool),
-		shown("comment", "comment", "Comment", TypeText),
 	},
-})
+}
 
 // DHCPv6Binding is /ipv6/dhcp-server/binding: what each client was given. A
 // DHCPv6 client is identified by its DUID and IAID, not by a MAC address, which
-// is why the leases of IPv4 have no column for those.
-var DHCPv6Binding = readOnly(&Resource{
+// is why the leases of IPv4 have no column for those. A dynamic binding is the
+// server's and read-only; Make Static keeps it, as an IPv4 lease's does. No
+// guard, as the IPv4 lease has none: a binding is what one client is given.
+var DHCPv6Binding = &Resource{
 	Key: "dhcpv6Binding", Page: "dhcp-servers", Label: "DHCPv6 Binding",
 	Title: "DHCPv6 Binding", Menu: "/ipv6/dhcp-server/binding", Identity: []string{"address"},
+	ReadOnlyWhen:   func(r map[string]string) bool { return r["dynamic"] == "true" },
+	ReadOnlyReason: "read-only-row",
+	Actions: []Action{
+		{Key: "makeStatic", Verb: "make-static", Label: "Make Static",
+			When: func(r map[string]string) bool { return r["dynamic"] == "true" }},
+	},
 	Fields: []Field{
-		shown("address", "address", "Address", TypeText),
+		{Name: "address", ROS: "address", Label: "Address", Type: TypeCidr, Required: true,
+			Placeholder: "2001:db8:100:1::/64", Help: "The prefix (or address) this client is given."},
+		{Name: "duid", ROS: "duid", Label: "DUID", Type: TypeText, Required: true, Placeholder: "0x00030001...",
+			Help: "The client's DHCP unique identifier, as RouterOS shows it."},
+		{Name: "iaid", ROS: "iaid", Label: "IAID", Type: TypeInt, Min: intp(0)},
+		{Name: "server", ROS: "server", Label: "Server", Type: TypeText,
+			OptionsFrom: &OptionsFrom{Menu: "/ipv6/dhcp-server", Value: "name"}},
+		{Name: "comment", ROS: "comment", Label: "Comment", Type: TypeText, Clearable: true},
+		{Name: "disabled", ROS: "disabled", Label: "Disabled", Type: TypeBool, Clearable: true},
 		shown("iaType", "ia-type", "Type", TypeText),
-		shown("duid", "duid", "DUID", TypeText),
-		shown("iaid", "iaid", "IAID", TypeText),
-		shown("server", "server", "Server", TypeText),
 		shown("status", "status", "Status", TypeText),
 		shown("expiresAfter", "expires-after", "Expires After", TypeText),
 		shown("lastSeen", "last-seen", "Last Seen", TypeText),
 		shown("clientAddress", "client-address", "Client Address", TypeText),
 		shown("dynamic", "dynamic", "Dynamic", TypeBool),
-		shown("disabled", "disabled", "Disabled", TypeBool),
-		shown("comment", "comment", "Comment", TypeText),
 	},
-})
+	Check: addressFamily6("address"),
+}
 
 // DHCPv6Client is /ipv6/dhcp-client: how this router asks its uplink for IPv6,
 // and the prefix it was delegated. `prefix` carries the prefix with its
@@ -161,17 +196,43 @@ var DHCPv6Client = readOnly(&Resource{
 })
 
 // AddressList6 is /ipv6/firewall/address-list: the entries the IPv6 firewall
-// matches against. Read-only for now; adding one comes with listLockout reading
-// the IPv6 filter.
-var AddressList6 = readOnly(&Resource{
+// matches against. Guarded like the IPv4 list by listLockout, read against the
+// IPv6 filter (listClause): putting MikroDash's own IPv6 address on a list an
+// input drop matches locks it out exactly as it does in IPv4.
+var AddressList6 = &Resource{
 	Key: "addressList6", Page: "address-lists", Label: "IPv6 Address List Entry",
 	Title: "IPv6 Address List Entry", Menu: "/ipv6/firewall/address-list", Identity: []string{"list", "address"},
+	Guard: []string{"listLockout"},
 	Fields: []Field{
-		shown("list", "list", "List", TypeText),
-		shown("address", "address", "Address", TypeText),
-		shown("timeout", "timeout", "Timeout", TypeText),
+		{Name: "list", ROS: "list", Label: "List", Type: TypeText, Required: true, Placeholder: "blocklist"},
+		{Name: "address", ROS: "address", Label: "Address", Type: TypeText, Required: true,
+			Placeholder: "2001:db8::10",
+			Help:        "An IPv6 address, a prefix (2001:db8::/48) or a DNS name."},
+		{Name: "timeout", ROS: "timeout", Label: "Timeout", Type: TypeText, Placeholder: "1d",
+			Help: "Leave empty for a permanent entry. An entry with a timeout is dynamic: it is removed when the timeout runs out and is not saved in the configuration."},
+		{Name: "comment", ROS: "comment", Label: "Comment", Type: TypeText, Clearable: true},
+		{Name: "disabled", ROS: "disabled", Label: "Disabled", Type: TypeBool, Clearable: true},
 		shown("dynamic", "dynamic", "Dynamic", TypeBool),
-		shown("disabled", "disabled", "Disabled", TypeBool),
-		shown("comment", "comment", "Comment", TypeText),
 	},
-})
+	Check: addressFamily6("address"),
+}
+
+// addressFamily6 refuses an IPv4 address or prefix in an /ipv6 menu's field, so
+// a write is refused here with a sentence rather than at the router. A DNS name
+// is let through: the address list takes one.
+func addressFamily6(field string) func(map[string]string) []Error {
+	return func(v map[string]string) []Error {
+		s := strings.TrimSpace(v[field])
+		if s == "" {
+			return nil
+		}
+		host := s
+		if i := strings.IndexByte(s, '/'); i >= 0 {
+			host = s[:i]
+		}
+		if a, err := netip.ParseAddr(host); err == nil && a.Is4() {
+			return []Error{{Field: field, Message: "is an IPv4 address; this is an IPv6 menu"}}
+		}
+		return nil
+	}
+}

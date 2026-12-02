@@ -1936,12 +1936,16 @@ func certDecision(tls bool, serviceRows []routeros.Reply, readErr error, before 
 }
 
 // listClause is which firewall clause matches this resource's lists, and which
-// filter menus to read for it. Address lists are IPv4
-// (`/ip/firewall/address-list`), so only the IPv4 filter matches them; an
-// interface list is matched by both families' filters.
+// filter menus to read for it. An address list is matched only by its own
+// family's filter: `/ip/firewall/address-list` by the IPv4 filter and
+// `/ipv6/firewall/address-list` by the IPv6 one (#172). An interface list is
+// matched by both families' filters.
 func listClause(res *resource.Resource) (string, []string) {
 	if res.Key == "ifListMember" || res.Key == "ifList" {
 		return "in-interface-list", []string{"/ip/firewall/filter/print", "/ipv6/firewall/filter/print"}
+	}
+	if res.Key == "addressList6" {
+		return "src-address-list", []string{"/ipv6/firewall/filter/print"}
 	}
 	return "src-address-list", []string{"/ip/firewall/filter/print"}
 }

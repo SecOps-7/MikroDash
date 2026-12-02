@@ -65,8 +65,8 @@ import (
 // fails when the recording and its own list disagree, in either direction.
 var recorded = []string{"bridge", "bridgePort", "vlan", "route", "route6", "dhcpLease", "wgPeer",
 	"wifiNet", "capsProvisioning", "capsConfig", "capsSecurity", "capsChannel", "capsDatapath",
-	// The read-only /ipv6 views (#172): recorded as `print`, the fields the menu
-	// returns, since nothing is ever sent to them.
+	// The /ipv6 resources (#172): a view-only one is recorded as `print`, the
+	// fields the menu returns; a writable one as `add`, like every form.
 	"ipv6Pool", "ipv6Neighbor", "ipv6Nd", "ipv6NdPrefix", "dhcpv6Server", "dhcpv6Binding",
 	"dhcpv6Client", "addressList6"}
 

@@ -752,9 +752,8 @@
    "values": {}
   },
   "/ipv6/dhcp-server": {
-   "verb": "print",
+   "verb": "add",
    "props": [
-    "about",
     "add-dns-entries",
     "add-dns-entries-suffix",
     "address-lists",
@@ -762,14 +761,12 @@
     "allow-dual-stack-queue",
     "binding-script",
     "comment",
+    "copy-from",
     "dhcp-option",
     "disabled",
-    "duid",
-    "dynamic",
     "ignore-ia-na-bindings",
     "insert-queue-before",
     "interface",
-    "invalid",
     "lease-time",
     "name",
     "parent-queue",
@@ -783,49 +780,35 @@
    "values": {}
   },
   "/ipv6/dhcp-server/binding": {
-   "verb": "print",
+   "verb": "add",
    "props": [
-    "about",
-    "active-server",
     "address",
     "address-lists",
     "allow-dual-stack-queue",
-    "client-address",
     "comment",
+    "copy-from",
     "dhcp-option",
     "disabled",
     "duid",
-    "dynamic",
-    "expires-after",
-    "fqdn",
     "ia-type",
     "iaid",
     "insert-queue-before",
-    "invalid",
-    "last-seen",
     "life-time",
     "parent-queue",
     "prefix-pool",
     "queue-type",
-    "radius",
     "rate-limit",
-    "reconfigure-key",
-    "reconfigure-last-sent",
-    "reconfigure-status",
-    "server",
-    "status"
+    "server"
    ],
    "values": {}
   },
   "/ipv6/firewall/address-list": {
-   "verb": "print",
+   "verb": "add",
    "props": [
-    "about",
     "address",
     "comment",
-    "creation-time",
+    "copy-from",
     "disabled",
-    "dynamic",
     "dynamic",
     "list",
     "timeout"
@@ -894,19 +877,14 @@
    "values": {}
   },
   "/ipv6/pool": {
-   "verb": "print",
+   "verb": "add",
    "props": [
-    "about",
-    "actual-prefix",
     "comment",
-    "dynamic",
+    "copy-from",
     "from-pool",
-    "inactive",
     "name",
-    "preferred-lifetime",
     "prefix",
-    "prefix-length",
-    "valid-lifetime"
+    "prefix-length"
    ],
    "values": {}
   },

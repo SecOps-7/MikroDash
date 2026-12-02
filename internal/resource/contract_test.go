@@ -48,14 +48,17 @@ var formContract = map[*Resource]struct {
 	CapsDatapath: {guard: "capsmanPush", identity: "name", requiresMenu: "/interface/wifi/datapath"},
 	// The read-only /ipv6 views (#172): no guard and no action, because nothing
 	// is ever written; the identity is still what a later edit would confirm.
+	// Writable since phase 3 (#172): the pool, the DHCPv6 server and binding
+	// carry no guard, as their IPv4 counterparts do not; the IPv6 address list
+	// carries listLockout, as the IPv4 one does.
 	IPv6Pool:      {identity: "name"},
 	IPv6Neighbor:  {identity: "address,interface"},
 	IPv6ND:        {identity: "interface"},
 	IPv6NDPrefix:  {identity: "prefix,interface"},
 	DHCPv6Server:  {identity: "name"},
-	DHCPv6Binding: {identity: "address"},
+	DHCPv6Binding: {identity: "address", actions: "makeStatic|make-static|Make Static"},
 	DHCPv6Client:  {identity: "interface"},
-	AddressList6:  {identity: "list,address"},
+	AddressList6:  {identity: "list,address", guard: "listLockout"},
 }
 
 func TestEveryRouterHeldFormKeepsItsContract(t *testing.T) {
