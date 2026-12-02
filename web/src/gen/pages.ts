@@ -41,7 +41,7 @@ export const PAGES: readonly Page[] = [
   { key: "interfaces", title: "Interfaces", path: "interfaces", shareable: true },
   { key: "ip-addresses", title: "IP Addresses", path: "ip-addresses", shareable: false },
   { key: "ip-pools", title: "IP Pools", path: "ip-pools", shareable: false },
-  { key: "arp", title: "ARP", path: "arp", shareable: false },
+  { key: "arp", title: "Neighbors", path: "arp", shareable: false },
   { key: "address-lists", title: "Address Lists", path: "address-lists", shareable: false },
   { key: "interface-lists", title: "Interface Lists", path: "interface-lists", shareable: false },
   { key: "ip-services", title: "Services", path: "ip-services", shareable: false },

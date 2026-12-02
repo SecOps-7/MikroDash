@@ -3512,6 +3512,15 @@ var byKey = map[string]*Resource{
 	FWNat6.Key:              FWNat6,
 	FWMangle6.Key:           FWMangle6,
 	FWRaw6.Key:              FWRaw6,
+	// The rest of /ipv6, read-only (#172): ipv6.go.
+	IPv6Pool.Key:      IPv6Pool,
+	IPv6Neighbor.Key:  IPv6Neighbor,
+	IPv6ND.Key:        IPv6ND,
+	IPv6NDPrefix.Key:  IPv6NDPrefix,
+	DHCPv6Server.Key:  DHCPv6Server,
+	DHCPv6Binding.Key: DHCPv6Binding,
+	DHCPv6Client.Key:  DHCPv6Client,
+	AddressList6.Key:  AddressList6,
 }
 
 // StaticOptions are the picker lists that need no router read.

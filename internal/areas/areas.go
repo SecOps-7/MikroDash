@@ -164,8 +164,13 @@ var declared = []Area{
 	{
 		Key: "ip-pools", Title: "IP Pools", NavGroup: "ipsvc", Tier: "standard",
 		Icon: `<path d="M8 4H5v16h3"/><path d="M16 4h3v16h-3"/><circle cx="9" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="15" cy="12" r="1"/>`,
-		Tables: []Table{{Resource: "ipPool",
-			Columns: []string{"name", "ranges", "used", "total", "nextPool", "comment"}}},
+		Tables: []Table{
+			{Resource: "ipPool", Title: "IPv4",
+				Columns: []string{"name", "ranges", "used", "total", "nextPool", "comment"}},
+			// IPv6 (#172): a delegated prefix's dynamic pool shows here too.
+			{Resource: "ipv6Pool", Title: "IPv6", IPv6: true,
+				Columns: []string{"name", "prefix", "prefixLength", "validLifetime", "preferredLifetime", "dynamic", "comment"}},
+		},
 		// A pool changes when somebody edits it. Sixty seconds is the
 		// configuration cadence the bridges and VLAN collectors use.
 		Poll: 60 * time.Second,
@@ -177,10 +182,15 @@ var declared = []Area{
 	{
 		Key: "address-lists", Title: "Address Lists", NavGroup: "security", Tier: "standard",
 		Icon: `<path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>`,
-		Tables: []Table{{Resource: "addressList",
-			Columns: []string{"list", "address", "timeout", "dynamic", "comment"},
-			// A blocklist can put tens of thousands of entries in one list.
-			GroupBy: "list"}},
+		Tables: []Table{
+			{Resource: "addressList", Title: "IPv4",
+				Columns: []string{"list", "address", "timeout", "dynamic", "comment"},
+				// A blocklist can put tens of thousands of entries in one list.
+				GroupBy: "list"},
+			{Resource: "addressList6", Title: "IPv6", IPv6: true,
+				Columns: []string{"list", "address", "timeout", "dynamic", "comment"},
+				GroupBy: "list"},
+		},
 		Poll: 60 * time.Second,
 	},
 	// Interface lists: who is in LAN, WAN and the rest, which the firewall
@@ -412,9 +422,15 @@ var declared = []Area{
 	{
 		Key: "dhcp-clients", Title: "DHCP Clients", NavGroup: "ipsvc", Tier: "advanced",
 		Icon: `<rect x="3" y="15" width="18" height="6" rx="1.5"/><path d="M12 3v9"/><path d="M8 8l4 4 4-4"/><path d="M7 18h2"/>`,
-		Tables: []Table{{Resource: "dhcpClient",
-			Columns: []string{"interface", "status", "address", "gateway", "addDefaultRoute", "expiresAfter", "disabled", "comment"},
-			Pills:   map[string]string{"status": "state", "addDefaultRoute": "info"}}},
+		Tables: []Table{
+			{Resource: "dhcpClient", Title: "IPv4",
+				Columns: []string{"interface", "status", "address", "gateway", "addDefaultRoute", "expiresAfter", "disabled", "comment"},
+				Pills:   map[string]string{"status": "state", "addDefaultRoute": "info"}},
+			// IPv6 (#172): the prefix the uplink delegated, with its lifetime.
+			{Resource: "dhcpv6Client", Title: "IPv6", IPv6: true,
+				Columns: []string{"interface", "status", "request", "prefix", "address", "poolName", "disabled", "comment"},
+				Pills:   map[string]string{"status": "state"}},
+		},
 		Poll: 60 * time.Second,
 	},
 	// DHCP servers: the servers this router runs and what each network hands
@@ -428,6 +444,12 @@ var declared = []Area{
 				Pills:   map[string]string{"authoritative": "info"}},
 			{Resource: "dhcpNetwork", Title: "Networks",
 				Columns: []string{"address", "gateway", "dnsServer", "domain", "comment"}},
+			// IPv6 (#172).
+			{Resource: "dhcpv6Server", Title: "DHCPv6 Servers", IPv6: true,
+				Columns: []string{"name", "interface", "prefixPool", "addressPool", "leaseTime", "invalid", "disabled", "comment"}},
+			{Resource: "dhcpv6Binding", Title: "DHCPv6 Bindings", IPv6: true,
+				Columns: []string{"address", "iaType", "duid", "iaid", "server", "status", "expiresAfter", "comment"},
+				Pills:   map[string]string{"status": "state"}},
 		},
 		Poll: 60 * time.Second,
 	},
@@ -464,18 +486,34 @@ var declared = []Area{
 				Columns: []string{"address", "network", "interface", "disabled", "dynamic", "invalid", "comment"}},
 			{Resource: "ipv6Address", Title: "IPv6", IPv6: true,
 				Columns: []string{"address", "interface", "advertise", "disabled", "dynamic", "invalid", "comment"}},
+			// Neighbor Discovery (#172, the operator's decision D3): how hosts on
+			// a LAN learn their IPv6 prefix and default router.
+			{Resource: "ipv6Nd", Title: "Router Advertisements", IPv6: true,
+				Columns: []string{"interface", "raInterval", "raLifetime", "managedAddressConfiguration", "otherConfiguration", "advertiseDns", "disabled"},
+				Pills:   map[string]string{"managedAddressConfiguration": "info", "otherConfiguration": "info", "advertiseDns": "info"}},
+			{Resource: "ipv6NdPrefix", Title: "Advertised Prefixes", IPv6: true,
+				Columns: []string{"prefix", "interface", "onLink", "autonomous", "validLifetime", "preferredLifetime", "dynamic", "disabled"},
+				Pills:   map[string]string{"onLink": "info", "autonomous": "info"}},
 		},
 		Poll: 60 * time.Second,
 	},
-	// ARP (MikroMCP parity, 2026-09-21): the router's address-to-MAC table, and
-	// the static entries pinned in it. Dynamic rows are the router's own and
+	// Neighbors (was ARP; MikroMCP parity, 2026-09-21): the router's
+	// address-to-MAC table and the static entries pinned in it, then the IPv6
+	// neighbor table (#172). Retitled "Neighbors" with ARP and IPv6 tabs by the
+	// operator's decision D2 (2026-12-02); the page key stays `arp`, so links,
+	// permissions and stored grants hold. Dynamic rows are the router's own and
 	// read-only.
 	{
-		Key: "arp", Title: "ARP", NavGroup: "network", Tier: "advanced",
+		Key: "arp", Title: "Neighbors", NavGroup: "network", Tier: "advanced",
 		Icon: `<rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M10 7h4a3 3 0 0 1 3 3v4"/><path d="M14 17h-4a3 3 0 0 1-3-3v-4"/>`,
-		Tables: []Table{{Resource: "arp",
-			Columns: []string{"address", "macAddress", "interface", "status", "published", "dynamic", "disabled", "comment"},
-			Pills:   map[string]string{"status": "state", "published": "info"}}},
+		Tables: []Table{
+			{Resource: "arp", Title: "ARP",
+				Columns: []string{"address", "macAddress", "interface", "status", "published", "dynamic", "disabled", "comment"},
+				Pills:   map[string]string{"status": "state", "published": "info"}},
+			{Resource: "ipv6Neighbor", Title: "IPv6", IPv6: true,
+				Columns: []string{"address", "macAddress", "interface", "status", "router", "dynamic", "comment"},
+				Pills:   map[string]string{"status": "state", "router": "info"}},
+		},
 		Poll: 60 * time.Second,
 	},
 }

@@ -1,0 +1,37 @@
+{
+ "collector": "areas",
+ "resource": "dhcpv6Binding",
+ "router": {
+  "model": "CHR",
+  "osVersion": "7.25.2"
+ },
+ "note": "Captured from the CHR test router (RouterOS 7.25.2) for #172. The tagged rows were created FOR the capture, with documentation addresses (2001:db8::/32, RFC 3849), and removed afterwards; nothing else on the router was changed. One static prefix-delegation binding with a made-up DUID: status waiting, last-seen never, because no client exists to claim it. A dynamic binding is what a client that bound looks like, per the manual's DHCPv6 Server page.",
+ "exchanges": [
+  {
+   "cmd": "/ipv6/dhcp-server/binding/print",
+   "params": [],
+   "rows": [
+    {
+     ".id": "*1",
+     "address": "2001:db8:abcd:42::/64",
+     "duid": "0x000300010200000000aa",
+     "iaid": "1",
+     "ia-type": "pd",
+     "server": "md-fixture-dhcp6",
+     "life-time": "1w",
+     "prefix-pool": "",
+     "active-server": "none",
+     "status": "waiting",
+     "last-seen": "never",
+     "client-address": "::",
+     "dhcp-option": "",
+     "address-lists": "",
+     "radius": "false",
+     "dynamic": "false",
+     "disabled": "false",
+     "comment": "md-ipv6-fixture"
+    }
+   ]
+  }
+ ]
+}

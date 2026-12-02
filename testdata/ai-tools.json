@@ -15,6 +15,12 @@
       "page": "address-lists"
     },
     {
+      "name": "list_addressList6",
+      "access": "read",
+      "resource": "addressList6",
+      "page": "address-lists"
+    },
+    {
       "name": "list_app_usage",
       "access": "read",
       "resource": "",
@@ -165,6 +171,24 @@
       "page": "dhcp"
     },
     {
+      "name": "list_dhcpv6Binding",
+      "access": "read",
+      "resource": "dhcpv6Binding",
+      "page": "dhcp-servers"
+    },
+    {
+      "name": "list_dhcpv6Client",
+      "access": "read",
+      "resource": "dhcpv6Client",
+      "page": "dhcp-clients"
+    },
+    {
+      "name": "list_dhcpv6Server",
+      "access": "read",
+      "resource": "dhcpv6Server",
+      "page": "dhcp-servers"
+    },
+    {
       "name": "list_dnsAdlist",
       "access": "read",
       "resource": "dnsAdlist",
@@ -308,6 +332,30 @@
       "access": "read",
       "resource": "ipv6Address",
       "page": "ip-addresses"
+    },
+    {
+      "name": "list_ipv6Nd",
+      "access": "read",
+      "resource": "ipv6Nd",
+      "page": "ip-addresses"
+    },
+    {
+      "name": "list_ipv6NdPrefix",
+      "access": "read",
+      "resource": "ipv6NdPrefix",
+      "page": "ip-addresses"
+    },
+    {
+      "name": "list_ipv6Neighbor",
+      "access": "read",
+      "resource": "ipv6Neighbor",
+      "page": "arp"
+    },
+    {
+      "name": "list_ipv6Pool",
+      "access": "read",
+      "resource": "ipv6Pool",
+      "page": "ip-pools"
     },
     {
       "name": "list_logAction",

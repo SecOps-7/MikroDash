@@ -1,0 +1,35 @@
+{
+ "collector": "areas",
+ "resource": "ipv6Nd",
+ "router": {
+  "model": "CHR",
+  "osVersion": "7.25.2"
+ },
+ "note": "Captured from the CHR test router (RouterOS 7.25.2) for #172: the router's default Router Advertisement row (interface=all). Nothing was created for this capture.",
+ "exchanges": [
+  {
+   "cmd": "/ipv6/nd/print",
+   "params": [],
+   "rows": [
+    {
+     ".id": "*1",
+     "interface": "all",
+     "ra-interval": "3m20s-10m",
+     "ra-delay": "3s",
+     "mtu": "unspecified",
+     "reachable-time": "unspecified",
+     "retransmit-interval": "unspecified",
+     "ra-lifetime": "30m",
+     "ra-preference": "medium",
+     "hop-limit": "unspecified",
+     "advertise-mac-address": "true",
+     "advertise-dns": "no",
+     "managed-address-configuration": "false",
+     "other-configuration": "false",
+     "default": "true",
+     "disabled": "false"
+    }
+   ]
+  }
+ ]
+}

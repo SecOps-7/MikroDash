@@ -1,0 +1,31 @@
+{
+ "collector": "areas",
+ "resource": "ipv6NdPrefix",
+ "router": {
+  "model": "CHR",
+  "osVersion": "7.25.2"
+ },
+ "note": "Captured from the CHR test router (RouterOS 7.25.2) for #172. The tagged rows were created FOR the capture, with documentation addresses (2001:db8::/32, RFC 3849), and removed afterwards; nothing else on the router was changed. One static advertised prefix on the lab bridge.",
+ "exchanges": [
+  {
+   "cmd": "/ipv6/nd/prefix/print",
+   "params": [],
+   "rows": [
+    {
+     ".id": "*1",
+     "prefix": "2001:db8:abcd:1::/64",
+     "6to4-interface": "none",
+     "interface": "internal",
+     "on-link": "true",
+     "autonomous": "true",
+     "dhcp6-pd-preferred": "false",
+     "valid-lifetime": "1d",
+     "preferred-lifetime": "12h",
+     "invalid": "false",
+     "disabled": "false",
+     "comment": "md-ipv6-fixture"
+    }
+   ]
+  }
+ ]
+}

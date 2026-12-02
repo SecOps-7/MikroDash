@@ -52,7 +52,8 @@ export const AREAS: readonly Area[] = [
     key: "ip-pools", title: "IP Pools", navGroup: "ipsvc", tier: "standard",
     icon: "<path d=\"M8 4H5v16h3\"/><path d=\"M16 4h3v16h-3\"/><circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/>",
     tables: [
-      { resource: "ipPool", title: "IP Pool", columns: ["name", "ranges", "used", "total", "nextPool", "comment"], ordered: false, pills: {} },
+      { resource: "ipPool", title: "IPv4", columns: ["name", "ranges", "used", "total", "nextPool", "comment"], ordered: false, pills: {} },
+      { resource: "ipv6Pool", title: "IPv6", columns: ["name", "prefix", "prefixLength", "validLifetime", "preferredLifetime", "dynamic", "comment"], ordered: false, pills: { "dynamic": "info" } },
     ],
     panels: [],
   },
@@ -60,7 +61,8 @@ export const AREAS: readonly Area[] = [
     key: "address-lists", title: "Address Lists", navGroup: "security", tier: "standard",
     icon: "<path d=\"M9 6h11\"/><path d=\"M9 12h11\"/><path d=\"M9 18h11\"/><circle cx=\"4.5\" cy=\"6\" r=\"1.2\"/><circle cx=\"4.5\" cy=\"12\" r=\"1.2\"/><circle cx=\"4.5\" cy=\"18\" r=\"1.2\"/>",
     tables: [
-      { resource: "addressList", title: "Address List Entry", columns: ["list", "address", "timeout", "dynamic", "comment"], ordered: false, pills: { "dynamic": "info" } },
+      { resource: "addressList", title: "IPv4", columns: ["list", "address", "timeout", "dynamic", "comment"], ordered: false, pills: { "dynamic": "info" } },
+      { resource: "addressList6", title: "IPv6", columns: ["list", "address", "timeout", "dynamic", "comment"], ordered: false, pills: { "dynamic": "info" } },
     ],
     panels: [],
   },
@@ -222,7 +224,8 @@ export const AREAS: readonly Area[] = [
     key: "dhcp-clients", title: "DHCP Clients", navGroup: "ipsvc", tier: "advanced",
     icon: "<rect x=\"3\" y=\"15\" width=\"18\" height=\"6\" rx=\"1.5\"/><path d=\"M12 3v9\"/><path d=\"M8 8l4 4 4-4\"/><path d=\"M7 18h2\"/>",
     tables: [
-      { resource: "dhcpClient", title: "DHCP Client", columns: ["interface", "status", "address", "gateway", "addDefaultRoute", "expiresAfter", "disabled", "comment"], ordered: false, pills: { "status": "state", "addDefaultRoute": "info", "disabled": "warn" } },
+      { resource: "dhcpClient", title: "IPv4", columns: ["interface", "status", "address", "gateway", "addDefaultRoute", "expiresAfter", "disabled", "comment"], ordered: false, pills: { "status": "state", "addDefaultRoute": "info", "disabled": "warn" } },
+      { resource: "dhcpv6Client", title: "IPv6", columns: ["interface", "status", "request", "prefix", "address", "poolName", "disabled", "comment"], ordered: false, pills: { "status": "state", "disabled": "warn" } },
     ],
     panels: [],
   },
@@ -232,6 +235,8 @@ export const AREAS: readonly Area[] = [
     tables: [
       { resource: "dhcpServer", title: "Servers", columns: ["name", "interface", "addressPool", "leaseTime", "authoritative", "invalid", "disabled", "comment"], ordered: false, pills: { "authoritative": "info", "invalid": "bad", "disabled": "warn" } },
       { resource: "dhcpNetwork", title: "Networks", columns: ["address", "gateway", "dnsServer", "domain", "comment"], ordered: false, pills: {} },
+      { resource: "dhcpv6Server", title: "DHCPv6 Servers", columns: ["name", "interface", "prefixPool", "addressPool", "leaseTime", "invalid", "disabled", "comment"], ordered: false, pills: { "invalid": "bad", "disabled": "warn" } },
+      { resource: "dhcpv6Binding", title: "DHCPv6 Bindings", columns: ["address", "iaType", "duid", "iaid", "server", "status", "expiresAfter", "comment"], ordered: false, pills: { "status": "state" } },
     ],
     panels: [],
   },
@@ -253,14 +258,17 @@ export const AREAS: readonly Area[] = [
     tables: [
       { resource: "ipAddress", title: "IPv4", columns: ["address", "network", "interface", "disabled", "dynamic", "invalid", "comment"], ordered: false, pills: { "disabled": "warn", "dynamic": "info", "invalid": "bad" } },
       { resource: "ipv6Address", title: "IPv6", columns: ["address", "interface", "advertise", "disabled", "dynamic", "invalid", "comment"], ordered: false, pills: { "disabled": "warn", "dynamic": "info", "invalid": "bad" } },
+      { resource: "ipv6Nd", title: "Router Advertisements", columns: ["interface", "raInterval", "raLifetime", "managedAddressConfiguration", "otherConfiguration", "advertiseDns", "disabled"], ordered: false, pills: { "managedAddressConfiguration": "info", "otherConfiguration": "info", "advertiseDns": "info", "disabled": "warn" } },
+      { resource: "ipv6NdPrefix", title: "Advertised Prefixes", columns: ["prefix", "interface", "onLink", "autonomous", "validLifetime", "preferredLifetime", "dynamic", "disabled"], ordered: false, pills: { "onLink": "info", "autonomous": "info", "dynamic": "info", "disabled": "warn" } },
     ],
     panels: [],
   },
   {
-    key: "arp", title: "ARP", navGroup: "network", tier: "advanced",
+    key: "arp", title: "Neighbors", navGroup: "network", tier: "advanced",
     icon: "<rect x=\"3\" y=\"4\" width=\"7\" height=\"6\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"6\" rx=\"1.5\"/><path d=\"M10 7h4a3 3 0 0 1 3 3v4\"/><path d=\"M14 17h-4a3 3 0 0 1-3-3v-4\"/>",
     tables: [
-      { resource: "arp", title: "ARP Entry", columns: ["address", "macAddress", "interface", "status", "published", "dynamic", "disabled", "comment"], ordered: false, pills: { "status": "state", "published": "info", "dynamic": "info", "disabled": "warn" } },
+      { resource: "arp", title: "ARP", columns: ["address", "macAddress", "interface", "status", "published", "dynamic", "disabled", "comment"], ordered: false, pills: { "status": "state", "published": "info", "dynamic": "info", "disabled": "warn" } },
+      { resource: "ipv6Neighbor", title: "IPv6", columns: ["address", "macAddress", "interface", "status", "router", "dynamic", "comment"], ordered: false, pills: { "status": "state", "router": "info", "dynamic": "info" } },
     ],
     panels: [],
   },

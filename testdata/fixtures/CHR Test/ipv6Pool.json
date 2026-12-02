@@ -1,0 +1,27 @@
+{
+ "collector": "areas",
+ "resource": "ipv6Pool",
+ "router": {
+  "model": "CHR",
+  "osVersion": "7.25.2"
+ },
+ "note": "Captured from the CHR test router (RouterOS 7.25.2) for #172. The tagged rows were created FOR the capture, with documentation addresses (2001:db8::/32, RFC 3849), and removed afterwards; nothing else on the router was changed. One static pool handing out /64s from a /48. A pool a DHCPv6 client creates from a delegated prefix is dynamic and carries its valid and preferred lifetimes, as the manual's DHCPv6 Client page shows; the lab has no upstream to delegate one.",
+ "exchanges": [
+  {
+   "cmd": "/ipv6/pool/print",
+   "params": [],
+   "rows": [
+    {
+     ".id": "*1",
+     "name": "md-fixture-pool",
+     "prefix": "2001:db8:abcd::/48",
+     "prefix-length": "64",
+     "actual-prefix": "2001:db8:abcd::/48",
+     "dynamic": "false",
+     "inactive": "false",
+     "comment": "md-ipv6-fixture"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "collector": "areas",
+ "resource": "ipv6Neighbor",
+ "router": {
+  "model": "CHR",
+  "osVersion": "7.25.2"
+ },
+ "note": "Captured from the CHR test router (RouterOS 7.25.2) for #172. All three rows are the router's own, dynamic: QEMU user networking's gateway (fe80::2 and fec0::2, with QEMU's fixed MAC, a constant), and one host on the lab bridge, whose MAC is replaced with a locally administered 02: one and its link-local address re-derived from it. Nothing was created for this capture.",
+ "exchanges": [
+  {
+   "cmd": "/ipv6/neighbor/print",
+   "params": [],
+   "rows": [
+    {
+     ".id": "*1",
+     "address": "fec0::2",
+     "interface": "ether1",
+     "mac-address": "52:56:00:00:00:02",
+     "status": "stale",
+     "vrf": "main",
+     "dynamic": "true",
+     "router": "true",
+     "disabled": "false"
+    },
+    {
+     ".id": "*2",
+     "address": "fe80::2",
+     "interface": "ether1",
+     "mac-address": "52:56:00:00:00:02",
+     "status": "stale",
+     "vrf": "main",
+     "dynamic": "true",
+     "router": "true",
+     "disabled": "false"
+    },
+    {
+     ".id": "*3",
+     "address": "fe80::ff:fe00:3",
+     "interface": "internal",
+     "mac-address": "02:00:00:00:00:03",
+     "status": "stale",
+     "vrf": "main",
+     "dynamic": "true",
+     "disabled": "false"
+    }
+   ]
+  }
+ ]
+}

@@ -2,6 +2,7 @@ package resource
 
 import (
 	"os"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
@@ -70,12 +71,27 @@ func TestEveryResourcePageIsALivePageKey(t *testing.T) {
 // from every checker built on `All()` as well — including the guard test. One
 // omission would silently shrink two safety nets at once.
 func TestEveryDeclaredResourceIsRegistered(t *testing.T) {
-	b, err := os.ReadFile("resource.go")
+	// EVERY SOURCE FILE, and both forms a declaration takes: a plain
+	// `&Resource{` and the view-only `readOnly(&Resource{` of ipv6.go (#172).
+	// Reading resource.go alone let a resource declared beside it go uncounted.
+	files, err := filepath.Glob("*.go")
 	if err != nil {
-		t.Fatalf("reading resource.go: %v", err)
+		t.Fatal(err)
 	}
-	declared := regexp.MustCompile(`(?m)^var ([A-Z][A-Za-z0-9]*) = &Resource\{`).
-		FindAllStringSubmatch(string(b), -1)
+	var src strings.Builder
+	for _, f := range files {
+		if strings.HasSuffix(f, "_test.go") {
+			continue
+		}
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatalf("reading %s: %v", f, err)
+		}
+		src.Write(b)
+		src.WriteString("\n")
+	}
+	declared := regexp.MustCompile(`(?m)^var ([A-Z][A-Za-z0-9]*) = (?:readOnly\()?&Resource\{`).
+		FindAllStringSubmatch(src.String(), -1)
 	if len(declared) == 0 {
 		t.Fatal("no resource declarations found — this test is measuring nothing")
 	}

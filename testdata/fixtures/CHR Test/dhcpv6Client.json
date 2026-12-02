@@ -1,0 +1,39 @@
+{
+ "collector": "areas",
+ "resource": "dhcpv6Client",
+ "router": {
+  "model": "CHR",
+  "osVersion": "7.25.2"
+ },
+ "note": "Captured from the CHR test router (RouterOS 7.25.2) for #172. The tagged rows were created FOR the capture, with documentation addresses (2001:db8::/32, RFC 3849), and removed afterwards; nothing else on the router was changed. One client asking for a prefix on the lab bridge. It stays `searching...`, because no server answers on that link; a bound client shows its delegated prefix with the time left, per the manual's DHCPv6 Client page. Its DUID is replaced with a fixed one.",
+ "exchanges": [
+  {
+   "cmd": "/ipv6/dhcp-client/print",
+   "params": [],
+   "rows": [
+    {
+     ".id": "*1",
+     "interface": "internal",
+     "status": "searching...",
+     "duid": "0x00030001020000000001",
+     "dhcp-server-v6": "::",
+     "request": "prefix",
+     "accept-prefix-without-address": "true",
+     "add-default-route": "false",
+     "default-route-tables": "default",
+     "check-gateway": "none",
+     "use-peer-dns": "false",
+     "validate-server-duid": "true",
+     "allow-reconfigure": "false",
+     "dhcp-options": "fqdn",
+     "pool-name": "md-fixture-pd",
+     "prefix-hint": "::/0",
+     "prefix-address-lists": "",
+     "invalid": "false",
+     "disabled": "false",
+     "comment": "md-ipv6-fixture"
+    }
+   ]
+  }
+ ]
+}

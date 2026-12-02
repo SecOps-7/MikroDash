@@ -121,8 +121,9 @@ function rowHtml(html, id) {
   const { areas, restore } = boot();
   const area = areas.find((a) => a.key === KEY);
   assert.ok(area, 'no ip-addresses area in the generated table');
-  assert.deepStrictEqual(area.tables.map((t) => t.resource), ['ipAddress', 'ipv6Address'],
-    'the IP Addresses area is not IPv4 then IPv6');
+  // IPv4 then IPv6 first; Router Advertisements follow since #172 (decision D3).
+  assert.deepStrictEqual(area.tables.map((t) => t.resource), ['ipAddress', 'ipv6Address', 'ipv6Nd', 'ipv6NdPrefix'],
+    'the IP Addresses area is not IPv4, IPv6, then the Router Advertisement tabs');
   restore();
   say('ok  the generated declaration holds IPv4 and IPv6, in that order');
 }

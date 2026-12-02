@@ -184,9 +184,12 @@ func TestAnUnreadableMenuIsSaidRatherThanShownEmpty(t *testing.T) {
 // hiccup, and treating the third like the second would show addresses from a
 // package the router no longer has.
 func TestATransientFailureKeepsTheLastRows(t *testing.T) {
+	// The IPv4 and IPv6 address tabs are what this pins; the area has more tabs
+	// since #172 (Router Advertisements), so they are found by resource rather
+	// than by counting.
 	area, ok := areas.ByKey("ip-addresses")
-	if !ok || len(area.Tables) != 2 {
-		t.Fatal("the IP Addresses area, with its IPv4 and IPv6 tabs, is what this pins")
+	if !ok || len(area.Tables) < 2 || area.Tables[0].Resource != "ipAddress" || area.Tables[1].Resource != "ipv6Address" {
+		t.Fatal("the IP Addresses area, with its IPv4 and IPv6 tabs first, is what this pins")
 	}
 	r := &menuScript{rows: map[string][]routeros.Reply{
 		"/ip/address/print":   {{".id": "*1", "address": "198.51.100.1/24", "interface": "bridge"}},
@@ -197,8 +200,8 @@ func TestATransientFailureKeepsTheLastRows(t *testing.T) {
 	c.now = func() time.Time { return now }
 	v6 := func() (int, bool) {
 		p := c.Last(area.Key)
-		if p == nil || len(p.Tables) != 2 {
-			t.Fatalf("payload %+v: want both tabs", p)
+		if p == nil || len(p.Tables) != len(area.Tables) {
+			t.Fatalf("payload %+v: want every tab", p)
 		}
 		return len(p.Tables[1].Rows), p.Tables[1].Unsupported
 	}

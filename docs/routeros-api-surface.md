@@ -307,6 +307,23 @@ carries a small file's contents.
 | `/tool/netwatch` | netwatch | netwatch | add, set, remove (no scripts, no DNS record type) |
 | `/ipv6/address` | ipv6Address | ip-addresses | add, set, remove |
 | `/ipv6/route` | route6 | routing | add, set, remove |
+| `/ipv6/firewall/filter` | fwFilter6 | firewall | add, set, remove, move, enable, disable |
+| `/ipv6/firewall/mangle` | fwMangle6 | firewall | add, set, remove, move, enable, disable |
+| `/ipv6/firewall/nat` | fwNat6 | firewall | add, set, remove, move, enable, disable |
+| `/ipv6/firewall/raw` | fwRaw6 | firewall | add, set, remove, move, enable, disable |
+| `/ipv6/pool` | ipv6Pool | ip-pools | read only (#172) |
+| `/ipv6/neighbor` | ipv6Neighbor | arp (Neighbors) | read only (#172) |
+| `/ipv6/nd` | ipv6Nd | ip-addresses | read only (#172) |
+| `/ipv6/nd/prefix` | ipv6NdPrefix | ip-addresses | read only (#172) |
+| `/ipv6/dhcp-server` | dhcpv6Server | dhcp-servers | read only (#172) |
+| `/ipv6/dhcp-server/binding` | dhcpv6Binding | dhcp-servers | read only (#172) |
+| `/ipv6/dhcp-client` | dhcpv6Client | dhcp-clients | read only (#172) |
+| `/ipv6/firewall/address-list` | addressList6 | address-lists | read only (#172); read per list like the IPv4 list: `print =.proplist=list,dynamic,disabled` for the summary, `print ?list=<name>` when one is opened |
+
+Every `/ipv6` menu above is skipped on a router whose `/ipv6/settings disable-ipv6` is `yes`: that
+one read (`/ipv6/settings/print =.proplist=disable-ipv6`) is made once per connection, by the
+Firewall page and by the generated pages, because an `/ipv6` menu answers an empty table rather than
+an error when IPv6 is off.
 
 
 ## The Security Scan's reads (internal/secscan)

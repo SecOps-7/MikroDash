@@ -1,0 +1,39 @@
+{
+ "collector": "areas",
+ "resource": "dhcpv6Server",
+ "router": {
+  "model": "CHR",
+  "osVersion": "7.25.2"
+ },
+ "note": "Captured from the CHR test router (RouterOS 7.25.2) for #172. The tagged rows were created FOR the capture, with documentation addresses (2001:db8::/32, RFC 3849), and removed afterwards; nothing else on the router was changed. One server on the lab bridge delegating from the captured pool. Its DUID is replaced with a fixed one.",
+ "exchanges": [
+  {
+   "cmd": "/ipv6/dhcp-server/print",
+   "params": [],
+   "rows": [
+    {
+     ".id": "*1",
+     "name": "md-fixture-dhcp6",
+     "interface": "internal",
+     "prefix-pool": "md-fixture-pool",
+     "address-pool": "static-only",
+     "lease-time": "30m",
+     "rapid-commit": "true",
+     "use-radius": "no",
+     "preference": "255",
+     "dhcp-option": "",
+     "route-distance": "1",
+     "use-reconfigure": "false",
+     "address-lists": "",
+     "add-dns-entries-suffix": "lan",
+     "ignore-ia-na-bindings": "false",
+     "duid": "0x00030001020000000001",
+     "dynamic": "false",
+     "invalid": "false",
+     "disabled": "false",
+     "comment": "md-ipv6-fixture"
+    }
+   ]
+  }
+ ]
+}

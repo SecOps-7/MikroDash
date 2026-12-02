@@ -1,0 +1,45 @@
+{
+ "collector": "areas",
+ "resource": "addressList6",
+ "router": {
+  "model": "CHR",
+  "osVersion": "7.25.2"
+ },
+ "note": "Captured from the CHR test router (RouterOS 7.25.2) for #172. The tagged rows were created FOR the capture, with documentation addresses (2001:db8::/32, RFC 3849), and removed afterwards; nothing else on the router was changed. Three entries in two lists: a /48, a disabled single address, and one added with timeout=1d, which RouterOS makes DYNAMIC and reports with its remaining time.",
+ "exchanges": [
+  {
+   "cmd": "/ipv6/firewall/address-list/print",
+   "params": [],
+   "rows": [
+    {
+     ".id": "*1",
+     "list": "md-blocked",
+     "address": "2001:db8:dead::/48",
+     "creation-time": "2026-12-02 20:13:21",
+     "dynamic": "false",
+     "disabled": "false",
+     "comment": "md-ipv6-fixture"
+    },
+    {
+     ".id": "*2",
+     "list": "md-blocked",
+     "address": "2001:db8:beef::1/128",
+     "creation-time": "2026-12-02 20:13:21",
+     "dynamic": "false",
+     "disabled": "true",
+     "comment": "md-ipv6-fixture"
+    },
+    {
+     ".id": "*3",
+     "list": "md-temp",
+     "address": "2001:db8:cafe::7/128",
+     "creation-time": "2026-12-02 20:13:21",
+     "timeout": "23h59m53s",
+     "dynamic": "true",
+     "disabled": "false",
+     "comment": "md-ipv6-fixture"
+    }
+   ]
+  }
+ ]
+}

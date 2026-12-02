@@ -155,7 +155,7 @@ var All = []Page{
 	// A GENERATED page: internal/areas declares it, and the shared `areas`
 	// collector fills it. Its Collector is that one, not a collector of its own.
 	{Key: "ip-pools", Title: "IP Pools", Collector: "areas", Share: NotShareable},
-	{Key: "arp", Title: "ARP", Collector: "areas", Share: NotShareable},
+	{Key: "arp", Title: "Neighbors", Collector: "areas", Share: NotShareable},
 	{Key: "address-lists", Title: "Address Lists", Collector: "areas", Share: NotShareable},
 	{Key: "interface-lists", Title: "Interface Lists", Collector: "areas", Share: NotShareable},
 	{Key: "ip-services", Title: "Services", Collector: "areas", Share: NotShareable},
