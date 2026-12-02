@@ -106,6 +106,24 @@ var cases = map[string][2]map[string][]Row{
 		{"/ipv6/settings": one("disable-ipv6", "false"), "/ipv6/firewall/filter": {
 			{"chain": "input", "action": "reject", "reject-with": "icmp-no-route"}}},
 	},
+	"fw.ipv6-input-established": {
+		{"/ipv6/settings": one("disable-ipv6", "false"), "/ipv6/firewall/filter": {}},
+		{"/ipv6/settings": one("disable-ipv6", "false"), "/ipv6/firewall/filter": defconf},
+	},
+	"fw.ipv6-input-invalid": {
+		{"/ipv6/settings": one("disable-ipv6", "false"), "/ipv6/firewall/filter": {}},
+		{"/ipv6/settings": one("disable-ipv6", "false"), "/ipv6/firewall/filter": defconf},
+	},
+	"fw.ipv6-forward": {
+		{"/ipv6/settings": one("disable-ipv6", "false"), "/ipv6/firewall/filter": {
+			{"chain": "forward", "action": "drop", "disabled": "true"}}},
+		{"/ipv6/settings": one("disable-ipv6", "false"), "/ipv6/firewall/filter": {
+			{"chain": "forward", "action": "drop", "in-interface-list": "!LAN"}}},
+	},
+	"fw.ipv6-forward-invalid": {
+		{"/ipv6/settings": one("disable-ipv6", "false"), "/ipv6/firewall/filter": {}},
+		{"/ipv6/settings": one("disable-ipv6", "false"), "/ipv6/firewall/filter": defconf},
+	},
 	"fw.rp-filter":  {{"/ip/settings": one("rp-filter", "no")}, {"/ip/settings": one("rp-filter", "loose")}},
 	"fw.syncookies": {{"/ip/settings": one("tcp-syncookies", "false")}, {"/ip/settings": one("tcp-syncookies", "true")}},
 
@@ -439,6 +457,8 @@ func TestTheCHRReplay(t *testing.T) {
 		"acct.admin-user":         Fail,
 		"sys.update":              Fail,
 		"fw.ipv6-input":           Pass, // its IPv6 input ends in a reject
+		"fw.ipv6-input-invalid":   Fail, // ...but drops no invalid packets,
+		"fw.ipv6-forward":         Fail, // and its one forward drop is disabled
 		"svc.snmp-public":         Pass, // SNMP is off
 		"fw.dns-open-resolver":    Pass, // allow-remote-requests is off
 		"sys.firmware":            Unknown,
@@ -461,9 +481,15 @@ func TestTheHAPAC2Replay(t *testing.T) {
 		"fw.forward-wan":        Pass,
 		"fw.dns-open-resolver":  Pass, // allow-remote is on, and port 53 is dropped on ether1
 		"fw.wan-in-lan":         Fail,
-		"sys.firmware":          Fail,
-		"wifi.open":             Pass,
-		"wifi.wps":              Pass,
+		// The defconf IPv6 filter, kept: every IPv6 chain check passes.
+		"fw.ipv6-input":             Pass,
+		"fw.ipv6-input-established": Pass,
+		"fw.ipv6-input-invalid":     Pass,
+		"fw.ipv6-forward":           Pass,
+		"fw.ipv6-forward-invalid":   Pass,
+		"sys.firmware":              Fail,
+		"wifi.open":                 Pass,
+		"wifi.wps":                  Pass,
 	})
 	for _, f := range rep.Findings {
 		if f.ID == "fw.wan-in-lan" && (len(f.Detail) != 1 || f.Detail[0] != "ether1") {
