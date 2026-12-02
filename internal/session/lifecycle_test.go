@@ -33,7 +33,9 @@ import (
 
 // Not a collector: a shared lookup table that `conns` and `bandwidth` both hold
 // by reference. It has no reader, no poll and nothing to start.
-var notPolled = map[string]string{}
+var notPolled = map[string]string{
+	"conns6": "the IPv6 half of the connection table (#172): conns and bandwidth read it on their own polls; it has no loop to start",
+}
 
 // dormancyKeyFor maps a session FIELD name onto the registry KEY the funnel is
 // called with. They are the same word for every collector but two, and those two
@@ -364,6 +366,9 @@ func TestEveryCollectorHonoursTheResolvedConfig(t *testing.T) {
 		// key, no slider, and therefore no resolved interval to take. See
 		// internal/areas.
 		"collect.NewAreas": "every area declares its own poll interval",
+		// Read on the CALLER's interval: conns and bandwidth pass their own to
+		// With at each reading, so a shared reading is never older than one poll.
+		"collect.NewConnsV6": "takes the reading collector's interval at each read",
 	}
 	for _, m := range regexp.MustCompile(`s\.\w+ = (collect\.New\w+)\([^\n]*`).FindAllStringSubmatch(sess, -1) {
 		if _, ok := exempt[m[1]]; ok {

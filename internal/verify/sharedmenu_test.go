@@ -48,6 +48,7 @@ func TestEverySharedMenuIsRoutedOrExplained(t *testing.T) {
 		"/interface/wifi/capsman/remote-cap/print":     "",
 		"/interface/vlan/print":                        "",
 		"/ip/address/print":                            "",
+		"/ip/dhcp-client/print":                        "",
 		"/interface/bridge/port/print":                 "",
 		"/interface/bridge/host/print":                 "",
 		"/interface/detect-internet/state/print":       "",

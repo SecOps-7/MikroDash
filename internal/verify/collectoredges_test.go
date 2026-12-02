@@ -69,6 +69,13 @@ func TestCollectorEdgesAreDeclared(t *testing.T) {
 			"bandwidth": "the LAN ranges, for the direction split",
 			"apps":      "the LAN ranges: only a local device talking out is app traffic",
 		},
+		// The IPv6 half of the connection table (#172): its rows join each
+		// reading and its LAN prefixes the LAN ranges. Apps Usage is not here on
+		// purpose: its stored history must not gain IPv6 only while a page is open.
+		"conns6": {
+			"conns":     "the IPv6 connection rows and the IPv6 LAN prefixes, via WithIPv6",
+			"bandwidth": "the IPv6 connection rows and the IPv6 LAN prefixes, via WithIPv6",
+		},
 		"system":   {"topology": "identity and gauges, via WithSources"},
 		"firewall": {"queues": "the FastTrack summary, via FilterRowSource"},
 		// ── THE ONE PRODUCER WITH NO PAYLOAD OF ITS OWN (2026-09-10) ────────

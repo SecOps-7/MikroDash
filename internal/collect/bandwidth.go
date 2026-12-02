@@ -32,6 +32,16 @@ import (
 // every row of a table that reaches into the thousands.
 var bandwidthRFC1918 = []string{"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"}
 
+// hasIPv4Cidr reports whether a LAN range list holds any IPv4 range.
+func hasIPv4Cidr(cidrs []string) bool {
+	for _, c := range cidrs {
+		if c != "" && !strings.Contains(c, ":") {
+			return true
+		}
+	}
+	return false
+}
+
 // BandwidthDevice is one source IP's usage, with its busiest destination.
 type BandwidthDevice struct {
 	SrcIP     string  `json:"srcIp"`
@@ -189,9 +199,13 @@ func BuildBandwidth(prev map[string]bwPrev, in BandwidthInput) *BandwidthPayload
 	// known yet. `isLan` on the destination deliberately does NOT fall back —
 	// it answers "is this traffic staying inside the configured network", and a
 	// guess would make an internet destination look local.
+	//
+	// THE FALLBACK IS DECIDED ON THE IPv4 RANGES ALONE (#172): an IPv6 LAN prefix
+	// in the list says nothing about whether the DHCP networks are known, and
+	// letting one switch the fallback off would leave every IPv4 device uncounted.
 	activeCidrs := in.LanCidrs
-	if len(activeCidrs) == 0 {
-		activeCidrs = bandwidthRFC1918
+	if !hasIPv4Cidr(activeCidrs) {
+		activeCidrs = append(append([]string{}, bandwidthRFC1918...), activeCidrs...)
 	}
 
 	// The per-connection rates, and the bookkeeping of `prev`, are connRates'
@@ -318,6 +332,9 @@ var bandwidthConnCmd = connsCmd
 // around. Unscheduled it reads for itself, and the transform is unchanged either
 // way because it takes its rows as an argument.
 type Bandwidth struct {
+	// v6 is the IPv6 half of the connection table (#172); nil reads IPv4 only.
+	v6 *ConnsV6
+
 	ros    Reader
 	emit   Emit
 	pollMs *pollInterval
@@ -399,6 +416,13 @@ func (b *Bandwidth) apply(rows []routeros.Reply, err error) {
 		return
 	}
 	b.build(rows, time.Now().UnixMilli())
+}
+
+// WithIPv6 adds the IPv6 half of the connection table (ConnsV6), shared with
+// Connections: its rows join the reading and its LAN prefixes the LAN ranges.
+func (b *Bandwidth) WithIPv6(v *ConnsV6) *Bandwidth {
+	b.v6 = v
+	return b
 }
 
 // WithGeo attaches the country lookup. A nil one leaves the fields empty, which
@@ -556,9 +580,12 @@ func (b *Bandwidth) Tick() {
 // rows came from. Everything below here -- the differencing, the fingerprint,
 // the heartbeat -- is the same code on both.
 func (b *Bandwidth) build(rows []routeros.Reply, now int64) {
+	// THE IPv6 HALF IS READ BEFORE THE LOCK: it is a router read.
+	rows = b.v6.With(rows, b.pollMs.duration())
+	lan := append(b.lanCidrs(), b.v6.LanPrefixes()...)
 	b.mu.Lock()
 	payload := BuildBandwidth(b.prev, BandwidthInput{
-		Rows: rows, Now: now, LanCidrs: b.lanCidrs(),
+		Rows: rows, Now: now, LanCidrs: lan,
 		IfaceOf: b.ifaceOf, NameOf: b.nameOf, Geo: b.geo, Org: b.org, PollMs: b.pollMs.ms(),
 	})
 	b.last = payload

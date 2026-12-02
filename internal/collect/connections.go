@@ -595,8 +595,12 @@ type Connections struct {
 	geo      GeoLookup
 	org      OrgLookup
 
-	mu           sync.Mutex
-	last         *ConnsPayload
+	mu   sync.Mutex
+	last *ConnsPayload
+	// v6 is the IPv6 half of the table, read while a page that wants it is
+	// open (#172); nil reads IPv4 only.
+	v6 *ConnsV6
+
 	lastFp       string
 	lastDetailFp string
 	lastEmit     time.Time
@@ -628,6 +632,13 @@ func NewConnections(ros Reader, emit Emit, leases LeaseSource,
 	// AFTER the loop: `scheduled` holds it as the no-cache fallback.
 	c.sched = scheduled{loop: c.loop, menu: connsCmd.Path, fields: fieldsOf(connsCmd), apply: c.apply,
 		cadence: c.pollMs.duration}
+	return c
+}
+
+// WithIPv6 adds the IPv6 half of the connection table (ConnsV6), shared with
+// Bandwidth: its rows join the reading and its LAN prefixes join the LAN ranges.
+func (c *Connections) WithIPv6(v *ConnsV6) *Connections {
+	c.v6 = v
 	return c
 }
 
@@ -807,7 +818,8 @@ func (c *Connections) apply(rows []routeros.Reply, err error) {
 	now := time.Now().UnixMilli()
 
 	detailed := c.detailed()
-	lan := c.lanCidrs()
+	rows = c.v6.With(rows, c.pollMs.duration())
+	lan := append(c.lanCidrs(), c.v6.LanPrefixes()...)
 	payload := BuildConns(ConnsInput{
 		Rows: rows, LanCidrs: lan, TopN: c.topN, MaxConns: connsMaxRows,
 		Detailed: detailed, PollMs: c.pollMs.ms(), NameOf: c.nameOf, Geo: c.geo, Org: c.org,

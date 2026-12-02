@@ -82,6 +82,7 @@ the rows, since the generator that once produced them is gone.
 | `/ip/dns/print` | src/collectors/dns.js |
 | `/ip/dns/static/print` | internal/collect/dns.go, internal/server/dnsfleet_api.go |
 | `/ip/firewall/connection/print` | src/collectors/connections.js |
+| `/ipv6/firewall/connection/print` | internal/collect/conns6.go (#172): the IPv4 read's field list, polled through the read cache only while Connections or Bandwidth is open; with `/ipv6/address/print`, `/ipv6/dhcp-client/print` and `/ip/dhcp-client/print` (`=.proplist=interface`) once a minute for the IPv6 LAN prefixes |
 | `/ip/firewall/filter/print` | src/collectors/firewall.js |
 | `/ip/firewall/mangle/print` | src/collectors/firewall.js |
 | `/ip/firewall/nat/print` | src/collectors/firewall.js |
