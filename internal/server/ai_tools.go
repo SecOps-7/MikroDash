@@ -196,8 +196,9 @@ const aiGroupArgMax = 200
 
 // runGroupedListTool reads a grouped menu (Address Lists, by list) as its page
 // does. Without the grouping argument it answers each group and its counts,
-// from a read of three small fields; with it, that group's rows, filtered ON
-// THE ROUTER (`?list=<name>`), then capped as any list tool's are.
+// from the page's summary reads (collect.AreaGroupCmds); with it, that group's
+// rows, filtered ON THE ROUTER (`?list=<name>`), then capped as any list tool's
+// are.
 //
 // ── NOT THE WHOLE MENU ──────────────────────────────────────────────────────
 //
@@ -216,11 +217,10 @@ func runGroupedListTool(rs *session.Session, t aitools.Tool, res *resource.Resou
 		return "That " + t.GroupBy + " name is too long."
 	}
 	if group == "" {
-		rows, err := rs.Exec(collect.AreaGroupCmd(res, t.GroupBy))
+		table, err := collect.ReadAreaGroups(rs.Exec, res, "", nil, t.GroupBy)
 		if err != nil {
 			return "The device could not be read: " + safe.Message(err.Error())
 		}
-		table := collect.BuildAreaGroups(res, "", nil, t.GroupBy, rows)
 		total := 0
 		for _, g := range table.Groups {
 			total += g.Count

@@ -323,12 +323,12 @@ func (a *Areas) readArea(area areas.Area, now time.Time) {
 		var err error
 		if t.GroupBy != "" {
 			// A GROUPED TABLE READS ONLY WHAT ITS SUMMARY SHOWS: the grouping
-			// field and the two flags it counts, for every row. 37,111 address-
-			// list entries read this way are a fraction of reading every field,
-			// and the summary changes only when a count does, so a dynamic
-			// entry's ticking `timeout` no longer resends the table each minute.
-			rows, err = readVia(a.cache, a.ros, AreaGroupCmd(res, t.GroupBy), area.Poll)
-			table = BuildAreaGroups(res, t.Title, t.Columns, t.GroupBy, rows)
+			// field of every row, then of the flagged rows only (AreaGroupCmds).
+			// The summary changes only when a count does, so a dynamic entry's
+			// ticking `timeout` does not resend the table each minute.
+			table, err = ReadAreaGroups(func(cmd routeros.Cmd) ([]routeros.Reply, error) {
+				return readVia(a.cache, a.ros, cmd, area.Poll)
+			}, res, t.Title, t.Columns, t.GroupBy)
 		} else {
 			rows, err = readVia(a.cache, a.ros, areaReadCmd(res), area.Poll)
 			table = BuildAreaRows(res, t.Title, t.Columns, rows)
@@ -403,17 +403,65 @@ func areaReadCmd(res *resource.Resource) routeros.Cmd {
 	return routeros.Cmd{Path: res.Menu + "/print", Args: []string{"=.proplist=" + strings.Join(props, ",")}}
 }
 
-// AreaGroupCmd is a grouped table's summary read: the grouping field and the
-// flags BuildAreaGroups counts, and nothing else — not even `.id`, since no row
-// of the summary is addressed.
-func AreaGroupCmd(res *resource.Resource, groupBy string) routeros.Cmd {
-	props := []string{}
-	for _, name := range []string{groupBy, "dynamic", "disabled"} {
-		if f := res.FieldByName(name); f != nil && f.ROS != "" {
-			props = append(props, f.ROS)
+// AreaGroupRead is one of a grouped table's summary reads. Flag is "" for the
+// read of every row, which counts the groups' entries, or the field whose set
+// rows the read returns, which counts that flag per group.
+type AreaGroupRead struct {
+	Flag string
+	Cmd  routeros.Cmd
+}
+
+// AreaGroupCmds are a grouped table's summary reads: the grouping field of
+// EVERY row, then the grouping field of only the rows each counted flag
+// (`dynamic`, `disabled`) is set on, filtered on the router.
+//
+// ── ONE FIELD PER ROW, NOT THREE ────────────────────────────────────────────
+//
+// It was one read of `list,dynamic,disabled` over every row. On the CHR's
+// 33,541 entries (RouterOS 7.25.2, #172) that took 15.0 s (median of five),
+// past the 15 s command bound once the app's other reads shared the router: the
+// read was cancelled, the cancel did not end it inside the grace, and the
+// session dropped. What a row costs is its fields, not the filter: `list` alone
+// over every row took 7.1 s, and a filtered read returning only flagged rows
+// 0.9 s when none were, about the cost of `count-only` with a query (0.9 s) and
+// so a scan rather than a transfer. Three reads of one field: 8.7 s in all
+// with no flagged rows (median of five, interleaved with the old read), and no
+// read ever carries more than `list` for every row, even when every entry is
+// dynamic. Not `.id` either, since no row is addressed.
+func AreaGroupCmds(res *resource.Resource, groupBy string) []AreaGroupRead {
+	f := res.FieldByName(groupBy)
+	if f == nil || f.ROS == "" {
+		return nil
+	}
+	path, props := res.Menu+"/print", "=.proplist="+f.ROS
+	out := []AreaGroupRead{{Cmd: routeros.Cmd{Path: path, Args: []string{props}}}}
+	for _, name := range areaGroupFlags {
+		if ff := res.FieldByName(name); ff != nil && ff.ROS != "" {
+			out = append(out, AreaGroupRead{Flag: name,
+				Cmd: routeros.Cmd{Path: path, Args: []string{props, "?" + ff.ROS + "=true"}}})
 		}
 	}
-	return routeros.Cmd{Path: res.Menu + "/print", Args: []string{"=.proplist=" + strings.Join(props, ",")}}
+	return out
+}
+
+// areaGroupFlags are the flags a group counts, in AreaGroup's order.
+var areaGroupFlags = []string{"dynamic", "disabled"}
+
+// ReadAreaGroups makes a grouped table's summary reads through `read` and builds
+// the table. The first error ends it, with the table built from nothing, so the
+// caller judges the error as it judges any area read's.
+func ReadAreaGroups(read func(routeros.Cmd) ([]routeros.Reply, error), res *resource.Resource,
+	title string, columns []string, groupBy string) (AreaTable, error) {
+
+	byFlag := map[string][]routeros.Reply{}
+	for _, r := range AreaGroupCmds(res, groupBy) {
+		rows, err := read(r.Cmd)
+		if err != nil {
+			return BuildAreaGroups(res, title, columns, groupBy, nil), err
+		}
+		byFlag[r.Flag] = rows
+	}
+	return BuildAreaGroups(res, title, columns, groupBy, byFlag), nil
 }
 
 // AreaGroupRowsCmd is one group's rows: the table's usual read, filtered ON THE
@@ -427,26 +475,25 @@ func AreaGroupRowsCmd(res *resource.Resource, groupBy, value string) routeros.Cm
 	return cmd
 }
 
-// BuildAreaGroups turns a grouped table's summary read into its groups, sorted
-// by name. Pure, like BuildAreaRows; Rows is always empty.
+// BuildAreaGroups turns a grouped table's summary reads into its groups, sorted
+// by name. Pure, like BuildAreaRows; Rows is always empty. `byFlag` holds each
+// read's rows as AreaGroupCmds names them: "" every row's grouping field, and
+// "dynamic" and "disabled" the grouping field of the rows with that flag set.
 func BuildAreaGroups(res *resource.Resource, title string, columns []string, groupBy string,
-	rows []routeros.Reply) AreaTable {
+	byFlag map[string][]routeros.Reply) AreaTable {
 
 	out := BuildAreaRows(res, title, columns, nil)
 	out.GroupBy = groupBy
 	if res == nil {
 		return out
 	}
-	ros := func(name string) string {
-		if f := res.FieldByName(name); f != nil {
-			return f.ROS
-		}
-		return ""
+	f := res.FieldByName(groupBy)
+	if f == nil {
+		return out
 	}
-	key, dyn, dis := ros(groupBy), ros("dynamic"), ros("disabled")
 	byName := map[string]*AreaGroup{}
-	for _, r := range rows {
-		name, ok := r[key]
+	for _, r := range byFlag[""] {
+		name, ok := r[f.ROS]
 		if !ok {
 			continue // the empty row RouterOS returns for an empty menu
 		}
@@ -456,11 +503,21 @@ func BuildAreaGroups(res *resource.Resource, title string, columns []string, gro
 			byName[name] = g
 		}
 		g.Count++
-		if dyn != "" && r[dyn] == "true" {
-			g.Dynamic++
-		}
-		if dis != "" && r[dis] == "true" {
-			g.Disabled++
+	}
+	for _, flag := range areaGroupFlags {
+		for _, r := range byFlag[flag] {
+			// A group only the flagged read saw was added between the two reads:
+			// it is counted at the next poll, with its entries.
+			g := byName[r[f.ROS]]
+			if g == nil {
+				continue
+			}
+			switch flag {
+			case "dynamic":
+				g.Dynamic++
+			case "disabled":
+				g.Disabled++
+			}
 		}
 	}
 	for _, g := range byName {

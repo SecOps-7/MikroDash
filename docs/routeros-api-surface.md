@@ -293,7 +293,7 @@ carries a small file's contents.
 | `/ip/dns/adlist` | dnsAdlist | dns | add, set, remove (`url` and `file` set on add only) |
 | `/ip/service` | ipService | ip-services | set |
 | `/ip/dns/static` | dnsStatic | dns | add, set, remove (dynamic rows read-only; `forward-to` and `address-list` clear with `!`); the fleet copy checks for the record first: `print =.proplist=.id,name,regexp,type,address,cname,forward-to,mx-exchange,ns,srv-target,text`, with `?regexp=<regexp>` for a regexp entry (names are compared without case, which `?name=` cannot do); `name` and `regexp` clear with an empty value |
-| `/ip/firewall/address-list` | addressList | address-lists | add, set, remove; the page polls `print =.proplist=list,dynamic,disabled` for its per-list summary and reads one list with `print ?list=<name>` when it is opened; the assistant's `list_addressList` reads the same two ways |
+| `/ip/firewall/address-list` | addressList | address-lists | add, set, remove; the page polls `print =.proplist=list`, then the same with `?dynamic=true` and with `?disabled=true`, for its per-list summary and reads one list with `print ?list=<name>` when it is opened; the assistant's `list_addressList` reads the same two ways |
 | `/ip/firewall/filter` | fwFilter | firewall | add, set, remove, move, enable, disable |
 | `/ip/firewall/mangle` | fwMangle | firewall | add, set, remove, move, enable, disable |
 | `/ip/firewall/nat` | fwNat | firewall | add, set, remove, move, enable, disable |
@@ -320,7 +320,7 @@ carries a small file's contents.
 | `/ipv6/dhcp-server` | dhcpv6Server | dhcp-servers | read only (#172) |
 | `/ipv6/dhcp-server/binding` | dhcpv6Binding | dhcp-servers | read only (#172) |
 | `/ipv6/dhcp-client` | dhcpv6Client | dhcp-clients | read only (#172) |
-| `/ipv6/firewall/address-list` | addressList6 | address-lists | read only (#172); read per list like the IPv4 list: `print =.proplist=list,dynamic,disabled` for the summary, `print ?list=<name>` when one is opened |
+| `/ipv6/firewall/address-list` | addressList6 | address-lists | read only (#172); read per list like the IPv4 list: the same three summary reads, `print ?list=<name>` when one is opened |
 
 Every `/ipv6` menu above is skipped on a router whose `/ipv6/settings disable-ipv6` is `yes`: that
 one read (`/ipv6/settings/print =.proplist=disable-ipv6`) is made once per connection, by the

@@ -3,6 +3,7 @@ package collect
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -254,8 +255,12 @@ func TestEveryAreaReadNamesItsFields(t *testing.T) {
 	// THE IPv6 PROBE IS NOT A TABLE READ (#172): one /ipv6/settings read per
 	// connection when any area has an IPv6 table, and the rest one per resource.
 	menus, probes := menuReads(r.cmds)
-	if want := len(areas.Resources()); len(menus) != want || want == 0 {
-		t.Fatalf("a tick over every area sent %d reads for %d declared resources", len(menus), want)
+	want := 0
+	for _, key := range areas.Resources() {
+		want += tableReads(key)
+	}
+	if len(menus) != want || want == 0 {
+		t.Fatalf("a tick over every area sent %d reads for %d declared resources' reads", len(menus), want)
 	}
 	if want := map[bool]int{true: 1, false: 0}[anyIPv6Table()]; probes != want {
 		t.Errorf("a tick read the IPv6 setting %d times, want %d", probes, want)
@@ -272,14 +277,21 @@ func TestEveryAreaReadNamesItsFields(t *testing.T) {
 			continue
 		}
 		// A GROUPED TABLE'S POLL IS ITS SUMMARY, re-aimed deliberately on
-		// 2026-09-18: it asks for the grouping field and the flags it counts and
-		// nothing more, which is the point. Opening a group is the full read, and
-		// is held to every rule below by TestAGroupsRowsAreTheFullReadFilteredOnTheRouter.
+		// 2026-09-18: it asks for the grouping field and nothing more, which is
+		// the point. Re-aimed again for #172: the flags are counted by reads of
+		// the grouping field filtered on the router to the flagged rows, not by
+		// two more fields over every row (TestTheGroupSummaryReadsOneFieldPerRow).
+		// The read of every row is the cacheable one; a flagged read carries a
+		// query, so it is not served from the menu's entry and cannot widen it.
+		// Opening a group is the full read, and is held to every rule below by
+		// TestAGroupsRowsAreTheFullReadFilteredOnTheRouter.
 		if groupBy := groupByFor(res.Key); groupBy != "" {
-			fields, ok := cacheableFields(cmd)
-			want := []string{res.FieldByName(groupBy).ROS, "dynamic", "disabled"}
-			if !ok || strings.Join(fields, ",") != strings.Join(want, ",") {
-				t.Errorf("%s: the summary read asks for %v, want exactly %v", cmd.Path, fields, want)
+			want := "=.proplist=" + res.FieldByName(groupBy).ROS
+			if len(cmd.Args) == 0 || cmd.Args[0] != want {
+				t.Errorf("%s: a summary read asks %v, want only %s", cmd.Path, cmd.Args, want)
+			}
+			if fields, ok := cacheableFields(cmd); len(cmd.Args) == 1 && (!ok || len(fields) != 1) {
+				t.Errorf("%s: the summary read of every row is not the cacheable %s", cmd.Path, want)
 			}
 			continue
 		}
@@ -615,9 +627,12 @@ func TestPrimeReadsEveryAreaNobodyHasOpened(t *testing.T) {
 			t.Errorf("area %q holds no payload after the prime, so its page opens empty", area.Key)
 		}
 	}
+	// One print per menu table, and a grouped table's summary reads (#172).
 	tables := 0
 	for _, area := range areas.All() {
-		tables += len(area.Tables)
+		for _, t := range area.Tables {
+			tables += tableReads(t.Resource)
+		}
 	}
 	menus, probes := menuReads(r.cmds)
 	if len(menus) != tables {
@@ -643,7 +658,11 @@ func TestPrimeReadsEveryAreaNobodyHasOpened(t *testing.T) {
 	read := len(tickMenus)
 	part.Prime()
 	allMenus, _ := menuReads(r2.cmds)
-	if got, want := len(allMenus)-read, tables-len(first.Tables); got != want {
+	firstReads := 0
+	for _, t := range first.Tables {
+		firstReads += tableReads(t.Resource)
+	}
+	if got, want := len(allMenus)-read, tables-firstReads; got != want {
 		t.Errorf("a prime after %q was read sent %d commands, want %d (every OTHER area once)",
 			first.Key, got, want)
 	}
@@ -705,6 +724,15 @@ func TestNoAreaReadNamesASecret(t *testing.T) {
 	}
 }
 
+// tableReads is how many reads one poll of a resource's table makes: one, or a
+// grouped table's summary reads.
+func tableReads(key string) int {
+	if g := groupByFor(key); g != "" {
+		return len(AreaGroupCmds(resource.ByKey(key), g))
+	}
+	return 1
+}
+
 // groupByFor is the GroupBy a resource's area table declares, or "".
 func groupByFor(key string) string {
 	for _, a := range areas.All() {
@@ -732,27 +760,101 @@ func TestAGroupsRowsAreTheFullReadFilteredOnTheRouter(t *testing.T) {
 	}
 }
 
-// TestBuildAreaGroupsCountsEachList, from rows shaped as the summary read returns
-// them: only the list and the two flags, and the id-less row of an empty menu.
+// TestBuildAreaGroupsCountsEachList, from rows shaped as the summary reads
+// return them: the list of every row, the list of the dynamic rows and of the
+// disabled ones, and the id-less row of an empty menu.
 func TestBuildAreaGroupsCountsEachList(t *testing.T) {
 	res := resource.ByKey("addressList")
-	rows := []routeros.Reply{
-		{"list": "blocklist", "dynamic": "false", "disabled": "false"},
-		{"list": "blocklist", "dynamic": "true", "disabled": "false"},
-		{"list": "blocklist", "dynamic": "true", "disabled": "true"},
-		{"list": "admins", "dynamic": "false", "disabled": "true"},
-		{},
+	byFlag := map[string][]routeros.Reply{
+		"":         {{"list": "blocklist"}, {"list": "blocklist"}, {"list": "blocklist"}, {"list": "admins"}, {}},
+		"dynamic":  {{"list": "blocklist"}, {"list": "blocklist"}},
+		"disabled": {{"list": "blocklist"}, {"list": "admins"}, {"list": "added-between-the-reads"}},
 	}
-	tb := BuildAreaGroups(res, "", []string{"list", "address"}, "list", rows)
+	tb := BuildAreaGroups(res, "", []string{"list", "address"}, "list", byFlag)
 	if tb.GroupBy != "list" || len(tb.Rows) != 0 {
 		t.Fatalf("groupBy %q, %d rows; want list and no rows", tb.GroupBy, len(tb.Rows))
 	}
 	want := []AreaGroup{{"admins", 1, 0, 1}, {"blocklist", 3, 2, 1}}
 	if len(tb.Groups) != 2 || tb.Groups[0] != want[0] || tb.Groups[1] != want[1] {
-		t.Errorf("groups %+v, want %+v (sorted by name, the empty row skipped)", tb.Groups, want)
+		t.Errorf("groups %+v, want %+v (sorted by name, the empty row and a list only a flagged read saw skipped)",
+			tb.Groups, want)
 	}
 	if empty := BuildAreaGroups(res, "", nil, "list", nil); empty.Groups == nil || empty.Rows == nil {
 		t.Error("an empty grouped table carries a nil slice; Go never sends a null array")
+	}
+}
+
+// groupScript answers the address-list menus as a router holding three
+// blocklist entries (two dynamic, one disabled) and one disabled admins entry
+// would, by the query each read carries, and records every command.
+type groupScript struct{ sent []routeros.Cmd }
+
+func (g *groupScript) Connected() bool { return true }
+func (g *groupScript) Do(cmd routeros.Cmd) ([]routeros.Reply, error) {
+	g.sent = append(g.sent, cmd)
+	if cmd.Path == "/ipv6/settings/print" {
+		return []routeros.Reply{{"disable-ipv6": "false"}}, nil
+	}
+	if cmd.Path != "/ip/firewall/address-list/print" {
+		return nil, nil
+	}
+	type row struct {
+		list         string
+		dynamic, dis bool
+	}
+	all := []row{{"blocklist", true, false}, {"blocklist", true, true}, {"blocklist", false, false},
+		{"admins", false, true}}
+	args := strings.Join(cmd.Args, " ")
+	var out []routeros.Reply
+	for _, r := range all {
+		if (strings.Contains(args, "?dynamic=true") && !r.dynamic) ||
+			(strings.Contains(args, "?disabled=true") && !r.dis) {
+			continue
+		}
+		out = append(out, routeros.Reply{"list": r.list, "dynamic": fmt.Sprint(r.dynamic),
+			"disabled": fmt.Sprint(r.dis)})
+	}
+	return out, nil
+}
+
+// TestTheGroupSummaryReadsOneFieldPerRow. Reading `list,dynamic,disabled` for
+// every one of the CHR's 33,541 entries took 15.0 s and dropped the session; one
+// field for every row and one for each flag's rows took 8.7 s in all. The
+// summary must be those reads, each naming only the grouping field, and must
+// still count each list's entries, dynamic and disabled ones.
+func TestTheGroupSummaryReadsOneFieldPerRow(t *testing.T) {
+	g := &groupScript{}
+	c := NewAreas(g, Emit{}).WithOccupancy(func(room string) bool { return room == AreaRoomFor("address-lists") })
+	c.Tick()
+	p := c.Last("address-lists")
+	if p == nil {
+		t.Fatal("no payload")
+	}
+	var v4 *AreaTable
+	for i := range p.Tables {
+		if p.Tables[i].Resource == "addressList" {
+			v4 = &p.Tables[i]
+		}
+	}
+	want := []AreaGroup{{"admins", 1, 0, 1}, {"blocklist", 3, 2, 1}}
+	if v4 == nil || len(v4.Groups) != 2 || v4.Groups[0] != want[0] || v4.Groups[1] != want[1] {
+		t.Fatalf("IPv4 groups %+v, want %+v", v4, want)
+	}
+	var reads []string
+	for _, cmd := range g.sent {
+		if cmd.Path == "/ip/firewall/address-list/print" {
+			reads = append(reads, strings.Join(cmd.Args, " "))
+		}
+	}
+	wantReads := "=.proplist=list | =.proplist=list ?dynamic=true | =.proplist=list ?disabled=true"
+	if got := strings.Join(reads, " | "); got != wantReads {
+		t.Errorf("summary reads\n  %s\nwant\n  %s", got, wantReads)
+	}
+	// The IPv6 table is grouped too, and read the same way.
+	for _, r := range AreaGroupCmds(resource.ByKey("addressList6"), "list") {
+		if a := strings.Join(r.Cmd.Args, " "); !strings.HasPrefix(a, "=.proplist=list") || strings.Contains(a, ",") {
+			t.Errorf("an IPv6 summary read names more than the list: %s", a)
+		}
 	}
 }
 
