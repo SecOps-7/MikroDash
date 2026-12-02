@@ -110,6 +110,86 @@ export function sortRows<T>(rows: readonly T[], col: string, dir: SortDir): T[] 
 }
 
 /**
+ * A sort key for an address, or undefined when the value is not one.
+ *
+ * ── WHY NOT THE STRING ──────────────────────────────────────────────────────
+ *
+ * As text, 10.0.0.10 sorts before 10.0.0.9, and an IPv6 address written with
+ * `::` sorts by where the author chose to compress it: 2001:db8::10 lands before
+ * 2001:db8:0:0:1::. The key spells every address out in full, so the string
+ * comparison `sortRows` already does is a numeric one:
+ *
+ *   family     "0" IPv4, "1" IPv6, so a mixed column groups IPv4 first
+ *   address    8 hex digits (IPv4) or 32 (IPv6), every group zero-padded
+ *   length     "/" and three digits: a prefix sorts by network, then by length,
+ *              and a bare address counts as a /32 or /128
+ *
+ * A range ("10.0.0.2-10.0.0.254", how pools are written) sorts by its start,
+ * then its end. A zone ("fe80::1%bridge") does not take part.
+ */
+export function addressKey(v: string): string | undefined {
+  const range = v.split('-');
+  if (range.length === 2) {
+    const a = addressKey(range[0]!);
+    const b = addressKey(range[1]!);
+    // Both ends of one family, or it is not a range of addresses.
+    return a && b && a[0] === b[0] ? a + '-' + b : undefined;
+  }
+  if (range.length !== 1) return undefined;
+  const slash = v.indexOf('/');
+  const addr = slash < 0 ? v : v.slice(0, slash);
+  const v4 = ipv4Hex(addr);
+  const hex = v4 ?? ipv6Hex(addr.replace(/%[^%]*$/, ''));
+  if (hex === undefined) return undefined;
+  const max = v4 !== undefined ? 32 : 128;
+  let len = max;
+  if (slash >= 0) {
+    const l = v.slice(slash + 1);
+    if (!/^\d{1,3}$/.test(l) || Number(l) > max) return undefined;
+    len = Number(l);
+  }
+  return (v4 !== undefined ? '0' : '1') + hex + '/' + String(len).padStart(3, '0');
+}
+
+function ipv4Hex(s: string): string | undefined {
+  const parts = s.split('.');
+  if (parts.length !== 4) return undefined;
+  let hex = '';
+  for (const p of parts) {
+    if (!/^\d{1,3}$/.test(p) || Number(p) > 255) return undefined;
+    hex += Number(p).toString(16).padStart(2, '0');
+  }
+  return hex;
+}
+
+function ipv6Hex(s: string): string | undefined {
+  if (!s.includes(':')) return undefined;
+  // An IPv4 tail (::ffff:192.0.2.1) is the last two groups.
+  const tail = /^(.*:)(\d+\.\d+\.\d+\.\d+)$/.exec(s);
+  let groups = s;
+  if (tail) {
+    const h = ipv4Hex(tail[2]!);
+    if (h === undefined) return undefined;
+    groups = tail[1]! + h.slice(0, 4) + ':' + h.slice(4);
+  }
+  const halves = groups.split('::');
+  if (halves.length > 2) return undefined;
+  const split = (h: string): string[] | undefined => {
+    if (h === '') return [];
+    const g = h.split(':');
+    return g.every((x) => /^[0-9a-fA-F]{1,4}$/.test(x)) ? g : undefined;
+  };
+  const head = split(halves[0]!);
+  const rest = halves.length === 2 ? split(halves[1]!) : [];
+  if (!head || !rest) return undefined;
+  const n = head.length + rest.length;
+  // Without `::` there must be eight groups; with it, `::` stands for one or more.
+  if (halves.length === 1 ? n !== 8 : n > 7) return undefined;
+  const all = [...head, ...Array(8 - n).fill('0'), ...rest];
+  return all.map((g) => g.toLowerCase().padStart(4, '0')).join('');
+}
+
+/**
  * A sortable table header.
  *
  * The helper owns `sortState`: it sets the column and flips the direction before

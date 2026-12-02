@@ -27,7 +27,8 @@ const ROOT = process.env.MIKRODASH_ROOT || path.join(__dirname, '..', '..');
 const ENTRY = path.join(ROOT, 'testdata', '.area-sort-entry.ts');
 fs.writeFileSync(ENTRY,
   "export { initAreaPages } from '../web/src/pages/area.js';\n" +
-  "export { AREAS } from '../web/src/gen/areas.js';\n");
+  "export { AREAS } from '../web/src/gen/areas.js';\n" +
+  "export { addressKey } from '../web/src/dom.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.area-sort.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
   [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
@@ -152,5 +153,34 @@ currentTab = 0;
 doc.dispatch('click', { closest: () => ({ getAttribute: (k) => (k === 'data-areatab' ? 'ospf' : '0') }) });
 assert.deepStrictEqual(order('ospf'), ['*n1', '*n2'], 'the neighbour tab forgot its sort');
 say('ok  each tab keeps its own sort');
+
+// ── AN ADDRESS COLUMN SORTS AS ADDRESSES (#172) ─────────────────────────────
+// As text, 10.0.0.0/24 sorts before 10.0.0.0/8 and 10.0.0.10 before 10.0.0.9,
+// and an IPv6 address sorts by where `::` happens to fall. Nothing declares
+// `ranges` an address column: the values say so. IPv4 first, then IPv6, then
+// the value that is not an address.
+const ranged = (id, ranges) => ({ id, identity: id, values: { name: id, ranges } });
+sendTables(pools, [[
+  ranged('*a', '10.0.0.10-10.0.0.20'), ranged('*b', '10.0.0.9-10.0.0.9'), ranged('*c', '2001:db8::10'),
+  ranged('*d', '2001:db8:0:0:1::'), ranged('*e', '10.0.0.0/8'), ranged('*f', '10.0.0.0/24'),
+  ranged('*g', 'none'), ranged('*h', '2001:db8::/32'), ranged('*i', '192.168.1.1'),
+]]);
+clickHeader('ip-pools', 'ranges');
+assert.deepStrictEqual(order('ip-pools'), ['*e', '*f', '*b', '*a', '*i', '*h', '*c', '*d', '*g'],
+  'an address column did not sort by family, then address, then prefix length');
+clickHeader('ip-pools', 'ranges');
+assert.deepStrictEqual(order('ip-pools'), ['*g', '*d', '*c', '*h', '*i', '*a', '*b', '*f', '*e'],
+  'descending is not the address order reversed');
+clickHeader('ip-pools', 'ranges');
+say('ok  an address column sorts IPv4 then IPv6, numerically, by network then length');
+
+// The shapes that must NOT read as an address, or a column of them would leave
+// the plain sort: a MAC (six groups, no `::`), a time, a number, two `::`.
+for (const v of ['02:00:00:00:00:01', '00:05:00', '1500', '1::2::3', '10.0.0.256', '10.0.0.1/33', '::1/129', 'lan']) {
+  assert.strictEqual(mod.addressKey(v), undefined, v + ' read as an address');
+}
+assert.strictEqual(mod.addressKey('::ffff:192.0.2.1'), mod.addressKey('0:0:0:0:0:ffff:c000:201'), 'an IPv4 tail is not the last two groups');
+assert.strictEqual(mod.addressKey('fe80::1%bridge'), mod.addressKey('fe80::1'), 'a zone took part in the sort');
+say('ok  MACs, times, numbers and malformed addresses are not addresses');
 
 fs.rmSync(OUT, { force: true });

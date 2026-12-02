@@ -39,12 +39,12 @@
 // kind, or naming one Go does not have, fails tsc.
 
 import type { PillTone } from '../palette';
-import { el, esc, resRow, renderSortHeader, sortRows, debounce, pill, type SortCol, type SortState } from '../dom';
+import { el, esc, resRow, renderSortHeader, sortRows, addressKey, debounce, pill, type SortCol, type SortState } from '../dom';
 import { mountAdds, mountRows } from '../resource';
 import { AREAS, type Area, type AreaPanel, type PillKind } from '../gen/areas';
 import { actionBadge } from './firewall';
 import type { Socket } from '../socket';
-import type { AreaPayload, AreaTable, AreaGroupRowsPayload } from '../gen/payloads';
+import type { AreaPayload, AreaRow, AreaTable, AreaGroupRowsPayload } from '../gen/payloads';
 
 /** The tab showing on each area, by page key. Unset is the first tab, and an
  *  index past the area's tables reads as the first (tabIndex). */
@@ -71,6 +71,17 @@ function sortFor(area: Area, at: number): SortState {
 function sortKey(v: string | undefined): string | number | undefined {
   if (v === undefined || v === '') return undefined;
   return /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v;
+}
+
+/** The sort keys for one column. A column holding an address anywhere sorts as
+ *  addresses (`addressKey`), its other values after them as text. Decided by
+ *  what the router sent rather than by a list of address columns: a list would
+ *  miss the next resource's `gateway` or `remote-address`, and the value is
+ *  what is being compared anyway. */
+function columnKeys(rows: readonly AreaRow[], col: string): (string | number | undefined)[] {
+  const keys = rows.map((r) => r.values?.[col]);
+  if (!keys.some((v) => v && addressKey(v) !== undefined)) return keys.map(sortKey);
+  return keys.map((v) => (v ? addressKey(v) ?? '2' + v : undefined));
 }
 
 // ── A GROUPED TABLE: A SUMMARY, AND ONE GROUP AT A TIME ────────────────────
@@ -436,8 +447,9 @@ function drawRows(area: Area, at: number, list: AreaPayload['tables'][number]['r
   const move = (pos: number): string => '<td style="white-space:nowrap">' +
     '<button class="fw-move" data-res-move="up" title="Move up"' + (pos === 0 ? ' disabled' : '') + '>&#9650;</button>' +
     '<button class="fw-move" data-res-move="down" title="Move down"' + (pos === last ? ' disabled' : '') + '>&#9660;</button></td>';
+  const keys = sorted ? columnKeys(list, sort.col) : [];
   const shown = sorted
-    ? sortRows(list.map((r, pos) => ({ k: sortKey(r.values?.[sort.col]), r, pos })), 'k', sort.dir)
+    ? sortRows(list.map((r, pos) => ({ k: keys[pos], r, pos })), 'k', sort.dir)
     : list.map((r, pos) => ({ r, pos }));
   // A DISABLED OR INVALID ROW IS DIMMED, as the hand-built pages dim theirs:
   // almost every RouterOS menu has `disabled`, and `invalid` is the router saying
