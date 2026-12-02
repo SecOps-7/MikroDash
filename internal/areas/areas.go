@@ -59,6 +59,11 @@ type Table struct {
 	// /ip/firewall/address-list (37,111 on the operator's router, 2026-09-18),
 	// where every row on every poll was several MB to the browser each minute.
 	GroupBy string
+	// IPv6 marks an /ipv6 menu (#172). It is not read on a router whose
+	// operator has turned IPv6 off (`/ipv6/settings disable-ipv6`), and the
+	// page hides its tab there: an IPv6 menu answers an empty table rather than
+	// an error when IPv6 is off, so only the setting can tell the two apart.
+	IPv6 bool
 }
 
 // PillKinds are the kinds of pill a column can be drawn as. A KIND, not a
@@ -457,7 +462,7 @@ var declared = []Area{
 		Tables: []Table{
 			{Resource: "ipAddress", Title: "IPv4",
 				Columns: []string{"address", "network", "interface", "disabled", "dynamic", "invalid", "comment"}},
-			{Resource: "ipv6Address", Title: "IPv6",
+			{Resource: "ipv6Address", Title: "IPv6", IPv6: true,
 				Columns: []string{"address", "interface", "advertise", "disabled", "dynamic", "invalid", "comment"}},
 		},
 		Poll: 60 * time.Second,

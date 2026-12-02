@@ -154,6 +154,7 @@ export interface AreaTable {
   singleton: boolean;
   groupBy: string;
   groups: AreaGroup[];
+  ipv6Off: boolean;
 }
 
 export interface AreaPayload {

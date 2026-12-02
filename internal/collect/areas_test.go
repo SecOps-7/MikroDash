@@ -248,10 +248,16 @@ func TestAFirstReadThatFailsSendsNothing(t *testing.T) {
 func TestEveryAreaReadNamesItsFields(t *testing.T) {
 	r := &cmdRecorder{}
 	NewAreas(r, Emit{}).WithOccupancy(func(string) bool { return true }).Tick()
-	if want := len(areas.Resources()); len(r.cmds) != want || want == 0 {
-		t.Fatalf("a tick over every area sent %d reads for %d declared resources", len(r.cmds), want)
+	// THE IPv6 PROBE IS NOT A TABLE READ (#172): one /ipv6/settings read per
+	// connection when any area has an IPv6 table, and the rest one per resource.
+	menus, probes := menuReads(r.cmds)
+	if want := len(areas.Resources()); len(menus) != want || want == 0 {
+		t.Fatalf("a tick over every area sent %d reads for %d declared resources", len(menus), want)
 	}
-	for _, cmd := range r.cmds {
+	if want := map[bool]int{true: 1, false: 0}[anyIPv6Table()]; probes != want {
+		t.Errorf("a tick read the IPv6 setting %d times, want %d", probes, want)
+	}
+	for _, cmd := range menus {
 		var res *resource.Resource
 		for _, key := range areas.Resources() {
 			if c := resource.ByKey(key); c != nil && c.Menu+"/print" == cmd.Path {
@@ -308,7 +314,38 @@ type cmdRecorder struct{ cmds []routeros.Cmd }
 func (c *cmdRecorder) Connected() bool { return true }
 func (c *cmdRecorder) Do(cmd routeros.Cmd) ([]routeros.Reply, error) {
 	c.cmds = append(c.cmds, cmd)
+	// The IPv6 probe is answered as a router with IPv6 on answers it, so it
+	// settles after one read and every IPv6 table is read (#172).
+	if cmd.Path == ipv6SettingsRead {
+		return []routeros.Reply{{"disable-ipv6": "false"}}, nil
+	}
 	return nil, nil
+}
+
+const ipv6SettingsRead = "/ipv6/settings/print"
+
+// menuReads are the table reads among cmds: every command but the IPv6 probe.
+func menuReads(cmds []routeros.Cmd) (menus []routeros.Cmd, probes int) {
+	for _, c := range cmds {
+		if c.Path == ipv6SettingsRead {
+			probes++
+			continue
+		}
+		menus = append(menus, c)
+	}
+	return menus, probes
+}
+
+// anyIPv6Table reports whether an area declares a table the IPv6 probe gates.
+func anyIPv6Table() bool {
+	for _, a := range areas.All() {
+		for _, t := range a.Tables {
+			if t.IPv6 {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // menuScript answers each menu from a table, or with that menu's error.
@@ -358,6 +395,7 @@ func TestTheAreaFingerprintCoversEveryRenderedField(t *testing.T) {
 		"the columns":    func(p *AreaPayload) { p.Tables[0].Columns = []string{"name"} },
 		"the tab title":  func(p *AreaPayload) { p.Tables[0].Title = "Pools" },
 		"unsupported":    func(p *AreaPayload) { p.Tables[0].Unsupported = true },
+		"IPv6 off":       func(p *AreaPayload) { p.Tables[0].IPv6Off = true },
 		"denied":         func(p *AreaPayload) { p.Denied = true },
 		"the area title": func(p *AreaPayload) { p.Title = "Pools" },
 	} {
@@ -578,9 +616,13 @@ func TestPrimeReadsEveryAreaNobodyHasOpened(t *testing.T) {
 	for _, area := range areas.All() {
 		tables += len(area.Tables)
 	}
-	if len(r.cmds) != tables {
+	menus, probes := menuReads(r.cmds)
+	if len(menus) != tables {
 		t.Errorf("the prime sent %d commands for %d declared tables: the documented cost is "+
-			"one print per menu table", len(r.cmds), tables)
+			"one print per menu table", len(menus), tables)
+	}
+	if want := map[bool]int{true: 1, false: 0}[anyIPv6Table()]; probes != want {
+		t.Errorf("the prime read the IPv6 setting %d times, want %d (once per connection)", probes, want)
 	}
 
 	// A FLOOR, NOT A POLL: a second prime reads nothing, and a prime after one
@@ -594,9 +636,11 @@ func TestPrimeReadsEveryAreaNobodyHasOpened(t *testing.T) {
 	r2 := &cmdRecorder{}
 	part := NewAreas(r2, Emit{}).WithOccupancy(func(room string) bool { return room == AreaRoomFor(first.Key) })
 	part.Tick()
-	read := len(r2.cmds)
+	tickMenus, _ := menuReads(r2.cmds)
+	read := len(tickMenus)
 	part.Prime()
-	if got, want := len(r2.cmds)-read, tables-len(first.Tables); got != want {
+	allMenus, _ := menuReads(r2.cmds)
+	if got, want := len(allMenus)-read, tables-len(first.Tables); got != want {
 		t.Errorf("a prime after %q was read sent %d commands, want %d (every OTHER area once)",
 			first.Key, got, want)
 	}
@@ -717,5 +761,78 @@ func TestTheAreaFingerprintCoversGroups(t *testing.T) {
 	p.Tables[0].Groups[0].Count = 4
 	if areaFingerprint(p) == fp {
 		t.Error("a group's count changed and the fingerprint did not, so the page would never hear of it")
+	}
+}
+
+// countingScript is menuScript that counts the reads of each menu.
+type countingScript struct {
+	menuScript
+	asked map[string]int
+}
+
+func (c *countingScript) Do(cmd routeros.Cmd) ([]routeros.Reply, error) {
+	c.asked[cmd.Path]++
+	return c.menuScript.Do(cmd)
+}
+
+// TestAnIPv6TabIsNotReadWhereIPv6IsOff (#172). An IPv6 menu answers an empty
+// table, not an error, on a router with IPv6 turned off, so only
+// `/ipv6/settings disable-ipv6` can tell "off" from "none yet". Where it says
+// off, the IPv6 table is not read and is marked for the page to hide; the IPv4
+// table beside it is read as ever, and the setting is read once per connection.
+func TestAnIPv6TabIsNotReadWhereIPv6IsOff(t *testing.T) {
+	area, ok := areas.ByKey("ip-addresses")
+	if !ok {
+		t.Fatal("the IP Addresses area is what this pins")
+	}
+	run := func(disabled string) (*countingScript, AreaPayload) {
+		r := &countingScript{menuScript: menuScript{rows: map[string][]routeros.Reply{
+			"/ip/address/print":    {{".id": "*1", "address": "198.51.100.1/24", "interface": "bridge"}},
+			"/ipv6/address/print":  {{".id": "*A", "address": "2001:db8::1/64", "interface": "bridge"}},
+			"/ipv6/settings/print": {{"disable-ipv6": disabled}},
+		}, fail: map[string]error{}}, asked: map[string]int{}}
+		c := NewAreas(r, Emit{}).WithOccupancy(func(string) bool { return true })
+		now := time.Unix(1_000_000, 0)
+		c.now = func() time.Time { return now }
+		c.Tick()
+		now = now.Add(area.Poll + time.Second)
+		c.Tick()
+		p := c.Last(area.Key)
+		if p == nil {
+			t.Fatal("no payload")
+		}
+		return r, *p
+	}
+	byRes := func(p AreaPayload, res string) AreaTable {
+		for _, tb := range p.Tables {
+			if tb.Resource == res {
+				return tb
+			}
+		}
+		t.Fatalf("no %s table", res)
+		return AreaTable{}
+	}
+
+	r, p := run("true")
+	if v6 := byRes(p, "ipv6Address"); !v6.IPv6Off || len(v6.Rows) != 0 {
+		t.Errorf("the IPv6 tab is not marked off where IPv6 is off: %+v", v6)
+	}
+	if r.asked["/ipv6/address/print"] != 0 {
+		t.Errorf("/ipv6/address was read %d times on a router with IPv6 off", r.asked["/ipv6/address/print"])
+	}
+	if v4 := byRes(p, "ipAddress"); v4.IPv6Off || len(v4.Rows) != 1 {
+		t.Errorf("the IPv4 tab was affected: %+v", v4)
+	}
+	if n := r.asked["/ipv6/settings/print"]; n != 1 {
+		t.Errorf("the IPv6 setting was read %d times over two polls, want once per connection", n)
+	}
+
+	// CONTROL: IPv6 on, the tab is read and shown.
+	r, p = run("false")
+	if v6 := byRes(p, "ipv6Address"); v6.IPv6Off || len(v6.Rows) != 1 {
+		t.Errorf("the IPv6 tab is hidden or empty where IPv6 is on: %+v", v6)
+	}
+	if r.asked["/ipv6/address/print"] == 0 {
+		t.Error("/ipv6/address was not read where IPv6 is on")
 	}
 }

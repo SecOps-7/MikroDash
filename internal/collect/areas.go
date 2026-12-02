@@ -74,6 +74,9 @@ type AreaTable struct {
 	// a group's rows only when it is opened (the server's `area:group`).
 	GroupBy string      `json:"groupBy"`
 	Groups  []AreaGroup `json:"groups"`
+	// IPv6Off is an IPv6 table on a router with IPv6 turned off: not read, and
+	// the page hides its tab (#172).
+	IPv6Off bool `json:"ipv6Off"`
 }
 
 // AreaGroup is one group of a grouped table: its value and what it holds.
@@ -161,6 +164,10 @@ type Areas struct {
 	// Nil reads every area, which is what a caller that did not wire it should
 	// get: correct, and more work than necessary.
 	occupied func(room string) bool
+
+	// v6 is whether the router has IPv6 turned off, read once per connection
+	// and only when an area with an IPv6 table is read (#172).
+	v6 IPv6Probe
 
 	mu     sync.Mutex
 	last   map[string]*AreaPayload
@@ -297,6 +304,17 @@ func (a *Areas) readArea(area areas.Area, now time.Time) {
 		res := resource.ByKey(t.Resource)
 		if res == nil {
 			continue
+		}
+		// AN IPv6 TABLE ON A ROUTER WITH IPv6 OFF IS NOT READ. One read of the
+		// setting per connection, made only once an area with an IPv6 table is
+		// open; unknown (not read yet, or no answer) reads the table as usual.
+		if t.IPv6 {
+			a.v6.Probe(a.ros)
+			if a.v6.Off() {
+				payload.Tables = append(payload.Tables, AreaTable{Resource: res.Key, Title: t.Title,
+					Columns: []string{}, Rows: []AreaRow{}, Groups: []AreaGroup{}, IPv6Off: true})
+				continue
+			}
 		}
 		// THROUGH THE CACHE. These menus are shared: /ip/pool is read by
 		// dhcpNetworks too, and whichever asks first should pay for both.
@@ -480,7 +498,7 @@ func areaFingerprint(p AreaPayload) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s|%s|%v|", p.Area, p.Title, p.Denied)
 	for _, t := range p.Tables {
-		fmt.Fprintf(&b, "%s:%s:%v:%s:%s;", t.Resource, t.Title, t.Unsupported, strings.Join(t.Columns, ","), t.GroupBy)
+		fmt.Fprintf(&b, "%s:%s:%v:%v:%s:%s;", t.Resource, t.Title, t.Unsupported, t.IPv6Off, strings.Join(t.Columns, ","), t.GroupBy)
 		for _, g := range t.Groups {
 			fmt.Fprintf(&b, "g%s=%d/%d/%d;", g.Name, g.Count, g.Dynamic, g.Disabled)
 		}
@@ -516,6 +534,7 @@ func (a *Areas) Start() {
 
 func (a *Areas) Reconnected() {
 	a.sched.end()
+	a.v6.Reset()
 	a.mu.Lock()
 	a.lastFp = map[string]string{}
 	a.nextAt = map[string]time.Time{}
@@ -534,6 +553,7 @@ func (a *Areas) Resume() {
 
 func (a *Areas) Stop() {
 	a.sched.end()
+	a.v6.Reset()
 	a.mu.Lock()
 	a.lastFp = map[string]string{}
 	a.mu.Unlock()

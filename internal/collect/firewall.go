@@ -166,11 +166,10 @@ type Firewall struct {
 	// already prefers: if one viewer opens IPv6 and leaves while another stays
 	// on the page, four extra reads per Tick continue until the room empties.
 	wantV6 bool
-	// v6Probed and ipv6Disabled cache one read of `/ipv6/settings` per
-	// connection. Reconnected clears them: a router can gain or lose IPv6 while
-	// we are away.
-	v6Probed     bool
-	ipv6Disabled *bool
+	// v6 caches one read of `/ipv6/settings` per connection (IPv6Probe, shared
+	// with the generated pages' IPv6 tabs). Reconnected clears it: a router can
+	// gain or lose IPv6 while we are away.
+	v6 IPv6Probe
 
 	// The counter refresh, on the scheduler when there is one. MECHANISM B:
 	// which menu it wants is `activeTable`, which the operator changes by
@@ -407,7 +406,7 @@ func (f *Firewall) buildAndEmit() {
 		TS:     time.Now().UnixMilli(),
 		Filter: orEmpty(f.tables["filter"]), Nat: orEmpty(f.tables["nat"]),
 		Mangle: orEmpty(f.tables["mangle"]), Raw: orEmpty(f.tables["raw"]),
-		Ipv6Disabled: f.ipv6Disabled,
+		Ipv6Disabled: f.v6.Disabled(),
 		ActiveTable:  f.activeTable, PollMs: f.pollMs.ms(),
 	}
 	// NOT orEmpty. When nobody has asked for IPv6 these stay nil, and dormancy
@@ -518,65 +517,15 @@ func (f *Firewall) SetWantV6(on bool) {
 	f.buildAndEmit()
 }
 
-// ProbeV6 reads `/ipv6/settings` once per connection.
-//
-// ── WHY THIS AND NOT A RULE COUNT ───────────────────────────────────────────
-//
-// The page hides its IPv6 tab on a router that does not do IPv6, and the obvious
-// test — "are there any v6 rules" — is wrong. Measured on RouterOS 7.24: all four
-// `/ipv6/firewall/*` menus answer with zero rows and NO trap on a router with no
-// v6 rules, and there is no separate `ipv6` package any more to be absent. So a
-// rule count cannot tell "IPv6 is off" from "nobody has written a rule yet" — and
-// since these tables are editable, hiding the tab on an empty one would hide it
-// exactly when somebody wants to add their first rule.
-//
-// `disable-ipv6` is the operator actually turning IPv6 off, which is the question
-// the tab is asking. One read, cached for the connection: it changes about once a
-// year, and re-reading it per poll would spend a channel on nothing.
+// ProbeV6 reads `/ipv6/settings` once per connection (see IPv6Probe for why
+// that and not a rule count), and re-sends the payload when the answer arrives.
 //
 // Called from the Firewall page's focus handler, NOT from Start() — Start runs for
 // every router at session connect, including the many nobody opens this page on.
 func (f *Firewall) ProbeV6() {
-	f.mu.Lock()
-	done := f.v6Probed
-	f.mu.Unlock()
-	if done {
-		return
+	if f.v6.Probe(f.ros) {
+		f.buildAndEmit()
 	}
-
-	rows, err := f.ros.Do(routeros.Cmd{
-		Path: "/ipv6/settings/print",
-		Args: []string{"=.proplist=disable-ipv6"},
-	})
-
-	// LATCH ONLY ON AN ANSWER. Setting `v6Probed` unconditionally was wrong and
-	// live verification is what caught it: page focus can land before the
-	// session has a connection, `Do` returns "routeros: not connected", and
-	// latching there meant the probe NEVER ran again — the family tab stayed
-	// hidden for the life of the connection, on a router that does IPv6
-	// perfectly well. Silent, and invisible to every test, because no test has a
-	// half-connected session.
-	//
-	// BUT A ROUTER THAT SAYS IT HAS NO SUCH MENU HAS ANSWERED. This comment
-	// used to promise "one failed command per visit, not per poll", and it was
-	// per poll: the probe also runs on every counter delivery. A menu the router
-	// refuses or does not have is latched for the connection (Reconnected
-	// clears it), with the family left unknown, which keeps the tab shown.
-	if err != nil && menuGone(err) {
-		f.mu.Lock()
-		f.v6Probed = true
-		f.mu.Unlock()
-		return
-	}
-	if err != nil || len(rows) == 0 {
-		return
-	}
-	f.mu.Lock()
-	f.v6Probed = true
-	v := boolOf(rows[0]["disable-ipv6"])
-	f.ipv6Disabled = &v
-	f.mu.Unlock()
-	f.buildAndEmit()
 }
 
 func (f *Firewall) Last() *FirewallPayload {
@@ -612,7 +561,8 @@ func (f *Firewall) Reconnected() {
 	f.tables = map[string][]FirewallRule{}
 	// The probe is per CONNECTION: a router can gain or lose IPv6 while we are
 	// away, and a cached answer would outlive the fact.
-	f.wantV6, f.v6Probed, f.ipv6Disabled = false, false, nil
+	f.wantV6 = false
+	f.v6.Reset()
 	f.mu.Unlock()
 	f.Tick()
 	// sched.begin, NOT the raw loop: this collector is scheduled, and
@@ -646,7 +596,8 @@ func (f *Firewall) Stop() {
 	f.mu.Lock()
 	f.lastFP = ""
 	f.prevCounts = map[string]fwCount{}
-	f.wantV6, f.v6Probed, f.ipv6Disabled = false, false, nil
+	f.wantV6 = false
+	f.v6.Reset()
 	f.mu.Unlock()
 }
 

@@ -103,9 +103,17 @@ const writable: Record<string, boolean> = {};
  *  empty table must not tell the viewer to use an Add button that is not there. */
 const creatable: Record<string, boolean> = {};
 
+/** An IPv6 table on a router whose operator has turned IPv6 off (#172): the
+ *  collector does not read it, and the page shows no tab for it. */
+function tableOff(area: Area, i: number): boolean {
+  return !!latest[area.key]?.tables?.[i]?.ipv6Off;
+}
+
 function tabIndex(area: Area): number {
   const at = activeTab[area.key] || 0;
-  return at < area.tables.length ? at : 0;
+  // A hidden tab is not the tab on screen: the first table is. It is never an
+  // IPv6 one, because every area that has one lists its IPv4 table first.
+  return at < area.tables.length && !tableOff(area, at) ? at : 0;
 }
 
 // ── HAND-BUILT PANELS ───────────────────────────────────────────────────────
@@ -228,14 +236,17 @@ function renderTabs(area: Area): void {
   if (!host) return;
   // ONE TABLE IS NOT A TAB BAR. A single tab to click is furniture.
   const panels = panelsOf(area);
-  if (area.tables.length + panels.length < 2) {
+  // A hidden IPv6 tab keeps its index, so a click and the tab state still name
+  // the declared table; it is just not drawn.
+  const shown = area.tables.filter((_, i) => !tableOff(area, i)).length;
+  if (shown + panels.length < 2) {
     host.innerHTML = '';
     return;
   }
   const open = activePanel(area);
   const at = open ? area.tables.length + panels.indexOf(open) : tabIndex(area);
   const titles = [...area.tables.map((t) => t.title), ...panels.map((p) => p.title)];
-  host.innerHTML = titles.map((title, i) =>
+  host.innerHTML = titles.map((title, i) => tableOff(area, i) ? '' :
     '<button class="stab' + (i === at ? ' active' : '') + '" type="button" role="tab"' +
     ' aria-selected="' + (i === at ? 'true' : 'false') + '"' +
     ' data-areatab="' + esc(area.key) + '" data-areatabindex="' + i + '">' +
