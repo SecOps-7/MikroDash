@@ -40,7 +40,13 @@ func TestPortedGuardsAreDeclaredExplicitly(t *testing.T) {
 		// 2026-09-18: a routing table enabled rules look routes up in.
 		"tableInUse": true,
 		// 2026-09-21: a file the router would run (*.auto.*) or install (.npk).
-		"fileName": true}
+		"fileName": true,
+		// 2026-12-02: the Router Advertisement or prefix a SLAAC address of
+		// MikroDash's was formed from (#172).
+		"slaacPath": true,
+		// 2026-12-02: the DHCPv6 client whose delegated prefix holds MikroDash's
+		// own address (#172).
+		"dhcpv6ClientPath": true}
 	if len(portedGuards) != len(want) {
 		t.Errorf("portedGuards = %v; update this test when a guard is ported", portedGuards)
 	}

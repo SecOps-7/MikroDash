@@ -55,7 +55,8 @@ type menuRecording struct {
 var routerHeld = map[string][]*Resource{
 	"testdata/menu-properties.json": {Bridge, BridgePort, Vlan, Route, Route6, DHCPLease, WgPeer, WifiNet,
 		CapsProvisioningRes, CapsConfig, CapsSecurity, CapsChannel, CapsDatapath,
-		// The read-only /ipv6 views (#172), held to what `print` returns.
+		// The /ipv6 menus (#172): a view held to what `print` returns, a form to
+		// what `add` accepts.
 		IPv6Pool, IPv6PoolUsed, IPv6Neighbor, IPv6ND, IPv6NDPrefix, DHCPv6Server, DHCPv6Binding, DHCPv6Client, AddressList6},
 	"testdata/wireless-properties.json": {WlNet, WlSecProfile},
 }

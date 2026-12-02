@@ -133,6 +133,41 @@ assert.ok(dhcpc.headline.includes('cut MikroDash off') && dhcpc.why.includes('10
   dhcpc.why.includes('removes'), 'dhcp-client-cutoff: ' + dhcpc.why);
 say('ok  dhcp-client-cutoff names the address MikroDash dials and the client that holds it');
 
+// THE SLAAC GUARD (#172) says the cut is DELAYED, names the address, the
+// interface and what it came from, and gives the lifetime when it is known.
+{
+  const ra = warningText('slaac-cutoff', { what: 'advertisement', action: 'disable', interface: 'bridge',
+    address: '2001:db8:1::5', target: 'all' });
+  assert.ok(/later, not now/.test(ra.headline), 'slaac-cutoff headline: ' + ra.headline);
+  assert.ok(ra.why.includes('2001:db8:1::5') && ra.why.includes('<code>bridge</code>') &&
+    ra.why.includes('Router Advertisement on <code>all</code>') && ra.why.includes('disables') &&
+    /cut when its valid lifetime runs out/.test(ra.why), 'slaac-cutoff, advertisement: ' + ra.why);
+  const pfx = warningText('slaac-cutoff', { what: 'prefix', action: 'delete', interface: 'bridge',
+    address: '2001:db8:1::5', target: '2001:db8:1::/64', validLifetime: '4w2d' });
+  assert.ok(pfx.why.includes('advertised prefix <code>2001:db8:1::/64</code>') && pfx.why.includes('removes') &&
+    pfx.why.includes('<code>4w2d</code>'), 'slaac-cutoff, prefix: ' + pfx.why);
+  // The control: the immediate cut-off codes keep the immediate headline.
+  assert.ok(!/later/.test(warningText('self-cutoff', {}).headline));
+  say('ok  slaac-cutoff says the cut comes later, and from which advertisement');
+}
+
+// THE DHCPv6 CLIENT GUARD (#172) names our address, the delegated prefix or its
+// pool, and the client; or, for the address the client holds, the dialled one.
+{
+  const p = warningText('dhcpv6-client-cutoff', { via: 'prefix', action: 'delete', interface: 'ether1',
+    address: '2001:db8:100:1::5', prefix: '2001:db8:100::/62', pool: 'isp6' });
+  assert.ok(p.headline.includes('cut MikroDash off') && p.why.includes('2001:db8:100:1::5') &&
+    p.why.includes('prefix <code>2001:db8:100::/62</code>') && p.why.includes('<code>ether1</code>') &&
+    p.why.includes('removes'), 'dhcpv6-client-cutoff, prefix: ' + p.why);
+  const pool = warningText('dhcpv6-client-cutoff', { via: 'pool', action: 'disable', interface: 'ether1',
+    address: '2001:db8:100:1::5', prefix: '2001:db8:100::/62', pool: 'isp6' });
+  assert.ok(pool.why.includes('pool <code>isp6</code>') && pool.why.includes('disables'), pool.why);
+  const na = warningText('dhcpv6-client-cutoff', { via: 'address', action: 'update', interface: 'ether1',
+    address: '2001:db8:ff::53' });
+  assert.ok(na.why.includes('reaches this router at <code>2001:db8:ff::53</code>') && na.why.includes('changes'), na.why);
+  say('ok  dhcpv6-client-cutoff names our address, the prefix or pool, and the client');
+}
+
 // ── table-in-use: the count, the change, and the name escaped ─────────────
 {
   const rm = warningText('table-in-use', { table: '<b>isp2</b>', change: 'remove', rules: 2 });

@@ -542,6 +542,45 @@ export function warningText(code: string, w: Record<string, unknown>): { headlin
           ' that client, which takes the address away.',
       };
     }
+    case 'dhcpv6-client-cutoff': {
+      const verb = str(w.action) === 'delete' ? 'removes' : str(w.action) === 'disable' ? 'disables' : 'changes';
+      const client = 'the DHCPv6 client on <code>' + esc(str(w.interface) || '?') + '</code>';
+      if (str(w.via) === 'address') {
+        return {
+          headline: cut,
+          why: 'MikroDash reaches this router at <code>' + esc(str(w.address) || '?') + '</code>, the address ' +
+            client + ' holds, and this change ' + verb + ' that client, which takes the address away.',
+        };
+      }
+      const from = str(w.via) === 'pool'
+        ? 'the pool <code>' + esc(str(w.pool) || '?') + '</code> made from the prefix <code>' +
+          esc(str(w.prefix) || '?') + '</code> ' + client + ' was delegated'
+        : 'the prefix <code>' + esc(str(w.prefix) || '?') + '</code> ' + client + ' was delegated';
+      return {
+        headline: cut,
+        why: 'The router sees MikroDash at <code>' + esc(str(w.address) || '?') + '</code>, inside ' + from +
+          '. This change ' + verb + ' that client, which can give the prefix back or change it, and the ' +
+          'addresses drawn from it go with it.',
+      };
+    }
+    case 'slaac-cutoff': {
+      // NOT IMMEDIATE (#172): a SLAAC address outlives the advertisements that
+      // made it until its valid lifetime runs out, so the sentence says when.
+      const verb = str(w.action) === 'delete' ? 'removes' : str(w.action) === 'disable' ? 'disables' : 'changes';
+      const source = str(w.what) === 'prefix'
+        ? 'the advertised prefix <code>' + esc(str(w.target) || '?') + '</code>'
+        : 'the Router Advertisement on <code>' + esc(str(w.target) || '?') + '</code>';
+      const lifetime = str(w.validLifetime)
+        ? 'its valid lifetime (<code>' + esc(str(w.validLifetime)) + '</code> as advertised)'
+        : 'its valid lifetime';
+      return {
+        headline: 'This may cut MikroDash off from this router later, not now.',
+        why: 'The router sees MikroDash at <code>' + esc(str(w.address) || '?') + '</code>, on <code>' +
+          esc(str(w.interface) || '?') + '</code>. If that address was formed by SLAAC from ' + source +
+          ', this change ' + verb + ' it and the address is no longer renewed. The connection carries on, ' +
+          'and is cut when ' + lifetime + ' runs out.',
+      };
+    }
     case 'rule-cutoff-unknown':
       return {
         headline: cut,
