@@ -181,6 +181,17 @@ function rowHtml(html, id) {
   say('ok  a field the router did not answer renders as a dash');
 }
 
+// ── 6: the Add slot follows the tab before any reading arrives (#172) ──────
+{
+  const { doc, clickTab, restore } = boot();
+  clickTab(1);
+  const slot = doc.nodes['areaAdd-' + KEY];
+  assert.strictEqual(slot.attributes['data-res-add'], 'ipv6Address',
+    'on the IPv6 tab with no reading yet, Add points at ' + slot.attributes['data-res-add']);
+  restore();
+  say('ok  the Add slot names the tab on screen before the first reading');
+}
+
 // ── 5: an IPv6 tab where IPv6 is off is not drawn (#172) ────────────────────
 {
   const { send, body, tabs, clickTab, restore } = boot();

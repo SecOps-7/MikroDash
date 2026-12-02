@@ -288,6 +288,10 @@ function render(area: Area): void {
   }
 
   renderTabs(area);
+  // THE ADD SLOT FOLLOWS THE TAB ON SCREEN, payload or not (#172): it was synced
+  // only once rows were drawn, so on a tab still waiting for its first reading
+  // the Add button kept the other tab's resource and added to the wrong menu.
+  syncAddSlot(area);
   // The open group's bar (back, search) is kept across redraws so the search box
   // keeps its focus; anything else drawn here replaces it.
   if (!(table?.groupBy && openGroup[area.key + '#' + at])) body.removeAttribute('data-open-group');
