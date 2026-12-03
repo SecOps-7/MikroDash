@@ -941,3 +941,52 @@ func TestAnIPv6TabIsNotReadWhereIPv6IsOff(t *testing.T) {
 		t.Error("/ipv6/address was not read where IPv6 is on")
 	}
 }
+
+// heldReader answers every read with no rows, but only once `release` is closed,
+// and says on `started` that a read has begun: a router taking its time.
+type heldReader struct {
+	release chan struct{}
+	started chan struct{}
+}
+
+func (h *heldReader) Connected() bool { return true }
+func (h *heldReader) Do(routeros.Cmd) ([]routeros.Reply, error) {
+	select {
+	case h.started <- struct{}{}:
+	default:
+	}
+	<-h.release
+	return nil, nil
+}
+
+// TestARefreshAfterAWriteDoesNotWaitForTheRead (#172). The write path refreshes
+// the area BEFORE it answers `res:ok`, and the browser closes the Add dialog on
+// that answer. Read inline, the answer waited for the whole area: on the CHR the
+// Address Lists area re-reads 33,541 IPv4 entries, and an IPv6 entry's dialog
+// stayed open for ten seconds after the router had stored the row
+// (2026-12-02). RefreshNow must return while the read is still in flight, and
+// the read must still happen.
+func TestARefreshAfterAWriteDoesNotWaitForTheRead(t *testing.T) {
+	if _, ok := areas.ByKey("address-lists"); !ok {
+		t.Fatal("the Address Lists area is what this pins")
+	}
+	r := &heldReader{release: make(chan struct{}), started: make(chan struct{}, 1)}
+	defer close(r.release)
+	c := NewAreas(r, Emit{}).WithOccupancy(func(string) bool { return true })
+
+	returned := make(chan struct{})
+	go func() {
+		c.RefreshNow("address-lists")
+		close(returned)
+	}()
+	select {
+	case <-returned:
+	case <-time.After(2 * time.Second):
+		t.Fatal("RefreshNow waited for the router's answer, so the write's res:ok waits for the whole area")
+	}
+	select {
+	case <-r.started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("RefreshNow returned without reading the area at all")
+	}
+}

@@ -276,6 +276,16 @@ func (a *Areas) Primed() bool {
 // the new comment, and the table went on showing the old one for a minute. Each
 // of the area's menus is invalidated first, exactly as `tableCore.RefreshNow`
 // invalidates its own.
+//
+// ── THE READ RUNS IN THE BACKGROUND, THE INVALIDATION DOES NOT ──────────────
+//
+// The write path calls this before it answers `res:ok`, and the browser closes
+// the dialog on that answer. Read inline, the answer waited for the whole area:
+// on the CHR the Address Lists area re-read the grouping field of 33,541 IPv4
+// entries, and an IPv6 entry's Add dialog sat open for ten seconds after the
+// router had stored it (#172, 2026-12-02). The cache is invalidated before this
+// returns, so any read after it sees the router's rows; the area's payload
+// follows as `area:update` when the read lands, exactly as a poll's would.
 func (a *Areas) RefreshNow(key string) {
 	if !a.ros.Connected() {
 		return
@@ -291,7 +301,7 @@ func (a *Areas) RefreshNow(key string) {
 			}
 		}
 	}
-	a.readArea(area, a.now())
+	go a.readArea(area, a.now())
 }
 
 func (a *Areas) readArea(area areas.Area, now time.Time) {
