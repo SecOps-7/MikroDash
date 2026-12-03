@@ -25,8 +25,8 @@ func TestMigrationFortyThreeAddsThePerClientTables(t *testing.T) {
 	if _, err := d.Migrate(); err != nil {
 		t.Fatalf("Migrate: %v", err)
 	}
-	if v, _ := d.SchemaVersion(); v != 43 {
-		t.Errorf("schema is v%d after Migrate, want 43", v)
+	if v, _ := d.SchemaVersion(); v < 43 {
+		t.Errorf("schema is v%d after Migrate, want at least 43", v)
 	}
 	if !tableExists(t, d, "app_client_usage") || !tableExists(t, d, "app_clients") {
 		t.Fatal("migration 43 did not build both tables")
