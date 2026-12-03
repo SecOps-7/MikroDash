@@ -27,7 +27,7 @@ fs.rmSync(ENTRY, { force: true });
 const IDS = ['appsBadge', 'appsTabs', 'appsSearch', 'appsTotal', 'appsTotalRx', 'appsTotalTx', 'appsCount',
   'appsCountFoot', 'appsTop', 'appsTopFoot', 'appsUnnamed', 'appsUnnamedFoot', 'appsRingWrap', 'appsRing',
   'appsRingValue', 'appsRingLabel', 'appsOrbit', 'appsTiles', 'appsNote', 'appsThead', 'appsTable',
-  'appsModal', 'appsModalTitle', 'appsModalBody', 'appsHistChart',
+  'appsModal', 'appsModalTitle', 'appsModalBody', 'appsHistChart', 'appsClientBar',
   // #167: the view switch, the client picker, the Unnamed card and dialog, Manage apps.
   'appsView', 'appsClient', 'appsUsageBody', 'appsUnnamedCard', 'appsManage', 'appsManageBtn', 'appsManageSearch',
   'appsRuleFields', 'appsRuleSave', 'appsCategorySave', 'appsUnnamedTable', 'appsUnnamedSearch', 'appsUnnamedAssign',
@@ -246,10 +246,10 @@ const HIST = {
   const live = () => calls.filter((c) => c.startsWith('GET /api/apps/live'));
   answer = { payload: payload({ rxBytes: MB, txBytes: 0, unnamedBytes: 0,
     apps: [app({ rxBytes: MB, txBytes: 0, totalBytes: MB, share: 100 })] }) };
-  doc.nodes['appsClient'].value = '192.168.88.10';
+  doc.nodes['appsClient'].value = 'ip:192.168.88.10';
   doc.nodes['appsClient'].fire('change', {});
   await tick(); await tick(); await tick();
-  assert.deepStrictEqual(live(), ['GET /api/apps/live?routerId=r1&client=192.168.88.10'], 'the client was not fetched: ' + calls);
+  assert.deepStrictEqual(live(), ['GET /api/apps/live?routerId=r1&client=ip%3A192.168.88.10'], 'the client was not fetched: ' + calls);
   assert.strictEqual(doc.nodes['appsTotal'].textContent, '1.0 MB', 'the page does not show the client\'s hour');
   send(payload({}));
   await tick(); await tick(); await tick();

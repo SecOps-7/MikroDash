@@ -16,11 +16,13 @@
             <span class="au-view" id="appsView" role="group" aria-label="View by">
               <button type="button" class="chip is-on" data-appsview="apps" aria-pressed="true">Applications</button>
               <button type="button" class="chip" data-appsview="categories" aria-pressed="false">Categories</button>
+              <button type="button" class="chip" data-appsview="clients" aria-pressed="false"
+                title="Every device with traffic, with its estimated active time">Clients</button>
             </span>
             <input id="appsSearch" class="sform-input sform-sm au-search" type="search" placeholder="Search apps"
               aria-label="Search apps" autocomplete="off">
             <select id="appsClient" class="sform-input sform-sm au-client" aria-label="Client"
-              title="Show one client's traffic. The last hour only: stored usage keeps no clients.">
+              title="Show one client's traffic. The stored periods need the router's Per-client app history switch.">
               <option value="">All clients</option>
             </select>
             <button type="button" class="sbtn sbtn-outline is-sm" id="appsManageBtn" hidden
@@ -28,6 +30,7 @@
           </div>
         </div>
         <div class="card-body" id="appsUsageBody">
+          <div class="au-client-bar" id="appsClientBar" hidden></div>
           <div class="tool-cards au-cards">
             <div class="tool-card"><div class="tool-card-label">Total</div>
               <div class="tool-card-value" id="appsTotal">-</div>
