@@ -21,7 +21,7 @@ func detailWindow(t *testing.T) *appsWindow {
 	}
 	w := newAppsWindow()
 	for ts := appsM; ts <= appsM+120_000; ts += 5_000 {
-		w.add(reading(), ts, 5000)
+		w.add(reading(), ts, 5000, nil)
 	}
 	return w
 }
@@ -104,7 +104,7 @@ func TestTheUnnamedDetailIsCappedNotLost(t *testing.T) {
 	w := newAppsWindow()
 	in := AppsInput{Rates: rates, Cat: apps.Default()}
 	for ts := appsM; ts <= appsM+10_000; ts += 5_000 {
-		w.add(SumApps(in), ts, 5000)
+		w.add(SumApps(in), ts, 5000, nil)
 	}
 	ts := appsM + 10_000
 	u := BuildUnnamed(w, ts, nil, "")

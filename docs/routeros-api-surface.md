@@ -83,6 +83,7 @@ the rows, since the generator that once produced them is gone.
 | `/ip/dns/static/print` | internal/collect/dns.go, internal/server/dnsfleet_api.go |
 | `/ip/firewall/connection/print` | src/collectors/connections.js |
 | `/ipv6/firewall/connection/print` | internal/collect/conns6.go (#172): the IPv4 read's field list, polled through the read cache while Connections, Bandwidth or Apps Usage is open, or while Apps Usage records the router (Reporting on); with `/ipv6/address/print`, `/ipv6/dhcp-client/print` and `/ip/dhcp-client/print` (`=.proplist=interface`) once a minute for the IPv6 LAN prefixes |
+| `/ipv6/neighbor/print` | internal/collect/apps.go (#173): `=.proplist=address,mac-address`, once a minute while Apps Usage records a router's per-client history and reads its IPv6 half, so an IPv6 client is keyed by its MAC |
 | `/ip/firewall/filter/print` | src/collectors/firewall.js |
 | `/ip/firewall/mangle/print` | src/collectors/firewall.js |
 | `/ip/firewall/nat/print` | src/collectors/firewall.js |

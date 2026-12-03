@@ -101,10 +101,10 @@ func TestTheWindowRollsOverByTheMinute(t *testing.T) {
 	w := newAppsWindow()
 	r := appsSumOf(netflixAt("192.168.88.10", 8)) // 8 Mbps is 1,000,000 bytes a second
 
-	if closed, send := w.add(r, appsM+50_000, 5000); len(closed) != 0 || send {
+	if closed, send := w.add(r, appsM+50_000, 5000, nil); len(closed) != 0 || send {
 		t.Fatalf("the first reading, which holds no time, closed %v and was sent (%v)", closed, send)
 	}
-	closed, send := w.add(r, appsM+55_000, 5000)
+	closed, send := w.add(r, appsM+55_000, 5000, nil)
 	if len(closed) != 0 || !send {
 		t.Fatalf("the first reading with bytes closed %v and was sent: %v, want it sent", closed, send)
 	}
@@ -115,7 +115,7 @@ func TestTheWindowRollsOverByTheMinute(t *testing.T) {
 	if p.From != appsM+50_000 || p.To != appsM+55_000 {
 		t.Errorf("the filling window covers %d..%d, want the first reading to the latest", p.From, p.To)
 	}
-	if _, send := w.add(r, appsM+58_000, 5000); !send {
+	if _, send := w.add(r, appsM+58_000, 5000, nil); !send {
 		t.Error("a second reading in the same minute was not sent: the page waits for the minute to close")
 	}
 	if p := BuildApps(w, appsM+58_000, nil); p.RxBytes != 8_000_000 || p.To != appsM+58_000 {
@@ -123,7 +123,7 @@ func TestTheWindowRollsOverByTheMinute(t *testing.T) {
 	}
 
 	// 58 s to 62 s: 2 s in the closing minute, 2 s in the next.
-	closed, send = w.add(r, appsM+62_000, 5000)
+	closed, send = w.add(r, appsM+62_000, 5000, nil)
 	if !send || len(closed) != 1 || closed[0].Start != appsM {
 		t.Fatalf("the reading in the next minute closed %v and was sent: %v, want minute %d closed and sent", closed, send, appsM)
 	}
@@ -157,7 +157,7 @@ func TestTheWindowIsTheLastHour(t *testing.T) {
 		if ts <= appsM+appsMinuteMs {
 			r = busy // the first minute, and the reading that closes it
 		}
-		closed, send := w.add(r, ts, 5000)
+		closed, send := w.add(r, ts, 5000, nil)
 		readings++
 		closedN += len(closed)
 		if send {
@@ -197,9 +197,9 @@ func TestTheWindowIsTheLastHour(t *testing.T) {
 func TestTheWindowCapsAGap(t *testing.T) {
 	w := newAppsWindow()
 	r := appsSumOf(netflixAt("192.168.88.10", 8))
-	w.add(r, appsM+1_000, 5000)
-	w.add(r, appsM+6_000, 5000)
-	closed, _ := w.add(r, appsM+10*appsMinuteMs+30_000, 5000)
+	w.add(r, appsM+1_000, 5000, nil)
+	w.add(r, appsM+6_000, 5000, nil)
+	closed, _ := w.add(r, appsM+10*appsMinuteMs+30_000, 5000, nil)
 	var total float64
 	for _, m := range closed {
 		total += m.Apps["netflix"].Rx
@@ -214,7 +214,7 @@ func TestTheWindowCapsAGap(t *testing.T) {
 		t.Errorf("the window the gap closed reads as %d..%d, From after To", p.From, p.To)
 	}
 	for ts := appsM + 10*appsMinuteMs + 35_000; ts <= appsM+11*appsMinuteMs; ts += 5000 {
-		w.add(r, ts, 5000)
+		w.add(r, ts, 5000, nil)
 	}
 	if p := BuildApps(w, appsM+11*appsMinuteMs, nil); p.From != appsM+10*appsMinuteMs+20_000 || p.To != appsM+11*appsMinuteMs {
 		t.Errorf("after a gap the hour reads as %d..%d, want filling from the start of what the reading was held for", p.From, p.To)
@@ -251,11 +251,11 @@ func TestBuildAppsSumsTheHourByApp(t *testing.T) {
 	)
 	second := appsSumOf(ConnRate{Src: "192.168.88.11", Dst: "45.57.1.1", Proto: "tcp", DstPort: "443", RxMbps: 10, TxMbps: 1})
 	// Each reading's rate covers the time before it.
-	w.add(first, appsM+40_000, 10_000)               // holds nothing
-	w.add(first, appsM+50_000, 10_000)               // 10 s of the first, minute 0
-	closed0, _ := w.add(first, appsM+60_000, 10_000) // 10 more; closes minute 0
-	w.add(second, appsM+70_000, 10_000)              // 10 s of the second, minute 1
-	w.add(second, appsM+2*appsMinuteMs, 10_000)      // 50 s later: held two polls, 20 s; closes minute 1
+	w.add(first, appsM+40_000, 10_000, nil)               // holds nothing
+	w.add(first, appsM+50_000, 10_000, nil)               // 10 s of the first, minute 0
+	closed0, _ := w.add(first, appsM+60_000, 10_000, nil) // 10 more; closes minute 0
+	w.add(second, appsM+70_000, 10_000, nil)              // 10 s of the second, minute 1
+	w.add(second, appsM+2*appsMinuteMs, 10_000, nil)      // 50 s later: held two polls, 20 s; closes minute 1
 	p := BuildApps(w, appsM+2*appsMinuteMs, func(ip string) (string, string) {
 		if ip == "192.168.88.10" {
 			return "living-room-tv", "02:00:00:00:00:10"
