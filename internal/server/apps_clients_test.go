@@ -200,6 +200,18 @@ func TestTheClientsListIsByDeviceOverThePeriod(t *testing.T) {
 	if got[1].Share != 20 {
 		t.Errorf(".12's share %v, want 20 (other counts in the whole)", got[1].Share)
 	}
+	// Its sparkline is the period's buckets, each hour in its own: the last
+	// two hours hold 15 and 60, and the line adds up to the client's total.
+	if len(tv.Spark) != len(starts) || tv.Spark[22] != 15 || tv.Spark[23] != 60 {
+		t.Errorf("the TV's sparkline %v, want %d buckets ending 15, 60", tv.Spark, len(starts))
+	}
+	var sum int64
+	for _, v := range tv.Spark {
+		sum += v
+	}
+	if sum != tv.TotalBytes {
+		t.Errorf("the TV's sparkline adds up to %d, its total is %d", sum, tv.TotalBytes)
+	}
 }
 
 // TestASharedPageCannotAskForOneClient (decision 7): the shared history read

@@ -258,6 +258,9 @@ type AppClient struct {
 	// ActiveMin is its estimated active time over the window: the minutes in
 	// which any app of its, unnamed included, was active.
 	ActiveMin int `json:"activeMin"`
+	// Spark is its bytes in each minute of the window, oldest first, as an
+	// app's Spark is: the Clients page's tile draws it.
+	Spark []int64 `json:"spark"`
 }
 
 // AppUnnamedRow is one client's unnamed traffic to one destination over the
@@ -925,6 +928,7 @@ func AppClients(w *appsWindow, identify func(ip string) ClientSeen) []AppClient 
 		rx, tx float64
 		active int
 		seen   ClientSeen
+		spark  []float64
 	}
 	by := map[string]*acc{}
 	for m, b := range w.minutes {
@@ -938,13 +942,17 @@ func AppClients(w *appsWindow, identify func(ip string) ClientSeen) []AppClient 
 			}
 			a := by[key]
 			if a == nil {
-				a = &acc{seen: names[key]}
+				a = &acc{seen: names[key], spark: make([]float64, appsWindowMinutes)}
 				by[key] = a
 			}
 			on := false
+			i := int((m - start) / appsMinuteMs)
 			for _, v := range apps {
 				a.rx += v.Rx
 				a.tx += v.Tx
+				if i >= 0 && i < len(a.spark) {
+					a.spark[i] += v.Rx + v.Tx
+				}
 				on = on || ActiveMinute(v)
 			}
 			if on {
@@ -958,8 +966,12 @@ func AppClients(w *appsWindow, identify func(ip string) ClientSeen) []AppClient 
 		if rx+tx <= 0 {
 			continue
 		}
+		spark := make([]int64, len(a.spark))
+		for i, v := range a.spark {
+			spark[i] = int64(math.Round(v))
+		}
 		out = append(out, AppClient{Key: key, IP: a.seen.IP, Name: a.seen.Name, Host: a.seen.Host, MAC: a.seen.MAC,
-			RxBytes: rx, TxBytes: tx, Bytes: rx + tx, ActiveMin: a.active})
+			RxBytes: rx, TxBytes: tx, Bytes: rx + tx, ActiveMin: a.active, Spark: spark})
 	}
 	sort.Slice(out, func(i, j int) bool {
 		if out[i].Bytes != out[j].Bytes {

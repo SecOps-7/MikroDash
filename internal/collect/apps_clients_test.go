@@ -227,4 +227,25 @@ func TestTheLastHourIsByDeviceWithItsActiveTime(t *testing.T) {
 	if clients[1].Key != "ip:192.168.88.12" || clients[1].ActiveMin != 0 {
 		t.Errorf("a client that moved a few bytes a minute is active: %+v", clients[1])
 	}
+	// Each client's sparkline is the window's minutes: its three busy minutes
+	// each hold bytes, and the line adds up to its total, give or take the
+	// rounding of each minute.
+	for _, c := range clients {
+		if len(c.Spark) != appsWindowMinutes {
+			t.Fatalf("%s: sparkline of %d minutes, want %d", c.Key, len(c.Spark), appsWindowMinutes)
+		}
+		var sum, busy int64
+		for _, v := range c.Spark {
+			sum += v
+			if v > 0 {
+				busy++
+			}
+		}
+		if d := sum - c.Bytes; d < -appsWindowMinutes || d > appsWindowMinutes {
+			t.Errorf("%s: the sparkline adds up to %d, its total is %d", c.Key, sum, c.Bytes)
+		}
+		if c.Key == "mac:02:00:00:00:00:0a" && busy != 3 {
+			t.Errorf("the TV's sparkline has %d busy minutes, want 3: %v", busy, c.Spark)
+		}
+	}
 }

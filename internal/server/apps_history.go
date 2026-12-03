@@ -517,6 +517,9 @@ type AppClientView struct {
 	ActiveMin  int     `json:"activeMin"`
 	// LastSeen is when its last recorded minute began; 0 on the last hour.
 	LastSeen int64 `json:"lastSeen"`
+	// Spark is its bytes in each step of the period, oldest first: the last
+	// hour's minutes, or a stored period's buckets, as an app's is.
+	Spark []int64 `json:"spark"`
 }
 
 // AppClientsAnswer is what GET /api/apps/clients answers.
@@ -550,11 +553,15 @@ func buildAppClients(hours []db.AppClientHour, names map[string]db.AppClientRow,
 		c := by[h.Client]
 		if c == nil {
 			n := names[h.Client]
-			c = &AppClientView{Key: h.Client, Name: n.Name, Host: n.Host, IP: n.IP, MAC: n.MAC, LastSeen: n.LastSeen}
+			c = &AppClientView{Key: h.Client, Name: n.Name, Host: n.Host, IP: n.IP, MAC: n.MAC, LastSeen: n.LastSeen,
+				Spark: make([]int64, len(starts))}
 			by[h.Client] = c
 		}
 		c.RxBytes += h.RxBytes
 		c.TxBytes += h.TxBytes
+		if i := sort.Search(len(starts), func(i int) bool { return starts[i] > h.Hour }) - 1; i >= 0 {
+			c.Spark[i] += h.RxBytes + h.TxBytes
+		}
 		c.ActiveMin += bits.OnesCount64(h.Active)
 	}
 	out := make([]AppClientView, 0, len(by))
@@ -593,7 +600,10 @@ func liveClients(list []collect.AppClient) []AppClientView {
 	}
 	for _, c := range list {
 		v := AppClientView{Key: c.Key, Name: c.Name, Host: c.Host, IP: c.IP, MAC: c.MAC, RxBytes: c.RxBytes,
-			TxBytes: c.TxBytes, TotalBytes: c.Bytes, ActiveMin: c.ActiveMin}
+			TxBytes: c.TxBytes, TotalBytes: c.Bytes, ActiveMin: c.ActiveMin, Spark: c.Spark}
+		if v.Spark == nil {
+			v.Spark = []int64{}
+		}
 		if all > 0 {
 			v.Share = math.Round(1e4*100*float64(c.Bytes)/float64(all)) / 1e4
 		}
