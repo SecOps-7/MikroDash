@@ -146,7 +146,8 @@ const v6 = [...goChecks.matchAll(/ID:\s*"(fw\.ipv6-[a-z-]+)"/g)].map((m) => m[1]
 assert.ok(v6.length >= 5, 'the IPv6 firewall checks were not found in checks.go: ' + v6.join(', '));
 const fwCard = c.firewallCard({ ...report, findings: v6.map((id) => f(id, 'high', 'fail')) });
 for (const id of v6) {
-  const line = new RegExp('<div class="sec-check st-fail" title="T ' + id.replace(/\./g, '\\.') + '">' +
+  // Every regex metacharacter escaped, backslash included, not just the dot.
+  const line = new RegExp('<div class="sec-check st-fail" title="T ' + id.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&') + '">' +
     '<span class="sec-check-mark">[^<]*</span>([^<]*)</div>').exec(fwCard);
   assert.ok(line, 'the firewall card does not list ' + id);
   assert.ok(/^IPv6 /.test(line[1]), id + ' is listed under its long title, not a short label: ' + line[1]);
