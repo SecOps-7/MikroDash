@@ -111,7 +111,7 @@ func (cn *conn) runAITool(sc connScope, tc aiprovider.ToolCall) string {
 			if sc.rs == nil {
 				return "No device is selected, so nothing was read."
 			}
-			return read(cn.srv, sc.rs, t)
+			return read(cn.srv, sc.rs, t, func(page string) bool { return cn.canPageIn(sc, page, "read") })
 		}
 		return runLiveTool(sc.rs, t)
 	}

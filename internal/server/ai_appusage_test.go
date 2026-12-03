@@ -6,6 +6,7 @@ import (
 
 	"mikrodash/internal/aitools"
 	"mikrodash/internal/collect"
+	"mikrodash/internal/session"
 )
 
 // The agent's last hour is the page's: the busiest apps first, capped, each
@@ -53,5 +54,34 @@ func TestTheAppUsageToolIsTheAppsPages(t *testing.T) {
 	}
 	if _, ok := liveServerReaders[tl.Collector]; !ok {
 		t.Error("no reader answers list_app_usage")
+	}
+}
+
+// PER-DEVICE ANSWERS NEED THE CLIENTS PAGE. Apps Usage's tool is offered to
+// anyone who may read Apps Usage, but the clients it lists are the Clients
+// page's data. With per-client history on, an asker without Clients gets app
+// totals and a note saying why, never the clients; one with Clients is told
+// how the per-client figures work.
+func TestTheAgentListsClientsOnlyToThoseWhoMayReadClients(t *testing.T) {
+	cn := rawAdminConn(t, false)
+	s := cn.srv
+	if s.appUsage == nil {
+		s.appUsage = newAppUsageRecorder()
+	}
+	s.appUsage.setClients("r1", true)
+	rs := session.NewForTest(s.hub, "r1")
+	tl, _ := aitools.ByName("list_app_usage")
+	for _, tc := range []struct {
+		allowed bool
+		want    string
+		not     string
+	}{
+		{false, "do not have access to the Clients page", "8 KiB"},
+		{true, "8 KiB", "do not have access"},
+	} {
+		out := liveAppUsage(s, rs, tl, func(page string) bool { return page != "clients" || tc.allowed })
+		if !strings.Contains(out, tc.want) || strings.Contains(out, tc.not) {
+			t.Errorf("Clients allowed=%v: the answer was %s", tc.allowed, out)
+		}
 	}
 }

@@ -44,7 +44,11 @@ import (
 
 // liveServerReaders are the live tools whose reader also needs the server.
 // TestEveryLiveToolHasAReader holds them to the catalogue with liveToolReaders.
-var liveServerReaders = map[string]func(s *Server, rs *session.Session, t aitools.Tool) string{
+//
+// can answers whether the asker may read a page, for a reader that returns
+// data from a page other than the tool's own: Apps Usage's tool lists clients,
+// which are the Clients page's data and its permission.
+var liveServerReaders = map[string]func(s *Server, rs *session.Session, t aitools.Tool, can func(page string) bool) string{
 	"apps": liveAppUsage,
 }
 
@@ -180,7 +184,7 @@ func aiStored(label string, h AppHistory) aiAppPeriod {
 	return out
 }
 
-func liveAppUsage(s *Server, rs *session.Session, t aitools.Tool) string {
+func liveAppUsage(s *Server, rs *session.Session, t aitools.Tool, can func(page string) bool) string {
 	var periods []aiAppPeriod
 	var hourTS int64
 	if col := rs.Apps(); col != nil {
@@ -195,7 +199,11 @@ func liveAppUsage(s *Server, rs *session.Session, t aitools.Tool) string {
 	}
 
 	recording := s.appUsage.recording(rs.RouterID)
-	perClient := s.appUsage.recordingClients(rs.RouterID)
+	// PER-DEVICE FIGURES ARE THE CLIENTS PAGE'S, and need its permission: a
+	// role with Apps Usage but not Clients gets app totals only.
+	clientsOn := s.appUsage.recordingClients(rs.RouterID)
+	allowed := can("clients")
+	perClient := clientsOn && allowed
 	if s.auditDB != nil {
 		loc, err := time.LoadLocation(s.displayTZ())
 		if err != nil {
@@ -228,7 +236,7 @@ func liveAppUsage(s *Server, rs *session.Session, t aitools.Tool) string {
 	}{
 		Tool: t.Name, Menu: "/ip/firewall/connection", AgeSeconds: ageSeconds(hourTS, time.Now()),
 		Note: "Bytes, not rates. Apps are named from the router's DNS cache, then well-known ports, then " +
-			"the network owner; a device using its own encrypted DNS is often unnamed." + clientsNote(perClient),
+			"the network owner; a device using its own encrypted DNS is often unnamed." + clientsNote(clientsOn, allowed),
 		Periods: periods,
 	})
 	if err != nil {
@@ -258,8 +266,11 @@ func (s *Server) aiPeriodClients(rid string, starts []int64, to int64) ([]aiClie
 	})
 }
 
-// clientsNote says what the per-client figures are, or that there are none.
-func clientsNote(on bool) string {
+// clientsNote says what the per-client figures are, or why there are none.
+func clientsNote(on, allowed bool) string {
+	if on && !allowed {
+		return " You do not have access to the Clients page, so the stored periods list no clients."
+	}
 	if !on {
 		return " Per-client history is off for this router, so the stored periods list no clients."
 	}

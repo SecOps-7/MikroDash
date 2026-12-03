@@ -298,7 +298,7 @@ func TestTheAIToolListsClientsOnlyWhereTheyAreRecorded(t *testing.T) {
 	if len(got[3].Apps) != aiClientAppsListed || got[3].Apps[0].ActiveMin != 4 || got[3].ActiveMin != 3 {
 		t.Errorf("client %+v", got[3])
 	}
-	if !strings.Contains(clientsNote(true), "8 KiB") || !strings.Contains(clientsNote(false), "off") {
+	if !strings.Contains(clientsNote(true, true), "8 KiB") || !strings.Contains(clientsNote(false, true), "off") {
 		t.Error("the notes do not say what they should")
 	}
 }
