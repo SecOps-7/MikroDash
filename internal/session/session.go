@@ -983,7 +983,9 @@ func (m *Manager) publicIPFor(routerID string) func(string) {
 // this router. A router with neither reads no IPv6 connection table.
 //
 // The read is shared, so on a Reporting router the Connections and Bandwidth
-// cards take the IPv6 rows too: the reading is already there.
+// cards take the IPv6 rows too: the reading is already there. Kept on purpose
+// (the operator, 2026-12-03): it costs nothing extra there, and the cards then
+// match their pages. A router without Reporting still reads IPv6 only for a page.
 func (s *Session) wantsConns6() bool {
 	if s.roomsOccupied(collect.Rooms{"page-connections", "page-bandwidth", "page-apps"}) {
 		return true
