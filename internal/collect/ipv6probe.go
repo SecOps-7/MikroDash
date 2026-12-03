@@ -7,9 +7,10 @@ import (
 )
 
 // IPv6Probe answers "has the operator turned IPv6 off on this router", read
-// once per connection. The Firewall page and the generated pages' IPv6 tabs ask
-// it (#172), each through its own instance, so each costs one read per
-// connection and only once its page is opened.
+// once per connection. The Firewall page, the generated pages' IPv6 tabs, the
+// IPv6 connection table and the Routing collector ask it (#172), each through
+// its own instance, so each costs one read per connection and only once it has
+// an IPv6 read to make.
 //
 // ── WHY THIS AND NOT A ROW COUNT ────────────────────────────────────────────
 //

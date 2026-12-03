@@ -312,6 +312,10 @@ type Routing struct {
 	now func() int64
 	// bgpOnly, when set, skips the route tables. See derive.
 	bgpOnly bool
+	// v6 is whether the router has IPv6 turned off, read once per connection
+	// and only on the first route-table reading (#172). With it off,
+	// `/ipv6/route` is not read at all. reset clears it, on Reconnected and Stop.
+	v6 IPv6Probe
 }
 
 // routeConfigEvery is how many polls apart the route tables are re-read.
@@ -375,7 +379,13 @@ func (r *Routing) safeRead(cmd routeros.Cmd) []routeros.Reply {
 
 func (r *Routing) loadRoutes() {
 	v4 := r.safeRead(routeV4Cmd)
-	v6 := r.safeRead(routeV6Cmd)
+	// A ROUTER WITH IPv6 TURNED OFF HAS ITS IPv6 TABLE SKIPPED, not read and
+	// filtered: the read is the cost. Unknown is not off, so a router that has
+	// not answered the probe yet is read as before.
+	var v6 []routeros.Reply
+	if r.v6.Probe(r.ros); !r.v6.Off() {
+		v6 = r.safeRead(routeV6Cmd)
+	}
 
 	r.routes = map[string]Route{}
 	r.order = r.order[:0]
@@ -427,8 +437,9 @@ func (r *Routing) derive(rows []routeros.Reply, err error, slow bool) (*RoutingP
 }
 
 // reset keeps the prefix history and the flap windows: they describe peers, and a
-// reconnect is not a peer event.
-func (r *Routing) reset() {}
+// reconnect is not a peer event. It forgets the IPv6 answer: a router can gain
+// or lose IPv6 while we are away.
+func (r *Routing) reset() { r.v6.Reset() }
 
 // BGPOnly stops this collector reading the route tables. See Tick.
 //
