@@ -123,11 +123,10 @@ var IPv6ND = &Resource{
 		{Name: "hopLimit", ROS: "hop-limit", Label: "Hop Limit", Type: TypeText, Placeholder: "unspecified"},
 		{Name: "mtu", ROS: "mtu", Label: "MTU", Type: TypeText, Placeholder: "unspecified"},
 		{Name: "disabled", ROS: "disabled", Label: "Disabled", Type: TypeBool, Clearable: true},
-		// SHOWN, NOT WRITTEN. `add` and `set` accept `comment` here, and
-		// RouterOS 7.25.2 (CHR Test, 2026-12-02) answers both without an error
-		// and stores nothing: a form field would be a box that never keeps
-		// what is typed into it.
-		shown("comment", "comment", "Comment", TypeText),
+		// NO COMMENT. `add` and `set` accept `comment` here, and RouterOS
+		// 7.25.2 (CHR Test, 2026-12-02) answers both without an error and
+		// stores nothing, so a box, written or only shown, would hold nothing.
+		// TestTheRouterAdvertisementFormHasNoComment.
 		shown("default", "default", "Default", TypeBool),
 		shown("invalid", "invalid", "Invalid", TypeBool),
 	},
