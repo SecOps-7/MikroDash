@@ -16,7 +16,7 @@ const say = console.log.bind(console);
 const ROOT = process.env.MIKRODASH_ROOT || path.join(__dirname, '..', '..');
 
 const ENTRY = path.join(ROOT, 'testdata', '.apps-entry.ts');
-fs.writeFileSync(ENTRY, "export { initAppsPage, APP_CAT_TONE, monogram, historyView, historyBars, hourSpan } from '../web/src/pages/apps.js';\n" +
+fs.writeFileSync(ENTRY, "export { initAppsPage, APP_CAT_TONE, monogram, historyView, historyBars, hourSpan, tilesThatFit } from '../web/src/pages/apps.js';\n" +
   "export { applyPageVisibility } from '../web/src/caps.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.apps.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
@@ -261,3 +261,24 @@ const HIST = {
   fs.rmSync(OUT, { force: true });
   say('apps-page: all checks passed');
 })().catch((e) => { console.error(e); process.exitCode = 1; });
+
+// TWO FULL ROWS OF TILES at any width: the tiles shown are the grid's resolved
+// columns times two, so a narrow screen never wraps into a third row and a wide
+// one never leaves the second half empty. Without a layout, the old twelve.
+// Synchronous, so the stub is gone before the page test above awaits again.
+{
+  const g = globalThis as { getComputedStyle?: unknown };
+  const was = g.getComputedStyle;
+  const fit = (cols: string): number => {
+    g.getComputedStyle = () => ({ gridTemplateColumns: cols });
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require(OUT).tilesThatFit({});
+  };
+  try {
+    assert.strictEqual(fit('190px 190px 190px'), 6, 'three columns do not make two rows of three');
+    assert.strictEqual(fit('201.5px 201.5px 201.5px 201.5px 201.5px 201.5px 201.5px'), 14, 'seven columns do not make fourteen');
+    assert.strictEqual(fit('none'), 12, 'a grid with no layout does not fall back to twelve');
+  } finally {
+    g.getComputedStyle = was;
+  }
+}

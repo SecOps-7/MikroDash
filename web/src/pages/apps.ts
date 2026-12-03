@@ -57,7 +57,33 @@ const LOGO_BASE = '/vendor/app-icons/';
 const RING_R = 80;
 const RING_C = 2 * Math.PI * RING_R;
 const RING_SLICES = 8;
+/** The tiles drawn where the grid's columns cannot be read (no layout yet). */
 const TILES = 12;
+/** How many rows of tiles sit beside the ring. */
+const TILE_ROWS = 2;
+
+/** How many tiles fill exactly two full rows of a tile grid at its current
+ *  width: its columns, read from the resolved grid, times two. The grid is
+ *  `auto-fill`, so its columns exist before any tile does. Without a layout
+ *  (a hidden page, the test DOM) it is TILES, and the page redraws once the
+ *  grid has a size: see watchTiles. Fewer tiles than that are shown when
+ *  there are fewer apps or clients to show, never more. */
+export function tilesThatFit(wrap: HTMLElement): number {
+  const cols = typeof getComputedStyle === 'function'
+    ? String(getComputedStyle(wrap).gridTemplateColumns || '').split(' ').filter((s) => s && s !== 'none').length : 0;
+  return cols > 0 ? cols * TILE_ROWS : TILES;
+}
+
+/** Redraws a tile grid when a resize changes how many tiles fit, so it stays
+ *  two full rows on any screen, and when a hidden page first gets a size. */
+export function watchTiles(wrap: HTMLElement, redraw: () => void): void {
+  if (typeof ResizeObserver !== 'function') return;
+  let last = -1;
+  new ResizeObserver(() => {
+    const n = tilesThatFit(wrap);
+    if (n !== last) { last = n; redraw(); }
+  }).observe(wrap);
+}
 /** How many apps the stored tabs' bars stack by name; the rest are one grey segment. */
 const BAR_APPS = 8;
 
@@ -509,7 +535,7 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
     const wrap = el('appsTiles');
     if (!wrap) return;
     if (view === 'categories') {
-      const cats = categoryRows(v).slice(0, TILES);
+      const cats = categoryRows(v).slice(0, tilesThatFit(wrap));
       wrap.innerHTML = cats.length ? cats.map((c) =>
         '<button type="button" class="au-tile" data-cat="' + esc(c.id) + '" style="--app:' + toneColour(c.tone) + '">' +
           '<span class="au-tile-head"><span class="au-tile-id">' + catPill(c.id) +
@@ -522,7 +548,7 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
         : '<div class="au-empty">' + (v.hour ? 'No app traffic in the last hour yet.' : 'Nothing recorded ' + esc(v.span) + ' yet.') + '</div>';
       return;
     }
-    const list = v.apps.slice(0, TILES);
+    const list = v.apps.slice(0, tilesThatFit(wrap));
     if (!list.length) {
       wrap.innerHTML = '<div class="au-empty">' + (v.hour ? 'No app traffic in the last hour yet. Apps appear here as devices use them.'
         : 'Nothing recorded ' + esc(v.span) + ' yet.') + '</div>';
@@ -645,6 +671,9 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
+
+  const tilesWrap = el('appsTiles');
+  if (tilesWrap) watchTiles(tilesWrap, () => { const v = isVisible('apps') ? current() : null; if (v) renderTiles(v); });
 
   function render(): void {
     if (!isVisible('apps')) return;
