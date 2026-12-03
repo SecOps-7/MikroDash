@@ -115,7 +115,11 @@ var IPv6ND = &Resource{
 			Options: []string{"no", "yes", "self"}},
 		{Name: "dns", ROS: "dns", Label: "DNS Servers", Type: TypeText, Clearable: true, Placeholder: "2001:db8::53",
 			Help: "Advertised when Advertise DNS is yes; empty advertises the router's own DNS servers."},
-		{Name: "advertiseMacAddress", ROS: "advertise-mac-address", Label: "Advertise MAC", Type: TypeBool, Clearable: true},
+		// YES FOR A NEW ROW, as the router's own `all` row has it (the CHR Test
+		// fixture): an Add form that opened with the box unticked stored `no`
+		// (RouterOS 7.25.2, 2026-12-03). An omitted value reads as yes too.
+		{Name: "advertiseMacAddress", ROS: "advertise-mac-address", Label: "Advertise MAC", Type: TypeBool,
+			Clearable: true, Default: "yes"},
 		{Name: "hopLimit", ROS: "hop-limit", Label: "Hop Limit", Type: TypeText, Placeholder: "unspecified"},
 		{Name: "mtu", ROS: "mtu", Label: "MTU", Type: TypeText, Placeholder: "unspecified"},
 		{Name: "disabled", ROS: "disabled", Label: "Disabled", Type: TypeBool, Clearable: true},
