@@ -435,8 +435,8 @@ export function seedGeoPicker(
   }
   return {
     mode: 'clear', value: null,
-    hint: '<span class="text-muted">No location yet. A private or CGNAT WAN '
-      + 'address cannot be geolocated \u2014 pick a town instead.</span>',
+    hint: '<span class="text-muted">No location yet. Pick a town: a private or '
+      + 'CGNAT WAN address cannot be located.</span>',
   };
 }
 

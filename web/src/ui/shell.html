@@ -757,7 +757,7 @@
           <div class="ff" id="rtrStogTls">
             <label class="sform-label" for="rtrModalTls">Use TLS</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rtrModalTls" checked><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-            <div class="ff-help">TLS uses port 8729 (API-SSL, recommended). Plain uses port 8728 (API, unencrypted).</div>
+            <div class="ff-help">TLS uses port 8729 (recommended). Plain uses 8728, unencrypted.</div>
           </div>
           <div class="ff">
             <label class="sform-label" for="rtrModalTlsInsecure">Allow self-signed cert</label>
@@ -784,9 +784,7 @@
               <button type="button" class="poll-profile-btn active" data-mode="stream">Stream</button>
               <button type="button" class="poll-profile-btn" data-mode="poll">Poll</button>
             </div>
-            <div class="ff-help">Poll suits lower-end hardware: it replaces persistent API streams with periodic requests,
-              which is what actually strains a small router. Logs and the traffic graph always stream -
-              polling them would drop log lines and cost more than it saves.</div>
+            <div class="ff-help">Poll suits smaller routers: periodic reads instead of open streams. Logs and the traffic graph always stream.</div>
           </div>
         </div>
 
@@ -806,7 +804,7 @@
             <select class="sform-input" id="rtrModalPrimarySite" aria-label="Primary site, used for the map location">
               <option value="">- No site -</option>
             </select>
-            <div class="ff-help">Decides where this device is drawn on the map when it has no location of its own. To change which sites it belongs to, use Settings → Access Management → Sites.</div>
+            <div class="ff-help">Places this device on the map when it has no location of its own. Sites are managed in Settings → Access Management.</div>
           </div>
           <!-- Location (issue #96). Deliberately a search, not two number boxes:
                coordinates are derived from the town, never typed. Left blank the
@@ -870,22 +868,22 @@
           <div class="ff">
             <label class="sform-label" for="rtrModalAlertsEnabled">Alert Monitoring</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rtrModalAlertsEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-            <div class="ff-help">Open a background connection for push alerts even when this router is not the active view.</div>
+            <div class="ff-help">Stay connected for alerts even when this router is not being viewed.</div>
           </div>
           <div class="ff">
             <label class="sform-label" for="rtrModalReportingEnabled">Reporting</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rtrModalReportingEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-            <div class="ff-help">Record traffic, bandwidth, ping, uptime and app usage history for this device so it appears in Reports and on the Apps Usage page's 24 hours, 7 days and 30 days. Recording app usage reads this router's connections continuously and its DNS cache once a minute. Off means nothing is written to disk for it - alerts still notify, but leave no history.</div>
+            <div class="ff-help">Save traffic, ping, uptime and app usage history for Reports and Apps Usage. Off: nothing is saved, alerts still notify.</div>
           </div>
           <div class="ff">
             <label class="sform-label" for="rtrModalAppClientsEnabled">Per-client app history</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rtrModalAppClientsEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-            <div class="ff-help">With Reporting on, also keep each device's app usage and estimated active time by the hour, for the Apps Usage page's Clients view. This stores, per device, its name, DHCP hostname, IP and MAC address, which apps it used, how much and in which minutes, for as long as app usage history is kept. Off by default. It also reads the router's ARP, DHCP lease and IPv6 neighbor tables while recording.</div>
+            <div class="ff-help">Also keep each device's app usage and active time for the Clients view. Stores device names, IPs and MACs. Needs Reporting.</div>
           </div>
           <div class="ff">
             <label class="sform-label" for="rtrModalDownThresh">Offline threshold, seconds</label>
             <input class="sform-input" id="rtrModalDownThresh" type="number" min="0" max="300" step="1" value="30">
-            <div class="ff-help">Status badge and alerts only change after the router has been unreachable for this long. It also debounces High CPU and Ping Loss alerts: a reading must stay high this long before it alerts, and back to normal this long before it recovers. Set to 0 to react immediately.</div>
+            <div class="ff-help">Wait this long before marking the router offline, or raising or clearing CPU and ping alerts. 0 reacts at once.</div>
           </div>
         </div>
 
@@ -950,7 +948,7 @@
             <div class="ff" id="setupStogTls">
               <label class="sform-label" for="setupTls">Use TLS</label>
               <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="setupTls" checked><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-              <div class="ff-help">TLS uses port 8729 (API-SSL, recommended). Plain uses port 8728 (API, unencrypted).</div>
+              <div class="ff-help">TLS uses port 8729 (recommended). Plain uses 8728, unencrypted.</div>
             </div>
             <div class="ff">
               <label class="sform-label" for="setupTlsInsecure">Allow self-signed cert</label>
