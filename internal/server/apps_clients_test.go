@@ -1,11 +1,18 @@
 package server
 
 import (
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"strconv"
+	"strings"
 	"testing"
+	"time"
 
 	"mikrodash/internal/apps"
 	"mikrodash/internal/collect"
 	"mikrodash/internal/db"
+	"mikrodash/internal/store"
 )
 
 // totalsOf is the router totals of a take.
@@ -113,5 +120,167 @@ func TestActiveMinutesAreABitmapOfTheHour(t *testing.T) {
 	}
 	if got[apps.UnnamedID] != 1<<2 {
 		t.Errorf("unnamed minutes %b, want minute 2", got[apps.UnnamedID])
+	}
+}
+
+// TestAClientParameterIsADeviceKey: the filter takes the key ClientKey
+// writes, normalised, and nothing else; a bare address is refused (#173: the
+// key is the same on the last hour and the stored tabs).
+func TestAClientParameterIsADeviceKey(t *testing.T) {
+	for in, want := range map[string]string{
+		"mac:02:AA:bb:cc:dd:ee": "mac:02:aa:bb:cc:dd:ee",
+		"ip:2001:DB8::10":       "ip:2001:db8::10",
+		"ip:192.168.88.10":      "ip:192.168.88.10",
+	} {
+		if got, ok := clientKeyOf(in); !ok || got != want {
+			t.Errorf("clientKeyOf(%q) = %q %v, want %q", in, got, ok, want)
+		}
+	}
+	for _, bad := range []string{"192.168.88.10", "mac:nonsense", "ip:", "other", "mac:02:aa:bb:cc:dd:ee:ff:00"} {
+		if _, ok := clientKeyOf(bad); ok {
+			t.Errorf("clientKeyOf(%q) was accepted", bad)
+		}
+	}
+}
+
+// TestAClientsHistoryHasItsActiveTime: one client's stored period sums its
+// bytes per app as the router history does, and its active time per app is
+// the sum of the hours' minutes while its own total is the union per hour, so
+// two apps in one minute are one minute. Unnamed (and a deleted custom app)
+// has its own figure and counts in the total (decision 6).
+func TestAClientsHistoryHasItsActiveTime(t *testing.T) {
+	now := time.Date(2026, 12, 3, 12, 30, 0, 0, time.UTC)
+	starts := appHistoryBuckets("day", now, time.UTC)
+	h0 := starts[23]
+	rows := []db.AppClientUsageRow{
+		{App: "netflix", Hour: h0, RxBytes: 100, Active: 0b0111},
+		{App: "teams", Hour: h0, RxBytes: 10, Active: 0b0110},
+		{App: apps.UnnamedID, Hour: h0, RxBytes: 5, Active: 0b1000},
+		{App: "u_gone", Hour: h0 - hourMs, RxBytes: 7, Active: 0b1},
+		{App: "netflix", Hour: h0 - hourMs, RxBytes: 50, Active: 0b1},
+	}
+	h := buildClientHistory(rows, starts, now.UnixMilli(), apps.Default())
+	got := map[string]int{}
+	for _, a := range h.Apps {
+		got[a.ID] = a.ActiveMin
+	}
+	if got["netflix"] != 4 || got["teams"] != 2 {
+		t.Errorf("per app %v, want netflix 4, teams 2", got)
+	}
+	if h.ActiveMin != 5 || h.UnnamedActiveMin != 2 {
+		t.Errorf("client %d min, unnamed %d min; want 5 (the union) and 2", h.ActiveMin, h.UnnamedActiveMin)
+	}
+	if h.UnnamedRxBytes != 12 {
+		t.Errorf("unnamed bytes %d, want 12 (the deleted app's folded in)", h.UnnamedRxBytes)
+	}
+}
+
+// TestTheClientsListIsByDeviceOverThePeriod: stored hours summed per client,
+// named from what was last known, shares of every client's bytes, "other"
+// counted in the shares but not listed, an hour outside the period left out.
+func TestTheClientsListIsByDeviceOverThePeriod(t *testing.T) {
+	now := time.Date(2026, 12, 3, 12, 30, 0, 0, time.UTC)
+	starts := appHistoryBuckets("day", now, time.UTC)
+	h := starts[23]
+	got := buildAppClients([]db.AppClientHour{
+		{Client: "mac:02:00:00:00:00:0a", Hour: h, RxBytes: 60, Active: 0b11},
+		{Client: "mac:02:00:00:00:00:0a", Hour: h - hourMs, RxBytes: 10, TxBytes: 5, Active: 0b1},
+		{Client: "ip:192.168.88.12", Hour: h, RxBytes: 20},
+		{Client: collect.ClientOther, Hour: h, RxBytes: 5},
+		{Client: "ip:192.168.88.99", Hour: starts[0] - hourMs, RxBytes: 1000},
+	}, map[string]db.AppClientRow{"mac:02:00:00:00:00:0a": {Name: "Lounge TV", IP: "192.168.88.10", LastSeen: h}},
+		starts, now.UnixMilli())
+	if len(got) != 2 {
+		t.Fatalf("clients %+v, want the TV and .12", got)
+	}
+	tv := got[0]
+	if tv.Key != "mac:02:00:00:00:00:0a" || tv.Name != "Lounge TV" || tv.TotalBytes != 75 || tv.ActiveMin != 3 || tv.Share != 75 {
+		t.Errorf("the TV %+v, want 75 bytes, 3 minutes, 75%% of 100", tv)
+	}
+	if got[1].Share != 20 {
+		t.Errorf(".12's share %v, want 20 (other counts in the whole)", got[1].Share)
+	}
+}
+
+// TestASharedPageCannotAskForOneClient (decision 7): the shared history read
+// refuses a client parameter rather than answering with every client's
+// figures. Fails on the code before #173, which ignored it and answered 200.
+func TestASharedPageCannotAskForOneClient(t *testing.T) {
+	s := gateServer(t, `{}`, appHistoryGateDDL)
+	s.appUsage = newAppUsageRecorder()
+	w := httptest.NewRecorder()
+	s.shareAppHistory(w, url.Values{"period": {"day"}, "client": {"mac:02:00:00:00:00:0a"}}, nil, "r-A")
+	if w.Code != http.StatusForbidden {
+		t.Errorf("a shared read with a client answered %d: %s", w.Code, w.Body.String())
+	}
+	w = httptest.NewRecorder()
+	s.shareAppHistory(w, url.Values{"period": {"day"}}, nil, "r-A")
+	if w.Code != 200 {
+		t.Errorf("a shared read without one answered %d", w.Code)
+	}
+}
+
+// TestOneClientsHistoryNeedsTheAppsPage (decision 7): the per-client read is
+// the Apps Usage page's gate, and its answer says whether the router is
+// recorded per client.
+func TestOneClientsHistoryNeedsTheAppsPage(t *testing.T) {
+	grant := appHistoryGateDDL + `
+INSERT INTO role_pages (role_id, page, access) VALUES ('role-w','apps','write'), ('role-r','apps','read');`
+	for _, c := range []struct {
+		name, ddl, url string
+		want           int
+	}{
+		{"no Apps Usage grant", appHistoryGateDDL, "/api/apps/history?routerId=r-A&period=week&client=mac:02:00:00:00:00:0a", 403},
+		{"a bare address", grant, "/api/apps/history?routerId=r-A&period=week&client=192.168.88.10", 400},
+		{"granted", grant, "/api/apps/history?routerId=r-A&period=week&client=mac:02:00:00:00:00:0a", 200},
+		{"clients, granted", grant, "/api/apps/clients?routerId=r-A&period=week", 200},
+		{"clients, no grant", appHistoryGateDDL, "/api/apps/clients?routerId=r-A&period=week", 403},
+	} {
+		s := gateServer(t, `{}`, c.ddl)
+		s.appUsage = newAppUsageRecorder()
+		on := true
+		s.declareReporting(store.Router{ID: "r-A", ReportingEnabled: &on, AppClientsEnabled: true})
+		req := httptest.NewRequest("GET", c.url, nil)
+		req.Header.Set("Cookie", authed)
+		w := httptest.NewRecorder()
+		if strings.Contains(c.url, "/clients") {
+			s.appClientsGet(w, req)
+		} else {
+			s.appHistoryGet(w, req)
+		}
+		if w.Code != c.want {
+			t.Errorf("%s: %d %s, want %d", c.name, w.Code, w.Body.String(), c.want)
+			continue
+		}
+		if c.want == 200 && !strings.Contains(w.Body.String(), `"clientsRecording":true`) &&
+			!strings.Contains(w.Body.String(), `"recording":true`) {
+			t.Errorf("%s: the answer does not say per-client history is on: %s", c.name, w.Body.String())
+		}
+		if c.want == 200 && strings.Contains(w.Body.String(), "null") {
+			t.Errorf("%s: a null in %s", c.name, w.Body.String())
+		}
+	}
+}
+
+// TestTheAIToolListsClientsOnlyWhereTheyAreRecorded (decision 8): with the
+// router's per-client history on, a stored period lists its busiest clients
+// with their active time and apps, capped; the note says what active time is.
+// Off, nothing per client is listed and the note says so.
+func TestTheAIToolListsClientsOnlyWhereTheyAreRecorded(t *testing.T) {
+	list := make([]AppClientView, aiClientsListed+2)
+	for i := range list {
+		list[i] = AppClientView{Key: "ip:198.51.100." + strconv.Itoa(i), IP: "198.51.100." + strconv.Itoa(i), RxBytes: 10, ActiveMin: i}
+	}
+	got, more := aiClients(list, func(string) AppHistory {
+		return AppHistory{Apps: []AppHistoryApp{{Name: "Netflix", RxBytes: 9, ActiveMin: 4}, {Name: "a"}, {Name: "b"}, {Name: "c"}}}
+	})
+	if len(got) != aiClientsListed || more != 2 {
+		t.Fatalf("%d clients, %d more; want %d and 2", len(got), more, aiClientsListed)
+	}
+	if len(got[3].Apps) != aiClientAppsListed || got[3].Apps[0].ActiveMin != 4 || got[3].ActiveMin != 3 {
+		t.Errorf("client %+v", got[3])
+	}
+	if !strings.Contains(clientsNote(true), "8 KiB") || !strings.Contains(clientsNote(false), "off") {
+		t.Error("the notes do not say what they should")
 	}
 }

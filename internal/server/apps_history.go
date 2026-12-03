@@ -3,9 +3,11 @@ package server
 // The Apps Usage page's stored history, recorded for every router with
 // Reporting on (the router's own setting, Devices -> edit -> Monitoring):
 //
-//	GET    /api/apps/history?routerId=&period=day|week|month   per-app totals
+//	GET    /api/apps/history?routerId=&period=day|week|month[&client=]   per-app totals
 //
-// Gated on the Apps Usage page for that router.
+// Gated on the Apps Usage page for that router. With `client` (a device key,
+// collect.ClientKey), every figure is that client's, from the per-client
+// history (#173), with its estimated active time.
 //
 // ── REPORTING IS THE SWITCH ─────────────────────────────────────────────────
 //
@@ -30,13 +32,27 @@ package server
 // minute from the feature loop, one transaction, added to what the hour
 // already holds, so the current hour is on the page a minute after it starts.
 //
-// Only the app id and the byte counts are kept. No device, address or DNS name.
-// The traffic no step could name is kept too, as one row per hour under
-// apps.UnnamedID, so the Unnamed card has a figure on the stored tabs.
+// The router's totals keep the app id and the byte counts only. The traffic no
+// step could name is kept too, as one row per hour under apps.UnnamedID, so
+// the Unnamed card has a figure on the stored tabs.
+//
+// ── PER CLIENT, WHEN THE ROUTER SAYS SO (#173) ──────────────────────────────
+//
+// A router with Reporting on AND its own "Per-client app history" switch on
+// (store.AppClientsOn, off by default: the operator's decision 1) is also
+// recorded per device: each client's bytes per app per hour, the minutes it
+// was active (collect.ActiveMinute), and its last-known MAC, address, lease
+// name and DHCP hostname (internal/db/appclients_schema.go). That is personal
+// data about the people on the network, kept as long as the app history
+// (decision 5), readable by anyone who may open Apps Usage for the router
+// (decision 7) and by the AI agent's app usage tool (decision 8), and never
+// through a shared link. Still never stored: a name the DNS cache gave, a
+// destination address, or the unnamed traffic's destinations.
 
 import (
 	"log"
 	"math"
+	"math/bits"
 	"net/http"
 	"sort"
 	"strings"
@@ -290,6 +306,9 @@ type AppHistoryApp struct {
 	Custom   bool   `json:"custom"`
 	RxBytes  int64  `json:"rxBytes"`
 	TxBytes  int64  `json:"txBytes"`
+	// ActiveMin is one client's estimated active time with the app over the
+	// period (#173); 0 without a client.
+	ActiveMin int `json:"activeMin"`
 }
 
 // AppHistoryBucket is one hour (period day) or one day (week, month): each
@@ -314,6 +333,16 @@ type AppHistory struct {
 	// is its Reporting setting. Off, the page says so rather than showing an
 	// empty period as if nothing had been used.
 	Recording bool `json:"recording"`
+	// ClientsRecording is whether it is being kept per client (#173), and
+	// ClientsSince the first hour that was (0: never), so a client's period
+	// that began before it says it is partial.
+	ClientsRecording bool  `json:"clientsRecording"`
+	ClientsSince     int64 `json:"clientsSince"`
+	// ActiveMin is the client's estimated active time over the period, every
+	// minute counted once whatever it used, and UnnamedActiveMin its unnamed
+	// traffic's; both 0 without a client.
+	ActiveMin        int `json:"activeMin"`
+	UnnamedActiveMin int `json:"unnamedActiveMin"`
 }
 
 // appHistoryBuckets is where each period's buckets start: the last 24 hours by
@@ -396,10 +425,51 @@ func buildAppHistory(rows []db.AppUsageRow, starts []int64, to int64, cat *apps.
 	return out
 }
 
+// buildClientHistory is buildAppHistory for one client's rows (#173), with its
+// estimated active time: per app the sum of its hours' active minutes, and
+// for the client the sum over hours of the union of its apps' minutes, so
+// overlapping apps add nothing. An app the catalogue no longer has counts as
+// unnamed, as in buildAppHistory. Pure apart from the catalogue.
+func buildClientHistory(rows []db.AppClientUsageRow, starts []int64, to int64, cat *apps.Catalogue) AppHistory {
+	base := make([]db.AppUsageRow, len(rows))
+	for i, r := range rows {
+		base[i] = db.AppUsageRow{RouterID: r.RouterID, App: r.App, Hour: r.Hour, RxBytes: r.RxBytes, TxBytes: r.TxBytes}
+	}
+	h := buildAppHistory(base, starts, to, cat)
+	perApp := map[string]int{}
+	union := map[int64]uint64{}
+	unnamed := map[int64]uint64{}
+	for _, r := range rows {
+		if sort.Search(len(starts), func(i int) bool { return starts[i] > r.Hour })-1 < 0 || r.Hour > to {
+			continue
+		}
+		union[r.Hour] |= r.Active
+		if r.App == apps.UnnamedID || (strings.HasPrefix(r.App, apps.CustomPrefix) && !known(cat, r.App)) {
+			unnamed[r.Hour] |= r.Active
+			continue
+		}
+		perApp[r.App] += bits.OnesCount64(r.Active)
+	}
+	for i := range h.Apps {
+		h.Apps[i].ActiveMin = perApp[h.Apps[i].ID]
+	}
+	for _, v := range union {
+		h.ActiveMin += bits.OnesCount64(v)
+	}
+	for _, v := range unnamed {
+		h.UnnamedActiveMin += bits.OnesCount64(v)
+	}
+	return h
+}
+
 func (s *Server) appHistoryGet(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	rid := q.Get("routerId")
 	if s.routerPageGate(w, r, "apps", rid, "read") == nil {
+		return
+	}
+	client, ok := clientParam(w, r)
+	if !ok {
 		return
 	}
 	loc, err := time.LoadLocation(s.displayTZ())
@@ -409,14 +479,167 @@ func (s *Server) appHistoryGet(w http.ResponseWriter, r *http.Request) {
 	now := time.Now()
 	starts := appHistoryBuckets(q.Get("period"), now, loc)
 	to := now.UnixMilli()
-	rows, err := s.auditDB.AppUsage(rid, starts[0], to)
-	if err != nil {
-		writeJSONErr(w, http.StatusInternalServerError, "the history could not be read")
+	var h AppHistory
+	if client != "" {
+		rows, err := s.auditDB.AppClientUsage(rid, client, starts[0], to)
+		if err != nil {
+			writeJSONErr(w, http.StatusInternalServerError, "the history could not be read")
+			return
+		}
+		h = buildClientHistory(rows, starts, to, apps.Current())
+	} else {
+		rows, err := s.auditDB.AppUsage(rid, starts[0], to)
+		if err != nil {
+			writeJSONErr(w, http.StatusInternalServerError, "the history could not be read")
+			return
+		}
+		h = buildAppHistory(rows, starts, to, apps.Current())
+	}
+	h.Recording = s.appUsage.recording(rid)
+	h.ClientsRecording = s.appUsage.recordingClients(rid)
+	h.ClientsSince, _ = s.auditDB.AppClientsSince(rid)
+	writeJSON(w, h)
+}
+
+// AppClientView is one client over a period, for the Clients view and the
+// client picker (#173).
+type AppClientView struct {
+	Key        string  `json:"key"`
+	Name       string  `json:"name"`
+	Host       string  `json:"host"`
+	IP         string  `json:"ip"`
+	MAC        string  `json:"mac"`
+	RxBytes    int64   `json:"rxBytes"`
+	TxBytes    int64   `json:"txBytes"`
+	TotalBytes int64   `json:"totalBytes"`
+	Share      float64 `json:"share"`
+	ActiveMin  int     `json:"activeMin"`
+	// LastSeen is when its last recorded minute began; 0 on the last hour.
+	LastSeen int64 `json:"lastSeen"`
+}
+
+// AppClientsAnswer is what GET /api/apps/clients answers.
+type AppClientsAnswer struct {
+	Clients []AppClientView `json:"clients"`
+	// Recording is whether this router's app usage is kept per client now,
+	// and Since the first hour it was (0: never).
+	Recording bool  `json:"recording"`
+	Since     int64 `json:"since"`
+}
+
+// appClientsMax caps the stored periods' list, as collect caps the hour's.
+const appClientsMax = 500
+
+// buildAppClients is every client's period from its hours: bytes summed,
+// active minutes counted (each hour already the union of its apps), named
+// from what was last known of it, busiest first, at most appClientsMax.
+// Shares are of every client's bytes, listed or not. "other", the addresses
+// past the per-minute cap, is not a client and is not listed. Pure.
+func buildAppClients(hours []db.AppClientHour, names map[string]db.AppClientRow, starts []int64, to int64) []AppClientView {
+	by := map[string]*AppClientView{}
+	var all int64
+	for _, h := range hours {
+		if len(starts) == 0 || h.Hour < starts[0] || h.Hour > to {
+			continue
+		}
+		all += h.RxBytes + h.TxBytes
+		if h.Client == collect.ClientOther {
+			continue
+		}
+		c := by[h.Client]
+		if c == nil {
+			n := names[h.Client]
+			c = &AppClientView{Key: h.Client, Name: n.Name, Host: n.Host, IP: n.IP, MAC: n.MAC, LastSeen: n.LastSeen}
+			by[h.Client] = c
+		}
+		c.RxBytes += h.RxBytes
+		c.TxBytes += h.TxBytes
+		c.ActiveMin += bits.OnesCount64(h.Active)
+	}
+	out := make([]AppClientView, 0, len(by))
+	for _, c := range by {
+		c.TotalBytes = c.RxBytes + c.TxBytes
+		if c.TotalBytes <= 0 {
+			continue
+		}
+		if all > 0 {
+			c.Share = math.Round(1e4*100*float64(c.TotalBytes)/float64(all)) / 1e4
+		}
+		out = append(out, *c)
+	}
+	sortClients(out)
+	if len(out) > appClientsMax {
+		out = out[:appClientsMax]
+	}
+	return out
+}
+
+func sortClients(out []AppClientView) {
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].TotalBytes != out[j].TotalBytes {
+			return out[i].TotalBytes > out[j].TotalBytes
+		}
+		return out[i].Key < out[j].Key
+	})
+}
+
+// liveClients is the last hour's clients as views. Pure.
+func liveClients(list []collect.AppClient) []AppClientView {
+	out := make([]AppClientView, 0, len(list))
+	var all int64
+	for _, c := range list {
+		all += c.Bytes
+	}
+	for _, c := range list {
+		v := AppClientView{Key: c.Key, Name: c.Name, Host: c.Host, IP: c.IP, MAC: c.MAC, RxBytes: c.RxBytes,
+			TxBytes: c.TxBytes, TotalBytes: c.Bytes, ActiveMin: c.ActiveMin}
+		if all > 0 {
+			v.Share = math.Round(1e4*100*float64(c.Bytes)/float64(all)) / 1e4
+		}
+		out = append(out, v)
+	}
+	return out
+}
+
+// appClientsGet is the clients over a period: the last hour from the apps
+// collector, a stored period from the per-client history.
+func (s *Server) appClientsGet(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	rid := q.Get("routerId")
+	if s.routerPageGate(w, r, "apps", rid, "read") == nil {
 		return
 	}
-	h := buildAppHistory(rows, starts, to, apps.Current())
-	h.Recording = s.appUsage.recording(rid)
-	writeJSON(w, h)
+	out := AppClientsAnswer{Clients: []AppClientView{}, Recording: s.appUsage.recordingClients(rid)}
+	if s.auditDB != nil {
+		out.Since, _ = s.auditDB.AppClientsSince(rid)
+	}
+	period := q.Get("period")
+	if period == "" || period == "hour" {
+		if a := s.appsCollector(rid); a != nil {
+			out.Clients = liveClients(a.Clients())
+		}
+		writeJSON(w, out)
+		return
+	}
+	loc, err := time.LoadLocation(s.displayTZ())
+	if err != nil {
+		loc = time.UTC
+	}
+	now := time.Now()
+	starts := appHistoryBuckets(period, now, loc)
+	to := now.UnixMilli()
+	hours, err := s.auditDB.AppClientHours(rid, starts[0], to)
+	if err != nil {
+		writeJSONErr(w, http.StatusInternalServerError, "the clients could not be read")
+		return
+	}
+	names, err := s.auditDB.AppClients(rid)
+	if err != nil {
+		writeJSONErr(w, http.StatusInternalServerError, "the clients could not be read")
+		return
+	}
+	out.Clients = buildAppClients(hours, names, starts, to)
+	writeJSON(w, out)
 }
 
 // known is whether the catalogue has an app with this id.

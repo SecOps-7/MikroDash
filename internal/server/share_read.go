@@ -247,8 +247,15 @@ func (s *Server) shareAppCategories(w http.ResponseWriter, _ url.Values, _ *db.S
 	writeJSON(w, map[string]any{"categories": categoryViews(apps.Current(), cats)})
 }
 
-// shareAppHistory is the shared router's per-app usage history.
+// shareAppHistory is the shared router's per-app usage history: the router's
+// totals only. A shared link never reads per-client history (#173, decision
+// 7), so a `client` parameter is refused rather than ignored: a page that asked
+// for one client must not be shown every client's figures as if they were it.
 func (s *Server) shareAppHistory(w http.ResponseWriter, q url.Values, _ *db.ShareLink, rid string) {
+	if q.Has("client") {
+		writeJSONErr(w, http.StatusForbidden, "a shared page does not show per-client usage")
+		return
+	}
 	loc, err := time.LoadLocation(s.displayTZ())
 	if err != nil {
 		loc = time.UTC

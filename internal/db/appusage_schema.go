@@ -18,8 +18,10 @@ package db
 // ── AN APP AND AN HOUR, NOTHING ELSE ────────────────────────────────────────
 //
 // A row is the application's catalogue id and its byte counts. No device, no
-// address and no name the DNS cache gave is stored: the live page reads the
-// cache on the condition that nothing from it is kept (internal/collect/apps.go).
+// address and no name the DNS cache gave is in THIS table: the live page reads
+// the cache on the condition that nothing from it is kept
+// (internal/collect/apps.go). Per-device usage is a separate opt-in with its
+// own tables, which do keep devices (appclients_schema.go, #173).
 //
 // It belongs to a router and goes with it (purge.go), and ages out on the
 // metric retention (prune.go).

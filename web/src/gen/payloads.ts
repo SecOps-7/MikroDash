@@ -98,6 +98,7 @@ export interface AppUsage {
   via: string;
   spark: number[];
   top: string;
+  activeMin: number;
 }
 
 export interface AppDevice {
@@ -119,6 +120,8 @@ export interface AppUsagePayload {
   devices: Record<string, AppDevice[]> | null;
   dnsNames: number;
   dnsAt: number;
+  activeMin: number;
+  unnamedActiveMin: number;
 }
 
 export interface AreaRow {

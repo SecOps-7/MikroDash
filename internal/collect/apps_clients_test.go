@@ -184,3 +184,47 @@ func TestAMinuteIsActiveFromEightKiB(t *testing.T) {
 		}
 	}
 }
+
+// TestTheLastHourIsByDeviceWithItsActiveTime (#173): the client filter and the
+// Clients view's last hour take a device key, so a device's IPv4 and IPv6
+// addresses are one client; its estimated active time counts the minutes it
+// moved 8 KiB or more, each minute once however many apps it used. Fails on
+// the code before, whose filter took one address and had no active time.
+func TestTheLastHourIsByDeviceWithItsActiveTime(t *testing.T) {
+	w := newAppsWindow()
+	busy := SumApps(AppsInput{Rates: []ConnRate{
+		netflixAt("192.168.88.10", 1),
+		netflixAt("2001:db8::10", 1),
+		{Src: "192.168.88.10", Dst: "52.113.194.132", Proto: "udp", DstPort: "3478", RxMbps: 1},
+		{Src: "192.168.88.12", Dst: "203.0.113.50", Proto: "tcp", DstPort: "443", RxMbps: 0.000001},
+	}, LanCidrs: []string{"192.168.88.0/24", "2001:db8::/64"}, Names: appsNames, Owner: appsOwner, Cat: apps.Default()})
+	// Three minutes of readings, five seconds apart.
+	for ts := appsM; ts <= appsM+3*appsMinuteMs-5_000; ts += 5_000 {
+		w.add(busy, ts, 5000, clientIdentity)
+	}
+	ts := appsM + 3*appsMinuteMs - 5_000
+	tv := KeyMatcher("mac:02:00:00:00:00:0a", clientIdentity)
+	p := BuildAppsFor(w, ts, nil, tv)
+	var nf *AppUsage
+	for i := range p.Apps {
+		if p.Apps[i].ID == "netflix" {
+			nf = &p.Apps[i]
+		}
+	}
+	if nf == nil || nf.Devices != 2 {
+		t.Fatalf("the TV's two addresses are not one client: %+v", p.Apps)
+	}
+	if p.ActiveMin != 3 || nf.ActiveMin != 3 {
+		t.Errorf("active %d min, netflix %d min; want 3 and 3 (two apps in a minute are one minute)", p.ActiveMin, nf.ActiveMin)
+	}
+	if all := BuildApps(w, ts, nil); all.ActiveMin != 0 || all.Apps[0].ActiveMin != 0 {
+		t.Errorf("every client's view carries active time: %d", all.ActiveMin)
+	}
+	clients := AppClients(w, clientIdentity)
+	if len(clients) != 2 || clients[0].Key != "mac:02:00:00:00:00:0a" || clients[0].Name != "Lounge TV" || clients[0].ActiveMin != 3 {
+		t.Fatalf("clients %+v", clients)
+	}
+	if clients[1].Key != "ip:192.168.88.12" || clients[1].ActiveMin != 0 {
+		t.Errorf("a client that moved a few bytes a minute is active: %+v", clients[1])
+	}
+}

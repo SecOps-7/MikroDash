@@ -5,9 +5,13 @@ package server
 //
 //	GET    /api/apps/catalogue?routerId=           every app, the rules, the categories, canEdit
 //	GET    /api/apps/categories?routerId=          the categories (a shared page reads this one)
-//	GET    /api/apps/clients?routerId=             the clients with traffic in the last hour
+//	GET    /api/apps/clients?routerId=&period=     the clients over the last hour or a stored period
 //	GET    /api/apps/live?routerId=&client=        the last hour for one client
 //	GET    /api/apps/unnamed?routerId=&client=     the last hour's unnamed traffic in detail
+//
+// A client is a device key (collect.ClientKey: "mac:<mac>" or "ip:<address>"),
+// the same on the last hour and the stored periods (#173), so a client picked
+// on one tab is the same device on the others.
 //	POST   /api/apps/rules/preview                 a rule judged, and what it would have named
 //	POST   /api/apps/rules                         save a rule (create, or update)
 //	DELETE /api/apps/rules/{id}                    delete a rule
@@ -27,16 +31,18 @@ package server
 // reading: a saved rule names the traffic that arrives after it, on every
 // router, and nothing that came before (internal/apps/rules.go).
 //
-// ── THE CLIENT FILTER AND THE UNNAMED DETAIL ARE THE LAST HOUR ──────────────
+// ── THE UNNAMED DETAIL IS THE LAST HOUR ─────────────────────────────────────
 //
-// Both are the apps collector's window, in memory (internal/collect/apps.go),
-// so they need the router's session to be running and cover the last hour
-// only. The stored history keeps no client and no destination.
+// It is the apps collector's window, in memory (internal/collect/apps.go), so
+// it needs the router's session to be running and covers the last hour only.
+// No history keeps a destination. The clients' stored periods come from the
+// per-client history, kept only where a router has it on (apps_history.go).
 
 import (
 	"encoding/json"
 	"errors"
 	"log"
+	"net"
 	"net/http"
 	"net/netip"
 	"strings"
@@ -228,31 +234,34 @@ func (s *Server) appsCollector(rid string) *collect.Apps {
 	return nil
 }
 
-// clientParam is the client filter: "" for every client, else an address.
-// False when it is neither, having answered.
+// clientParam is the client filter: "" for every client, else a device key
+// (collect.ClientKey), in the form ClientKey writes it. False when it is
+// neither, having answered.
 func clientParam(w http.ResponseWriter, r *http.Request) (string, bool) {
 	c := strings.TrimSpace(r.URL.Query().Get("client"))
 	if c == "" {
 		return "", true
 	}
-	a, err := netip.ParseAddr(c)
-	if err != nil {
-		writeJSONErr(w, http.StatusBadRequest, "client is an IP address")
-		return "", false
+	if k, ok := clientKeyOf(c); ok {
+		return k, true
 	}
-	return a.String(), true
+	writeJSONErr(w, http.StatusBadRequest, "client is a device key: mac:<MAC> or ip:<address>")
+	return "", false
 }
 
-func (s *Server) appClientsGet(w http.ResponseWriter, r *http.Request) {
-	rid := r.URL.Query().Get("routerId")
-	if s.routerPageGate(w, r, "apps", rid, "read") == nil {
-		return
+// clientKeyOf is a client parameter as collect.ClientKey writes it. Pure.
+func clientKeyOf(c string) (string, bool) {
+	switch {
+	case strings.HasPrefix(c, "mac:"):
+		if m, err := net.ParseMAC(c[4:]); err == nil && len(m) == 6 {
+			return collect.ClientKey(m.String(), ""), true
+		}
+	case strings.HasPrefix(c, "ip:"):
+		if a, err := netip.ParseAddr(c[3:]); err == nil {
+			return collect.ClientKey("", a.String()), true
+		}
 	}
-	out := []collect.AppClient{}
-	if a := s.appsCollector(rid); a != nil {
-		out = a.Clients()
-	}
-	writeJSON(w, map[string]any{"clients": out})
+	return "", false
 }
 
 func (s *Server) appLiveGet(w http.ResponseWriter, r *http.Request) {

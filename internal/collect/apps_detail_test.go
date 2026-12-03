@@ -6,6 +6,9 @@ import (
 	"mikrodash/internal/apps"
 )
 
+// ipIs is the client of one address.
+func ipIs(ip string) func(string) bool { return func(x string) bool { return x == ip } }
+
 // detailWindow is two minutes of two clients: one streaming Netflix, both
 // sending traffic nothing names, one to an address the cache has a name for
 // and one to an address it has none for.
@@ -32,8 +35,8 @@ func TestOneClientsViewIsThatClientsAlone(t *testing.T) {
 	w := detailWindow(t)
 	ts := appsM + 120_000
 	all := BuildApps(w, ts, nil)
-	a := BuildAppsFor(w, ts, nil, "192.168.88.10")
-	b := BuildAppsFor(w, ts, nil, "192.168.88.20")
+	a := BuildAppsFor(w, ts, nil, ipIs("192.168.88.10"))
+	b := BuildAppsFor(w, ts, nil, ipIs("192.168.88.20"))
 	if a.RxBytes+b.RxBytes != all.RxBytes || a.TxBytes+b.TxBytes != all.TxBytes ||
 		a.UnnamedBytes+b.UnnamedBytes != all.UnnamedBytes {
 		t.Errorf("the clients do not add up to the whole: %d+%d vs %d, unnamed %d+%d vs %d",
@@ -48,7 +51,7 @@ func TestOneClientsViewIsThatClientsAlone(t *testing.T) {
 	if len(b.Apps) != 0 || b.UnnamedBytes == 0 {
 		t.Errorf("client .20 used no app and sent unnamed traffic: %+v", b)
 	}
-	if c := BuildAppsFor(w, ts, nil, "192.168.88.99"); c.RxBytes != 0 || len(c.Apps) != 0 {
+	if c := BuildAppsFor(w, ts, nil, ipIs("192.168.88.99")); c.RxBytes != 0 || len(c.Apps) != 0 {
 		t.Errorf("a client with no traffic: %+v", c)
 	}
 }
@@ -58,7 +61,7 @@ func TestOneClientsViewIsThatClientsAlone(t *testing.T) {
 func TestTheUnnamedDetail(t *testing.T) {
 	w := detailWindow(t)
 	ts := appsM + 120_000
-	u := BuildUnnamed(w, ts, func(ip string) (string, string) { return "dev-" + ip, "02:00:00:00:00:01" }, "")
+	u := BuildUnnamed(w, ts, func(ip string) (string, string) { return "dev-" + ip, "02:00:00:00:00:01" }, nil)
 	if u.Total != 2 || len(u.Rows) != 2 || u.Partial {
 		t.Fatalf("detail %+v", u)
 	}
@@ -82,7 +85,7 @@ func TestTheUnnamedDetail(t *testing.T) {
 	if all := BuildApps(w, ts, nil); sum != all.UnnamedBytes || u.RxBytes+u.TxBytes != all.UnnamedBytes {
 		t.Errorf("rows %d, totals %d, page %d", sum, u.RxBytes+u.TxBytes, all.UnnamedBytes)
 	}
-	one := BuildUnnamed(w, ts, nil, "192.168.88.20")
+	one := BuildUnnamed(w, ts, nil, ipIs("192.168.88.20"))
 	if one.Total != 1 || one.Rows[0].Client != "192.168.88.20" {
 		t.Errorf("filtered detail %+v", one)
 	}
@@ -107,9 +110,9 @@ func TestTheUnnamedDetailIsCappedNotLost(t *testing.T) {
 		w.add(SumApps(in), ts, 5000, nil)
 	}
 	ts := appsM + 10_000
-	u := BuildUnnamed(w, ts, nil, "")
+	u := BuildUnnamed(w, ts, nil, nil)
 	all := BuildApps(w, ts, nil)
-	one := BuildAppsFor(w, ts, nil, "192.168.88.10")
+	one := BuildAppsFor(w, ts, nil, ipIs("192.168.88.10"))
 	if !u.Partial || u.Total != appsUnnamedPerMinute || len(u.Rows) != appsUnnamedRows {
 		t.Errorf("partial %v total %d rows %d", u.Partial, u.Total, len(u.Rows))
 	}
