@@ -80,8 +80,11 @@ var routerDataTablesPortAdded = []string{
 	"watch_devices",
 	// Which channels were sent its open alerts (alertsent.go).
 	"alert_sent",
-	// Its app usage history (appusage_schema.go).
+	// Its app usage history (appusage_schema.go), and per client with the
+	// clients it names (appclients_schema.go, #173).
 	"app_usage",
+	"app_client_usage",
+	"app_clients",
 }
 
 // routerPurgeExcluded is what a router purge must NEVER touch, with the reason.

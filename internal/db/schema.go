@@ -23,7 +23,7 @@ import (
 // Stamping anything lower would make `Open` refuse the database it had just
 // written; stamping higher than the migrations listed would claim ones that
 // never ran.
-const schemaVersion = 42
+const schemaVersion = 43
 
 // portMigrations are the schema steps this port owns, keyed by the version they
 // take a database TO.
@@ -326,6 +326,9 @@ var portMigrations = map[int][]string{
 		`ALTER TABLE share_links ADD COLUMN token_enc TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE share_links ADD COLUMN base_url TEXT NOT NULL DEFAULT ''`,
 	},
+	// 43: the per-client Apps Usage history (#173), recorded for a router with
+	// Reporting and its own per-client switch on. See appclients_schema.go.
+	43: {appClientsDDL},
 }
 
 // createSchema builds a new database at `path`.

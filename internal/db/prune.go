@@ -216,6 +216,11 @@ var pruneRules = []pruneRule{
 	// Hourly byte counts per application: the same kind of series as the
 	// traffic rollups, so it ages as they do. Keyed on `hour`, its start.
 	{"app_usage", "hour", PruneDays.MetricDays, true},
+	// Per client too (#173), on the same policy (the operator's decision 5: as
+	// long as the app history, no setting of its own). A client's last-known
+	// name goes once it has not been seen for as long.
+	{"app_client_usage", "hour", PruneDays.MetricDays, true},
+	{"app_clients", "last_seen", PruneDays.MetricDays, true},
 }
 
 const msPerDay = 86400000

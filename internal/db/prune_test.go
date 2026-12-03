@@ -147,6 +147,11 @@ var portAddedPrunes = map[string]string{
 	"app_usage": "the Apps Usage history (2026-11-12), recorded with Reporting, which live never had. Hourly " +
 		"byte counts per application are the same kind of series as the traffic rollups, so they " +
 		"age on the same metric policy",
+	"app_client_usage": "the per-client Apps Usage history (#173), an opt-in per router live never had. " +
+		"The same hourly series as app_usage, split by client, so it ages on the same metric policy " +
+		"(the operator's decision 5: no setting of its own)",
+	"app_clients": "what was last known of each client in app_client_usage (#173). Keyed on last_seen " +
+		"and on the same policy, so a device's name goes once none of its hours is left to name",
 	"monitor_runs": "when each router was being observed (2026-10-01), so the Devices page's " +
 		"connectivity strip can draw time nobody was watching as not-monitored. Live had no such " +
 		"record. It ages on the connectivity policy because a run only means anything beside the " +
@@ -273,6 +278,11 @@ func TestPruneDeletesOnlyWhatIsOlderThanItsOwnPolicy(t *testing.T) {
 		// App usage ages on the metric policy, by the hour's start.
 		{"app_usage", 10,
 			`INSERT INTO app_usage (router_id, app, hour, rx_bytes, tx_bytes) VALUES ('r1', 'netflix', ?, 1, 1)`, nil},
+		// And per client (#173), on the same policy.
+		{"app_client_usage", 10,
+			`INSERT INTO app_client_usage (router_id, client, app, hour, rx_bytes, tx_bytes, active) VALUES ('r1', 'mac:02:00:00:00:00:01', 'netflix', ?, 1, 1, 1)`, nil},
+		{"app_clients", 10,
+			`INSERT INTO app_clients (router_id, client, last_seen) VALUES ('r1', 'ip:' || ?1, ?1)`, nil},
 	}
 
 	for _, s := range seeds {
@@ -333,7 +343,7 @@ func openTestDB(t *testing.T) *DB {
 	}
 	// AND THE REAL `monitorRunsDDL`, the constant itself rather than a retyped
 	// copy, for the same reason as the line above.
-	if _, err := h.Exec(historyDDL + monitorRunsDDL + clientWatchDDL + appUsageDDL + shareLinksDDL); err != nil {
+	if _, err := h.Exec(historyDDL + monitorRunsDDL + clientWatchDDL + appUsageDDL + shareLinksDDL + appClientsDDL); err != nil {
 		t.Fatal(err)
 	}
 	_ = h.Close()

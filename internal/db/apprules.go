@@ -114,7 +114,8 @@ func (d *DB) DeleteAppRule(id string) error {
 }
 
 // FoldAppUsage moves every stored hour of `app` into `into` (the unnamed
-// row), adding to what that router and hour already hold, in one transaction.
+// row), adding to what that router and hour already hold, in one transaction:
+// the router's totals and the per-client rows.
 func (d *DB) FoldAppUsage(app, into string) error {
 	tx, err := d.sql.Begin()
 	if err != nil {
@@ -130,6 +131,17 @@ func (d *DB) FoldAppUsage(app, into string) error {
 		return err
 	}
 	if _, err := tx.Exec(`DELETE FROM app_usage WHERE app = ?`, app); err != nil {
+		return err
+	}
+	// And the per-client rows (#173), or a client's hours would name an app
+	// that no longer exists: bytes added, active minutes OR-ed.
+	if _, err := tx.Exec(`INSERT INTO app_client_usage (router_id, client, app, hour, rx_bytes, tx_bytes, active)
+	  SELECT router_id, client, ?, hour, rx_bytes, tx_bytes, active FROM app_client_usage WHERE app = ? AND true
+	  ON CONFLICT(router_id, client, app, hour) DO UPDATE SET rx_bytes = rx_bytes + excluded.rx_bytes,
+	    tx_bytes = tx_bytes + excluded.tx_bytes, active = active | excluded.active`, into, app); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(`DELETE FROM app_client_usage WHERE app = ?`, app); err != nil {
 		return err
 	}
 	return tx.Commit()
