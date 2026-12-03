@@ -3971,10 +3971,10 @@ textarea.sform-input.ff-code { white-space: pre; font-size: .74rem; }
     .au-tile-spark{position:absolute;right:.6rem;top:3.6rem;width:30%;height:24px;opacity:.9}
     .au-tile-spark polyline{fill:none;stroke:var(--app);stroke-width:1.6;vector-effect:non-scaling-stroke}
     .au-share{position:relative;display:block;height:4px;border-radius:2px;background:rgb(from var(--border) r g b / .6);overflow:hidden}
-    .au-share>span{display:block;height:100%;background:var(--app);border-radius:2px;transition:width .6s}
+    .au-share>span{display:block;height:100%;background:var(--app,var(--accent-rx));border-radius:2px;transition:width .6s}
     .au-tile .au-share{position:absolute;left:0;right:0;bottom:0;border-radius:0}
-    .au-rx{color:var(--accent-rx)}
-    .au-tx{color:var(--accent-tx)}
+    .au-rx,.table td.au-rx{color:var(--accent-rx)}
+    .au-tx,.table td.au-tx{color:var(--accent-tx)}
     .au-name,.au-top{display:inline-flex;align-items:center;gap:.5rem;min-width:0}
     .au-share-cell{display:flex;align-items:center;gap:.5rem}
     .au-share-cell .au-share{width:90px}
