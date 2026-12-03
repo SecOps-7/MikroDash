@@ -252,6 +252,11 @@
       "settingsKey": "pageConnections"
     },
     {
+      "key": "clients",
+      "title": "Clients",
+      "settingsKey": null
+    },
+    {
       "key": "apps",
       "title": "Apps Usage",
       "settingsKey": null

@@ -228,6 +228,15 @@ var All = []Page{
 	{Key: "wifi-map", Title: "Wifi Map", Share: NotShareable},
 	{Key: "bandwidth", Title: "Bandwidth", Collector: "bandwidth", Share: Shareable},
 	{Key: "connections", Title: "Connections", Collector: "conns", Share: Shareable},
+	// Clients (#173, 2026-12-03): every device with traffic over a period, and
+	// one device's usage by application. It was a view on Apps Usage and is its
+	// own page so it is its own grant: "may see what each device used" is a
+	// bigger thing to hand out than the network's totals. Migration 44 copies
+	// every stored `apps` grant onto it, at the access it had.
+	//
+	// NO OWNER: it is fed by `apps`, which owns Apps Usage. Never shared: a
+	// share link has no business listing people's devices.
+	{Key: "clients", Title: "Clients", Share: NotShareable},
 	// Apps Usage (2026-11-12): traffic by application, named from the DNS
 	// cache, ports and network owners. See internal/collect/apps.go.
 	{Key: "apps", Title: "Apps Usage", Collector: "apps", Share: Shareable},

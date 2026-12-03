@@ -30,8 +30,10 @@ var (
 		"pppoe-clients", "queues", "routing-rules", "routing-tables",
 		"snmp", "vlans", "vrrp", "wifi-map", "wireguard",
 	}
-	// Never: administration, credentials, tools that act on the router.
+	// Never: administration, credentials, tools that act on the router, and
+	// Clients (#173), whose rows are people's devices (the operator's decision 7).
 	rulingNever = []string{
+		"clients",
 		"settings", "backups", "audit-trail", "config-management", "users", "reports",
 		"scripts", "scheduler", "containers", "files", "terminal", "tools-ping",
 		"tools-traceroute", "tools-torch", "tools-btest", "tools-sniffer", "ai-agent",
@@ -43,8 +45,8 @@ var (
 // page in neither list or in both, a flag that disagrees with its list, and a
 // listed key that no longer names a page.
 func TestTheShareListsAreTheRulings(t *testing.T) {
-	if len(rulingShareable) != 17 || len(rulingNotYet) != 29 || len(rulingNever) != 17 {
-		t.Fatalf("the lists hold %d, %d and %d keys; the rulings are 17, 29 and 17",
+	if len(rulingShareable) != 17 || len(rulingNotYet) != 29 || len(rulingNever) != 18 {
+		t.Fatalf("the lists hold %d, %d and %d keys; the rulings are 17, 29 and 18",
 			len(rulingShareable), len(rulingNotYet), len(rulingNever))
 	}
 	want := map[string]ShareDecision{}

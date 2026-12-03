@@ -209,10 +209,12 @@ func TestThePageCatalogueIsComplete(t *testing.T) {
 	// THIRTEEN WITH APPS USAGE (2026-11-12): a page is hidden through the
 	// permission matrix now, like every page since the sniffer, and its cost is
 	// already governed by its own collector's demand.
-	if noToggle != 13 {
-		t.Errorf("%d hand-built pages have no settings toggle, want 13 (dashboard, reports, "+
+	// FOURTEEN WITH CLIENTS (2026-12-03), for Apps Usage's reason: it left
+	// that page as its own grant, and its cost is the same collector's demand.
+	if noToggle != 14 {
+		t.Errorf("%d hand-built pages have no settings toggle, want 14 (dashboard, reports, "+
 			"settings, ai-agent, security-scan, config-management, terminal, tools-ping, "+
-			"tools-traceroute, tools-torch, tools-btest, tools-sniffer, apps)", noToggle)
+			"tools-traceroute, tools-torch, tools-btest, tools-sniffer, clients, apps)", noToggle)
 	}
 	// And every page the projection can grant WRITE on must be in the catalogue.
 	for _, page := range rbac.WriteCapablePages() {

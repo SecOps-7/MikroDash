@@ -3975,6 +3975,8 @@ textarea.sform-input.ff-code { white-space: pre; font-size: .74rem; }
     .au-tile .au-share{position:absolute;left:0;right:0;bottom:0;border-radius:0}
     .au-rx,.table td.au-rx{color:var(--accent-rx)}
     .au-tx,.table td.au-tx{color:var(--accent-tx)}
+    /* The Clients page's address column (#173): violet, the secondary-category role. */
+    .au-ip,.table td.au-ip{color:var(--accent-alt)}
     .au-name,.au-top{display:inline-flex;align-items:center;gap:.5rem;min-width:0}
     .au-share-cell{display:flex;align-items:center;gap:.5rem}
     .au-share-cell .au-share{width:90px}
@@ -3993,10 +3995,10 @@ textarea.sform-input.ff-code { white-space: pre; font-size: .74rem; }
     .au-hist-key i{display:inline-block;width:9px;height:9px;border-radius:2px}
     /* #167: the view switch, the client picker, the Unnamed detail and Manage apps. */
     .au-view{display:inline-flex;gap:.3rem}
-    .au-client{max-width:220px}
     /* #173: the picked client and its estimated active time; a picked row. */
     .au-client-bar{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin:0 0 .8rem;font-size:.78rem;color:var(--text-muted)}
     .au-client-bar[hidden]{display:none}
+    .au-client-name{color:var(--text-main);font-weight:600}
     .au-active{cursor:help}
     .au-row.is-picked td{background:rgb(from var(--accent-rx) r g b / .08)}
     .au-search{width:170px}

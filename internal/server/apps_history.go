@@ -465,11 +465,12 @@ func buildClientHistory(rows []db.AppClientUsageRow, starts []int64, to int64, c
 func (s *Server) appHistoryGet(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	rid := q.Get("routerId")
-	if s.routerPageGate(w, r, "apps", rid, "read") == nil {
-		return
-	}
 	client, ok := clientParam(w, r)
 	if !ok {
+		return
+	}
+	// One client's history is the Clients page's (#173): its own grant.
+	if s.routerPageGate(w, r, clientsPage(client), rid, "read") == nil {
 		return
 	}
 	loc, err := time.LoadLocation(s.displayTZ())
@@ -606,7 +607,7 @@ func liveClients(list []collect.AppClient) []AppClientView {
 func (s *Server) appClientsGet(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	rid := q.Get("routerId")
-	if s.routerPageGate(w, r, "apps", rid, "read") == nil {
+	if s.routerPageGate(w, r, "clients", rid, "read") == nil {
 		return
 	}
 	out := AppClientsAnswer{Clients: []AppClientView{}, Recording: s.appUsage.recordingClients(rid)}

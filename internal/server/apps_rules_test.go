@@ -17,7 +17,7 @@ CREATE TABLE app_rules (id TEXT PRIMARY KEY, rule TEXT NOT NULL, created_by TEXT
   created_at INTEGER NOT NULL, updated_by TEXT NOT NULL, updated_at INTEGER NOT NULL);
 CREATE TABLE app_categories (id TEXT PRIMARY KEY, name TEXT NOT NULL, tone TEXT NOT NULL,
   created_by TEXT NOT NULL, created_at INTEGER NOT NULL);
-INSERT INTO role_pages (role_id, page, access) VALUES ('role-r','apps','read');
+INSERT INTO role_pages (role_id, page, access) VALUES ('role-r','apps','read'), ('role-r','clients','read');
 INSERT INTO grants (principal_type, principal_id, scope_type, scope_id, role_id)
 VALUES ('user','u-1','router','r-A','role-r');`
 

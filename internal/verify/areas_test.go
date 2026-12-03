@@ -216,7 +216,7 @@ func TestEveryAreaHasItsOwnIcon(t *testing.T) {
 }
 
 // TestEveryAreaShellHasItsTitleFirstThenItsTabs: every generated page's header,
-// and the Security Scan page's, reads left to right as the title at the far
+// and the Security Scan, Clients and Apps Usage pages', reads left to right as the title at the far
 // left, the count pill beside it, then the tab strip, with only the actions
 // (the Add slot) in the right-hand `.hdr-actions` corner.
 //
@@ -240,7 +240,11 @@ func TestEveryAreaShellHasItsTitleFirstThenItsTabs(t *testing.T) {
 	for _, a := range areas.All() {
 		shells = append(shells, shell{"page-" + a.Key + ".html", `id="areaTabs-` + a.Key + `"`, `id="areaBadge-` + a.Key + `"`})
 	}
-	shells = append(shells, shell{"page-security-scan.html", `id="secScanTabs"`, `id="secScanBadge"`})
+	shells = append(shells, shell{"page-security-scan.html", `id="secScanTabs"`, `id="secScanBadge"`},
+		// The Clients page (#173), hand-built, and Apps Usage, which it left:
+		// both a period strip right of the title, a pill counting their rows.
+		shell{"page-clients.html", `id="clientsTabs"`, `id="clientsBadge"`},
+		shell{"page-apps.html", `id="appsTabs"`, `id="appsBadge"`})
 	for _, s := range shells {
 		b, err := os.ReadFile(filepath.Join(root, "web", "src", "ui", s.file))
 		if err != nil {

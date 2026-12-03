@@ -1,0 +1,62 @@
+  <div class="page-view" id="page-clients">
+    <div class="container-fluid px-0" style="width:100%">
+      <div class="card">
+        <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <div class="d-flex align-items-center gap-2">
+            <h3 class="card-title mb-0">Clients</h3>
+            <span id="clientsBadge" class="card-badge" title="Clients with traffic">0</span>
+            <span id="clientsTabs" class="stab-bar rttab-bar" role="tablist">
+              <button class="stab active" type="button" role="tab" aria-selected="true" data-clientstab="hour">Last hour</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" data-clientstab="day">24 hours</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" data-clientstab="week">7 days</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" data-clientstab="month">30 days</button>
+            </span>
+          </div>
+          <div class="hdr-actions au-hdr-actions d-flex align-items-center gap-2">
+            <span class="au-view" id="clientsView" role="group" aria-label="Breakdown by" hidden>
+              <button type="button" class="chip is-on" data-clientsview="apps" aria-pressed="true">Applications</button>
+              <button type="button" class="chip" data-clientsview="categories" aria-pressed="false">Categories</button>
+            </span>
+            <input id="clientsSearch" class="sform-input sform-sm au-search" type="search" placeholder="Search clients"
+              aria-label="Search clients" autocomplete="off">
+          </div>
+        </div>
+        <div class="card-body" id="clientsBody">
+          <div class="au-note" id="clientsNote" hidden></div>
+
+          <div id="clientsList">
+            <div class="data-scroll au-table-wrap">
+              <table class="table table-vcenter mb-0">
+                <thead><tr id="clientsThead"></tr></thead>
+                <tbody id="clientsTable"><tr><td colspan="7" class="empty-state">Reading the clients.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="clientsDetail" hidden>
+            <div class="au-client-bar" id="clientsBar"></div>
+            <div class="tool-cards au-cards">
+              <div class="tool-card"><div class="tool-card-label">Total</div>
+                <div class="tool-card-value" id="clientsTotal">-</div>
+                <div class="tool-card-foot"><span class="au-rx" id="clientsTotalRx">-</span> <span class="au-tx" id="clientsTotalTx">-</span></div></div>
+              <div class="tool-card"><div class="tool-card-label">Apps</div>
+                <div class="tool-card-value" id="clientsApps">-</div>
+                <div class="tool-card-foot" id="clientsAppsFoot">&nbsp;</div></div>
+              <div class="tool-card tool-card-text"><div class="tool-card-label">Top app</div>
+                <div class="tool-card-value" id="clientsTop">-</div>
+                <div class="tool-card-foot" id="clientsTopFoot">&nbsp;</div></div>
+              <div class="tool-card"><div class="tool-card-label">Est. active</div>
+                <div class="tool-card-value" id="clientsActive">-</div>
+                <div class="tool-card-foot" id="clientsActiveFoot">&nbsp;</div></div>
+            </div>
+            <div class="data-scroll au-table-wrap">
+              <table class="table table-vcenter mb-0">
+                <thead><tr id="clientsAppsThead"></tr></thead>
+                <tbody id="clientsAppsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>

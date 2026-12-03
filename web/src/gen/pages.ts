@@ -76,6 +76,7 @@ export const PAGES: readonly Page[] = [
   { key: "wifi-map", title: "Wifi Map", path: "wifi-map", shareable: false },
   { key: "bandwidth", title: "Bandwidth", path: "bandwidth", shareable: true },
   { key: "connections", title: "Connections", path: "connections", shareable: true },
+  { key: "clients", title: "Clients", path: "clients", shareable: false },
   { key: "apps", title: "Apps Usage", path: "apps", shareable: true },
   { key: "ai-agent", title: "AI Agent", path: "ai-agent", shareable: false },
   { key: "reports", title: "Reports", path: "reports", shareable: false },

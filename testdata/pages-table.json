@@ -215,6 +215,7 @@
     "netwatch",
     "ppp",
     "vpn",
+    "clients",
     "apps",
     "connections",
     "bandwidth",

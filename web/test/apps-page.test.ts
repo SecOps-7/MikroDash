@@ -27,9 +27,9 @@ fs.rmSync(ENTRY, { force: true });
 const IDS = ['appsBadge', 'appsTabs', 'appsSearch', 'appsTotal', 'appsTotalRx', 'appsTotalTx', 'appsCount',
   'appsCountFoot', 'appsTop', 'appsTopFoot', 'appsUnnamed', 'appsUnnamedFoot', 'appsRingWrap', 'appsRing',
   'appsRingValue', 'appsRingLabel', 'appsOrbit', 'appsTiles', 'appsNote', 'appsThead', 'appsTable',
-  'appsModal', 'appsModalTitle', 'appsModalBody', 'appsHistChart', 'appsClientBar',
-  // #167: the view switch, the client picker, the Unnamed card and dialog, Manage apps.
-  'appsView', 'appsClient', 'appsUsageBody', 'appsUnnamedCard', 'appsManage', 'appsManageBtn', 'appsManageSearch',
+  'appsModal', 'appsModalTitle', 'appsModalBody', 'appsHistChart',
+  // #167: the view switch, the Unnamed card and dialog, Manage apps.
+  'appsView', 'appsUsageBody', 'appsUnnamedCard', 'appsManage', 'appsManageBtn', 'appsManageSearch',
   'appsRuleFields', 'appsRuleSave', 'appsCategorySave', 'appsUnnamedTable', 'appsUnnamedSearch', 'appsUnnamedAssign',
   'appsManageThead', 'appsManageTable', 'appsCategoryTable'];
 
@@ -241,24 +241,15 @@ const HIST = {
   pickView('apps');
   assert.ok(String(doc.nodes['appsTable'].innerHTML).includes('data-app="netflix"'), 'Applications did not come back');
 
-  // #167, one client: its hour is fetched, drawn, and fetched again at the
-  // next reading.
-  const live = () => calls.filter((c) => c.startsWith('GET /api/apps/live'));
-  answer = { payload: payload({ rxBytes: MB, txBytes: 0, unnamedBytes: 0,
-    apps: [app({ rxBytes: MB, txBytes: 0, totalBytes: MB, share: 100 })] }) };
-  doc.nodes['appsClient'].value = 'ip:192.168.88.10';
-  doc.nodes['appsClient'].fire('change', {});
-  await tick(); await tick(); await tick();
-  assert.deepStrictEqual(live(), ['GET /api/apps/live?routerId=r1&client=ip%3A192.168.88.10'], 'the client was not fetched: ' + calls);
-  assert.strictEqual(doc.nodes['appsTotal'].textContent, '1.0 MB', 'the page does not show the client\'s hour');
+  // #173: the client picker went to its own page. Apps Usage is every
+  // client's: no picker, no Clients view, and no read of one client.
+  pickView('clients');
   send(payload({}));
-  await tick(); await tick(); await tick();
-  assert.strictEqual(live().length, 2, 'a new reading did not fetch the client again');
-  assert.strictEqual(doc.nodes['appsTotal'].textContent, '1.0 MB', 'a reading for every client replaced the client\'s view');
-  doc.nodes['appsClient'].value = '';
-  doc.nodes['appsClient'].fire('change', {});
-  assert.strictEqual(doc.nodes['appsTotal'].textContent, '50.0 MB', 'All clients did not come back');
-  say('ok  by category, and one client\'s hour fetched at every reading');
+  await tick();
+  assert.ok(String(doc.nodes['appsTable'].innerHTML).includes('data-app="netflix"'), 'asking for a Clients view left Applications');
+  assert.ok(!calls.some((c) => c.includes('/api/apps/live') || c.includes('/api/apps/clients') || c.includes('client=')),
+    'Apps Usage read one client\'s figures: ' + calls);
+  say('ok  by category, and no client of its own');
   restore();
 
   // The view itself: shares are of the recorded bytes, sparklines follow the buckets.

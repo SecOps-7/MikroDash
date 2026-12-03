@@ -66,7 +66,7 @@ const COLS: SortCol[] = [
 ];
 
 export function initAppsUnnamed(o: {
-  routerId: () => string; client: () => string; canEdit: () => boolean; manage: AppsManage;
+  routerId: () => string; canEdit: () => boolean; manage: AppsManage;
   apps: () => Array<{ id: string; name: string }>;
 }): { open(): void } {
   let detail: UnnamedDetail | null = null;
@@ -85,8 +85,7 @@ export function initAppsUnnamed(o: {
   function render(): void {
     const note = el('appsUnnamedNote');
     if (note) {
-      const parts = ['Where the traffic no app was found for went in the last hour' +
-        (o.client() ? ', for this client' : '') + ': ' + (detail ? fmtBytes(detail.rxBytes + detail.txBytes) : '-') + '.',
+      const parts = ['Where the traffic no app was found for went in the last hour: ' + (detail ? fmtBytes(detail.rxBytes + detail.txBytes) : '-') + '.',
       'DNS names are not shown, and there are no query counts: the router\'s DNS cache is not a per-device log of what was asked. Amounts are bytes.'];
       if (detail && detail.total > detail.rows.length) parts.push('Showing the busiest ' + detail.rows.length + ' of ' + detail.total + '.');
       if (detail?.partial) parts.push('Some minutes had more destinations than are kept, so a few small ones are missing here; the totals still count them.');
@@ -126,8 +125,7 @@ export function initAppsUnnamed(o: {
   function load(): void {
     const rid = o.routerId();
     if (!rid) return;
-    const client = o.client();
-    fetch('/api/apps/unnamed?routerId=' + encodeURIComponent(rid) + (client ? '&client=' + encodeURIComponent(client) : ''),
+    fetch('/api/apps/unnamed?routerId=' + encodeURIComponent(rid),
       { credentials: 'same-origin' })
       .then((r) => r.json().then((d) => (r.ok ? d as UnnamedDetail : Promise.reject(new Error((d && d.error) || r.statusText)))))
       .then((d) => { detail = d; render(); })

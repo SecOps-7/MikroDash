@@ -7,7 +7,7 @@ package server
 //	GET    /api/apps/categories?routerId=          the categories (a shared page reads this one)
 //	GET    /api/apps/clients?routerId=&period=     the clients over the last hour or a stored period
 //	GET    /api/apps/live?routerId=&client=        the last hour for one client
-//	GET    /api/apps/unnamed?routerId=&client=     the last hour's unnamed traffic in detail
+//	GET    /api/apps/unnamed?routerId=             the last hour's unnamed traffic in detail
 //
 // A client is a device key (collect.ClientKey: "mac:<mac>" or "ip:<address>"),
 // the same on the last hour and the stored periods (#173), so a client picked
@@ -20,7 +20,10 @@ package server
 //
 // ── WHO MAY DO WHAT ─────────────────────────────────────────────────────────
 //
-// Reading needs the Apps Usage page for the router asked about. Every write,
+// Reading needs the Apps Usage page for the router asked about, and anything
+// about one client (the client list, a client's hour or history) needs the
+// Clients page instead (#173): that grant is what "may see each device's
+// usage" means, and Apps Usage alone shows the network's totals. Every write,
 // and the preview, needs a global administrator (the operator, #167: rules
 // change what every viewer of every router sees), and is audited.
 //
@@ -264,13 +267,22 @@ func clientKeyOf(c string) (string, bool) {
 	return "", false
 }
 
+// clientsPage is the page a read answers to: Clients for one client's
+// figures, Apps Usage for every client's.
+func clientsPage(client string) string {
+	if client != "" {
+		return "clients"
+	}
+	return "apps"
+}
+
 func (s *Server) appLiveGet(w http.ResponseWriter, r *http.Request) {
 	rid := r.URL.Query().Get("routerId")
-	if s.routerPageGate(w, r, "apps", rid, "read") == nil {
-		return
-	}
 	client, ok := clientParam(w, r)
 	if !ok {
+		return
+	}
+	if s.routerPageGate(w, r, clientsPage(client), rid, "read") == nil {
 		return
 	}
 	var p *collect.AppUsagePayload
@@ -285,13 +297,9 @@ func (s *Server) appUnnamedGet(w http.ResponseWriter, r *http.Request) {
 	if s.routerPageGate(w, r, "apps", rid, "read") == nil {
 		return
 	}
-	client, ok := clientParam(w, r)
-	if !ok {
-		return
-	}
 	out := collect.AppUnnamed{Rows: []collect.AppUnnamedRow{}}
 	if a := s.appsCollector(rid); a != nil {
-		out = a.Unnamed(client)
+		out = a.Unnamed()
 	}
 	writeJSON(w, out)
 }

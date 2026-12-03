@@ -63,6 +63,7 @@ export const ALL_NAV_PAGES: readonly string[] = [
   "netwatch",
   "ppp",
   "vpn",
+  "clients",
   "apps",
   "connections",
   "bandwidth",

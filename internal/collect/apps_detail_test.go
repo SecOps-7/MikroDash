@@ -57,11 +57,11 @@ func TestOneClientsViewIsThatClientsAlone(t *testing.T) {
 }
 
 // The unnamed detail lists client, destination, owner and reason, never a
-// name; it filters by client and its rows add up to the unnamed total.
+// name, and its rows add up to the unnamed total.
 func TestTheUnnamedDetail(t *testing.T) {
 	w := detailWindow(t)
 	ts := appsM + 120_000
-	u := BuildUnnamed(w, ts, func(ip string) (string, string) { return "dev-" + ip, "02:00:00:00:00:01" }, nil)
+	u := BuildUnnamed(w, ts, func(ip string) (string, string) { return "dev-" + ip, "02:00:00:00:00:01" })
 	if u.Total != 2 || len(u.Rows) != 2 || u.Partial {
 		t.Fatalf("detail %+v", u)
 	}
@@ -85,10 +85,6 @@ func TestTheUnnamedDetail(t *testing.T) {
 	if all := BuildApps(w, ts, nil); sum != all.UnnamedBytes || u.RxBytes+u.TxBytes != all.UnnamedBytes {
 		t.Errorf("rows %d, totals %d, page %d", sum, u.RxBytes+u.TxBytes, all.UnnamedBytes)
 	}
-	one := BuildUnnamed(w, ts, nil, ipIs("192.168.88.20"))
-	if one.Total != 1 || one.Rows[0].Client != "192.168.88.20" {
-		t.Errorf("filtered detail %+v", one)
-	}
 
 	clients := AppClients(w, nil)
 	if len(clients) != 2 || clients[0].IP != "192.168.88.10" || clients[0].Bytes <= clients[1].Bytes {
@@ -110,7 +106,7 @@ func TestTheUnnamedDetailIsCappedNotLost(t *testing.T) {
 		w.add(SumApps(in), ts, 5000, nil)
 	}
 	ts := appsM + 10_000
-	u := BuildUnnamed(w, ts, nil, nil)
+	u := BuildUnnamed(w, ts, nil)
 	all := BuildApps(w, ts, nil)
 	one := BuildAppsFor(w, ts, nil, ipIs("192.168.88.10"))
 	if !u.Partial || u.Total != appsUnnamedPerMinute || len(u.Rows) != appsUnnamedRows {

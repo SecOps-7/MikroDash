@@ -257,8 +257,8 @@ rather than plain text.
   (the scrollback is a conversation, not a set of rows), no tab strip (one view), no sortable
   headers and no pills (no table). The furniture exists to make a table of device rows legible and
   this page has no rows. **It is recorded here because nothing else records it:**
-  `TestEveryAreaShellHasItsTitleFirstThenItsTabs` takes the areas plus `page-security-scan.html` by
-  name, so a bare hand-built page fails nothing, and an unrecorded exception would leave the next
+  `TestEveryAreaShellHasItsTitleFirstThenItsTabs` takes the areas plus `page-security-scan.html`,
+  `page-clients.html` and `page-apps.html` by name, so a bare hand-built page fails nothing, and an unrecorded exception would leave the next
   author reading a rule that a shipped page visibly disobeys.
 - **The five tool pages have no tab strip, and that is the point of the split.** Ping, Traceroute,
   Torch and Bandwidth Test were four tabs on one Tools page until 2026-09-27; they are pages

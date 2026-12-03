@@ -996,9 +996,9 @@ func (w *appsWindow) unnamedRows() (map[unnamedKey]*unnamedRow, bool) {
 }
 
 // BuildUnnamed is the last hour's unnamed traffic by client and destination,
-// busiest first, for every client or one (the addresses `match` accepts; nil
-// is every client). Pure apart from nameOf and match.
-func BuildUnnamed(w *appsWindow, ts int64, nameOf func(ip string) (name, mac string), match func(ip string) bool) AppUnnamed {
+// busiest first, every client's: a client's own unnamed bytes are its
+// breakdown's, on the Clients page. Pure apart from nameOf.
+func BuildUnnamed(w *appsWindow, ts int64, nameOf func(ip string) (name, mac string)) AppUnnamed {
 	start, end := w.span()
 	out := AppUnnamed{From: min(max(start, w.since), ts), To: ts, Rows: []AppUnnamedRow{}}
 	var rx, tx float64
@@ -1006,17 +1006,8 @@ func BuildUnnamed(w *appsWindow, ts int64, nameOf func(ip string) (name, mac str
 		if m < start || m >= end {
 			continue
 		}
-		if match == nil {
-			rx += b.unnamed.rx
-			tx += b.unnamed.tx
-			continue
-		}
-		for ip, u := range b.unnamedOf {
-			if match(ip) {
-				rx += u.rx
-				tx += u.tx
-			}
-		}
+		rx += b.unnamed.rx
+		tx += b.unnamed.tx
 	}
 	out.RxBytes, out.TxBytes = int64(math.Round(rx)), int64(math.Round(tx))
 	rows, partial := w.unnamedRows()
@@ -1027,7 +1018,7 @@ func BuildUnnamed(w *appsWindow, ts int64, nameOf func(ip string) (name, mac str
 	}
 	list := make([]kv, 0, len(rows))
 	for k, r := range rows {
-		if (match == nil || match(k.src)) && math.Round(r.rx+r.tx) > 0 {
+		if math.Round(r.rx+r.tx) > 0 {
 			list = append(list, kv{k, r})
 		}
 	}
@@ -1444,11 +1435,11 @@ func (a *Apps) Clients() []AppClient {
 
 // Unnamed is the last hour's unnamed traffic in detail, for every client or
 // one, by its ClientKey.
-func (a *Apps) Unnamed(client string) AppUnnamed {
+func (a *Apps) Unnamed() AppUnnamed {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	ts := a.window.prevTS
-	return BuildUnnamed(a.window, ts, a.nameOf, KeyMatcher(client, a.identify))
+	return BuildUnnamed(a.window, ts, a.nameOf)
 }
 
 // Preview is how much of the last hour's unnamed traffic a rule would have

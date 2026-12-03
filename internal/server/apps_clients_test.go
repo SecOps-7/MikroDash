@@ -220,21 +220,31 @@ func TestASharedPageCannotAskForOneClient(t *testing.T) {
 	}
 }
 
-// TestOneClientsHistoryNeedsTheAppsPage (decision 7): the per-client read is
-// the Apps Usage page's gate, and its answer says whether the router is
-// recorded per client.
-func TestOneClientsHistoryNeedsTheAppsPage(t *testing.T) {
+// TestOneClientsFiguresNeedTheClientsPage (decision 7, and the Clients page
+// of 2026-12-03): anything about one client - the client list, a client's
+// history or its last hour - is the Clients page's grant, and an Apps Usage
+// grant alone reads only every client's figures. The answer says whether the
+// router is recorded per client. Fails on the code before the split, which
+// served the client reads to an Apps Usage grant.
+func TestOneClientsFiguresNeedTheClientsPage(t *testing.T) {
 	grant := appHistoryGateDDL + `
+INSERT INTO role_pages (role_id, page, access) VALUES ('role-w','clients','write'), ('role-r','clients','read');`
+	appsOnly := appHistoryGateDDL + `
 INSERT INTO role_pages (role_id, page, access) VALUES ('role-w','apps','write'), ('role-r','apps','read');`
 	for _, c := range []struct {
 		name, ddl, url string
 		want           int
 	}{
-		{"no Apps Usage grant", appHistoryGateDDL, "/api/apps/history?routerId=r-A&period=week&client=mac:02:00:00:00:00:0a", 403},
+		{"no grant", appHistoryGateDDL, "/api/apps/history?routerId=r-A&period=week&client=mac:02:00:00:00:00:0a", 403},
+		{"Apps Usage alone", appsOnly, "/api/apps/history?routerId=r-A&period=week&client=mac:02:00:00:00:00:0a", 403},
+		{"Apps Usage alone, every client", appsOnly, "/api/apps/history?routerId=r-A&period=week", 200},
 		{"a bare address", grant, "/api/apps/history?routerId=r-A&period=week&client=192.168.88.10", 400},
 		{"granted", grant, "/api/apps/history?routerId=r-A&period=week&client=mac:02:00:00:00:00:0a", 200},
 		{"clients, granted", grant, "/api/apps/clients?routerId=r-A&period=week", 200},
+		{"clients, Apps Usage alone", appsOnly, "/api/apps/clients?routerId=r-A&period=week", 403},
 		{"clients, no grant", appHistoryGateDDL, "/api/apps/clients?routerId=r-A&period=week", 403},
+		{"live, Apps Usage alone", appsOnly, "/api/apps/live?routerId=r-A&client=mac:02:00:00:00:00:0a", 403},
+		{"live, granted", grant, "/api/apps/live?routerId=r-A&client=mac:02:00:00:00:00:0a", 200},
 	} {
 		s := gateServer(t, `{}`, c.ddl)
 		s.appUsage = newAppUsageRecorder()
@@ -243,13 +253,21 @@ INSERT INTO role_pages (role_id, page, access) VALUES ('role-w','apps','write'),
 		req := httptest.NewRequest("GET", c.url, nil)
 		req.Header.Set("Cookie", authed)
 		w := httptest.NewRecorder()
-		if strings.Contains(c.url, "/clients") {
+		switch {
+		case strings.Contains(c.url, "/clients"):
 			s.appClientsGet(w, req)
-		} else {
+		case strings.Contains(c.url, "/live"):
+			s.appLiveGet(w, req)
+		default:
 			s.appHistoryGet(w, req)
 		}
 		if w.Code != c.want {
 			t.Errorf("%s: %d %s, want %d", c.name, w.Code, w.Body.String(), c.want)
+			continue
+		}
+		// A last hour with no session running is {"payload":null}, the
+		// endpoint's own answer, and says nothing about recording.
+		if strings.Contains(c.url, "/live") {
 			continue
 		}
 		if c.want == 200 && !strings.Contains(w.Body.String(), `"clientsRecording":true`) &&
