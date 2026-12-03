@@ -218,6 +218,10 @@ type Session struct {
 	// conns6 is the IPv6 half of the connection table, shared by conns,
 	// bandwidth and apps (#172).
 	conns6 *collect.ConnsV6
+	// v6 is whether this router has IPv6 turned off, for the forms: a resource
+	// with an IPv6 field is offered without it there (IPv6Off). Its own
+	// instance, as every other asker has, and reset on reconnect (#172).
+	v6 collect.IPv6Probe
 	// arp has no payload and no page: it is the IP<->MAC join four collectors
 	// read in memory. See internal/collect/arp.go.
 	arp *collect.ARP
@@ -2580,6 +2584,7 @@ func (s *Session) connectLoop() {
 			}
 			// A new connection: the IPv6 answer and the LAN prefixes are re-read.
 			s.conns6.Reset()
+			s.v6.Reset()
 			if s.conf().Enabled["bandwidth"] {
 				s.bandwidth.Reconnected()
 			}
@@ -2855,6 +2860,14 @@ func (s *Session) InWriteQueue(fn func() error) error {
 	s.writeMu.Lock()
 	defer s.writeMu.Unlock()
 	return fn()
+}
+
+// IPv6Off reports that this router has said IPv6 is turned off, reading
+// `/ipv6/settings` the first time it is asked on a connection. Unknown is not
+// off. The server asks it for a resource with an IPv6 field, and only then.
+func (s *Session) IPv6Off() bool {
+	s.v6.Probe(reader{s: s, source: callerSource()})
+	return s.v6.Off()
 }
 
 // Exec issues one command on the live connection, counted against the feature

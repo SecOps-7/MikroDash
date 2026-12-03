@@ -171,6 +171,13 @@ export function initPppPage(socket: Socket, isVisible: (page: string) => boolean
     const q = ((search && search.value) || '').toLowerCase().trim();
     const all = data.secrets || [];
 
+    // A ROUTER WITH IPv6 TURNED OFF HAS NO Remote IPv6 COLUMN (#172): the
+    // collector does not read the prefix there. Only `true` hides it - nil is
+    // "not asked yet", which must not look like "no IPv6".
+    const v6 = data.ipv6Disabled !== true;
+    const cols = v6 ? COLS_SECRET : COLS_SECRET.filter((c) => c.key !== 'remoteIpv6Prefix');
+    if (!v6 && secretSort.col === 'remoteIpv6Prefix') secretSort.col = 'name';
+
     const rows = all.filter((s) => {
       if (!q) return true;
       return (s.name + ' ' + s.profile + ' ' + s.localAddress + ' ' +
@@ -183,7 +190,7 @@ export function initPppPage(socket: Socket, isVisible: (page: string) => boolean
       return sortMul(secretSort) * ((av as number) - (bv as number));
     });
 
-    renderSortHeader('pppSecretThead', COLS_SECRET, secretSort, () => renderSecrets());
+    renderSortHeader('pppSecretThead', cols, secretSort, () => renderSecrets());
 
     const badge = el('pppSecretBadge');
     // THE UNFILTERED COUNT, like every other badge here: it says how many
@@ -210,9 +217,9 @@ export function initPppPage(socket: Socket, isVisible: (page: string) => boolean
         '<td>' + esc(s.name) + '</td>' +
         '<td>' + pill(s.service || 'any', 'rx') + '</td>' +
         cell(s.profile) + cell(s.localAddress) + cell(s.remoteAddress) +
-        cell(s.remoteIpv6Prefix) + cell(s.comment) +
+        (v6 ? cell(s.remoteIpv6Prefix) : '') + cell(s.comment) +
       '</tr>';
-    }).join('') : '<tr><td colspan="8" class="empty-state">' +
+    }).join('') : '<tr><td colspan="' + cols.length + '" class="empty-state">' +
       esc(q ? 'No secrets match that search.' : empty) + '</td></tr>';
   }
 

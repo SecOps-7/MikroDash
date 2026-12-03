@@ -94,6 +94,11 @@ var (
 	pppSecretCmd = routeros.Cmd{Path: "/ppp/secret/print", Args: []string{
 		"=.proplist=.id,name,service,profile,local-address,remote-address," +
 			"remote-ipv6-prefix,caller-id,routes,limit-bytes-in,limit-bytes-out,comment,disabled"}}
+	// pppSecretCmd4 is the same read on a router with IPv6 turned off: it does
+	// not ask for `remote-ipv6-prefix`, which the page does not show there (#172).
+	pppSecretCmd4 = routeros.Cmd{Path: "/ppp/secret/print", Args: []string{
+		"=.proplist=.id,name,service,profile,local-address,remote-address," +
+			"caller-id,routes,limit-bytes-in,limit-bytes-out,comment,disabled"}}
 )
 
 // Config is re-read every N ticks; sessions are read every tick.
@@ -214,6 +219,11 @@ type PPPPayload struct {
 	// So the page can say "this router has no PPP service" rather than showing
 	// an empty table, which reads as a failure.
 	Available bool `json:"available"`
+	// Ipv6Disabled is `/ipv6/settings disable-ipv6`, or nil before the probe has
+	// answered: the Firewall payload's field, with its THREE STATES. The page
+	// hides the Remote IPv6 column on true only, because "not asked yet" must
+	// not look like "this router has no IPv6" (#172).
+	Ipv6Disabled *bool `json:"ipv6Disabled,omitempty"`
 }
 
 // pppSample is the previous reading of one session's counters.
@@ -236,6 +246,10 @@ type PPP struct {
 	profileAvail *bool
 	serverAvail  *bool
 	secretAvail  *bool
+	// v6 is whether the router has IPv6 turned off, read once per connection on
+	// the first config reading (#172). With it off the secrets are read without
+	// `remote-ipv6-prefix`. reset clears it, on Reconnected and Stop.
+	v6 IPv6Probe
 }
 
 func NewPPP(ros Reader, emit Emit, pollMs int) *PPP {
@@ -397,7 +411,11 @@ func (p *PPP) loadConfig() {
 	// channels rather than CPU — so this is one command a minute, not twelve.
 	// A write does not wait for it: `RefreshNow` re-reads immediately.
 	secrets := make([]PPPSecret, 0)
-	for _, r := range p.read(pppSecretCmd, &p.secretAvail) {
+	secretCmd := pppSecretCmd
+	if p.v6.Probe(p.ros); p.v6.Off() {
+		secretCmd = pppSecretCmd4
+	}
+	for _, r := range p.read(secretCmd, &p.secretAvail) {
 		if r["name"] == "" {
 			continue
 		}
@@ -442,6 +460,7 @@ func (p *PPP) send(pl PPPPayload) { EvPppUpdate.Emit(p.emit, pppRooms.Join(), pl
 func (p *PPP) reset() {
 	clear(p.prev)
 	p.activeAvail, p.profileAvail, p.serverAvail, p.secretAvail = nil, nil, nil, nil
+	p.v6.Reset()
 }
 
 // PPPInput is one tick's worth of the outside world, for BuildPPP.
@@ -464,8 +483,10 @@ type PPPInput struct {
 	// Available is the active-menu presence latch; nil means not yet known,
 	// which reads as available.
 	Available *bool
-	PollMs    int
-	Now       time.Time
+	// Ipv6Disabled is the IPv6Probe's answer, carried to the payload as is.
+	Ipv6Disabled *bool
+	PollMs       int
+	Now          time.Time
 }
 
 // BuildPPP is the PPP payload, pure.
@@ -526,7 +547,8 @@ func BuildPPP(in PPPInput) (*PPPPayload, []PPPSession, map[string]pppSample) {
 		TS: in.Now.UnixMilli(), PollMs: in.PollMs,
 		Sessions: sessions, Secrets: secrets, Profiles: in.Profiles, Servers: in.Servers,
 		ByService: byService, TotalRXRate: totalRX, TotalTXRate: totalTX,
-		Available: MenuAvailable(in.Available),
+		Available:    MenuAvailable(in.Available),
+		Ipv6Disabled: in.Ipv6Disabled,
 	}, sessions, nextPrev
 }
 
@@ -535,7 +557,8 @@ func (p *PPP) build(rows []routeros.Reply) (*PPPPayload, string) {
 	payload, sessions, nextPrev := BuildPPP(PPPInput{
 		Rows: rows, Prev: p.prev,
 		Secrets: p.secrets, Profiles: p.profiles, Servers: p.servers,
-		Available: p.activeAvail, PollMs: p.pollMs.ms(), Now: time.Now(),
+		Available: p.activeAvail, Ipv6Disabled: p.v6.Disabled(),
+		PollMs: p.pollMs.ms(), Now: time.Now(),
 	})
 	// THE CARRIED STATE COMES BACK rather than having been written through the
 	// argument. See ParsePPPSessions.
@@ -569,5 +592,12 @@ func (p *PPP) build(rows []routeros.Reply) (*PPPPayload, string) {
 			sv.MaxSessions + "|" + sv.Auth + "|" + strconv.FormatBool(sv.Disabled) + ";")
 	}
 	fp.WriteString("|" + strconv.FormatBool(payload.Available))
+	// The IPv6 answer decides whether a column is drawn, so its three states are
+	// three fingerprints.
+	v6 := "?"
+	if d := payload.Ipv6Disabled; d != nil {
+		v6 = strconv.FormatBool(*d)
+	}
+	fp.WriteString("|v6=" + v6)
 	return payload, fp.String()
 }

@@ -253,6 +253,41 @@ type Field struct {
 	// Measured per property from the router's own completion, which offers `!`
 	// exactly where it is accepted (internal/resource/testdata/firewall-properties.json).
 	Negatable bool
+	// IPv6 marks an IPv6 property of a resource that is not itself IPv6: a PPP
+	// secret's `remote-ipv6-prefix`. On a router with IPv6 turned off the
+	// server offers the resource WithoutIPv6, so the form does not draw the
+	// field and a save neither validates nor clears it (#172).
+	IPv6 bool
+}
+
+// HasIPv6 reports whether any field is marked IPv6, which is what makes asking
+// the router about IPv6 worth a read.
+func (r *Resource) HasIPv6() bool {
+	for _, f := range r.Fields {
+		if f.IPv6 {
+			return true
+		}
+	}
+	return false
+}
+
+// WithoutIPv6 is the resource as a router with IPv6 turned off sees it: a copy
+// without its IPv6 fields, or the resource itself when it has none. The schema
+// and the write path both take this one copy, so the field the form does not
+// show is also the field a save does not touch. Without that, an edit sent
+// without the field would CLEAR a prefix the router still holds (ClearBang).
+func (r *Resource) WithoutIPv6() *Resource {
+	if !r.HasIPv6() {
+		return r
+	}
+	c := *r
+	c.Fields = make([]Field, 0, len(r.Fields))
+	for _, f := range r.Fields {
+		if !f.IPv6 {
+			c.Fields = append(c.Fields, f)
+		}
+	}
+	return &c
 }
 
 // input is the HTML input type for a field, matching TYPES[...].input on the
@@ -1263,7 +1298,7 @@ var PPPSecret = &Resource{
 		// when the stored row holds one. Not yet measured on a router.
 		{Name: "remoteIpv6Prefix", ROS: "remote-ipv6-prefix", Label: "Remote IPv6 Prefix",
 			Type: TypeCidr, Clearable: true, ClearBang: true, Placeholder: "2001:db8:1::/64",
-			Help: "advertised to the client for SLAAC"},
+			Help: "advertised to the client for SLAAC", IPv6: true},
 		// A MAC for PPPoE and an IP for PPTP/L2TP, so it cannot be TypeMac.
 		{Name: "callerId", ROS: "caller-id", Label: "Caller ID", Type: TypeText,
 			Clearable: true, Help: "MAC address for PPPoE, IP address for PPTP and L2TP"},

@@ -177,7 +177,19 @@ func (cn *conn) resolve(raw json.RawMessage, auditDenied bool) (*resource.Resour
 		cn.resErr(res.Key, "denied", "", nil)
 		return nil, nil
 	}
-	return res, &req
+	return cn.forRouter(res), &req
+}
+
+// forRouter is the resource as the selected router can use it: without its
+// IPv6 fields where the router has IPv6 turned off (#172). The schema and the
+// write path both go through it, so a field the form does not draw is also one
+// a save does not validate or clear. The router is asked only for a resource
+// that has such a field, once per connection.
+func (cn *conn) forRouter(res *resource.Resource) *resource.Resource {
+	if res.HasIPv6() && cn.rsession != nil && cn.rsession.IPv6Off() {
+		return res.WithoutIPv6()
+	}
+	return res
 }
 
 // readMenu reads every row, with NO proplist: readOnlyWhen needs fields no page
@@ -885,7 +897,7 @@ func (cn *conn) resSchema(raw json.RawMessage) {
 		}
 	}
 
-	out := res.Describe()
+	out := cn.forRouter(res).Describe()
 	out["permitted"] = !unsupported && cn.canPage(res.Page, "write")
 	out["unsupported"] = unsupported
 	out["ordered"] = res.Ordered

@@ -28,6 +28,9 @@
  * 9. THE IPv6 PREFIX HAS ITS OWN COLUMN, beside the IPv4 remote address it is
  *    the counterpart of, sorts, and is found by the search box (#172).
  *
+ * 10. A ROUTER WITH IPv6 TURNED OFF HAS NO SUCH COLUMN (`ipv6Disabled: true`),
+ *     and the row is seven cells wide; unknown (absent) keeps it (#172).
+ *
  * The real page module is bundled and driven; nothing here reimplements it.
  */
 
@@ -307,6 +310,31 @@ function boot() {
     'the empty state does not span the eight columns');
   restore();
   say('ok  the IPv6 prefix renders, searches, and keeps the row eight cells wide');
+}
+
+// ── 10. IPv6 turned off hides the column (#172) ─────────────────────────────
+{
+  const { doc, send, restore } = boot();
+  const off = Object.assign(payload([secret({ id: '*1', name: 'alice', remoteIpv6Prefix: '' })]),
+    { ipv6Disabled: true });
+  send(off);
+  const head = String(doc.nodes.pppSecretThead.innerHTML);
+  assert.ok(!/Remote IPv6/.test(head), 'the Remote IPv6 header is drawn with IPv6 off:\n' + head);
+  assert.ok(/Remote/.test(head), 'the IPv4 Remote header went with it:\n' + head);
+  const html = String(doc.nodes.pppSecretTable.innerHTML);
+  const rows = html.split('</tr>').filter((r) => r.includes('<tr'));
+  assert.strictEqual((rows[0].match(/<td/g) || []).length, 7,
+    'with IPv6 off the row is not seven cells wide:\n' + rows[0]);
+  send(Object.assign(payload([]), { ipv6Disabled: true }));
+  assert.ok(String(doc.nodes.pppSecretTable.innerHTML).includes('colspan="7"'),
+    'the empty state does not span the seven columns with IPv6 off');
+
+  // IPv6 on says so, and the column is back.
+  send(Object.assign(payload([secret({ id: '*1', name: 'alice' })]), { ipv6Disabled: false }));
+  assert.ok(/Remote IPv6/.test(String(doc.nodes.pppSecretThead.innerHTML)),
+    'the Remote IPv6 header is missing with IPv6 on');
+  restore();
+  say('ok  IPv6 off drops the Remote IPv6 column; on brings it back');
 }
 
 fs.rmSync(OUT, { force: true });

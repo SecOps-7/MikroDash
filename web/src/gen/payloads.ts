@@ -1098,6 +1098,7 @@ export interface PPPPayload {
   totalRxRate: number | null;
   totalTxRate: number | null;
   available: boolean;
+  ipv6Disabled?: boolean | null;
 }
 
 export interface Pair {
