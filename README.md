@@ -406,6 +406,7 @@ The image passes these as its `CMD`; give the container its own `command:` to ov
 | `-retention` | on | Run the daily sweep that ages old data out of the database |
 | `-alert-dispatch` | on | Send alert notifications and scheduled report emails |
 | `-no-pool` | off | Do not hold background connections to routers nobody is watching |
+| `-ztp` | on | Allow zero-touch provisioning's WireGuard tunnel, which still waits for Settings, Provisioning; `-ztp=false` keeps it down, for a throwaway test instance |
 | `-origins` | empty | Same as `MIKRODASH_ORIGINS` |
 | `-trusted-proxies` | empty | Same as `MIKRODASH_TRUSTED_PROXIES` |
 | `-router-addresses` | `private` | Same as `MIKRODASH_ROUTER_ADDRESSES` |
