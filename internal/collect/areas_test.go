@@ -12,6 +12,7 @@ import (
 
 	"mikrodash/internal/areas"
 	"mikrodash/internal/resource"
+	"mikrodash/internal/roscache"
 	"mikrodash/internal/routeros"
 )
 
@@ -281,17 +282,22 @@ func TestEveryAreaReadNamesItsFields(t *testing.T) {
 		// the point. Re-aimed again for #172: the flags are counted by reads of
 		// the grouping field filtered on the router to the flagged rows, not by
 		// two more fields over every row (TestTheGroupSummaryReadsOneFieldPerRow).
-		// The read of every row is the cacheable one; a flagged read carries a
-		// query, so it is not served from the menu's entry and cannot widen it.
+		// Re-aimed a third time for #172 (2026-12-03): the menu is counted first,
+		// and every summary read carries a bound scaled to that count
+		// (TestTheGroupSummaryLimitScalesWithTheList), so none is served from the
+		// menu's cache entry, which would drop the bound, and none can widen it.
 		// Opening a group is the full read, and is held to every rule below by
 		// TestAGroupsRowsAreTheFullReadFilteredOnTheRouter.
 		if groupBy := groupByFor(res.Key); groupBy != "" {
+			if len(cmd.Args) == 1 && cmd.Args[0] == "=count-only=" {
+				continue
+			}
 			want := "=.proplist=" + res.FieldByName(groupBy).ROS
 			if len(cmd.Args) == 0 || cmd.Args[0] != want {
 				t.Errorf("%s: a summary read asks %v, want only %s", cmd.Path, cmd.Args, want)
 			}
-			if fields, ok := cacheableFields(cmd); len(cmd.Args) == 1 && (!ok || len(fields) != 1) {
-				t.Errorf("%s: the summary read of every row is not the cacheable %s", cmd.Path, want)
+			if _, ok := cacheableFields(cmd); ok || cmd.Timeout < groupReadFloor {
+				t.Errorf("%s %v: a summary read without its own bound (%s), so the cache would serve it at the default", cmd.Path, cmd.Args, cmd.Timeout)
 			}
 			continue
 		}
@@ -725,10 +731,10 @@ func TestNoAreaReadNamesASecret(t *testing.T) {
 }
 
 // tableReads is how many reads one poll of a resource's table makes: one, or a
-// grouped table's summary reads.
+// grouped table's count and its summary reads.
 func tableReads(key string) int {
 	if g := groupByFor(key); g != "" {
-		return len(AreaGroupCmds(resource.ByKey(key), g))
+		return 1 + len(AreaGroupCmds(resource.ByKey(key), g))
 	}
 	return 1
 }
@@ -787,7 +793,10 @@ func TestBuildAreaGroupsCountsEachList(t *testing.T) {
 // groupScript answers the address-list menus as a router holding three
 // blocklist entries (two dynamic, one disabled) and one disabled admins entry
 // would, by the query each read carries, and records every command.
-type groupScript struct{ sent []routeros.Cmd }
+type groupScript struct {
+	sent  []routeros.Cmd
+	count string // what `count-only` answers; "" leaves the floor
+}
 
 func (g *groupScript) Connected() bool { return true }
 func (g *groupScript) Do(cmd routeros.Cmd) ([]routeros.Reply, error) {
@@ -796,6 +805,12 @@ func (g *groupScript) Do(cmd routeros.Cmd) ([]routeros.Reply, error) {
 		return []routeros.Reply{{"disable-ipv6": "false"}}, nil
 	}
 	if cmd.Path != "/ip/firewall/address-list/print" {
+		return nil, nil
+	}
+	if len(cmd.Args) == 1 && cmd.Args[0] == "=count-only=" {
+		if cmd.Ret != nil {
+			*cmd.Ret = g.count
+		}
 		return nil, nil
 	}
 	type row struct {
@@ -846,7 +861,7 @@ func TestTheGroupSummaryReadsOneFieldPerRow(t *testing.T) {
 			reads = append(reads, strings.Join(cmd.Args, " "))
 		}
 	}
-	wantReads := "=.proplist=list | =.proplist=list ?dynamic=true | =.proplist=list ?disabled=true"
+	wantReads := "=count-only= | =.proplist=list | =.proplist=list ?dynamic=true | =.proplist=list ?disabled=true"
 	if got := strings.Join(reads, " | "); got != wantReads {
 		t.Errorf("summary reads\n  %s\nwant\n  %s", got, wantReads)
 	}
@@ -854,6 +869,41 @@ func TestTheGroupSummaryReadsOneFieldPerRow(t *testing.T) {
 	for _, r := range AreaGroupCmds(resource.ByKey("addressList6"), "list") {
 		if a := strings.Join(r.Cmd.Args, " "); !strings.HasPrefix(a, "=.proplist=list") || strings.Contains(a, ",") {
 			t.Errorf("an IPv6 summary read names more than the list: %s", a)
+		}
+	}
+}
+
+// TestTheGroupSummaryLimitScalesWithTheList (#172, 2026-12-03). The `list` read
+// over the CHR's 33,541 entries took 7.1 s, so the fixed 15 s bound fails at
+// about 70,000. The menu is counted first and every summary read is bounded by
+// that count, through the cache as well as without it: a cached read would go
+// to the router with the default bound and lose the scaled one.
+func TestTheGroupSummaryLimitScalesWithTheList(t *testing.T) {
+	if got := groupReadLimit(0); got != groupReadFloor {
+		t.Errorf("an empty list is bounded at %s, want the %s floor", got, groupReadFloor)
+	}
+	if got := groupReadLimit(100_000); got != groupReadFloor+40*time.Second {
+		t.Errorf("100,000 entries are bounded at %s, want %s", got, groupReadFloor+40*time.Second)
+	}
+	if got := groupReadLimit(10_000_000); got != groupReadMax {
+		t.Errorf("ten million entries are bounded at %s, want the %s cap", got, groupReadMax)
+	}
+	for _, cached := range []bool{false, true} {
+		g := &groupScript{count: "100000"}
+		c := NewAreas(g, Emit{}).WithOccupancy(func(room string) bool { return room == AreaRoomFor("address-lists") })
+		if cached {
+			c.UseCache(roscache.New(g))
+		}
+		c.Tick()
+		var bounds []string
+		for _, cmd := range g.sent {
+			if cmd.Path == "/ip/firewall/address-list/print" {
+				bounds = append(bounds, fmt.Sprintf("%s %s", strings.Join(cmd.Args, " "), cmd.Timeout))
+			}
+		}
+		want := "=count-only= 15s | =.proplist=list 55s | =.proplist=list ?dynamic=true 55s | =.proplist=list ?disabled=true 55s"
+		if got := strings.Join(bounds, " | "); got != want {
+			t.Errorf("cached=%v: the reads and their bounds\n  %s\nwant\n  %s", cached, got, want)
 		}
 	}
 }
