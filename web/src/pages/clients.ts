@@ -28,18 +28,26 @@
 
 import type { Socket } from '../socket';
 import type { AppUsagePayload } from '../gen/payloads';
-import { esc, el, fmtBytes, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
+import type { PillTone } from '../palette';
+import { esc, el, fmtBytes, sparkPoints, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
 import { fmtMonthDay, fmtTime } from '../timefmt';
 import {
-  hourView, historyView, categoryRows, appRow, catRow, shareCell, badge, rates, call, catLabel,
+  hourView, historyView, categoryRows, appRow, catRow, shareCell, badge, rates, call, catLabel, paintRing, ringSlices,
+  toneColour, tilesThatFit, watchTiles,
   COLS, CAT_COLS, SPAN, EMPTY_HISTORY, type AppHistory, type AppsView, type AppsPeriod,
 } from './apps';
+
+/** The tones the ring and the tiles take, in turn, busiest client first:
+ *  palette roles, no new colours. As the Apps Usage Clients view had them. */
+const CLIENT_TONES: readonly PillTone[] = ['rx', 'tx', 'alt', 'warn', 'pink', 'ok', 'err'];
 
 /** One client over a period: GET /api/apps/clients. */
 export interface ClientView {
   key: string; name: string; host: string; ip: string; mac: string;
   rxBytes: number; txBytes: number; totalBytes: number; share: number;
   activeMin: number; lastSeen: number;
+  /** Its bytes in each step of the period, oldest first, for its tile. */
+  spark: number[];
 }
 
 /** GET /api/apps/clients. */
@@ -104,6 +112,10 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
   const catSort: SortState = { col: 'total', dir: 'desc' };
   const openCats = new Set<string>();
 
+  const arcs = new Map<string, SVGCircleElement>();
+  /** Each of the busiest clients' colour, by device key: the ring and the
+   *  table's share bars agree. */
+  let colours = new Map<string, string>();
   const setText = (id: string, v: string): void => { const n = el(id); if (n) n.textContent = v; };
   const period = (): AppsPeriod => tab as AppsPeriod;
   const span = (): string => (tab === 'hour' ? 'in the last hour' : SPAN[period()]);
@@ -136,7 +148,56 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     return 'No client usage recorded ' + SPAN[period()] + ' yet.';
   }
 
+  /** The list's cards: the period's clients summed, the busiest, the most active. */
+  function renderListCards(): void {
+    const list = clients ? clients.clients : [];
+    let rx = 0, tx = 0;
+    for (const c of list) { rx += c.rxBytes; tx += c.txBytes; }
+    const any = list.length > 0;
+    setText('clientsListTotal', any ? fmtBytes(rx + tx) : '-');
+    const r = el('clientsListRx'); if (r) r.innerHTML = '&darr; ' + esc(any ? fmtBytes(rx) : '-');
+    const t = el('clientsListTx'); if (t) t.innerHTML = '&uarr; ' + esc(any ? fmtBytes(tx) : '-');
+    setText('clientsListCount', clients ? String(list.length) : '-');
+    setText('clientsListCountFoot', clients ? span() : ' ');
+    const top = list.reduce<ClientView | null>((b, c) => (!b || c.totalBytes > b.totalBytes ? c : b), null);
+    setText('clientsListTop', top ? clientLabel(top) : '-');
+    setText('clientsListTopFoot', top ? fmtBytes(top.totalBytes) + ', ' + top.share.toFixed(0) + '% of traffic' : ' ');
+    const act = list.reduce<ClientView | null>((b, c) => (c.activeMin > 0 && (!b || c.activeMin > b.activeMin) ? c : b), null);
+    setText('clientsListActive', act ? clientLabel(act) : '-');
+    const af = el('clientsListActiveFoot');
+    if (af) af.innerHTML = act ? 'Est. active ' + activeHtml(act.activeMin) : '&nbsp;';
+    renderListRing(list, rx + tx);
+  }
+
+  /** The list's ring and, beside it, the busiest clients as tiles: each
+   *  client's share of the period in its tone, as the Apps Usage Clients view
+   *  drew them. A tile opens that client, as a row does. */
+  function renderListRing(list: ClientView[], total: number): void {
+    const busiest = [...list].sort((a, b) => b.totalBytes - a.totalBytes);
+    colours = new Map(busiest.map((c, i) => [c.key, toneColour(CLIENT_TONES[i % CLIENT_TONES.length]!)]));
+    setText('clientsRingValue', list.length ? fmtBytes(total) : '-');
+    setText('clientsRingLabel', list.length ? list.length + (list.length === 1 ? ' client' : ' clients') : 'all clients');
+    const svg = el('clientsRing') as unknown as SVGSVGElement | null;
+    if (svg) paintRing(svg, arcs, ringSlices(busiest.map((c) => ({ id: c.key, color: colours.get(c.key)!, total: c.totalBytes })), 0), total);
+    const wrap = el('clientsTiles');
+    if (!wrap) return;
+    wrap.innerHTML = busiest.length ? busiest.slice(0, tilesThatFit(wrap)).map((c) =>
+      '<button type="button" class="au-tile" data-client="' + esc(c.key) + '" style="--app:' + colours.get(c.key) + '">' +
+        '<span class="au-tile-head"><span class="au-tile-id"><span class="au-tile-name">' + esc(clientLabel(c)) + '</span>' +
+        '<span class="au-tile-who mono">' + esc(c.ip || c.mac || '') + '</span></span></span>' +
+        '<span class="au-tile-rate">' + esc(fmtBytes(c.totalBytes)) + '</span>' +
+        '<span class="au-tile-sub">' + rates(c.rxBytes, c.txBytes) + '</span>' +
+        '<span class="au-tile-who">Est. active ' + activeHtml(c.activeMin) + '</span>' +
+        (c.spark && c.spark.length > 1
+          ? '<svg class="au-tile-spark" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true">' +
+            '<polyline points="' + sparkPoints(c.spark, 120, 28, 2) + '"/></svg>' : '') +
+        '<span class="au-share" aria-hidden="true"><span style="width:' + Math.min(100, c.share).toFixed(1) + '%"></span></span>' +
+      '</button>').join('')
+      : '<div class="au-empty">' + esc(emptyText()) + '</div>';
+  }
+
   function renderList(): void {
+    renderListCards();
     renderSortHeader('clientsThead', LIST_COLS, listSort, renderList);
     const body = el('clientsTable');
     if (!body) return;
@@ -149,7 +210,9 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     }
     body.innerHTML = sortRows(rows, listSort.col, listSort.dir).map((c) => {
       const sub = [c.host && c.host !== c.label ? c.host : '', c.mac].filter(Boolean).join(' · ');
-      return '<tr class="au-row" data-client="' + esc(c.key) + '" title="Show this client\'s usage by app">' +
+      const colour = colours.get(c.key);
+      return '<tr class="au-row" data-client="' + esc(c.key) + '"' + (colour ? ' style="--app:' + colour + '"' : '') +
+        ' title="Show this client\'s usage by app">' +
         '<td>' + esc(c.label) + (sub ? '<div class="muted-note mono">' + esc(sub) + '</div>' : '') + '</td>' +
         '<td class="mono au-ip">' + esc(c.ip || '-') + '</td>' +
         '<td class="text-end mono au-rx">' + esc(fmtBytes(c.rxBytes)) + '</td>' +
@@ -253,6 +316,9 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
       s.setAttribute('aria-label', ph);
     }
   }
+
+  const tilesWrap = el('clientsTiles');
+  if (tilesWrap) watchTiles(tilesWrap, () => render());
 
   function render(): void {
     if (!isVisible('clients')) return;

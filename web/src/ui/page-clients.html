@@ -25,6 +25,31 @@
           <div class="au-note" id="clientsNote" hidden></div>
 
           <div id="clientsList">
+            <div class="tool-cards au-cards">
+              <div class="tool-card"><div class="tool-card-label">Total</div>
+                <div class="tool-card-value" id="clientsListTotal">-</div>
+                <div class="tool-card-foot"><span class="au-rx" id="clientsListRx">-</span> <span class="au-tx" id="clientsListTx">-</span></div></div>
+              <div class="tool-card"><div class="tool-card-label">Clients</div>
+                <div class="tool-card-value" id="clientsListCount">-</div>
+                <div class="tool-card-foot" id="clientsListCountFoot">&nbsp;</div></div>
+              <div class="tool-card tool-card-text"><div class="tool-card-label">Top client</div>
+                <div class="tool-card-value" id="clientsListTop">-</div>
+                <div class="tool-card-foot" id="clientsListTopFoot">&nbsp;</div></div>
+              <div class="tool-card tool-card-text"><div class="tool-card-label">Most active</div>
+                <div class="tool-card-value" id="clientsListActive">-</div>
+                <div class="tool-card-foot" id="clientsListActiveFoot">&nbsp;</div></div>
+            </div>
+
+            <div class="au-hero">
+              <div class="au-ring-wrap">
+                <svg class="au-ring" id="clientsRing" viewBox="0 0 200 200" aria-hidden="true"></svg>
+                <div class="au-ring-centre">
+                  <div class="au-ring-value" id="clientsRingValue">-</div>
+                  <div class="au-ring-label" id="clientsRingLabel">all clients</div>
+                </div>
+              </div>
+              <div class="au-tiles" id="clientsTiles"></div>
+            </div>
             <div class="data-scroll au-table-wrap">
               <table class="table table-vcenter mb-0">
                 <thead><tr id="clientsThead"></tr></thead>

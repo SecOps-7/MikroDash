@@ -32,7 +32,9 @@ const m = require(OUT);
 const IDS = ['clientsBadge', 'clientsTabs', 'clientsView', 'clientsSearch', 'clientsBody', 'clientsNote',
   'clientsList', 'clientsThead', 'clientsTable', 'clientsDetail', 'clientsBar', 'clientsTotal', 'clientsTotalRx',
   'clientsTotalTx', 'clientsApps', 'clientsAppsFoot', 'clientsTop', 'clientsTopFoot', 'clientsActive',
-  'clientsActiveFoot', 'clientsAppsThead', 'clientsAppsTable'];
+  'clientsActiveFoot', 'clientsAppsThead', 'clientsAppsTable', 'clientsListTotal', 'clientsListRx', 'clientsListTx',
+  'clientsListCount', 'clientsListCountFoot', 'clientsListTop', 'clientsListTopFoot', 'clientsListActive',
+  'clientsListActiveFoot', 'clientsRing', 'clientsRingValue', 'clientsRingLabel', 'clientsTiles'];
 
 const MB = 1048576;
 const TV = 'mac:02:00:00:00:00:0a';
@@ -43,9 +45,9 @@ const hour = (over) => Object.assign({ ts: 1, from: 0, to: 3600000, rxBytes: 46 
   apps: [app({})], devices: {}, dnsNames: 1, dnsAt: 1, activeMin: 0, unnamedActiveMin: 0 }, over);
 const CLIENTS = { recording: true, since: 0, clients: [
   { key: 'ip:198.51.100.12', name: '', host: 'laptop', ip: '198.51.100.12', mac: '', rxBytes: MB, txBytes: 0,
-    totalBytes: MB, share: 10, activeMin: 5, lastSeen: 0 },
+    totalBytes: MB, share: 10, activeMin: 5, lastSeen: 0, spark: [] },
   { key: TV, name: 'Lounge TV', host: 'tv', ip: '198.51.100.10', mac: '02:00:00:00:00:0A', rxBytes: 9 * MB, txBytes: 0,
-    totalBytes: 9 * MB, share: 90, activeMin: 85, lastSeen: 0 },
+    totalBytes: 9 * MB, share: 90, activeMin: 85, lastSeen: 0, spark: [MB, 5 * MB, 3 * MB] },
 ] };
 
 (async () => {
@@ -99,6 +101,29 @@ const CLIENTS = { recording: true, since: 0, clients: [
   assert.ok(/<td class="mono au-ip">198\.51\.100\.10<\/td>/.test(table), 'the address is not in its violet class:\n' + table);
   assert.ok(/class="[^"]*au-rx[^"]*">9\.0 MB/.test(table), 'Rx is not in its class:\n' + table);
   assert.strictEqual(doc.nodes['clientsBadge'].textContent, '2', 'the count pill does not count clients');
+  // The list's cards: the clients summed, the busiest and the most active.
+  assert.strictEqual(doc.nodes['clientsListTotal'].textContent, '10.0 MB', 'the Total card is not the clients summed');
+  assert.ok(String(doc.nodes['clientsListRx'].innerHTML).includes('10.0 MB'), 'the Total card has no Rx');
+  assert.strictEqual(doc.nodes['clientsListCount'].textContent, '2', 'the Clients card does not count clients');
+  assert.strictEqual(doc.nodes['clientsListTop'].textContent, 'Lounge TV', 'the Top client card is not the busiest');
+  assert.ok(String(doc.nodes['clientsListTopFoot'].textContent).includes('90%'), 'the Top client card has no share');
+  assert.strictEqual(doc.nodes['clientsListActive'].textContent, 'Lounge TV', 'the Most active card is not the most active');
+  assert.ok(String(doc.nodes['clientsListActiveFoot'].innerHTML).includes('1 h 25 min'), 'the Most active card has no time');
+  // The ring: the clients' total in its centre, and the busiest client's row
+  // in the ring's first colour, so its share bar matches its arc.
+  assert.strictEqual(doc.nodes['clientsRingValue'].textContent, '10.0 MB', 'the ring\'s centre is not the clients\' total');
+  assert.strictEqual(doc.nodes['clientsRingLabel'].textContent, '2 clients', 'the ring does not say how many clients');
+  assert.ok(new RegExp('data-client="' + TV + '" style="--app:var\\(--accent-rx\\)"').test(table),
+    'the busiest client\'s row is not in the ring\'s first colour:\n' + table);
+  // Beside the ring, the busiest clients as tiles, busiest first, each opening its client.
+  const tiles = String(doc.nodes['clientsTiles'].innerHTML);
+  assert.ok(tiles.indexOf('Lounge TV') >= 0 && tiles.indexOf('Lounge TV') < tiles.indexOf('laptop'), 'the tiles are not the clients busiest first:\n' + tiles);
+  assert.ok(tiles.includes('class="au-tile" data-client="' + TV + '"'), 'a tile does not open its client:\n' + tiles);
+  // A tile draws its client's sparkline, as an app tile does; a client with
+  // no steps to draw has none.
+  const tvTile = tiles.slice(tiles.indexOf('data-client="' + TV + '"'), tiles.indexOf('laptop'));
+  assert.ok(/<svg class="au-tile-spark"[^>]*><polyline points="[^"]+"/.test(tvTile), 'the busiest client\'s tile has no sparkline:\n' + tvTile);
+  assert.strictEqual((tiles.match(/au-tile-spark/g) || []).length, 1, 'a client with no steps drew a sparkline:\n' + tiles);
   assert.ok(String(doc.nodes['clientsBadge'].className).includes('active-blue'), 'the count pill is not blue');
   assert.ok(String(doc.nodes['clientsThead'].innerHTML).includes('Est. active'), 'no active time column');
   assert.strictEqual(doc.nodes['clientsDetail'].hidden, true, 'a breakdown shows with no client open');
