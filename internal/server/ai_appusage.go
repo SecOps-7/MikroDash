@@ -19,6 +19,17 @@ package server
 // busiest apps only, so a long tail cannot fill the model's context. No
 // destinations and no DNS names: the Unnamed detail is closer to a browsing
 // history than to a usage summary, and the page keeps those to itself.
+//
+// ── PER CLIENT, ONLY WHERE THE ROUTER RECORDS IT (#173, DECISION 8) ────────
+//
+// For a router whose per-client app history is on (Reporting and its own
+// switch), each stored period also lists its busiest clients: name, DHCP
+// hostname, address, MAC, bytes, estimated active time and their busiest
+// apps. That sends per-device data to the configured model, which the AI
+// Agent settings say. Behind the same two gates as the page: the router's
+// switch, and the Apps Usage page permission every tool call is checked
+// against. With the switch off, nothing per client is sent beyond the
+// busiest devices of the last hour, as before.
 
 import (
 	"encoding/json"
@@ -61,14 +72,65 @@ type aiApp struct {
 }
 
 type aiAppPeriod struct {
-	Period       string  `json:"period"`
-	From         int64   `json:"fromMs"`
-	To           int64   `json:"toMs"`
-	TotalBytes   int64   `json:"totalBytes"`
-	UnnamedBytes int64   `json:"unnamedBytes"`
-	Apps         []aiApp `json:"apps"`
-	More         int     `json:"moreApps,omitempty"`
-	Note         string  `json:"note,omitempty"`
+	Period       string     `json:"period"`
+	From         int64      `json:"fromMs"`
+	To           int64      `json:"toMs"`
+	TotalBytes   int64      `json:"totalBytes"`
+	UnnamedBytes int64      `json:"unnamedBytes"`
+	Apps         []aiApp    `json:"apps"`
+	More         int        `json:"moreApps,omitempty"`
+	Clients      []aiClient `json:"clients,omitempty"`
+	MoreClients  int        `json:"moreClients,omitempty"`
+	Note         string     `json:"note,omitempty"`
+}
+
+// How many clients a stored period lists, and how many apps each.
+const (
+	aiClientsListed    = 10
+	aiClientAppsListed = 3
+)
+
+type aiClientApp struct {
+	Name      string `json:"name"`
+	Bytes     int64  `json:"bytes"`
+	ActiveMin int    `json:"activeMinutes"`
+}
+
+type aiClient struct {
+	Name      string        `json:"name,omitempty"`
+	Host      string        `json:"hostname,omitempty"`
+	IP        string        `json:"ip,omitempty"`
+	MAC       string        `json:"mac,omitempty"`
+	RxBytes   int64         `json:"downloadBytes"`
+	TxBytes   int64         `json:"uploadBytes"`
+	Share     float64       `json:"sharePct"`
+	ActiveMin int           `json:"estimatedActiveMinutes"`
+	Apps      []aiClientApp `json:"busiestApps,omitempty"`
+}
+
+// aiClients is a stored period's busiest clients as the answer lists them,
+// each with its busiest apps from its own history. Pure apart from appsOf.
+func aiClients(list []AppClientView, appsOf func(key string) AppHistory) ([]aiClient, int) {
+	out := []aiClient{}
+	more := 0
+	for i, c := range list {
+		if i >= aiClientsListed {
+			more = len(list) - aiClientsListed
+			break
+		}
+		ac := aiClient{Name: c.Name, Host: c.Host, IP: c.IP, MAC: c.MAC, RxBytes: c.RxBytes, TxBytes: c.TxBytes,
+			Share: round1(c.Share), ActiveMin: c.ActiveMin}
+		if appsOf != nil {
+			for j, a := range appsOf(c.Key).Apps {
+				if j >= aiClientAppsListed {
+					break
+				}
+				ac.Apps = append(ac.Apps, aiClientApp{Name: a.Name, Bytes: a.RxBytes + a.TxBytes, ActiveMin: a.ActiveMin})
+			}
+		}
+		out = append(out, ac)
+	}
+	return out, more
 }
 
 func round1(f float64) float64 { return float64(int64(f*10+0.5)) / 10 }
@@ -133,6 +195,7 @@ func liveAppUsage(s *Server, rs *session.Session, t aitools.Tool) string {
 	}
 
 	recording := s.appUsage.recording(rs.RouterID)
+	perClient := s.appUsage.recordingClients(rs.RouterID)
 	if s.auditDB != nil {
 		loc, err := time.LoadLocation(s.displayTZ())
 		if err != nil {
@@ -149,6 +212,9 @@ func liveAppUsage(s *Server, rs *session.Session, t aitools.Tool) string {
 			if !recording {
 				p.Note = "This router's Reporting is off, so its app usage is not stored; any totals are from before it was turned off."
 			}
+			if perClient && pr[0] != "month" {
+				p.Clients, p.MoreClients = s.aiPeriodClients(rs.RouterID, starts, now.UnixMilli())
+			}
 			periods = append(periods, p)
 		}
 	}
@@ -162,7 +228,7 @@ func liveAppUsage(s *Server, rs *session.Session, t aitools.Tool) string {
 	}{
 		Tool: t.Name, Menu: "/ip/firewall/connection", AgeSeconds: ageSeconds(hourTS, time.Now()),
 		Note: "Bytes, not rates. Apps are named from the router's DNS cache, then well-known ports, then " +
-			"the network owner; a device using its own encrypted DNS is often unnamed.",
+			"the network owner; a device using its own encrypted DNS is often unnamed." + clientsNote(perClient),
 		Periods: periods,
 	})
 	if err != nil {
@@ -170,4 +236,34 @@ func liveAppUsage(s *Server, rs *session.Session, t aitools.Tool) string {
 	}
 	// UNTRUSTED like every tool result: device names come from DHCP leases.
 	return aicontext.Wrap(string(body))
+}
+
+// aiPeriodClients is one stored period's busiest clients, for a router whose
+// per-client history is on.
+func (s *Server) aiPeriodClients(rid string, starts []int64, to int64) ([]aiClient, int) {
+	hours, err := s.auditDB.AppClientHours(rid, starts[0], to)
+	if err != nil {
+		return nil, 0
+	}
+	names, err := s.auditDB.AppClients(rid)
+	if err != nil {
+		return nil, 0
+	}
+	return aiClients(buildAppClients(hours, names, starts, to), func(key string) AppHistory {
+		rows, err := s.auditDB.AppClientUsage(rid, key, starts[0], to)
+		if err != nil {
+			return AppHistory{}
+		}
+		return buildClientHistory(rows, starts, to, apps.Current())
+	})
+}
+
+// clientsNote says what the per-client figures are, or that there are none.
+func clientsNote(on bool) string {
+	if !on {
+		return " Per-client history is off for this router, so the stored periods list no clients."
+	}
+	return " The last 24 hours and 7 days list the busiest clients (devices, by MAC where known). " +
+		"Estimated active minutes count a minute when the device moved at least 8 KiB to an app; " +
+		"it is network activity, not screen time, and a device's total counts each minute once."
 }

@@ -341,16 +341,19 @@ func liveTools() []Tool {
 		// Apps Usage (the operator, 2026-11-24). The last hour from the apps
 		// collector, which reads /ip/firewall/connection and names each
 		// destination from /ip/dns/cache, port and network owner; and the stored
-		// totals, for a router with Reporting on. No destinations and no DNS
-		// names: the page keeps those for itself.
+		// totals, for a router with Reporting on, per client where its
+		// per-client history is on (#173). No destinations and no DNS names:
+		// the page keeps those for itself.
 		Name: namePrefix + "app_usage",
 		Description: "Read only. Which applications (Netflix, Zoom, Steam, YouTube...) used the " +
 			"network, measured from /ip/firewall/connection and named from /ip/dns/cache, port and " +
 			"network owner: for the last hour, each app's download, upload, total and share with " +
 			"its busiest devices, and how much traffic could not be named; and, when the router " +
-			"keeps history, each app's totals over the last 24 hours, 7 days and 30 days. Use it " +
-			"for questions about which apps or services use the internet, who uses an app, or " +
-			"how usage changed over days.",
+			"keeps history, each app's totals over the last 24 hours, 7 days and 30 days; and, when " +
+			"the router keeps per-client history, the busiest devices over the last 24 hours and 7 " +
+			"days with their bytes, estimated active minutes and busiest apps. Use it for questions " +
+			"about which apps or services use the internet, who uses an app, how long a device was " +
+			"active, or how usage changed over days.",
 		Parameters: noArgs(),
 		Collector:  "apps",
 		Freshness:  FreshLive,
