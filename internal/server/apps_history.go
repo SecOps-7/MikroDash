@@ -131,7 +131,12 @@ func (r *appUsageRecorder) add(routerID string, m collect.AppMinute) {
 
 // addClients sums one minute's clients into their hours (#173), and keeps
 // what was known of each. The caller holds r.mu.
+//
+// Each (client, app) minute that passes collect.ActiveMinute sets that
+// minute's bit in the hour's bitmap: OR, so a minute counts once however
+// often it is seen.
 func (r *appUsageRecorder) addClients(routerID string, hour int64, m collect.AppMinute) {
+	bit := uint64(1) << uint((m.Start-hour)/60_000)
 	for client, by := range m.Clients {
 		for id, b := range by {
 			if b.Rx <= 0 && b.Tx <= 0 {
@@ -145,6 +150,9 @@ func (r *appUsageRecorder) addClients(routerID string, hour int64, m collect.App
 			}
 			a.rx += max(b.Rx, 0)
 			a.tx += max(b.Tx, 0)
+			if collect.ActiveMinute(b) {
+				a.active |= bit
+			}
 		}
 	}
 	for client, n := range m.Names {

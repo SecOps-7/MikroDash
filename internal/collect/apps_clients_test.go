@@ -165,3 +165,22 @@ func TestIdentifyNamesAnIPv6ClientByItsNeighborMAC(t *testing.T) {
 		t.Errorf("an unknown address got a MAC: %+v", got)
 	}
 }
+
+// TestAMinuteIsActiveFromEightKiB: the threshold edge, both directions
+// summed (decision 3). Fails on any other threshold.
+func TestAMinuteIsActiveFromEightKiB(t *testing.T) {
+	for _, c := range []struct {
+		b    AppBytes
+		want bool
+	}{
+		{AppBytes{Rx: 8192}, true},
+		{AppBytes{Rx: 8191}, false},
+		{AppBytes{Rx: 4096, Tx: 4096}, true},
+		{AppBytes{Rx: 4096, Tx: 4095}, false},
+		{AppBytes{}, false},
+	} {
+		if got := ActiveMinute(c.b); got != c.want {
+			t.Errorf("ActiveMinute(%+v) = %v, want %v", c.b, got, c.want)
+		}
+	}
+}

@@ -292,6 +292,30 @@ type ClientSeen struct {
 	MAC, IP, Name, Host string
 }
 
+// ── ESTIMATED ACTIVE TIME (#173) ────────────────────────────────────────────
+//
+// A client's minute with an app is ACTIVE when the client moved at least
+// AppsActiveBytes to that app in that minute, both directions summed: about
+// one kilobit a second over the minute, above push and keep-alive chatter and
+// below any interactive use (the operator's decision 3: a fixed rule, not a
+// setting). The rule is applied to the client's bytes for the app in the
+// minute, which already sum every connection, so parallel connections cannot
+// add time; and a client's own total is the UNION of its apps' active minutes,
+// so overlapping apps cannot either. Unnamed traffic is an app here and counts
+// toward the client's total (decision 6).
+//
+// It is network activity, not screen time: background sync, auto-play and
+// updates count, an app idling below the threshold does not, and connections
+// the router keeps no byte counters for (FastTrack) are not seen.
+
+// AppsActiveBytes is the bytes a client must move to an app in a minute for
+// that minute to count as active.
+const AppsActiveBytes = 8 * 1024
+
+// ActiveMinute is whether one client's bytes to one app in one minute make it
+// an active minute. Pure.
+func ActiveMinute(b AppBytes) bool { return b.Rx+b.Tx >= AppsActiveBytes }
+
 // ClientOther is the client the addresses past appsClientsPerMinute share in a
 // minute, so the per-client rows still add up to the router's.
 const ClientOther = "other"

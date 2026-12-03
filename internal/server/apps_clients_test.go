@@ -83,3 +83,35 @@ func TestPerClientRowsAddUpToTheRoutersHour(t *testing.T) {
 		t.Errorf("per-client history went off and %d rows, %d names were still written", len(crows), len(who))
 	}
 }
+
+// TestActiveMinutesAreABitmapOfTheHour (#173, decision 3): a client's minute
+// with an app sets that minute's bit when it moved 8 KiB or more; parallel
+// connections are already one figure, so they cannot add a minute; a minute
+// seen twice is one bit; a quiet minute sets none; unnamed traffic has its own
+// bits. Fails on the code before the rule, whose bitmaps stay zero.
+func TestActiveMinutesAreABitmapOfTheHour(t *testing.T) {
+	r := newAppUsageRecorder()
+	r.setReporting("r1", true)
+	r.setClients("r1", true)
+	const h = 1_800_000_000_000 - 1_800_000_000_000%hourMs
+	at := func(min int64, nf, un float64) collect.AppMinute {
+		return collect.AppMinute{Start: h + min*60_000,
+			Apps: map[string]collect.AppBytes{"netflix": {Rx: nf}}, Unnamed: collect.AppBytes{Rx: un},
+			Clients: map[string]map[string]collect.AppBytes{"c": {"netflix": {Rx: nf}, apps.UnnamedID: {Rx: un}}}}
+	}
+	r.add("r1", at(0, 9000, 100))  // netflix active, unnamed quiet
+	r.add("r1", at(0, 9000, 100))  // the same minute again
+	r.add("r1", at(2, 100, 20000)) // netflix quiet, unnamed active
+	r.add("r1", at(59, 8192, 0))   // the hour's last minute, at the threshold
+	_, crows, _ := r.take()
+	got := map[string]uint64{}
+	for _, c := range crows {
+		got[c.App] = c.Active
+	}
+	if got["netflix"] != 1|1<<59 {
+		t.Errorf("netflix minutes %b, want minutes 0 and 59", got["netflix"])
+	}
+	if got[apps.UnnamedID] != 1<<2 {
+		t.Errorf("unnamed minutes %b, want minute 2", got[apps.UnnamedID])
+	}
+}
