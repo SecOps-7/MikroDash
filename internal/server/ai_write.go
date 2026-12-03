@@ -124,7 +124,7 @@ func (cn *conn) runAIWriteTool(tc aiprovider.ToolCall) string {
 			"`id` and `values` to edit, `id` and `delete: true` to delete, or `id` and " +
 			"`before` to move a row."
 	}
-	res := resource.ByKey(args.Resource)
+	res := cn.forRouter(resource.ByKey(args.Resource))
 	if res == nil {
 		// NOT ECHOED, for the reason an unknown tool name is not: a name the
 		// model invented becomes established by repetition.
@@ -433,7 +433,7 @@ func (cn *conn) aiWriteApprove(raw json.RawMessage) {
 		})
 		return
 	}
-	res := resource.ByKey(p.resKey)
+	res := cn.forRouter(resource.ByKey(p.resKey))
 	if res == nil {
 		cn.aiWritten(map[string]any{
 			"applied": false, "resource": p.resKey, "name": "",

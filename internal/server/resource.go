@@ -185,8 +185,11 @@ func (cn *conn) resolve(raw json.RawMessage, auditDenied bool) (*resource.Resour
 // write path both go through it, so a field the form does not draw is also one
 // a save does not validate or clear. The router is asked only for a resource
 // that has such a field, once per connection.
+//
+// The AI agent's writes go through it too (ai_write.go, ai_plan.go), so a field
+// the page would not offer is one the agent is refused as unknown, never sent.
 func (cn *conn) forRouter(res *resource.Resource) *resource.Resource {
-	if res.HasIPv6() && cn.rsession != nil && cn.rsession.IPv6Off() {
+	if res != nil && res.HasIPv6() && cn.rsession != nil && cn.rsession.IPv6Off() {
 		return res.WithoutIPv6()
 	}
 	return res

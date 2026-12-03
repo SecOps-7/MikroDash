@@ -67,7 +67,7 @@ func (cn *conn) runAIPlanTool(tc aiprovider.ToolCall) string {
 	steps := make([]rowPlanStep, 0, len(args.Steps))
 	for i, s := range args.Steps {
 		n := i + 1
-		res := resource.ByKey(s.Resource)
+		res := cn.forRouter(resource.ByKey(s.Resource))
 		if res == nil {
 			return fmt.Sprintf("Step %d names no such resource. Nothing was proposed.", n)
 		}
@@ -134,7 +134,7 @@ func (cn *conn) approveAIRowPlan(p *aiWriteProposal) {
 	var done []string
 	stopped := ""
 	for i, s := range p.rowPlan {
-		res := resource.ByKey(s.resKey)
+		res := cn.forRouter(resource.ByKey(s.resKey))
 		if res == nil || !cn.canPage(res.Page, "write") {
 			stopped = fmt.Sprintf("step %d: you no longer have permission to make it", i+1)
 			break
