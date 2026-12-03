@@ -2,6 +2,64 @@
 
 All notable changes to MikroDash will be documented in this file.
 
+## [0.8.90] - IPv6 across the app, and a Clients page
+
+### New
+
+- **IPv6 pages and tabs.** IP Pools, Neighbors (was ARP), IP Addresses (with
+  Router Advertisements and Advertised Prefixes), DHCP Servers, DHCP Clients
+  and Address Lists each gain IPv6 next to IPv4. Pools, DHCPv6 servers and
+  bindings, the IPv6 address list, router advertisements and the DHCPv6 client
+  can be added and edited, with guards that warn before a change could cut
+  MikroDash off.
+- **IPv6 traffic is counted.** Connections, Bandwidth and Apps Usage read the
+  IPv6 connection table too, and the DNS trace follows IPv6 answers.
+- **IPv6 elsewhere:** IPv6 routes take a routing table, WireGuard peers take
+  IPv6 addresses, PPP secrets show their remote IPv6 prefix, and Security Scan
+  checks the IPv6 firewall.
+- **Everything IPv6 follows the router's own setting.** On a router with IPv6
+  turned off, the IPv6 tabs, columns and fields are hidden and nothing IPv6 is
+  read.
+- Asked for in [#172](https://github.com/SecOps-7/MikroDash/issues/172),
+  thanks [@vcma](https://github.com/vcma).
+- **A Clients page** under Traffic: every device's usage over the last hour,
+  24 hours, 7 days or 30 days, with a ring, tiles with sparklines and a table.
+  Click a device for its apps or categories.
+- **Per-client app history**, off by default, per router in its settings. It
+  keeps each device's name, hostname, IP and MAC, the apps it used and how
+  much, so the Clients page can show the stored periods.
+- **Estimated active time** per device and app: the minutes in which it moved
+  at least 8 KiB. Network activity, not screen time.
+- **Clients has its own permission,** given to every role that already had
+  Apps Usage. It is never on a shared link, and the AI Agent answers
+  per-device questions only for people who can open it.
+- Asked for in [#173](https://github.com/SecOps-7/MikroDash/issues/173),
+  thanks [@wweziz000](https://github.com/wweziz000).
+- **A `-ztp=false` switch** keeps zero-touch provisioning's tunnel down.
+
+### Changed
+
+- **Apps Usage's client filter moved to the Clients page.** Apps Usage now
+  always shows the whole network.
+- **The Traffic menu reads** Clients, Apps Usage, Connections, Bandwidth,
+  Queues.
+- **The tiles beside the ring always fill two rows,** however wide the
+  screen.
+- **Shorter help text** under the fields in a router's settings.
+
+### Fixed
+
+- **Address Lists opens on routers with very large lists.** A list of 33,000
+  entries timed out and dropped the session; the page now loads, and the Add
+  dialog closes as soon as the router has saved (it took about 10 seconds).
+- **Apps Usage shows Rx in blue and Tx in green** in its tables again.
+
+### Internal
+
+- **The IPv6 forms are checked against what the router accepts,** recorded
+  read-only off a lab router like the rest.
+- **A test escapes regular expressions fully** (a code scanning finding).
+
 ## [0.8.89] - CAPsMAN datapaths save, ZTP enrols every serial, and the app's own dialogs
 
 ### New
