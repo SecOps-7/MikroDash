@@ -315,11 +315,11 @@ carries a small file's contents.
 | `/ipv6/pool` | ipv6Pool | ip-pools | add, set, remove (#172; dynamic rows read-only) |
 | `/ipv6/pool/used` | ipv6PoolUsed | ip-pools | read only (#172) |
 | `/ipv6/neighbor` | ipv6Neighbor | arp (Neighbors) | read only (#172) |
-| `/ipv6/nd` | ipv6Nd | ip-addresses | read only (#172) |
-| `/ipv6/nd/prefix` | ipv6NdPrefix | ip-addresses | read only (#172) |
+| `/ipv6/nd` | ipv6Nd | ip-addresses | add, set, remove (#172; guarded by slaacPath) |
+| `/ipv6/nd/prefix` | ipv6NdPrefix | ip-addresses | add, set, remove (#172; guarded by slaacPath) |
 | `/ipv6/dhcp-server` | dhcpv6Server | dhcp-servers | read only (#172) |
 | `/ipv6/dhcp-server/binding` | dhcpv6Binding | dhcp-servers | read only (#172) |
-| `/ipv6/dhcp-client` | dhcpv6Client | dhcp-clients | read only (#172) |
+| `/ipv6/dhcp-client` | dhcpv6Client | dhcp-clients | add, set, remove (#172; guarded by dhcpv6ClientPath and tunnelDefault; no script) |
 | `/ipv6/firewall/address-list` | addressList6 | address-lists | read only (#172); read per list like the IPv4 list: the same three summary reads, `print ?list=<name>` when one is opened |
 
 Every `/ipv6` menu above is skipped on a router whose `/ipv6/settings disable-ipv6` is `yes`: that
