@@ -486,3 +486,32 @@ func TestTheIPv6ConnectionTableFollowsAppsRecording(t *testing.T) {
 		t.Error("read for a Dashboard card alone")
 	}
 }
+
+// TestPerClientAppHistoryRunsTheIdentityFeeds (#173): a router whose app
+// usage is kept per client runs the apps collector and the two tables that
+// give an address its device, ARP and the DHCP leases, with nobody watching;
+// Reporting alone does not run them. Fails before #173, which had no such
+// reason.
+func TestPerClientAppHistoryRunsTheIdentityFeeds(t *testing.T) {
+	why := Reasons{AppClients: true}
+	for _, k := range []string{"apps", "arp", "dhcpLeases"} {
+		if !Needs(k, why) {
+			t.Errorf("%s would not run for per-client app history", k)
+		}
+	}
+	for _, k := range []string{"conns", "bandwidth", "dns", "wireless", "traffic"} {
+		if Needs(k, why) {
+			t.Errorf("%s would run for per-client app history", k)
+		}
+	}
+	for _, k := range []string{"arp", "dhcpLeases"} {
+		if Needs(k, Reasons{History: true}) {
+			t.Errorf("Reporting alone runs %s; only per-client history needs it", k)
+		}
+	}
+	s := NewForTest(hub.New(), "r1")
+	s.holds = map[string]bool{"appClients": true}
+	if !s.reasonsLocked().AppClients || !s.holding("appClients") {
+		t.Error("the appClients hold is not read")
+	}
+}

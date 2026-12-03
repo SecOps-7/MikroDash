@@ -330,6 +330,7 @@ export function initRouterModal(opts: {
     }
     check('rtrModalAlertsEnabled', f.alertsEnabled);
     check('rtrModalReportingEnabled', f.reportingEnabled);
+    check('rtrModalAppClientsEnabled', f.appClientsEnabled);
     set('rtrModalDownThresh', String(f.downThreshold));
     // THROUGH `setBwUnit`, not `set`: the hidden input and the highlighted button
     // must move together, and writing the hidden one alone is the bug above.
@@ -399,6 +400,7 @@ export function initRouterModal(opts: {
       bwUpUnit: input('rtrModalBwUpUnit')?.value || 'mbps',
       alertsEnabled: !!input('rtrModalAlertsEnabled')?.checked,
       reportingEnabled: !!input('rtrModalReportingEnabled')?.checked,
+      appClientsEnabled: !!input('rtrModalAppClientsEnabled')?.checked,
       downThresholdRaw: input('rtrModalDownThresh')?.value || '',
       mode: input('rtrModalMode')?.value || 'stream',
     });

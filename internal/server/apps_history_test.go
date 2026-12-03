@@ -42,7 +42,7 @@ func TestTheRecorderAddsEachClosedMinuteToItsHour(t *testing.T) {
 		hour        int64
 	}
 	got := map[at]db.AppUsageRow{}
-	for _, row := range r.take() {
+	for _, row := range totalsOf(r.take()) {
 		if row.App == "quiet" {
 			t.Fatalf("a row for %s, which moved nothing", row.App)
 		}
@@ -60,7 +60,7 @@ func TestTheRecorderAddsEachClosedMinuteToItsHour(t *testing.T) {
 	if len(got) != 3 {
 		t.Errorf("rows %v, want three: r2 has Reporting off and is not kept", got)
 	}
-	if len(r.take()) != 0 {
+	if len(totalsOf(r.take())) != 0 {
 		t.Error("a second take returned the same bytes again")
 	}
 
@@ -71,7 +71,7 @@ func TestTheRecorderAddsEachClosedMinuteToItsHour(t *testing.T) {
 	r.add("r2", appMinute(h+hourMs+60_000, nf(9, 0)))
 	r.setReporting("r1", false)
 	r.add("r1", appMinute(h+hourMs+120_000, nf(8, 0)))
-	if rows := r.take(); len(rows) != 1 || rows[0].RouterID != "r2" {
+	if rows := totalsOf(r.take()); len(rows) != 1 || rows[0].RouterID != "r2" {
 		t.Errorf("r1's Reporting went off and the rows were %v, want only r2's", rows)
 	}
 	if r.recording("r1") || !r.recording("r2") {
@@ -142,7 +142,13 @@ func TestTheHistoryIsBucketedByHourOrDay(t *testing.T) {
 
 const appHistoryGateDDL = `
 CREATE TABLE app_usage (router_id TEXT NOT NULL, app TEXT NOT NULL, hour INTEGER NOT NULL,
-  rx_bytes INTEGER NOT NULL DEFAULT 0, tx_bytes INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (router_id, app, hour));`
+  rx_bytes INTEGER NOT NULL DEFAULT 0, tx_bytes INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (router_id, app, hour));
+CREATE TABLE app_client_usage (router_id TEXT NOT NULL, client TEXT NOT NULL, app TEXT NOT NULL,
+  hour INTEGER NOT NULL, rx_bytes INTEGER NOT NULL DEFAULT 0, tx_bytes INTEGER NOT NULL DEFAULT 0,
+  active INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (router_id, client, app, hour));
+CREATE TABLE app_clients (router_id TEXT NOT NULL, client TEXT NOT NULL, mac TEXT NOT NULL DEFAULT '',
+  ip TEXT NOT NULL DEFAULT '', name TEXT NOT NULL DEFAULT '', host TEXT NOT NULL DEFAULT '',
+  last_seen INTEGER NOT NULL, PRIMARY KEY (router_id, client));`
 
 // TestTheAppHistoryFollowsItsGates. Reading the history needs a signed-in
 // user and the Apps Usage page on that router; there is no feature switch any
@@ -200,14 +206,14 @@ func TestReportingDecidesWhichRoutersAreRecorded(t *testing.T) {
 		s.declareReporting(r)
 		s.appUsage.add(r.ID, appMinute(0, map[string]collect.AppBytes{"netflix": {Rx: 1000}}))
 	}
-	rows := s.appUsage.take()
+	rows := totalsOf(s.appUsage.take())
 	if len(rows) != 1 || rows[0].RouterID != "on" {
 		t.Errorf("rows %+v, want only the router with Reporting on", rows)
 	}
 	// Turned off later, it stops.
 	s.declareReporting(store.Router{ID: "on", ReportingEnabled: &off})
 	s.appUsage.add("on", appMinute(60_000, map[string]collect.AppBytes{"netflix": {Rx: 1000}}))
-	if rows := s.appUsage.take(); len(rows) != 0 {
+	if rows := totalsOf(s.appUsage.take()); len(rows) != 0 {
 		t.Errorf("Reporting turned off and %v was still kept", rows)
 	}
 }
@@ -219,7 +225,7 @@ func TestAppUsageRoundsToWholeBytes(t *testing.T) {
 	r.setReporting("r1", true)
 	r.add("r1", appMinute(0, map[string]collect.AppBytes{"x": {Rx: 0.00999}}))
 	r.add("r1", appMinute(60_000, map[string]collect.AppBytes{"x": {Rx: 0.9375}}))
-	rows := r.take()
+	rows := totalsOf(r.take())
 	if len(rows) != 1 || rows[0].RxBytes != int64(math.Round(0.00999+0.9375)) {
 		t.Errorf("rows %+v, want 1 byte", rows)
 	}

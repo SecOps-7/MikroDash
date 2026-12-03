@@ -474,6 +474,12 @@ type Router struct {
 	// nil default to mean "on" would silently start recording every router in
 	// the fleet the moment this shipped.
 	ReportingEnabled *bool `json:"reportingEnabled"`
+	// AppClientsEnabled is the router's per-client Apps Usage history (#173):
+	// each device's app usage and estimated active time, by the hour. It
+	// records only while Reporting is on as well (AppClientsOn). Absent is off,
+	// as for AlertsEnabled: per-device history is never started by an upgrade
+	// (the operator's decision 1).
+	AppClientsEnabled bool `json:"appClientsEnabled"`
 	// RecordedIfaces are the interfaces whose traffic history this router keeps,
 	// BESIDES the default one (#59). Empty is the behaviour every install had
 	// before it existed: the WAN alone.
@@ -771,6 +777,12 @@ func (s *Store) openCredentials(out []Router, problems []error) ([]Router, []err
 // had before the flag existed.
 func ReportingOn(r Router) bool {
 	return r.ReportingEnabled != nil && *r.ReportingEnabled
+}
+
+// AppClientsOn is whether this router's Apps Usage history is kept per client:
+// its own switch, on top of Reporting (#173).
+func AppClientsOn(r Router) bool {
+	return ReportingOn(r) && r.AppClientsEnabled
 }
 
 // RecordedIfacesFor is what a router's history covers: the resolved default

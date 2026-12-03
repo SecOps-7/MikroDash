@@ -85,6 +85,9 @@ func CoerceRouterPatch(patch map[string]any) map[string]any {
 	if v, ok := out["reportingEnabled"]; ok {
 		out["reportingEnabled"] = jsIsTrue(v)
 	}
+	if v, ok := out["appClientsEnabled"]; ok {
+		out["appClientsEnabled"] = jsIsTrue(v)
+	}
 	// The interfaces this router records history for, besides the default one
 	// (#59). Coerced rather than trusted for the reason the header gives: a
 	// stored value of the wrong SHAPE fails the typed decode of the whole file
@@ -201,7 +204,7 @@ func normalizeStoredRouterBools(b []byte) ([]byte, bool) {
 				changed = true
 			}
 		}
-		for _, k := range []string{"disabled", "alertsEnabled", "reportingEnabled", "tlsInsecure"} {
+		for _, k := range []string{"disabled", "alertsEnabled", "reportingEnabled", "appClientsEnabled", "tlsInsecure"} {
 			v, ok := r[k]
 			if !ok {
 				continue

@@ -247,6 +247,13 @@ func (s *Session) Connected() bool {
 	return s.connected
 }
 
+// holding reports whether a named hold stands on this session.
+func (s *Session) holding(reason string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.holds[reason]
+}
+
 // Observed reports whether `Connected` and `LastError` are an ANSWER rather than
 // Go's zero values.
 //
@@ -1425,6 +1432,9 @@ func (m *Manager) Acquire(routerID string) (*Session, error) {
 		WithOwner(ownerLookup()).
 		WithARP(s.arp).
 		WithIPv6(s.conns6).
+		// Closed minutes carry their clients while the router's per-client
+		// history is recorded (#173): the `appClients` hold.
+		WithClients(func() bool { return s.holding("appClients") }).
 		// Every closed minute to the stored history, which keeps them while
 		// the feature is on (internal/server/apps_history.go).
 		OnMinute(m.appUsageFor(s.RouterID))

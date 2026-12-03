@@ -878,6 +878,11 @@
             <div class="ff-help">Record traffic, bandwidth, ping, uptime and app usage history for this device so it appears in Reports and on the Apps Usage page's 24 hours, 7 days and 30 days. Recording app usage reads this router's connections continuously and its DNS cache once a minute. Off means nothing is written to disk for it - alerts still notify, but leave no history.</div>
           </div>
           <div class="ff">
+            <label class="sform-label" for="rtrModalAppClientsEnabled">Per-client app history</label>
+            <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rtrModalAppClientsEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
+            <div class="ff-help">With Reporting on, also keep each device's app usage and estimated active time by the hour, for the Apps Usage page's Clients view. This stores, per device, its name, DHCP hostname, IP and MAC address, which apps it used, how much and in which minutes, for as long as app usage history is kept. Off by default. It also reads the router's ARP, DHCP lease and IPv6 neighbor tables while recording.</div>
+          </div>
+          <div class="ff">
             <label class="sform-label" for="rtrModalDownThresh">Offline threshold, seconds</label>
             <input class="sform-input" id="rtrModalDownThresh" type="number" min="0" max="300" step="1" value="30">
             <div class="ff-help">Status badge and alerts only change after the router has been unreachable for this long. It also debounces High CPU and Ping Loss alerts: a reading must stay high this long before it alerts, and back to normal this long before it recovers. Set to 0 to react immediately.</div>

@@ -164,6 +164,11 @@ func (s *Server) holdOne(r store.Router) {
 		// recorded. See featureHoldWanted.
 		{"watch", !r.Disabled && s.featureHoldWanted(store.FeatureWatchList, r.ID)},
 		{"wifi-history", !r.Disabled && s.featureHoldWanted(store.FeatureWifiHistory, r.ID)},
+		// PER-CLIENT APP HISTORY (#173): Reporting and the router's own switch.
+		// It runs ARP and the DHCP leases with nobody watching, so a minute is
+		// keyed by the device's MAC, and tells the apps collector to split its
+		// minutes by client and read the IPv6 neighbor table.
+		{"appClients", store.AppClientsOn(r) && !r.Disabled},
 	} {
 		if !h.want {
 			s.sessions.Drop(r.ID, h.reason)

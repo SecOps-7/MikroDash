@@ -72,6 +72,9 @@ type Reasons struct {
 	// WifiHistory is a router whose Wi-Fi clients are being recorded (Settings
 	// -> Features). Only routers that have shown clients are held for it.
 	WifiHistory bool
+	// AppClients is a router whose Apps Usage history is kept per client
+	// (#173): Reporting on, and the router's own per-client switch on.
+	AppClients bool
 }
 
 // historyFeeds are the collectors continuous history is written from, for a
@@ -105,6 +108,15 @@ var watchFeeds = []string{"wireless", "arp"}
 
 // wifiHistoryFeeds is what a Wi-Fi client sample is written from.
 var wifiHistoryFeeds = []string{"wireless"}
+
+// appClientFeeds are what Apps Usage's per-client history needs (#173): the
+// apps collector, and the two tables that give an address its device, so a
+// minute recorded with nobody watching is still keyed by MAC and named. `arp`
+// and `dhcpLeases` are short polls, not held channels, and already run on a
+// router whose Apps Usage, Connections or Bandwidth page is open. The IPv6
+// neighbor table is read by the apps collector itself, while this hold stands
+// (collect.Apps.WithClients).
+var appClientFeeds = []string{"apps", "arp", "dhcpLeases"}
 
 // Needs reports whether a collector should run, given why the session is alive.
 //
@@ -156,6 +168,13 @@ func Needs(key string, why Reasons) bool {
 			}
 		}
 	}
+	if why.AppClients {
+		for _, k := range appClientFeeds {
+			if k == key {
+				return true
+			}
+		}
+	}
 	return false
 }
 
@@ -169,6 +188,7 @@ func (s *Session) reasonsLocked() Reasons {
 		Warm:        s.holds["warm"],
 		Watch:       s.holds["watch"],
 		WifiHistory: s.holds["wifi-history"],
+		AppClients:  s.holds["appClients"],
 	}
 }
 

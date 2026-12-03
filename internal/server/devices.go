@@ -376,6 +376,9 @@ func (s *Server) declareReporting(r store.Router) {
 	// And the Apps Usage history, which keeps a router's minutes only while
 	// its Reporting is on (apps_history.go).
 	s.appUsage.setReporting(r.ID, on)
+	// And per client, which needs Reporting and the router's own switch
+	// (#173).
+	s.appUsage.setClients(r.ID, store.AppClientsOn(r))
 	if s.alerts != nil {
 		s.alerts.SetPersisting(r.ID, on)
 	}

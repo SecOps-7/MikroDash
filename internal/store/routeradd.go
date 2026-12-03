@@ -156,6 +156,11 @@ func (s *Store) AddRouter(body map[string]any) (*Router, error) {
 	if v, ok := body["reportingEnabled"]; ok {
 		rec["reportingEnabled"] = jsIsTrue(v)
 	}
+	// The per-client Apps Usage history (#173), conditional for the same
+	// reason: the frozen add corpus compares the whole record.
+	if v, ok := body["appClientsEnabled"]; ok {
+		rec["appClientsEnabled"] = jsIsTrue(v)
+	}
 
 	if err := s.appendRouter(rec); err != nil {
 		return nil, err

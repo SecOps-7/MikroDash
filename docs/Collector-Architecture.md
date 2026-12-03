@@ -306,6 +306,7 @@ reason is a **hold** naming the collectors it needs:
 |---|---|---|
 | `alerts` | the rules must be evaluated | `session.AlertFeeds` |
 | `history` | the router has Reporting on: traffic, ping and app usage are being recorded | `historyFeeds` |
+| `appClients` | the router has Reporting and its per-client app history on (#173): app usage is recorded per device | `appClientFeeds` (`apps`, `arp`, `dhcpLeases`; the apps collector also reads `/ipv6/neighbor` once a minute) |
 | `devices` | the Devices page is open: its cards read each router's system reading | `devicesFeeds` (`system` only) |
 | `warm` | **every enabled router**, always: its session is what keeps it observed - a debounced online verdict and a connectivity record - whoever is looking | **nothing** - a connection only |
 

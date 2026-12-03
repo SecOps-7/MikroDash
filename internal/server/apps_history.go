@@ -57,6 +57,22 @@ type appUsageKey struct {
 
 type appUsageBytes struct{ rx, tx float64 }
 
+// appClientKey is one client's use of one app in one hour (#173).
+type appClientKey struct {
+	router, client, app string
+	hour                int64
+}
+
+// appClientBytes is that use: bytes, and the minutes it was active (bit i is
+// minute i of the hour).
+type appClientBytes struct {
+	rx, tx float64
+	active uint64
+}
+
+// appClientID is one client of one router.
+type appClientID struct{ router, client string }
+
 // appUsageRecorder sums closed minutes into hours in memory until the next
 // flush.
 type appUsageRecorder struct {
@@ -65,10 +81,18 @@ type appUsageRecorder struct {
 	// on, as declareReporting last said.
 	reporting map[string]bool
 	acc       map[appUsageKey]*appUsageBytes
+	// clients is the routers whose minutes are kept per client too (#173):
+	// Reporting on and the router's own per-client switch on
+	// (store.AppClientsOn). Their minutes' clients are summed in accC, and
+	// what was last known of each client in seen.
+	clients map[string]bool
+	accC    map[appClientKey]*appClientBytes
+	seen    map[appClientID]db.AppClientRow
 }
 
 func newAppUsageRecorder() *appUsageRecorder {
-	return &appUsageRecorder{reporting: map[string]bool{}, acc: map[appUsageKey]*appUsageBytes{}}
+	return &appUsageRecorder{reporting: map[string]bool{}, acc: map[appUsageKey]*appUsageBytes{},
+		clients: map[string]bool{}, accC: map[appClientKey]*appClientBytes{}, seen: map[appClientID]db.AppClientRow{}}
 }
 
 // add takes one closed minute of one router. Called on the collector's
@@ -100,6 +124,69 @@ func (r *appUsageRecorder) add(routerID string, m collect.AppMinute) {
 		put(id, b)
 	}
 	put(apps.UnnamedID, m.Unnamed)
+	if r.clients[routerID] {
+		r.addClients(routerID, hour, m)
+	}
+}
+
+// addClients sums one minute's clients into their hours (#173), and keeps
+// what was known of each. The caller holds r.mu.
+func (r *appUsageRecorder) addClients(routerID string, hour int64, m collect.AppMinute) {
+	for client, by := range m.Clients {
+		for id, b := range by {
+			if b.Rx <= 0 && b.Tx <= 0 {
+				continue
+			}
+			k := appClientKey{routerID, client, id, hour}
+			a := r.accC[k]
+			if a == nil {
+				a = &appClientBytes{}
+				r.accC[k] = a
+			}
+			a.rx += max(b.Rx, 0)
+			a.tx += max(b.Tx, 0)
+		}
+	}
+	for client, n := range m.Names {
+		r.seen[appClientID{routerID, client}] = db.AppClientRow{RouterID: routerID, Client: client,
+			MAC: n.MAC, IP: n.IP, Name: n.Name, Host: n.Host, LastSeen: m.Start}
+	}
+}
+
+// setClients says whether a router's minutes are kept per client too. Off,
+// what was summed for its clients since the last flush is dropped, as
+// setReporting does for the router's totals.
+func (r *appUsageRecorder) setClients(routerID string, on bool) {
+	if r == nil {
+		return
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if on {
+		r.clients[routerID] = true
+		return
+	}
+	delete(r.clients, routerID)
+	for k := range r.accC {
+		if k.router == routerID {
+			delete(r.accC, k)
+		}
+	}
+	for k := range r.seen {
+		if k.router == routerID {
+			delete(r.seen, k)
+		}
+	}
+}
+
+// recordingClients is whether a router's app usage is being kept per client.
+func (r *appUsageRecorder) recordingClients(routerID string) bool {
+	if r == nil {
+		return false
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.clients[routerID]
 }
 
 // setReporting says whether a router's minutes are kept. Off, what was summed
@@ -132,33 +219,48 @@ func (r *appUsageRecorder) recording(routerID string) bool {
 	return r.reporting[routerID]
 }
 
-// take empties the sums into rows.
-func (r *appUsageRecorder) take() []db.AppUsageRow {
+// take empties the sums into rows: the routers' totals, their clients' (#173),
+// and what was known of those clients.
+func (r *appUsageRecorder) take() ([]db.AppUsageRow, []db.AppClientUsageRow, []db.AppClientRow) {
 	if r == nil {
-		return nil
+		return nil, nil, nil
 	}
 	r.mu.Lock()
-	acc := r.acc
+	acc, accC, seen := r.acc, r.accC, r.seen
 	r.acc = map[appUsageKey]*appUsageBytes{}
+	r.accC = map[appClientKey]*appClientBytes{}
+	r.seen = map[appClientID]db.AppClientRow{}
 	r.mu.Unlock()
 	rows := make([]db.AppUsageRow, 0, len(acc))
 	for k, b := range acc {
 		rows = append(rows, db.AppUsageRow{RouterID: k.router, App: k.app, Hour: k.hour,
 			RxBytes: int64(math.Round(b.rx)), TxBytes: int64(math.Round(b.tx))})
 	}
-	return rows
+	crows := make([]db.AppClientUsageRow, 0, len(accC))
+	for k, b := range accC {
+		crows = append(crows, db.AppClientUsageRow{RouterID: k.router, Client: k.client, App: k.app, Hour: k.hour,
+			RxBytes: int64(math.Round(b.rx)), TxBytes: int64(math.Round(b.tx)), Active: b.active})
+	}
+	who := make([]db.AppClientRow, 0, len(seen))
+	for _, c := range seen {
+		who = append(who, c)
+	}
+	return rows, crows, who
 }
 
 // flushAppUsage writes what the recorder summed since the last flush. Called
 // once a minute by the feature loop. Without a database the sums are dropped,
 // so they cannot pile up.
 func (s *Server) flushAppUsage() {
-	rows := s.appUsage.take()
+	rows, crows, who := s.appUsage.take()
 	if s.auditDB == nil {
 		return
 	}
 	if err := s.auditDB.AddAppUsage(rows); err != nil {
 		log.Printf("[app-history] %v", err)
+	}
+	if err := s.auditDB.AddAppClientUsage(crows, who); err != nil {
+		log.Printf("[app-history] per client: %v", err)
 	}
 }
 

@@ -49,7 +49,7 @@ function makeEl(id) {
 const IDS = [
   'rtrModalBg', 'rtrModalCollectors', 'rtrModalGeoClear', 'rtrModalGeoHint', 'rtrModalGeoList',
   'rtrModalId', 'rtrModalModeWrap', 'rtrModalPrimarySite', 'rtrModalTitle', 'rtrTestResult',
-  'rtrModalAlertsEnabled', 'rtrModalReportingEnabled', 'rtrModalBwDown', 'rtrModalBwDownUnit',
+  'rtrModalAlertsEnabled', 'rtrModalReportingEnabled', 'rtrModalAppClientsEnabled', 'rtrModalBwDown', 'rtrModalBwDownUnit',
   'rtrModalBwUp', 'rtrModalBwUpUnit', 'rtrModalDownThresh', 'rtrModalGeo', 'rtrModalHost',
   'rtrModalIf', 'rtrModalLabel', 'rtrModalMode', 'rtrModalPass', 'rtrModalPing', 'rtrModalPort',
   'rtrModalSaveBtn', 'rtrModalTestBtn', 'rtrModalTls', 'rtrModalTlsInsecure', 'rtrModalUser',
@@ -154,6 +154,31 @@ async function check(what, fn) {
     assert.ok(save, 'no save request was sent');
     assert.equal(save.body.reportingEnabled, false,
       'turning reporting off did not reach the server');
+  });
+
+  // ── PER-CLIENT APP HISTORY (#173): ITS OWN SWITCH, OFF BY DEFAULT ─────────
+  await check('per-client app history is OFF on an Add and for a record that says nothing', async () => {
+    const m = mount();
+    m.modal.open(null);
+    assert.equal(m.els.rtrModalAppClientsEnabled.checked, false,
+      'a new device would start recording a usage diary of its clients unasked');
+    const e = mount();
+    e.modal.open({ id: 'r1', host: '198.51.100.1', reportingEnabled: true });
+    assert.equal(e.els.rtrModalAppClientsEnabled.checked, false);
+  });
+
+  await check('per-client app history is seeded and carried in the save body', async () => {
+    const m = mount();
+    m.modal.open({ id: 'r1', host: '198.51.100.1', reportingEnabled: true, appClientsEnabled: true });
+    assert.equal(m.els.rtrModalAppClientsEnabled.checked, true);
+    m.els.rtrModalHost.value = '198.51.100.1';
+    m.els.rtrModalAppClientsEnabled.checked = false;
+    m.els.rtrModalSaveBtn.fire('click');
+    await settle(); await settle();
+    const save = m.calls.filter((c) => c.method === 'PUT' || c.method === 'POST')
+      .find((c) => c.body && 'host' in c.body);
+    assert.ok(save, 'no save request was sent');
+    assert.equal(save.body.appClientsEnabled, false, 'turning per-client history off did not reach the server');
   });
 
   if (failed) { say('\n' + failed + ' failed'); process.exit(1); }
