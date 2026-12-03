@@ -19,7 +19,9 @@ web/dist/*
 !web/dist/_compare/
 web/dist/_compare/*
 !web/dist/_compare/live-*.js
-web/node_modules/
+# No trailing slash: a worktree links node_modules as a symlink, which a
+# directory-only pattern does not match (#172, 2026-12-02).
+web/node_modules
 
 # Working notes for the current iteration. Cleared after every push.
 Changes.md
