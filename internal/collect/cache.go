@@ -79,8 +79,13 @@ func readVia(c *roscache.Cache, ros Reader, cmd routeros.Cmd, ttl time.Duration)
 //
 // No args means "every field", which IS cacheable — as the widest possible
 // union. See roscache.Get.
+//
+// A COMMAND WITH ITS OWN BOUND IS NOT SERVED HERE EITHER. The cache reads with
+// the default bound, so a Timeout would be dropped on the way to the router: a
+// grouped table's summary read is bounded by its menu's size (groupReadLimit),
+// and through the cache a large list would be cut off at 15 s again.
 func cacheableFields(cmd routeros.Cmd) (fields []string, ok bool) {
-	if KindOf(cmd) != Query {
+	if KindOf(cmd) != Query || cmd.Timeout != 0 {
 		return nil, false
 	}
 	if len(cmd.Args) == 0 {

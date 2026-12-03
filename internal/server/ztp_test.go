@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"net/netip"
 	"os"
 	"path/filepath"
@@ -289,5 +290,28 @@ func TestPreProvisionedValuesAreSealed(t *testing.T) {
 	}
 	if got, err := s.ztpOpenValues(&empty); err != nil || len(got) != 0 {
 		t.Fatalf("no values opened to %v, %v", got, err)
+	}
+}
+
+// -ztp=false KEEPS THE TUNNEL DOWN WHATEVER SETTINGS SAYS, and says so. For a
+// throwaway test instance run against a copy of a real /data, where the
+// ztpEnabled setting is on (the operator's decision, 2026-12-03). The Settings
+// tab reads the reason from the payload, and an API call that needs the
+// engine answers it rather than failing obscurely.
+func TestZTPOffForTheProcessKeepsTheTunnelDown(t *testing.T) {
+	s := ztpTestServer(t)
+	s.noZTP = true
+	s.ztpSync()
+	if eng, _, _, err := s.ztpEngine(); eng != nil || err == nil || !strings.Contains(err.Error(), "-ztp=false") {
+		t.Fatalf("with -ztp=false the engine is %v and the error %v; want down, saying -ztp=false", eng, err)
+	}
+	if st := s.ztpPayload().Status; st.Up || !st.Enabled || !strings.Contains(st.Error, "-ztp=false") {
+		t.Errorf("the Settings tab is told %+v; want the setting on, the tunnel down and why", st)
+	}
+	w := httptest.NewRecorder()
+	s.ztpCreateBatch(w, httptest.NewRequest(http.MethodPost, ztpPrefix+"/batches",
+		strings.NewReader(`{"name":"rollout","days":7}`)), &Session{Username: "admin"})
+	if w.Code != http.StatusConflict || !strings.Contains(w.Body.String(), "-ztp=false") {
+		t.Errorf("a batch with provisioning off for the process answered %d %s", w.Code, w.Body.String())
 	}
 }

@@ -30,10 +30,13 @@ func callTool(name, args string) aiprovider.ToolCall {
 }
 
 // WITHOUT `list`, THE TOOL ANSWERS EACH LIST, from the page's summary reads:
-// one field of every row, then of the dynamic and of the disabled rows.
+// a count, then one field of every row, then of the dynamic and of the
+// disabled rows.
 func TestTheAddressListToolAnswersEachListWithoutReadingEveryField(t *testing.T) {
 	cn, sent := groupedToolConn(t, func(cmd routeros.Cmd) []routeros.Reply {
 		switch strings.Join(cmd.Args, " ") {
+		case "=count-only=":
+			return []routeros.Reply{{"ret": "100000"}}
 		case "=.proplist=list":
 			return []routeros.Reply{{"list": "prod_blocklist"}, {"list": "prod_blocklist"}, {"list": "Trusted IPs"}}
 		case "=.proplist=list ?disabled=true":
@@ -42,12 +45,15 @@ func TestTheAddressListToolAnswersEachListWithoutReadingEveryField(t *testing.T)
 		return nil
 	})
 	out := cn.runAITool(cn.scope(), callTool("list_addressList", `{}`))
+	// The list is counted first, and each summary read is bounded by that
+	// count, as the page's are (collect.TestTheGroupSummaryLimitScalesWithTheList):
+	// 100,000 entries are 15 s plus 40 s.
 	var reads []string
 	for _, c := range *sent {
-		reads = append(reads, strings.Join(c.Args, " "))
+		reads = append(reads, strings.Join(c.Args, " ")+" "+c.Timeout.String())
 	}
 	if got, want := strings.Join(reads, " | "),
-		"=.proplist=list | =.proplist=list ?dynamic=true | =.proplist=list ?disabled=true"; got != want {
+		"=count-only= 15s | =.proplist=list 55s | =.proplist=list ?dynamic=true 55s | =.proplist=list ?disabled=true 55s"; got != want {
 		t.Fatalf("sent %s; want %s", got, want)
 	}
 	for _, want := range []string{`"name":"prod_blocklist","count":2`,

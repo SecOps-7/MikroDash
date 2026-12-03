@@ -83,6 +83,15 @@ func main() {
 			"age rows out of the database per the dbRetentionDays settings (off by "+
 				"default). It DELETES. Do not enable against a /data another "+
 				"MikroDash owns.")
+		// ON UNLESS TURNED OFF, unlike the four switches above: provisioning
+		// already waits for its own setting (Settings, Provisioning), so this
+		// is not a second guard on it but a way to keep a throwaway test
+		// instance, run against a copy of a real /data, from bringing up the
+		// WireGuard tunnel on the UDP port the real instance holds.
+		ztpOn = flag.Bool("ztp", true,
+			"allow zero-touch provisioning's WireGuard tunnel (on by default; it still "+
+				"waits for Settings, Provisioning). -ztp=false keeps it down, for a "+
+				"throwaway test instance.")
 		// ── THE WEBSOCKET ORIGIN ALLOW-LIST ──────────────────────────────
 		//
 		// `coder/websocket` accepts a handshake only when the browser's Origin
@@ -299,6 +308,7 @@ func main() {
 		BackupScheduler: *backupSched,
 		Retention:       *pruneOn,
 		History:         *historyOn,
+		NoZTP:           !*ztpOn,
 		OriginPatterns:  splitOrigins(*origins),
 		TrustedProxies:  trustedProxies,
 		// A restore has the ROUTER fetch from us, so the URL it is handed must

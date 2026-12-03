@@ -4,7 +4,9 @@ package server
 //
 // ── ONE ENGINE, BROUGHT TO WHAT THE SETTINGS SAY ────────────────────────────
 //
-// ztpSync runs at startup and after every settings save. With ztpEnabled off
+// ztpSync runs at startup and after every settings save. A server started with
+// -ztp=false (Options.NoZTP) keeps the engine down whatever the settings say.
+// With ztpEnabled off
 // the engine is down, its UDP port closed and the tunnel route cleared, so a
 // tunnel address is dialled like any other (and reaches nothing). With it on:
 //   - the instance's key and ID are made once and stored (the key encrypted,
@@ -34,6 +36,10 @@ import (
 	"mikrodash/internal/store"
 	"mikrodash/internal/ztp"
 )
+
+// ztpOffByFlag is what provisioning answers on a server started with
+// -ztp=false.
+const ztpOffByFlag = "zero-touch provisioning is turned off on this server (it was started with -ztp=false)"
 
 type ztpState struct {
 	mu    sync.Mutex
@@ -103,6 +109,14 @@ func (s *Server) ztpApply() {
 	z := readZTPSettings(settings)
 	s.ztp.mu.Lock()
 	defer s.ztp.mu.Unlock()
+	// SWITCHED OFF FOR THE PROCESS (-ztp=false) wins over the setting, and says
+	// so: the Settings tab shows it as the engine's error, and every API call
+	// that needs the engine answers it through ztpEngine.
+	if s.noZTP {
+		s.ztpStopLocked()
+		s.ztp.err = ztpOffByFlag
+		return
+	}
 	if !z.enabled {
 		s.ztpStopLocked()
 		s.ztp.err = ""

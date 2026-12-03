@@ -75,6 +75,12 @@ type Options struct {
 	// (the image passes it): two processes bucketing the same samples double
 	// every minute row, and Reports averages by minute.
 	History bool
+	// NoZTP keeps zero-touch provisioning's WireGuard tunnel down whatever the
+	// ztpEnabled setting says: `-ztp=false`, for a throwaway test instance
+	// pointed at a copy of a real /data, which would otherwise bring the
+	// tunnel up on the same UDP port as the instance it was copied from. The
+	// zero value leaves provisioning to the setting, as it always was.
+	NoZTP bool
 	// StaticDir is the shared asset tree — `/vendor/*`, `/css/*`, `/logo.png`,
 	// `/preflight.js`, and the login page.
 	//
@@ -149,8 +155,10 @@ type Server struct {
 	// cfg is Config Management's one deploy job (cfgjob.go).
 	cfg cfgJob
 	// ztp is zero-touch provisioning's tunnel engine and its enrolment
-	// endpoint (ztp.go), up only while the ztpEnabled setting is on.
-	ztp ztpState
+	// endpoint (ztp.go), up only while the ztpEnabled setting is on and
+	// noZTP (Options.NoZTP, `-ztp=false`) is not set.
+	ztp   ztpState
+	noZTP bool
 	// secScans is the Security Scan page's last report per router (secscan.go).
 	secScans       secScanStore
 	hub            *hub.Hub
@@ -438,6 +446,11 @@ func New(st *store.Store, opts Options) (*Server, error) {
 	// was installed builds every session history-off and records nothing until
 	// something forces a rebuild. Wiring it two hundred lines further down, next
 	// to the session manager's copy, is exactly that bug.
+	srv.noZTP = opts.NoZTP
+	if srv.noZTP {
+		log.Printf("[ztp] off; zero-touch provisioning's tunnel stays down whatever " +
+			"Settings says (started with -ztp=false)")
+	}
 	srv.historyWire = srv.buildHistoryWire(opts.History)
 	srv.coverage = srv.buildCoverage(opts.History)
 	// ── AND THE DEBOUNCE, HERE RATHER THAN WITH THE RECORDER ──────────────

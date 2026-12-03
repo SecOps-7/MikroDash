@@ -36,6 +36,7 @@ package collect
 import (
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -457,14 +458,61 @@ func AreaGroupCmds(res *resource.Resource, groupBy string) []AreaGroupRead {
 // areaGroupFlags are the flags a group counts, in AreaGroup's order.
 var areaGroupFlags = []string{"dynamic", "disabled"}
 
-// ReadAreaGroups makes a grouped table's summary reads through `read` and builds
-// the table. The first error ends it, with the table built from nothing, so the
-// caller judges the error as it judges any area read's.
+// ── THE SUMMARY'S LIMIT SCALES WITH THE MENU ────────────────────────────────
+//
+// A one-shot command is bounded at 15 s (session.reader's default), and the
+// summary's longest read, `list` over every row, took 7.1 s on the CHR's 33,541
+// entries (RouterOS 7.25.2, #172): about 212 us an entry, so a list of roughly
+// 70,000 hits the bound however the reads are split. The menu is counted first
+// (`count-only`, measured at 0.00 s on the same list) and each summary read is
+// given the floor plus groupReadPerEntry for every entry: 400 us, about twice
+// the measured rate, because the 7.1 s was taken on an idle router and the
+// 15.0 s failure was the same work sharing it with the app's other reads. The
+// cap keeps a runaway count from holding a router slot for ever: two minutes
+// is reached at about 260,000 entries.
+const (
+	groupReadFloor    = 15 * time.Second
+	groupReadPerEntry = 400 * time.Microsecond
+	groupReadMax      = 2 * time.Minute
+)
+
+// groupReadLimit is the bound on each summary read of a menu holding n rows.
+func groupReadLimit(n int) time.Duration {
+	if n < 0 {
+		n = 0
+	}
+	return min(groupReadFloor+time.Duration(n)*groupReadPerEntry, groupReadMax)
+}
+
+// AreaGroupCountCmd counts a grouped table's menu: `count-only`, answered as the
+// `ret` of its `!done` into *ret. Its own bound is the usual one, because a
+// count is a scan with nothing to transfer.
+func AreaGroupCountCmd(res *resource.Resource, ret *string) routeros.Cmd {
+	return routeros.Cmd{Path: res.Menu + "/print", Args: []string{"=count-only="}, Ret: ret,
+		Timeout: groupReadFloor}
+}
+
+// ReadAreaGroups counts the menu, makes a grouped table's summary reads through
+// `read`, each bounded by groupReadLimit of that count, and builds the table.
+// The first error ends it, with the table built from nothing, so the caller
+// judges the error as it judges any area read's. A count that does not parse
+// leaves the floor, which is the bound every read had before.
 func ReadAreaGroups(read func(routeros.Cmd) ([]routeros.Reply, error), res *resource.Resource,
 	title string, columns []string, groupBy string) (AreaTable, error) {
 
+	cmds := AreaGroupCmds(res, groupBy)
+	if len(cmds) == 0 {
+		return BuildAreaGroups(res, title, columns, groupBy, nil), nil
+	}
+	var ret string
+	if _, err := read(AreaGroupCountCmd(res, &ret)); err != nil {
+		return BuildAreaGroups(res, title, columns, groupBy, nil), err
+	}
+	n, _ := strconv.Atoi(strings.TrimSpace(ret))
+	limit := groupReadLimit(n)
 	byFlag := map[string][]routeros.Reply{}
-	for _, r := range AreaGroupCmds(res, groupBy) {
+	for _, r := range cmds {
+		r.Cmd.Timeout = limit
 		rows, err := read(r.Cmd)
 		if err != nil {
 			return BuildAreaGroups(res, title, columns, groupBy, nil), err

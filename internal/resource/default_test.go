@@ -38,3 +38,19 @@ func TestTheSchemaCarriesEachFieldsDefault(t *testing.T) {
 		t.Errorf("a field with no default sends %v, want empty", got["comment"])
 	}
 }
+
+// A NEW ROUTER ADVERTISEMENT ADVERTISES ITS MAC (#172, the operator's decision,
+// 2026-12-03). The router's own `all` row holds advertise-mac-address=yes, and
+// a row added from a form whose box opened unticked stored `no`. The Add form
+// starts from the schema's default, so the default is what is held here.
+func TestANewRouterAdvertisementAdvertisesItsMAC(t *testing.T) {
+	for _, f := range IPv6ND.Describe()["fields"].([]map[string]any) {
+		if f["name"] == "advertiseMacAddress" {
+			if f["default"] != "yes" {
+				t.Errorf("advertiseMacAddress opens an Add form as %q, want yes", f["default"])
+			}
+			return
+		}
+	}
+	t.Error("the Router Advertisement form has no advertiseMacAddress field")
+}
