@@ -566,6 +566,8 @@ export interface UserView {
   id: string;
   username: string;
   grants?: GrantView[];
+  /** Whether the person has a second factor (#175). */
+  twoFactor?: boolean;
 }
 
 /**
@@ -580,9 +582,12 @@ export interface UserView {
  * is rebuilt on every refresh and the listeners are attached by the caller.
  */
 export function userRowHtml(u: UserView, look: PrincipalLookups): string {
-  return '<td>' + esc(u.username) + '</td>'
+  // The 2FA pill (#175): green when the person has a second factor, muted
+  // when they do not. Reset is offered only where there is something to reset.
+  return '<td>' + esc(u.username) + ' ' + pill(u.twoFactor ? '2FA' : 'No 2FA', u.twoFactor ? 'ok' : 'muted', true) + '</td>'
     + '<td colspan="2">' + accessSummary(u.grants, look) + '</td>'
     + '<td style="text-align:right;white-space:nowrap">'
+    + (u.twoFactor ? '<button class="sbtn sbtn-ghost" style="margin-right:.3rem" data-action="reset2fa">Reset 2FA</button>' : '')
     + '<button class="sbtn sbtn-ghost" style="margin-right:.3rem" data-action="edit">Edit</button>'
     + '<button class="sbtn sbtn-danger" data-action="del">Delete</button>'
     + '</td>';

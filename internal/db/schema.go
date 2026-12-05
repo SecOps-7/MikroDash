@@ -23,7 +23,7 @@ import (
 // Stamping anything lower would make `Open` refuse the database it had just
 // written; stamping higher than the migrations listed would claim ones that
 // never ran.
-const schemaVersion = 46
+const schemaVersion = 47
 
 // portMigrations are the schema steps this port owns, keyed by the version they
 // take a database TO.
@@ -348,6 +348,9 @@ var portMigrations = map[int][]string{
 	45: {twoFactorDDL},
 	// 46: passkeys (#175, phase 2). See passkeys.go.
 	46: {passkeysDDL},
+	// 47: a provider may require its id token to show a second factor (#175,
+	// phase 3). Replays safely: see 33.
+	47: {`ALTER TABLE sso_providers ADD COLUMN mfa_claims TEXT NOT NULL DEFAULT ''`},
 }
 
 // createSchema builds a new database at `path`.

@@ -85,6 +85,10 @@ CREATE TABLE IF NOT EXISTS sso_providers (
   claim_email    TEXT NOT NULL DEFAULT 'email',
   claim_name     TEXT NOT NULL DEFAULT 'name',
   claim_roles    TEXT NOT NULL DEFAULT 'groups',
+  -- Migration 47 (#175): amr or acr values, comma-separated, of which an id
+  -- token must carry one to prove the provider asked for a second factor.
+  -- Empty means not checked.
+  mfa_claims     TEXT NOT NULL DEFAULT '',
   -- Unix ms of the last icon upload, or 0 for none. It is a cache buster in the
   -- icon URL, exactly as branding's icon version is.
   -- (No backticks in this comment: it sits inside a Go raw string.)

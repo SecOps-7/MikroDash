@@ -29,10 +29,13 @@ type SSOProvider struct {
 	ClaimEmail    string `json:"claimEmail"`
 	ClaimName     string `json:"claimName"`
 	ClaimRoles    string `json:"claimRoles"`
-	IconVersion   int64  `json:"iconVersion"`
-	CreatedBy     string `json:"-"`
-	CreatedAt     int64  `json:"createdAt"`
-	UpdatedAt     int64  `json:"updatedAt"`
+	// MFAClaims is the amr/acr values that prove a second factor, comma-
+	// separated; empty means the token is not checked (#175).
+	MFAClaims   string `json:"mfaClaims"`
+	IconVersion int64  `json:"iconVersion"`
+	CreatedBy   string `json:"-"`
+	CreatedAt   int64  `json:"createdAt"`
+	UpdatedAt   int64  `json:"updatedAt"`
 }
 
 // SSORoleMapping is one claim value and the role it confers.
@@ -42,7 +45,7 @@ type SSORoleMapping struct {
 }
 
 const ssoProviderCols = `id, name, enabled, issuer, client_id, client_secret, scopes,
-	claim_username, claim_email, claim_name, claim_roles, icon_version,
+	claim_username, claim_email, claim_name, claim_roles, mfa_claims, icon_version,
 	created_by, created_at, updated_at`
 
 func scanSSOProvider(rows *sql.Rows) (SSOProvider, error) {
@@ -50,7 +53,7 @@ func scanSSOProvider(rows *sql.Rows) (SSOProvider, error) {
 	var createdBy sql.NullString
 	err := rows.Scan(&p.ID, &p.Name, &p.Enabled, &p.Issuer, &p.ClientID, &p.ClientSecret,
 		&p.Scopes, &p.ClaimUsername, &p.ClaimEmail, &p.ClaimName, &p.ClaimRoles,
-		&p.IconVersion, &createdBy, &p.CreatedAt, &p.UpdatedAt)
+		&p.MFAClaims, &p.IconVersion, &createdBy, &p.CreatedAt, &p.UpdatedAt)
 	p.CreatedBy = createdBy.String
 	return p, err
 }
@@ -119,7 +122,7 @@ func (d *DB) UpsertSSOProvider(p SSOProvider) error {
 	}
 	_, err := d.sql.Exec(`
 		INSERT INTO sso_providers (`+ssoProviderCols+`)
-		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 		ON CONFLICT (id) DO UPDATE SET
 		  name = excluded.name,
 		  enabled = excluded.enabled,
@@ -131,10 +134,11 @@ func (d *DB) UpsertSSOProvider(p SSOProvider) error {
 		  claim_email = excluded.claim_email,
 		  claim_name = excluded.claim_name,
 		  claim_roles = excluded.claim_roles,
+		  mfa_claims = excluded.mfa_claims,
 		  icon_version = excluded.icon_version,
 		  updated_at = excluded.updated_at`,
 		p.ID, p.Name, p.Enabled, p.Issuer, p.ClientID, p.ClientSecret, p.Scopes,
-		p.ClaimUsername, p.ClaimEmail, p.ClaimName, p.ClaimRoles, p.IconVersion,
+		p.ClaimUsername, p.ClaimEmail, p.ClaimName, p.ClaimRoles, p.MFAClaims, p.IconVersion,
 		nullIfEmpty(p.CreatedBy), p.CreatedAt, now)
 	return err
 }

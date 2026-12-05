@@ -75,6 +75,7 @@ type providerBody struct {
 	ClaimEmail    string  `json:"claimEmail"`
 	ClaimName     string  `json:"claimName"`
 	ClaimRoles    string  `json:"claimRoles"`
+	MFAClaims     string  `json:"mfaClaims"`
 	// RoleMap is the whole set, replaced rather than merged. See
 	// db.ReplaceSSORoleMap.
 	RoleMap []db.SSORoleMapping `json:"roleMap"`
@@ -259,6 +260,7 @@ func (s *Server) buildProvider(id string, prev db.SSOProvider, body providerBody
 		ClaimEmail:    claimOr(body.ClaimEmail, "email"),
 		ClaimName:     claimOr(body.ClaimName, "name"),
 		ClaimRoles:    claimOr(body.ClaimRoles, "groups"),
+		MFAClaims:     normMFAClaims(body.MFAClaims),
 		IconVersion:   prev.IconVersion,
 		CreatedBy:     prev.CreatedBy,
 		CreatedAt:     prev.CreatedAt,

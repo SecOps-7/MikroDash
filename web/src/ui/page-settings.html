@@ -812,6 +812,13 @@
                 </select>
                 <div class="ff-help">Sessions are cleared on server restart. Signing in again is all that is needed.</div>
               </div>
+              <!-- Its own switch, saved at once by settings-2fa.ts rather than by
+                   the Save button: it is not in the settings store (#175). -->
+              <div class="ff" data-cap="managePrincipals" style="display:none">
+                <label class="sform-label" for="tfRequireToggle">Require Two-Factor Sign-In</label>
+                <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="tfRequireToggle"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
+                <div class="ff-help">For everyone. Anyone without an authenticator app or a passkey sets one up at their next sign-in. A locked-out administrator is let back in with <code>mikrodash reset-2fa</code> on the host.</div>
+              </div>
             </div>
           </div>
         </div>
@@ -1187,6 +1194,11 @@
                       <label class="sform-label" for="so_claimRoles">Roles claim</label>
                       <input class="sform-input" id="so_claimRoles" type="text" autocomplete="off" spellcheck="false" placeholder="groups">
                       <div class="ff-help">On Entra ID, use <code>roles</code>: <code>groups</code> is dropped from a token above 200 groups.</div>
+                    </div>
+                    <div class="ff ff-full">
+                      <label class="sform-label" for="so_mfaClaims">Second-factor claim</label>
+                      <input class="sform-input" id="so_mfaClaims" type="text" autocomplete="off" spellcheck="false" placeholder="mfa">
+                      <div class="ff-help">Values of the token's <code>amr</code> or <code>acr</code>, comma-separated, of which one proves the provider asked for a second factor (Entra ID and most others send <code>mfa</code> in <code>amr</code>). A sign-in without one is refused. Empty: not checked. When set, it also meets "Require two-factor sign-in" for this provider's users.</div>
                     </div>
                   </div>
                   <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:.9rem 0 .5rem">Mappings</div>

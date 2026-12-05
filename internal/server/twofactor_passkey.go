@@ -400,17 +400,8 @@ func (s *Server) tfPasskeyBegin(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) tfPasskeyFinish(w http.ResponseWriter, r *http.Request) {
-	id := tfCookieValue(r)
-	p, left, verdict := s.tf.reserveAttempt(id)
-	switch verdict {
-	case attemptGone:
-		s.tfRestart(w, http.StatusUnauthorized, "Your sign-in expired. Please sign in again.")
-		return
-	case attemptLocked:
-		s.tfRestart(w, http.StatusTooManyRequests, lockMessage(left))
-		return
-	case attemptUsedUp:
-		s.tfRestart(w, http.StatusUnauthorized, "Too many wrong codes. Please sign in again.")
+	id, p, ok := s.reserveOrRestart(w, r)
+	if !ok {
 		return
 	}
 	rpID, sd := s.tf.takePendingPasskey(id)
@@ -423,7 +414,7 @@ func (s *Server) tfPasskeyFinish(w http.ResponseWriter, r *http.Request) {
 		s.tfFailed(w, r, id, p, "passkey")
 		return
 	}
-	s.finishSecondStep(w, r, id, p, "passkey")
+	s.finishSecondStep(w, r, id, p, "passkey", nil)
 }
 
 // checkPasskey validates a signed challenge and writes back the credential's

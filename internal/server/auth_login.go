@@ -148,6 +148,26 @@ func (s *Server) authLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// ── NO FACTOR, BUT ONE IS REQUIRED (#175, phase 3) ──────────────────
+	//
+	// Parked like a second step, with set-up as its only way forward. See
+	// twofactor_admin.go: no grace period and no exemptions.
+	required, rerr := s.twoFactorRequired()
+	if rerr != nil {
+		writeJSONErrFrom(w, http.StatusInternalServerError, rerr)
+		return
+	}
+	if required {
+		if _, perr := s.beginSecondStep(w, r, &pendingSignIn{userID: found.ID,
+			username: found.Username, role: found.Role, via: "password", enrol: true}); perr != nil {
+			writeJSONErrFrom(w, http.StatusInternalServerError, perr)
+			return
+		}
+		writeJSON(w, map[string]any{"ok": false, "second": true, "setup": true,
+			"methods": []string{}})
+		return
+	}
+
 	if err := s.completeSignIn(w, r, found.ID, found.Username, found.Role, audit.Event{
 		Action: "auth.login", TargetType: "user",
 		TargetID: found.ID, TargetName: found.Username,

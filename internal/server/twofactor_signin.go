@@ -77,6 +77,9 @@ type pendingSignIn struct {
 	// the host it was asked on (twofactor_passkey.go).
 	waRP      string
 	waSession *webauthn.SessionData
+	// enrol marks a sign-in with no factor under "require it for everyone":
+	// its only way forward is to set one up (twofactor_admin.go).
+	enrol bool
 }
 
 // tfEnrolment is a secret shown to a person and not yet confirmed. It is not
@@ -403,7 +406,10 @@ func (s *Server) registerTwoFactor(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/auth/2fa/cancel", s.tfCancel)
 	mux.HandleFunc("POST /api/auth/2fa/passkey/begin", limit(s.tfPasskeyBegin))
 	mux.HandleFunc("POST /api/auth/2fa/passkey/finish", limit(s.tfPasskeyFinish))
+	mux.HandleFunc("POST /api/auth/2fa/setup/begin", limit(s.tfSetupBegin))
+	mux.HandleFunc("POST /api/auth/2fa/setup/confirm", limit(s.tfSetupConfirm))
 	s.registerTwoFactorAccount(mux)
+	s.registerTwoFactorAdmin(mux)
 }
 
 // tfState tells the login page whether a second step is waiting, and how it
@@ -420,7 +426,7 @@ func (s *Server) tfState(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, map[string]any{"ok": true, "pending": true, "methods": methods,
-		"username": p.username})
+		"username": p.username, "setup": p.enrol})
 }
 
 // tfCancel throws a pending sign-in away: the "Back" link.
@@ -446,17 +452,8 @@ func lockMessage(left time.Duration) string {
 // tfVerify answers the second step with an authenticator code or a recovery
 // code, and on success makes the session.
 func (s *Server) tfVerify(w http.ResponseWriter, r *http.Request) {
-	id := tfCookieValue(r)
-	p, left, verdict := s.tf.reserveAttempt(id)
-	switch verdict {
-	case attemptGone:
-		s.tfRestart(w, http.StatusUnauthorized, "Your sign-in expired. Please sign in again.")
-		return
-	case attemptLocked:
-		s.tfRestart(w, http.StatusTooManyRequests, lockMessage(left))
-		return
-	case attemptUsedUp:
-		s.tfRestart(w, http.StatusUnauthorized, "Too many wrong codes. Please sign in again.")
+	id, p, ok := s.reserveOrRestart(w, r)
+	if !ok {
 		return
 	}
 	var body struct {
@@ -464,16 +461,36 @@ func (s *Server) tfVerify(w http.ResponseWriter, r *http.Request) {
 	}
 	_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body)
 
-	method, ok, err := s.checkSecondFactor(r, p, body.Code)
+	method, good, err := s.checkSecondFactor(r, p, body.Code)
 	if err != nil {
 		writeJSONErrFrom(w, http.StatusInternalServerError, err)
 		return
 	}
-	if !ok {
+	if !good {
 		s.tfFailed(w, r, id, p, method)
 		return
 	}
-	s.finishSecondStep(w, r, id, p, method)
+	s.finishSecondStep(w, r, id, p, method, nil)
+}
+
+// reserveOrRestart claims one attempt on the pending sign-in, or sends the
+// restart that says why it cannot. Every answer to a pending sign-in starts
+// here, so each is counted before it is checked.
+func (s *Server) reserveOrRestart(w http.ResponseWriter, r *http.Request) (string, *pendingSignIn, bool) {
+	id := tfCookieValue(r)
+	p, left, verdict := s.tf.reserveAttempt(id)
+	switch verdict {
+	case attemptGone:
+		s.tfRestart(w, http.StatusUnauthorized, "Your sign-in expired. Please sign in again.")
+		return "", nil, false
+	case attemptLocked:
+		s.tfRestart(w, http.StatusTooManyRequests, lockMessage(left))
+		return "", nil, false
+	case attemptUsedUp:
+		s.tfRestart(w, http.StatusUnauthorized, "Too many wrong codes. Please sign in again.")
+		return "", nil, false
+	}
+	return id, p, true
 }
 
 // tfFailed records a wrong answer, whose attempt reserveAttempt already
@@ -498,9 +515,10 @@ func (s *Server) tfFailed(w http.ResponseWriter, r *http.Request, id string,
 	writeJSONErr(w, http.StatusUnauthorized, "That code is not right.")
 }
 
-// finishSecondStep turns a pending sign-in into a session.
+// finishSecondStep turns a pending sign-in into a session. `more` is added to
+// the answer (the recovery codes of a factor set up at sign-in).
 func (s *Server) finishSecondStep(w http.ResponseWriter, r *http.Request, id string,
-	p *pendingSignIn, method string) {
+	p *pendingSignIn, method string, more map[string]any) {
 	s.tf.dropPending(id)
 	// The account's count of wrong codes starts again after a right one.
 	s.tf.clearUser(p.userID)
@@ -519,7 +537,11 @@ func (s *Server) finishSecondStep(w http.ResponseWriter, r *http.Request, id str
 		return
 	}
 	log.Printf("[auth] second step passed - user=%q method=%s", logSafe(p.username), method)
-	writeJSON(w, map[string]any{"ok": true, "role": p.role, "username": p.username})
+	out := map[string]any{"ok": true, "role": p.role, "username": p.username}
+	for k, v := range more {
+		out[k] = v
+	}
+	writeJSON(w, out)
 }
 
 // checkSecondFactor checks a typed code: a recovery code by its shape, an

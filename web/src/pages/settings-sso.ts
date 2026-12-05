@@ -36,6 +36,7 @@ interface ProviderView {
   claimEmail: string;
   claimName: string;
   claimRoles: string;
+  mfaClaims?: string;
   iconVersion: number;
   hasSecret: boolean;
   icon: string;
@@ -202,6 +203,7 @@ function fillModal(p: ProviderView | null): void {
   set('so_claimEmail', p?.claimEmail || 'email');
   set('so_claimName', p?.claimName || 'name');
   set('so_claimRoles', p?.claimRoles || 'groups');
+  set('so_mfaClaims', p?.mfaClaims || '');
   // The redirect URI comes from the SERVER's view of the Base URL setting, not
   // from location.origin: it must be the string the server will actually send,
   // or the operator registers one URI and the flow uses another.
@@ -248,6 +250,7 @@ async function save(): Promise<void> {
     claimEmail: value('so_claimEmail'),
     claimName: value('so_claimName'),
     claimRoles: value('so_claimRoles'),
+    mfaClaims: value('so_mfaClaims'),
     roleMap: readMapRows(),
   };
   // ── ABSENT, NOT EMPTY ──────────────────────────────────────────────────

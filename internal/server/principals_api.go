@@ -113,11 +113,20 @@ func (s *Server) usersGet(w http.ResponseWriter, _ *http.Request, _ *Session) {
 		// A COPY, not a mutation of the stripped record: `PublicUsers` returns
 		// maps this route does not own, and adding a key to one would be a
 		// surprise for any future caller sharing the slice.
-		row := make(map[string]any, len(u)+1)
+		row := make(map[string]any, len(u)+2)
 		for k, v := range u {
 			row[k] = v
 		}
 		row["grants"] = grants
+		// Whether the person has a second factor, for the Users card's pill
+		// (#175). A failure is the route's failure, as the grants' is.
+		st, err := s.auditDB.TwoFactorStatusFor(id)
+		if err != nil {
+			log.Printf("[principals] two-factor status for %s: %v", id, err)
+			writeJSONErr(w, http.StatusInternalServerError, "could not read two-factor status")
+			return
+		}
+		row["twoFactor"] = st.Any()
 		out = append(out, row)
 	}
 	writeJSON(w, map[string]any{"ok": true, "users": out})

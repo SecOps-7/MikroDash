@@ -112,15 +112,16 @@ async function check(what: string, fn: () => Promise<void> | void) {
 
 const LOGIN_IDS = ['loadingView', 'loginView', 'firstRunView', 'secondView', 'loginUser', 'loginPass',
   'loginBtn', 'loginError', 'ssoButtons', 'tfCode', 'tfBtn', 'tfError', 'tfBack', 'tfPrompt', 'tfPasskeyBtn',
-  'setupBtn', 'setupPass2', 'setupError'];
+  'setupBtn', 'setupPass2', 'setupError', 'setupTfView', 'stfForm', 'stfQr', 'stfKey', 'stfCode', 'stfBtn',
+  'stfCodes', 'stfCodeList', 'stfSaved', 'stfContinue', 'stfError', 'stfBack'];
 
-async function mountLogin(routes: Record<string, unknown[]>, passkeys = false) {
+async function mountLogin(routes: Record<string, unknown[]>, passkeys = false, search = '') {
   const els = makeDoc(LOGIN_IDS);
   const store: Record<string, string> = {};
   (global as any).sessionStorage = { setItem: (k: string, v: string) => { store[k] = v; } };
   const replaced: string[] = [];
   const browser = passkeyBrowser(passkeys);
-  (global as any).window = browser.extend({ location: { search: '', origin: 'http://x', replace: (u: string) => replaced.push(u) } });
+  (global as any).window = browser.extend({ location: { search, origin: 'http://x', replace: (u: string) => replaced.push(u) } });
   const calls = serve({ '/api/auth/status': [{ firstRun: false, session: null }],
     '/api/auth/sso/providers': [{ providers: [] }], '/api/branding': [{}], ...routes });
   delete require.cache[require.resolve(LOGIN)];
@@ -227,6 +228,55 @@ async function main() {
     assert.equal(cred.rawId, 'AQID');
     assert.equal(cred.response.signature, 'Bg');
     assert.equal(m.store.justLoggedIn, '1', 'a passkey did not enter the app');
+  });
+
+
+  await check('a required set-up: the QR, a right code, the codes held until saved, then the app', async () => {
+    const qr = 'data:image/png;base64,iVBORw0KGgo=';
+    const m = await mountLogin({
+      '/api/auth/login': [{ ok: false, second: true, setup: true, methods: [] }],
+      '/api/auth/2fa/setup/begin': [{ ok: true, enrolId: 'e1', qr, key: 'ABCD EFGH' }],
+      '/api/auth/2fa/setup/confirm': [{ ok: false, error: 'That code is not right.' },
+        { ok: true, recoveryCodes: ['abcde-fghjk', 'kmnpq-rstvw'] }],
+    });
+    m.els.loginUser.value = 'ops';
+    m.els.loginPass.value = 'pw';
+    m.els.loginBtn.fire('click');
+    await flush();
+    assert.equal(m.els.setupTfView.style.display, '', 'the set-up view is not shown');
+    assert.equal(m.els.secondView.style.display, 'none', 'the code panel was shown instead');
+    assert.equal(m.els.stfQr.src, qr);
+    assert.equal(m.els.stfKey.textContent, 'ABCD EFGH');
+    m.els.stfCode.value = '000000';
+    m.els.stfBtn.fire('click');
+    await flush();
+    assert.equal(m.els.stfError.textContent, 'That code is not right.');
+    assert.notEqual(m.els.stfForm.style.display, 'none', 'the form went away after a wrong code');
+    assert.equal(m.els.stfCodeList.textContent, '', 'codes shown after a wrong code');
+    m.els.stfCode.value = '123456';
+    m.els.stfBtn.fire('click');
+    await flush();
+    const sent = m.calls.filter((c) => c.url === '/api/auth/2fa/setup/confirm').pop();
+    assert.deepEqual(sent && sent.body, { enrolId: 'e1', code: '123456' });
+    assert.equal(m.els.stfCodeList.textContent, 'abcde-fghjk\nkmnpq-rstvw');
+    assert.equal(m.els.stfContinue.disabled, true, 'Continue before the codes were saved');
+    assert.equal(m.store.justLoggedIn, undefined, 'entered the app before the codes were seen');
+    m.els.stfSaved.checked = true;
+    m.els.stfSaved.fire('change');
+    m.els.stfContinue.fire('click');
+    assert.equal(m.store.justLoggedIn, '1', 'Continue did not enter the app');
+    assert.equal(m.els.stfCodeList.textContent, '', 'the codes stayed on the page');
+  });
+
+  await check('back from a provider with a second step: the page asks the server what it needs', async () => {
+    const a = await mountLogin({ '/api/auth/2fa/state': [{ ok: true, pending: true, methods: ['totp', 'recovery'] }] },
+      false, '?second=1&next=%2Fhome');
+    assert.equal(a.els.secondView.style.display, '', 'the code panel is not shown');
+    const b = await mountLogin({ '/api/auth/2fa/state': [{ ok: true, pending: true, setup: true, methods: [] }],
+      '/api/auth/2fa/setup/begin': [{ ok: true, enrolId: 'e', qr: '', key: 'K' }] }, false, '?second=1');
+    assert.equal(b.els.setupTfView.style.display, '', 'the set-up view is not shown');
+    const c = await mountLogin({ '/api/auth/2fa/state': [{ ok: true, pending: false }] }, false, '?second=1');
+    assert.equal(c.els.loginError.textContent, 'Your sign-in expired. Please sign in again.');
   });
 
   say('two-factor sign-in: the account card');

@@ -230,6 +230,8 @@ function showSecond(methods: string[]): void {
 function backToPassword(msg?: string): void {
   const lv = byId('loginView');
   const sv = byId('secondView');
+  const tv = byId('setupTfView');
+  if (tv) tv.style.display = 'none';
   if (sv) sv.style.display = 'none';
   if (lv) lv.style.display = '';
   if (msg) showError('loginError', msg);
@@ -320,6 +322,131 @@ function usePasskey(): void {
     });
 }
 
+// ── SET-UP AT SIGN-IN, WHEN TWO-FACTOR SIGN-IN IS REQUIRED ─────────────────
+//
+// The account has no second factor and the install requires one, so the
+// sign-in is held until an authenticator app is set up. The session exists
+// once the code verifies; the recovery codes are shown before entering the
+// app, because this is the only time they are.
+
+/** A QR image is only ever a PNG data URI the server drew. */
+const QR_SHAPE = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
+let setupEnrolId = '';
+
+type Answer = { ok?: boolean; error?: string; restart?: boolean; enrolId?: string; qr?: string;
+  key?: string; recoveryCodes?: string[] };
+
+function postAnswer(url: string, body?: unknown): Promise<Answer> {
+  return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body) }).then((r) => r.json());
+}
+
+function showSetup(): void {
+  const lv = byId('loginView');
+  const sv = byId('secondView');
+  const tv = byId('setupTfView');
+  if (lv) lv.style.display = 'none';
+  if (sv) sv.style.display = 'none';
+  if (tv) tv.style.display = '';
+  clearError('stfError');
+  void postAnswer('/api/auth/2fa/setup/begin')
+    .then((d) => {
+      if (!d.ok) {
+        if (d.restart) backToPassword(d.error || 'Please sign in again.');
+        else showError('stfError', d.error || 'Set-up could not start.');
+        return;
+      }
+      setupEnrolId = d.enrolId || '';
+      const img = byId('stfQr') as HTMLImageElement | null;
+      if (img && QR_SHAPE.test(d.qr || '')) img.src = d.qr || '';
+      const key = byId('stfKey');
+      if (key) key.textContent = d.key || '';
+      byId('stfCode')?.focus();
+    })
+    .catch(() => showError('stfError', 'Network error. Please try again.'));
+}
+
+function confirmSetup(): void {
+  clearError('stfError');
+  const input = byId('stfCode') as HTMLInputElement | null;
+  const code = input?.value.trim() || '';
+  if (!code) {
+    showError('stfError', 'Enter the code your app shows.');
+    return;
+  }
+  const btn = byId('stfBtn') as HTMLButtonElement | null;
+  if (btn) btn.disabled = true;
+  void postAnswer('/api/auth/2fa/setup/confirm', { enrolId: setupEnrolId, code })
+    .then((d) => {
+      if (btn) btn.disabled = false;
+      if (d.ok) {
+        const form = byId('stfForm');
+        if (form) form.style.display = 'none';
+        const list = byId('stfCodeList');
+        if (list) list.textContent = (d.recoveryCodes || []).join('\n');
+        // Held until the person says the codes are saved, whatever the
+        // markup started as.
+        const saved = byId('stfSaved') as HTMLInputElement | null;
+        if (saved) saved.checked = false;
+        const go = byId('stfContinue') as HTMLButtonElement | null;
+        if (go) go.disabled = true;
+        const codes = byId('stfCodes');
+        if (codes) codes.style.display = '';
+        return;
+      }
+      if (d.restart) {
+        backToPassword(d.error || 'Please sign in again.');
+        return;
+      }
+      if (input) input.value = '';
+      showError('stfError', d.error || 'That code is not right.');
+      input?.focus();
+    })
+    .catch(() => {
+      if (btn) btn.disabled = false;
+      showError('stfError', 'Network error. Please try again.');
+    });
+}
+
+function wireSetup(): void {
+  byId('stfBtn')?.addEventListener('click', confirmSetup);
+  byId('stfCode')?.addEventListener('keydown', (e) => {
+    if ((e as KeyboardEvent).key === 'Enter') confirmSetup();
+  });
+  byId('stfSaved')?.addEventListener('change', () => {
+    const go = byId('stfContinue') as HTMLButtonElement | null;
+    if (go) go.disabled = !(byId('stfSaved') as HTMLInputElement | null)?.checked;
+  });
+  byId('stfContinue')?.addEventListener('click', () => {
+    const list = byId('stfCodeList');
+    if (list) list.textContent = '';
+    enterApp();
+  });
+  byId('stfBack')?.addEventListener('click', (e) => {
+    (e as Event).preventDefault();
+    void fetch('/api/auth/2fa/cancel', { method: 'POST' }).catch(() => {});
+    backToPassword();
+  });
+}
+
+/**
+ * Back from a provider with a local second step to answer (`?second=1`): the
+ * server holds the sign-in, and says what it needs.
+ */
+function resumeSecondStep(): void {
+  void fetch('/api/auth/2fa/state', { credentials: 'same-origin' })
+    .then((r) => r.json())
+    .then((d: { pending?: boolean; setup?: boolean; methods?: string[] }) => {
+      if (!d.pending) {
+        showError('loginError', 'Your sign-in expired. Please sign in again.');
+        return;
+      }
+      if (d.setup) showSetup();
+      else showSecond(d.methods || []);
+    })
+    .catch(() => showError('loginError', 'Network error. Please try again.'));
+}
+
 function wireSecondStep(): void {
   byId('tfPasskeyBtn')?.addEventListener('click', usePasskey);
   byId('tfBtn')?.addEventListener('click', verifySecond);
@@ -369,6 +496,7 @@ function main(): void {
         showSSOError();
         renderSSO();
         byId('loginUser')?.focus();
+        if (new URLSearchParams(window.location.search).get('second') === '1') resumeSecondStep();
       }
     })
     .catch(() => {
@@ -398,7 +526,7 @@ function main(): void {
       body: JSON.stringify({ username, password }),
     })
       .then((r) => r.json())
-      .then((d: { ok?: boolean; error?: string; second?: boolean; methods?: string[] }) => {
+      .then((d: { ok?: boolean; error?: string; second?: boolean; setup?: boolean; methods?: string[] }) => {
         if (d.ok) {
           enterApp();
           return;
@@ -413,7 +541,8 @@ function main(): void {
           // it filled behind the second panel helps nobody.
           const pass = byId('loginPass') as HTMLInputElement | null;
           if (pass) pass.value = '';
-          showSecond(d.methods || []);
+          if (d.setup) showSetup();
+          else showSecond(d.methods || []);
           return;
         }
         showError('loginError', d.error || 'Sign in failed.');
@@ -429,6 +558,7 @@ function main(): void {
 
   byId('loginBtn')?.addEventListener('click', doLogin);
   wireSecondStep();
+  wireSetup();
   byId('loginPass')?.addEventListener('keydown', (e) => {
     if ((e as KeyboardEvent).key === 'Enter') doLogin();
   });

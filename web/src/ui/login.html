@@ -284,6 +284,41 @@
         </p>
       </div>
 
+      <!-- Two-factor set-up a requirement forces at sign-in (#175). The sign-in
+           is held on the server until a code from the new app verifies. -->
+      <div id="setupTfView" style="display:none">
+        <h2>Set Up Two-Factor Sign-In</h2>
+        <div id="stfForm">
+          <p class="login-note" style="margin-top:0;margin-bottom:1rem">
+            Your administrator requires a second step for every account. Scan this
+            code with an authenticator app, such as Google Authenticator, Aegis or
+            1Password, then type the 6-digit code it shows.
+          </p>
+          <img id="stfQr" alt="QR code for your authenticator app" width="180" height="180"
+            style="display:block;margin:0 auto .75rem;background:#fff;padding:6px;border-radius:6px">
+          <p class="login-note" style="margin-top:0">Or type this key: <code id="stfKey"></code></p>
+          <div class="form-group">
+            <label class="login-label" for="stfCode">Code</label>
+            <input class="form-input" id="stfCode" type="text" inputmode="numeric"
+              autocomplete="one-time-code" spellcheck="false" maxlength="6" placeholder="123456">
+          </div>
+          <button class="btn-primary" id="stfBtn" type="button">Turn On and Sign In</button>
+        </div>
+        <div id="stfCodes" style="display:none">
+          <p class="login-note" style="margin-top:0">
+            Save these recovery codes somewhere safe. Each one signs you in once if
+            you lose your phone, and they are not shown again.
+          </p>
+          <pre id="stfCodeList" style="user-select:all;text-align:center;font-size:.95rem;line-height:1.6"></pre>
+          <label class="login-note" style="display:flex;gap:.5rem;align-items:center;justify-content:center">
+            <input type="checkbox" id="stfSaved"> I have saved these codes
+          </label>
+          <button class="btn-primary" id="stfContinue" type="button" disabled>Continue</button>
+        </div>
+        <div class="login-error" id="stfError"></div>
+        <p class="login-note"><a href="#" id="stfBack">Back to sign in</a></p>
+      </div>
+
       <!-- First-run: create admin account -->
       <div id="firstRunView" style="display:none">
         <h2>Create Admin Account</h2>

@@ -35,6 +35,7 @@ import {
   type EditableGrant, type GrantView,
 } from './settings';
 import { sitesById } from './settings-sites';
+import { loadTwoFactorPolicy, resetTwoFactor } from './settings-2fa';
 import { initSSOCard, loadSSOProviders } from './settings-sso';
 import { presetTiers } from '../presets';
 import {
@@ -124,6 +125,7 @@ export async function loadRoles(): Promise<void> {
 }
 
 export async function loadUsers(): Promise<void> {
+  void loadTwoFactorPolicy();
   const j = await getJSON('/api/users');
   const users: UserView[] = j ? ((j.users as UserView[]) || []) : [];
   usersCache = users;
@@ -584,6 +586,7 @@ function wireForms(): void {
     const user = usersCache.find((u) => u.id === id);
     if (!user) return;
     if (btn.getAttribute('data-action') === 'edit') { showUserForm(user); return; }
+    if (btn.getAttribute('data-action') === 'reset2fa') { void resetTwoFactor(user, loadUsers); return; }
     if (!(await confirmAction({ title: 'Delete the user?', message: userDeletePrompt(user.username),
       confirmLabel: 'Delete', danger: true }))) return;
     void remove('/api/users/' + encodeURIComponent(id), loadUsers);

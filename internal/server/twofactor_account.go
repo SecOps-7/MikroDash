@@ -166,17 +166,24 @@ func (s *Server) acctTOTPBegin(w http.ResponseWriter, r *http.Request) {
 	if !s.reauth(w, r, u, body.Password) {
 		return
 	}
+	s.startTOTPEnrol(w, u.ID, u.Username)
+}
+
+// startTOTPEnrol makes a secret, holds it unconfirmed, and answers with its QR
+// code and key. Shared by My Account and the set-up a requirement forces at
+// sign-in (twofactor_admin.go).
+func (s *Server) startTOTPEnrol(w http.ResponseWriter, userID, username string) {
 	secret, err := twofactor.NewSecret()
 	if err != nil {
 		writeJSONErrFrom(w, http.StatusInternalServerError, err)
 		return
 	}
-	id, err := s.tf.addEnrol(u.ID, secret)
+	id, err := s.tf.addEnrol(userID, secret)
 	if err != nil {
 		writeJSONErrFrom(w, http.StatusInternalServerError, err)
 		return
 	}
-	uri := twofactor.URI(s.branding().DisplayName(), u.Username, secret)
+	uri := twofactor.URI(s.branding().DisplayName(), username, secret)
 	img, err := qrDataURI(uri)
 	if err != nil {
 		writeJSONErrFrom(w, http.StatusInternalServerError, err)
@@ -213,17 +220,10 @@ func (s *Server) acctTOTPConfirm(w http.ResponseWriter, r *http.Request) {
 		writeJSONErrFrom(w, http.StatusInternalServerError, err)
 		return
 	}
-	enc, err := s.store.Encrypt(twofactor.EncodeSecret(e.secret))
-	if err != nil {
+	if err := s.storeTOTP(u.ID, e.secret, step); err != nil {
 		writeJSONErrFrom(w, http.StatusInternalServerError, err)
 		return
 	}
-	if err := s.auditDB.SetTOTP(u.ID, enc); err != nil {
-		writeJSONErrFrom(w, http.StatusInternalServerError, err)
-		return
-	}
-	// The confirming code is spent, so it cannot also sign somebody in.
-	_, _ = s.auditDB.AdvanceTOTPStep(u.ID, step)
 	s.tf.dropEnrol(body.EnrolID)
 
 	// A first factor brings a first set of recovery codes. Replacing the app
@@ -248,6 +248,20 @@ func (s *Server) acctTOTPConfirm(w http.ResponseWriter, r *http.Request) {
 
 // newRecoveryCodes makes and stores a fresh set and returns it for display.
 // The only place the plain codes exist is the response this feeds.
+// storeTOTP seals and saves a confirmed secret, and spends the confirming
+// code's step so it cannot also sign somebody in.
+func (s *Server) storeTOTP(userID string, secret []byte, step int64) error {
+	enc, err := s.store.Encrypt(twofactor.EncodeSecret(secret))
+	if err != nil {
+		return err
+	}
+	if err := s.auditDB.SetTOTP(userID, enc); err != nil {
+		return err
+	}
+	_, err = s.auditDB.AdvanceTOTPStep(userID, step)
+	return err
+}
+
 func (s *Server) newRecoveryCodes(userID string) ([]string, error) {
 	codes, err := twofactor.NewRecoveryCodes()
 	if err != nil {

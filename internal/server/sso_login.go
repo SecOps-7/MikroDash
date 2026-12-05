@@ -249,9 +249,23 @@ func (s *Server) ssoCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// THE PROVIDER'S SECOND FACTOR, when this provider is told to check it
+	// (#175). Before the user is resolved, so a refused token never creates
+	// an account.
+	if row.MFAClaims != "" && !mfaClaimMet(verified.Claims, row.MFAClaims) {
+		s.ssoFail(w, r, "", errNoMFAClaim(row.MFAClaims), verified.Subject)
+		return
+	}
+
 	userID, username, legacyRole, err := s.ssoResolveUser(row, verified)
 	if err != nil {
 		s.ssoFail(w, r, username, err, verified.Subject)
+		return
+	}
+
+	// A LOCAL SECOND STEP, for an account that has one or must set one up.
+	// See twofactor_admin.go.
+	if s.ssoSecondStep(w, r, row, userID, username, legacyRole, rec.Next, verified.Subject) {
 		return
 	}
 
