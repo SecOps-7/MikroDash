@@ -410,6 +410,7 @@ func (s *Server) registerTwoFactor(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/auth/2fa/setup/confirm", limit(s.tfSetupConfirm))
 	s.registerTwoFactorAccount(mux)
 	s.registerTwoFactorAdmin(mux)
+	s.registerPasskeyLogin(mux)
 }
 
 // tfState tells the login page whether a second step is waiting, and how it

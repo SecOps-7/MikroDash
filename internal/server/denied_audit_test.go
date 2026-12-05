@@ -271,6 +271,10 @@ func TestAnAnonymousWriteIsRefusedOrPublic(t *testing.T) {
 		// Throwing away a pending sign-in needs no session: there is none yet,
 		// and all it can do is forget the caller's own pending cookie (#175).
 		"POST /api/auth/2fa/cancel": "abandoning a sign-in's second step",
+		// Signing in with a passkey alone is a sign-in: there is no session
+		// yet, and the answer is verified against the account's own key.
+		"POST /api/auth/passkey/begin":  "a passwordless sign-in's challenge",
+		"POST /api/auth/passkey/finish": "a passwordless sign-in, verified by the passkey",
 	}
 	_, h := deniedServer(t)
 	answered := map[string]int{}

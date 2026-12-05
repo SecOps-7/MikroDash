@@ -61,6 +61,8 @@ type softKey struct {
 	id    []byte
 	key   *ecdsa.PrivateKey
 	count uint32
+	// noUV answers with presence only: a security key touched, no PIN.
+	noUV bool
 }
 
 func newSoftKey(t *testing.T) *softKey {
@@ -125,7 +127,18 @@ func (k *softKey) create(rpID, challenge, origin string) json.RawMessage {
 // wrong one).
 func (k *softKey) get(t *testing.T, rpID, challenge, origin string, signer *ecdsa.PrivateKey) json.RawMessage {
 	t.Helper()
-	ad := k.authData(rpID, 0x05, false) // UP, UV
+	return k.getAs(t, rpID, challenge, origin, signer, "")
+}
+
+// getAs is get with a user handle, as a discoverable passkey answers.
+func (k *softKey) getAs(t *testing.T, rpID, challenge, origin string, signer *ecdsa.PrivateKey,
+	userHandle string) json.RawMessage {
+	t.Helper()
+	flags := byte(0x05) // UP, UV
+	if k.noUV {
+		flags = 0x01
+	}
+	ad := k.authData(rpID, flags, false)
 	cd := clientData("webauthn.get", challenge, origin)
 	cdh := sha256.Sum256(cd)
 	digest := sha256.Sum256(append(append([]byte{}, ad...), cdh[:]...))
@@ -139,6 +152,7 @@ func (k *softKey) get(t *testing.T, rpID, challenge, origin string, signer *ecds
 			"clientDataJSON":    b64u.EncodeToString(cd),
 			"authenticatorData": b64u.EncodeToString(ad),
 			"signature":         b64u.EncodeToString(sig),
+			"userHandle":        b64u.EncodeToString([]byte(userHandle)),
 		},
 	})
 	return out

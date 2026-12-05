@@ -254,6 +254,9 @@
           <input class="form-input" id="loginPass" type="password" autocomplete="current-password" placeholder="Password">
         </div>
         <button class="btn-primary" id="loginBtn" type="button">Sign In</button>
+        <!-- Passwordless (#175): shown by login.ts only where this browser, on
+             this address, can use a passkey. -->
+        <button class="btn-sso" id="pkLoginBtn" type="button" style="display:none">Sign In with a Passkey</button>
         <div class="login-error" id="loginError"></div>
         <!-- Filled by login.ts from /api/auth/sso/providers. EMPTY unless a
              provider is enabled, so an install that never configures one sees

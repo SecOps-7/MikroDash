@@ -447,6 +447,47 @@ function resumeSecondStep(): void {
     .catch(() => showError('loginError', 'Network error. Please try again.'));
 }
 
+// ── SIGNING IN WITH A PASSKEY ALONE ─────────────────────────────────────────
+//
+// No username: the browser offers the passkeys it holds for this address and
+// the one chosen says which account it is. It must be unlocked with the
+// device's PIN or biometric, which the server requires.
+
+function passwordlessSignIn(): void {
+  clearError('loginError');
+  const btn = byId('pkLoginBtn') as HTMLButtonElement | null;
+  if (btn) btn.disabled = true;
+  const done = (): void => { if (btn) btn.disabled = false; };
+  void postAnswer('/api/auth/passkey/begin')
+    .then((d) => {
+      const pk = (d as { publicKey?: Record<string, unknown> }).publicKey;
+      const ceremony = (d as { ceremony?: string }).ceremony || '';
+      if (!d.ok || !pk) {
+        done();
+        showError('loginError', d.error || 'Passkey sign-in could not start.');
+        return undefined;
+      }
+      return navigator.credentials.get({ publicKey: requestOptions(pk) })
+        .then((cred) => postAnswer('/api/auth/passkey/finish',
+          { ceremony, credential: assertionJSON(cred as PublicKeyCredential) }))
+        .then((f) => {
+          done();
+          if (f.ok) {
+            enterApp();
+            return;
+          }
+          showError('loginError', f.error || 'That passkey was not accepted.');
+        }, (e) => {
+          done();
+          showError('loginError', passkeyError(e));
+        });
+    })
+    .catch(() => {
+      done();
+      showError('loginError', 'Network error. Please try again.');
+    });
+}
+
 function wireSecondStep(): void {
   byId('tfPasskeyBtn')?.addEventListener('click', usePasskey);
   byId('tfBtn')?.addEventListener('click', verifySecond);
@@ -559,6 +600,11 @@ function main(): void {
   byId('loginBtn')?.addEventListener('click', doLogin);
   wireSecondStep();
   wireSetup();
+  const pkLogin = byId('pkLoginBtn');
+  if (pkLogin && passkeysPossible()) {
+    pkLogin.style.display = '';
+    pkLogin.addEventListener('click', passwordlessSignIn);
+  }
   byId('loginPass')?.addEventListener('keydown', (e) => {
     if ((e as KeyboardEvent).key === 'Enter') doLogin();
   });

@@ -113,7 +113,7 @@ async function check(what: string, fn: () => Promise<void> | void) {
 const LOGIN_IDS = ['loadingView', 'loginView', 'firstRunView', 'secondView', 'loginUser', 'loginPass',
   'loginBtn', 'loginError', 'ssoButtons', 'tfCode', 'tfBtn', 'tfError', 'tfBack', 'tfPrompt', 'tfPasskeyBtn',
   'setupBtn', 'setupPass2', 'setupError', 'setupTfView', 'stfForm', 'stfQr', 'stfKey', 'stfCode', 'stfBtn',
-  'stfCodes', 'stfCodeList', 'stfSaved', 'stfContinue', 'stfError', 'stfBack'];
+  'stfCodes', 'stfCodeList', 'stfSaved', 'stfContinue', 'stfError', 'stfBack', 'pkLoginBtn'];
 
 async function mountLogin(routes: Record<string, unknown[]>, passkeys = false, search = '') {
   const els = makeDoc(LOGIN_IDS);
@@ -277,6 +277,27 @@ async function main() {
     assert.equal(b.els.setupTfView.style.display, '', 'the set-up view is not shown');
     const c = await mountLogin({ '/api/auth/2fa/state': [{ ok: true, pending: false }] }, false, '?second=1');
     assert.equal(c.els.loginError.textContent, 'Your sign-in expired. Please sign in again.');
+  });
+
+
+  await check('Sign In with a Passkey: shown only where passkeys work, and signs in with no password', async () => {
+    const off = await mountLogin({}, false);
+    // The markup ships it hidden; only the script may reveal it.
+    assert.notEqual(off.els.pkLoginBtn.style.display, '', 'shown in a browser that cannot use passkeys');
+    const m = await mountLogin({
+      '/api/auth/passkey/begin': [{ ok: true, ceremony: 'c9', publicKey: { challenge: 'AAECAw' } }],
+      '/api/auth/passkey/finish': [{ ok: true }],
+    }, true);
+    assert.equal(m.els.pkLoginBtn.style.display, '', 'not shown where passkeys work');
+    m.els.pkLoginBtn.fire('click');
+    await flush();
+    await flush();
+    assert.deepEqual(m.asked, ['get:4']);
+    const fin = m.calls.find((c) => c.url === '/api/auth/passkey/finish');
+    assert.ok(fin, 'finish was never called');
+    assert.equal((fin.body as any).ceremony, 'c9');
+    assert.equal(m.calls.some((c) => c.url === '/api/auth/login'), false, 'a password was sent');
+    assert.equal(m.store.justLoggedIn, '1', 'a passkey alone did not enter the app');
   });
 
   say('two-factor sign-in: the account card');

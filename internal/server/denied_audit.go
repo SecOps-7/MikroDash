@@ -42,6 +42,8 @@ var deniedAuditExempt = map[string]string{
 		"(auth.2fa, outcome denied) with the account it was for, and counts toward its lock",
 	"POST /api/auth/2fa/passkey/finish": "a refused passkey is recorded by the route " +
 		"(auth.2fa, method passkey) and counts toward the account's lock",
+	"POST /api/auth/passkey/finish": "a refused passwordless passkey is recorded by the " +
+		"route (auth.login, method passkey) with the account it named, when it named one",
 	"POST /api/auth/2fa/setup/confirm": "a wrong first code at a required set-up is recorded " +
 		"by the route (auth.2fa, method totp-setup) and counts toward the lock",
 	"POST " + ztp.LANPath: "an enrolment refusal is recorded by the enrolment " +
