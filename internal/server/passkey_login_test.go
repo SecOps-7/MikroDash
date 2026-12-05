@@ -122,3 +122,38 @@ func TestPasswordlessIsNotOfferedOnAnIP(t *testing.T) {
 		t.Error("a passwordless challenge was made on an IP address")
 	}
 }
+
+func TestPasswordlessChallengesCannotCrowdOthersOut(t *testing.T) {
+	var st twoFactorState
+	add := func(client string) string {
+		id, err := st.addLoginCeremony(&waCeremony{client: client})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	victim := add("192.0.2.1")
+	first := add("198.51.100.7")
+	for i := 0; i < 50; i++ {
+		add("198.51.100.7")
+	}
+	n := 0
+	for _, c := range st.loginCeremonies {
+		if c.client == "198.51.100.7" {
+			n++
+		}
+	}
+	if n != pkLoginPerClient {
+		t.Errorf("one client holds %d challenges, want %d", n, pkLoginPerClient)
+	}
+	if st.loginCeremonies[first] != nil {
+		t.Error("the client's oldest challenge was not the one evicted")
+	}
+	if st.takeLoginCeremony(victim) == nil {
+		t.Error("another client's challenges evicted somebody else's")
+	}
+	// My Account's ceremonies are a different map entirely.
+	if _, err := st.addCeremony(&waCeremony{userID: "u-1"}); err != nil || len(st.ceremonies) != 1 {
+		t.Errorf("an account ceremony: %v, %d held", err, len(st.ceremonies))
+	}
+}

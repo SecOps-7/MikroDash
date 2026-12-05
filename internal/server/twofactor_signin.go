@@ -101,8 +101,11 @@ type twoFactorState struct {
 	enrol   map[string]*tfEnrolment
 	// ceremonies are passkeys being added from My Account.
 	ceremonies map[string]*waCeremony
-	fails      map[string][]time.Time
-	locked     map[string]time.Time
+	// loginCeremonies are passwordless challenges (passkey_login.go), kept
+	// apart so anonymous callers can never crowd out My Account's.
+	loginCeremonies map[string]*waCeremony
+	fails           map[string][]time.Time
+	locked          map[string]time.Time
 	// now is the clock; nil means time.Now. A test moves it.
 	now func() time.Time
 }

@@ -40,9 +40,12 @@ import (
 	"mikrodash/internal/store"
 )
 
-// pkLoginMax caps the passwordless challenges held at once. Each is anonymous,
-// so the per-client rate limit is what keeps one client from filling it.
-const pkLoginMax = 1000
+// pkLoginMax caps the passwordless challenges held at once, and
+// pkLoginPerClient the ones one client holds. See addLoginCeremony.
+const (
+	pkLoginMax       = 1000
+	pkLoginPerClient = 5
+)
 
 func (s *Server) registerPasskeyLogin(mux *http.ServeMux) {
 	limit := newRateLimiter(10, time.Minute).limit
@@ -62,9 +65,9 @@ func (s *Server) pkLoginBegin(w http.ResponseWriter, r *http.Request) {
 		writeJSONErrFrom(w, http.StatusInternalServerError, err)
 		return
 	}
-	id, err := s.tf.addLoginCeremony(&waCeremony{rpID: rp.id, session: *sd})
+	id, err := s.tf.addLoginCeremony(&waCeremony{rpID: rp.id, session: *sd, client: clientIPOf(r)})
 	if err != nil {
-		writeJSONErr(w, http.StatusServiceUnavailable, "Too many sign-ins at once. Try again in a minute.")
+		writeJSONErrFrom(w, http.StatusInternalServerError, err)
 		return
 	}
 	writeJSON(w, map[string]any{"ok": true, "ceremony": id, "publicKey": assertion.Response})
@@ -76,7 +79,7 @@ func (s *Server) pkLoginFinish(w http.ResponseWriter, r *http.Request) {
 		Credential json.RawMessage `json:"credential"`
 	}
 	_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, passkeyBodyMax)).Decode(&body)
-	c := s.tf.takeCeremony(body.Ceremony, "")
+	c := s.tf.takeLoginCeremony(body.Ceremony)
 	if c == nil {
 		writeJSONErr(w, http.StatusBadRequest, "That passkey sign-in expired. Please try again.")
 		return
@@ -164,9 +167,16 @@ func (s *Server) userByID(id string) (store.User, bool, error) {
 	return store.User{}, false, nil
 }
 
-// addLoginCeremony holds a passwordless challenge. Unlike a My Account
-// ceremony it has no user, so it never replaces another one; the cap bounds
-// how many wait at once.
+// addLoginCeremony holds a passwordless challenge.
+//
+// ── NEVER REFUSED, AND NOBODY CAN CROWD ANYONE ELSE OUT ────────────────────
+//
+// The challenges are anonymous, so a cap that refused would let one client
+// with many addresses stop everyone signing in. Instead a client holds at most
+// pkLoginPerClient (a sixth evicts its own oldest), and when the whole map is
+// full the oldest anywhere goes: somebody who loses theirs presses the button
+// again. They live apart from My Account's ceremonies, which they can never
+// evict.
 func (t *twoFactorState) addLoginCeremony(c *waCeremony) (string, error) {
 	id, err := tfNewID()
 	if err != nil {
@@ -174,19 +184,45 @@ func (t *twoFactorState) addLoginCeremony(c *waCeremony) (string, error) {
 	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	if t.ceremonies == nil {
-		t.ceremonies = map[string]*waCeremony{}
+	if t.loginCeremonies == nil {
+		t.loginCeremonies = map[string]*waCeremony{}
 	}
 	now := t.clock()
-	for k, v := range t.ceremonies {
-		if now.Sub(v.created) > tfEnrolTTL || (v.userID == "" && now.Sub(v.created) > tfPendingTTL) {
-			delete(t.ceremonies, k)
+	mine, oldestMine, oldest := 0, "", ""
+	for k, v := range t.loginCeremonies {
+		if now.Sub(v.created) > tfPendingTTL {
+			delete(t.loginCeremonies, k)
+			continue
+		}
+		if oldest == "" || v.created.Before(t.loginCeremonies[oldest].created) {
+			oldest = k
+		}
+		if v.client == c.client {
+			mine++
+			if oldestMine == "" || v.created.Before(t.loginCeremonies[oldestMine].created) {
+				oldestMine = k
+			}
 		}
 	}
-	if len(t.ceremonies) >= pkLoginMax {
-		return "", errors.New("too many passkey sign-ins waiting")
+	switch {
+	case mine >= pkLoginPerClient:
+		delete(t.loginCeremonies, oldestMine)
+	case len(t.loginCeremonies) >= pkLoginMax:
+		delete(t.loginCeremonies, oldest)
 	}
 	c.created = now
-	t.ceremonies[id] = c
+	t.loginCeremonies[id] = c
 	return id, nil
+}
+
+// takeLoginCeremony returns and forgets a passwordless challenge.
+func (t *twoFactorState) takeLoginCeremony(id string) *waCeremony {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	c := t.loginCeremonies[id]
+	delete(t.loginCeremonies, id)
+	if c == nil || t.clock().Sub(c.created) > tfPendingTTL {
+		return nil
+	}
+	return c
 }

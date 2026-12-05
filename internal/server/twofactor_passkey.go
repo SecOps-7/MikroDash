@@ -130,7 +130,9 @@ func credID(raw []byte) string { return base64.RawURLEncoding.EncodeToString(raw
 
 // waCeremony is a passkey being added from My Account.
 type waCeremony struct {
-	userID  string
+	userID string
+	// client is who asked for a passwordless challenge, for its per-client cap.
+	client  string
 	rpID    string
 	session webauthn.SessionData
 	created time.Time
