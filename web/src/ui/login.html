@@ -274,6 +274,9 @@
             autocomplete="one-time-code" spellcheck="false" maxlength="11" placeholder="123456">
         </div>
         <button class="btn-primary" id="tfBtn" type="button">Verify</button>
+        <!-- Shown by login.ts only when the account has a passkey and this
+             browser, on this address, can use one. -->
+        <button class="btn-sso" id="tfPasskeyBtn" type="button" style="display:none">Use a Passkey</button>
         <div class="login-error" id="tfError"></div>
         <p class="login-note">
           Lost your phone? Type one of your recovery codes instead.<br>

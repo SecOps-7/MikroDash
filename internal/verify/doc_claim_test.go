@@ -139,7 +139,7 @@ func TestDocumentedClaimsAreTrue(t *testing.T) {
 		},
 	}
 
-	words := map[string]int{"six": 6, "seven": 7, "eight": 8, "nine": 9}
+	words := map[string]int{"six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11}
 	for _, c := range claims {
 		m := c.find.FindStringSubmatch(readDoc(c.doc))
 		if m == nil {

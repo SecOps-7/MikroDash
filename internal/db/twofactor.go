@@ -107,7 +107,7 @@ func (d *DB) RecoveryCodesLeft(userID string) (int, error) {
 // `DeleteTwoFactor` empties all of them, so a factor added in a later table is
 // added here once and every reset path (the account, the admin, the host
 // command, a deleted user) clears it.
-var twoFactorUserTables = []string{"user_totp", "user_recovery_codes"}
+var twoFactorUserTables = []string{"user_totp", "user_recovery_codes", "user_passkeys"}
 
 // DeleteTwoFactor removes every second factor a user has, and returns how many
 // rows went from each table that had any.
@@ -151,13 +151,14 @@ func (d *DB) SetTwoFactorSetting(key, value string) error {
 // TwoFactorStatus is what one user has set up, without any secret in it.
 type TwoFactorStatus struct {
 	TOTP         bool `json:"totp"`
+	Passkeys     int  `json:"passkeys"`
 	RecoveryLeft int  `json:"recoveryLeft"`
 }
 
 // Any reports whether the user has a second factor at all. Recovery codes
 // alone are not one: they only exist beside a factor, and a set left behind
 // with no factor must not make the second step look satisfiable.
-func (s TwoFactorStatus) Any() bool { return s.TOTP }
+func (s TwoFactorStatus) Any() bool { return s.TOTP || s.Passkeys > 0 }
 
 // TwoFactorStatusFor answers what one user has set up.
 //
@@ -175,6 +176,9 @@ func (d *DB) TwoFactorStatusFor(userID string) (TwoFactorStatus, error) {
 		return st, err
 	}
 	st.TOTP = ok
+	if st.Passkeys, err = d.passkeyCount(userID); err != nil {
+		return st, err
+	}
 	if st.RecoveryLeft, err = d.RecoveryCodesLeft(userID); err != nil {
 		return st, err
 	}

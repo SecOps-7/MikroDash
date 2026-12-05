@@ -30,6 +30,8 @@ type tfHarness struct {
 	// n gives each request its own client address, so the per-client rate
 	// limiters (not what these tests are about) never answer for them.
 	n int
+	// host is the Host header every request carries; empty keeps httptest's.
+	host string
 }
 
 func newTFHarness(t *testing.T) *tfHarness {
@@ -55,6 +57,9 @@ func (th *tfHarness) do(method, path, body string, cookies ...string) *httptest.
 	req.Header.Set("Content-Type", "application/json")
 	th.n++
 	req.RemoteAddr = fmt.Sprintf("198.51.100.%d:40000", th.n%250+1)
+	if th.host != "" {
+		req.Host = th.host
+	}
 	if len(cookies) > 0 {
 		req.Header.Set("Cookie", strings.Join(cookies, "; "))
 	}

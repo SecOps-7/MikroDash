@@ -66,8 +66,20 @@ const (
 var moduleLicences = map[string]string{
 	// Two-factor sign-in's QR code (#175); read from its LICENSE in the module
 	// cache on 2026-12-05.
-	"github.com/boombuler/barcode":            "MIT",
-	"github.com/coder/websocket":              "ISC",
+	"github.com/boombuler/barcode": "MIT",
+	"github.com/coder/websocket":   "ISC",
+	// Passkeys (#175) and what they link; each read from its LICENSE in the
+	// module cache on 2026-12-05. Both go-webauthn licences carry the third
+	// ("endorse or promote") clause.
+	"github.com/fxamacker/cbor/v2":            "MIT",
+	"github.com/go-viper/mapstructure/v2":     "MIT",
+	"github.com/go-webauthn/webauthn":         "BSD-3-Clause",
+	"github.com/go-webauthn/x":                "BSD-3-Clause",
+	"github.com/golang-jwt/jwt/v5":            "MIT",
+	"github.com/google/go-tpm":                "Apache-2.0",
+	"github.com/philhofer/fwd":                "MIT",
+	"github.com/tinylib/msgp":                 "MIT",
+	"github.com/x448/float16":                 "MIT",
 	"github.com/dustin/go-humanize":           "MIT",
 	"github.com/go-pdf/fpdf":                  "MIT",
 	"github.com/go-routeros/routeros/v3":      "MIT",
@@ -115,6 +127,7 @@ var moduleLicences = map[string]string{
 var directModules = map[string]bool{
 	"github.com/boombuler/barcode":            true,
 	"github.com/coder/websocket":              true,
+	"github.com/go-webauthn/webauthn":         true,
 	"github.com/evanw/esbuild":                true,
 	"github.com/go-pdf/fpdf":                  true,
 	"github.com/go-routeros/routeros/v3":      true,

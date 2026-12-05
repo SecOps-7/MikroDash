@@ -432,19 +432,28 @@ the wrong one is a false statement about somebody else's terms.
 
 The sections above describe what is vendored into the repository and shipped to
 the browser. This table is the other half, and it was missing until now: the
-eight direct dependencies were documented and the modules they pull in were not.
+direct dependencies were documented and the modules they pull in were not.
 
 | Module | Licence |
 |---|---|
 | github.com/boombuler/barcode | MIT |
 | github.com/coder/websocket | ISC |
 | github.com/dustin/go-humanize | MIT |
+| github.com/fxamacker/cbor/v2 | MIT |
 | github.com/go-pdf/fpdf | MIT |
 | github.com/go-routeros/routeros/v3 | MIT |
+| github.com/go-viper/mapstructure/v2 | MIT |
+| github.com/go-webauthn/webauthn | BSD-3-Clause |
+| github.com/go-webauthn/x | BSD-3-Clause |
+| github.com/golang-jwt/jwt/v5 | MIT |
 | github.com/google/btree | Apache-2.0 |
+| github.com/google/go-tpm | Apache-2.0 |
 | github.com/google/uuid | BSD-3-Clause |
 | github.com/oschwald/maxminddb-golang/v2 | ISC |
+| github.com/philhofer/fwd | MIT |
 | github.com/remyoudompheng/bigfft | BSD-3-Clause |
+| github.com/tinylib/msgp | MIT |
+| github.com/x448/float16 | MIT |
 | golang.org/x/crypto | BSD-3-Clause |
 | golang.org/x/net | BSD-3-Clause |
 | golang.org/x/sys | BSD-3-Clause |

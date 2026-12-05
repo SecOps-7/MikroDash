@@ -83,6 +83,27 @@ function serve(routes: Record<string, unknown[]>) {
 
 const flush = () => new Promise((r) => setTimeout(r, 5));
 
+/** A browser that can or cannot use passkeys, with a scripted authenticator. */
+function passkeyBrowser(can: boolean) {
+  const asked: string[] = [];
+  const cred = (kind: string) => ({
+    id: 'AQID', rawId: new Uint8Array([1, 2, 3]).buffer, type: 'public-key',
+    response: kind === 'get'
+      ? { clientDataJSON: new Uint8Array([4]).buffer, authenticatorData: new Uint8Array([5]).buffer,
+        signature: new Uint8Array([6]).buffer, userHandle: null }
+      : { clientDataJSON: new Uint8Array([4]).buffer, attestationObject: new Uint8Array([7]).buffer,
+        getTransports: () => ['internal'] },
+  });
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: { credentials: {
+      get: (o: any) => { asked.push('get:' + new Uint8Array(o.publicKey.challenge).length); return Promise.resolve(cred('get')); },
+      create: (o: any) => { asked.push('create:' + new Uint8Array(o.publicKey.user.id).length); return Promise.resolve(cred('create')); },
+    } },
+  });
+  return { asked, extend: (w: any) => Object.assign(w, can ? { isSecureContext: true, PublicKeyCredential: function () {} } : { isSecureContext: false }) };
+}
+
 let failed = 0;
 async function check(what: string, fn: () => Promise<void> | void) {
   try { await fn(); say('  ok   ' + what); }
@@ -90,21 +111,22 @@ async function check(what: string, fn: () => Promise<void> | void) {
 }
 
 const LOGIN_IDS = ['loadingView', 'loginView', 'firstRunView', 'secondView', 'loginUser', 'loginPass',
-  'loginBtn', 'loginError', 'ssoButtons', 'tfCode', 'tfBtn', 'tfError', 'tfBack', 'tfPrompt',
+  'loginBtn', 'loginError', 'ssoButtons', 'tfCode', 'tfBtn', 'tfError', 'tfBack', 'tfPrompt', 'tfPasskeyBtn',
   'setupBtn', 'setupPass2', 'setupError'];
 
-async function mountLogin(routes: Record<string, unknown[]>) {
+async function mountLogin(routes: Record<string, unknown[]>, passkeys = false) {
   const els = makeDoc(LOGIN_IDS);
   const store: Record<string, string> = {};
   (global as any).sessionStorage = { setItem: (k: string, v: string) => { store[k] = v; } };
   const replaced: string[] = [];
-  (global as any).window = { location: { search: '', origin: 'http://x', replace: (u: string) => replaced.push(u) } };
+  const browser = passkeyBrowser(passkeys);
+  (global as any).window = browser.extend({ location: { search: '', origin: 'http://x', replace: (u: string) => replaced.push(u) } });
   const calls = serve({ '/api/auth/status': [{ firstRun: false, session: null }],
     '/api/auth/sso/providers': [{ providers: [] }], '/api/branding': [{}], ...routes });
   delete require.cache[require.resolve(LOGIN)];
   require(LOGIN);
   await flush();
-  return { els, store, calls };
+  return { els, store, calls, asked: browser.asked };
 }
 
 async function main() {
@@ -171,24 +193,62 @@ async function main() {
     assert.notEqual(m.els.secondView.style.display, '', 'the second panel appeared for no reason');
   });
 
+
+  await check('a passkey button appears only for an account with one, in a browser that can use it', async () => {
+    for (const [methods, can, want] of [[['totp', 'recovery'], true, 'none'], [['passkey', 'recovery'], false, 'none'],
+      [['passkey', 'recovery'], true, '']] as Array<[string[], boolean, string]>) {
+      const m = await mountLogin({ '/api/auth/login': [{ ok: false, second: true, methods }] }, can);
+      m.els.loginUser.value = 'ops';
+      m.els.loginPass.value = 'pw';
+      m.els.loginBtn.fire('click');
+      await flush();
+      assert.equal(m.els.tfPasskeyBtn.style.display, want,
+        'methods ' + methods.join(',') + ', browser can: ' + can);
+    }
+  });
+
+  await check('the passkey button signs in through begin, the browser, and finish', async () => {
+    const m = await mountLogin({
+      '/api/auth/login': [{ ok: false, second: true, methods: ['passkey'] }],
+      '/api/auth/2fa/passkey/begin': [{ ok: true, publicKey: { challenge: 'AAECAwQF', allowCredentials: [{ id: 'AQID', type: 'public-key' }] } }],
+      '/api/auth/2fa/passkey/finish': [{ ok: true }],
+    }, true);
+    m.els.loginUser.value = 'ops';
+    m.els.loginPass.value = 'pw';
+    m.els.loginBtn.fire('click');
+    await flush();
+    m.els.tfPasskeyBtn.fire('click');
+    await flush();
+    await flush();
+    assert.deepEqual(m.asked, ['get:6'], 'the challenge did not reach the browser as bytes');
+    const fin = m.calls.find((c) => c.url === '/api/auth/2fa/passkey/finish');
+    assert.ok(fin, 'finish was never called');
+    const cred = (fin.body as any).credential;
+    assert.equal(cred.rawId, 'AQID');
+    assert.equal(cred.response.signature, 'Bg');
+    assert.equal(m.store.justLoggedIn, '1', 'a passkey did not enter the app');
+  });
+
   say('two-factor sign-in: the account card');
 
   const ACCT_IDS = ['acct_tfStatus', 'acct_tfSetupBtn', 'acct_tfRecoveryBtn', 'acct_tfRemoveBtn',
     'acct_tfPwRow', 'acct_tfPassword', 'acct_tfPwGo', 'acct_tfPwCancel', 'acct_tfSetup', 'acct_tfQr',
     'acct_tfKey', 'acct_tfCode', 'acct_tfConfirmBtn', 'acct_tfSetupCancel', 'acct_tfCodes',
     'acct_tfCodeList', 'acct_tfCopyBtn', 'acct_tfDownloadBtn', 'acct_tfSaved', 'acct_tfCodesDone',
-    'acct_tfResult'];
+    'acct_tfResult', 'acct_tfPkList', 'acct_tfPkWhy', 'acct_tfPkAddBtn', 'acct_tfPkNameRow', 'acct_tfPkName',
+    'acct_tfPwField'];
 
-  function mountAccount(routes: Record<string, unknown[]>) {
+  function mountAccount(routes: Record<string, unknown[]>, passkeys = false) {
     const els = makeDoc(ACCT_IDS);
+    const browser = passkeyBrowser(passkeys);
     // Kept with a location: a sign-in from the cases above may still have its
     // one-second fade pending, and it navigates when that ends.
-    (global as any).window = { location: { search: '', origin: 'http://x', replace() {} } };
+    (global as any).window = browser.extend({ location: { search: '', origin: 'http://x', replace() {} } });
     const calls = serve(routes);
     delete require.cache[require.resolve(ACCOUNT)];
     const mod = require(ACCOUNT);
     mod.wireTwoFactor();
-    return { els, calls, mod };
+    return { els, calls, mod, asked: browser.asked };
   }
 
   await check('set up: password first, then the QR and key, then the codes held until saved', async () => {
@@ -245,6 +305,46 @@ async function main() {
     await flush();
     assert.notEqual(m.els.acct_tfPwRow.style.display, '', 'a password was asked of an account with none');
     assert.equal(m.els.acct_tfCodeList.textContent, 'abcde-fghjk');
+  });
+
+
+  await check('passkeys: listed escaped, and Add only where the server and browser both allow it', async () => {
+    const m = mountAccount({}, true);
+    const keys = [{ id: 'k1', name: '<img src=x>', rpId: 'dash.example.com', createdAt: 1, lastUsedAt: null }];
+    m.mod.renderTwoFactor({ totp: false, recoveryLeft: 10, hasPassword: true, passkeys: keys,
+      passkeyHost: 'dash.example.com', passkeyWhyNot: '' });
+    assert.ok(!m.els.acct_tfPkList.innerHTML.includes('<img'), 'a passkey name was drawn as markup');
+    assert.ok(m.els.acct_tfPkList.innerHTML.includes('data-pk-remove="k1"'));
+    assert.equal(m.els.acct_tfPkAddBtn.hidden, false);
+    assert.equal(m.els.acct_tfRecoveryBtn.hidden, false, 'a passkey alone did not offer new recovery codes');
+    assert.equal(m.els.acct_tfRemoveBtn.hidden, true, 'Remove Authenticator App shown with no app');
+    m.mod.renderTwoFactor({ totp: false, recoveryLeft: 0, hasPassword: true, passkeys: [],
+      passkeyHost: '', passkeyWhyNot: 'Passkeys need MikroDash on HTTPS.' });
+    assert.equal(m.els.acct_tfPkAddBtn.hidden, true, 'Add offered on a plain-http address');
+    assert.equal(m.els.acct_tfPkWhy.textContent, 'Passkeys need MikroDash on HTTPS.');
+  });
+
+  await check('adding a passkey: password and name, the browser, then finish with both', async () => {
+    const m = mountAccount({
+      '/api/account/2fa/passkey/begin': [{ ok: true, ceremony: 'c1', publicKey: { challenge: 'AAEC', user: { id: 'dS0x', name: 'ops' } } }],
+      '/api/account/2fa/passkey/finish': [{ ok: true, recoveryCodes: ['abcde-fghjk'] }],
+      '/api/account/2fa': [{ ok: true, totp: false, recoveryLeft: 10, hasPassword: true }],
+    }, true);
+    m.mod.renderTwoFactor({ totp: false, recoveryLeft: 0, hasPassword: true, passkeys: [], passkeyHost: 'localhost' });
+    m.els.acct_tfPkAddBtn.fire('click');
+    assert.equal(m.els.acct_tfPkNameRow.style.display, '', 'no name field for a passkey');
+    m.els.acct_tfPkName.value = 'Laptop';
+    m.els.acct_tfPassword.value = 'pw';
+    m.els.acct_tfPwGo.fire('click');
+    await flush();
+    await flush();
+    assert.deepEqual(m.asked, ['create:3']);
+    const fin = m.calls.find((c) => c.url === '/api/account/2fa/passkey/finish');
+    assert.ok(fin, 'finish was never called');
+    assert.equal((fin.body as any).ceremony, 'c1');
+    assert.equal((fin.body as any).name, 'Laptop');
+    assert.equal((fin.body as any).credential.response.attestationObject, 'Bw');
+    assert.equal(m.els.acct_tfCodeList.textContent, 'abcde-fghjk', 'the first set of recovery codes was not shown');
   });
 
   if (failed) {

@@ -567,10 +567,24 @@
               <button id="acct_tfRemoveBtn" class="sbtn sbtn-ghost" type="button" hidden>Remove Authenticator App</button>
             </div>
 
+            <!-- Passkeys (#175, phase 2): listed and added here. A passkey is
+                 for one host name; the list says which. -->
+            <div style="margin-top:.85rem">
+              <div class="sform-label">Passkeys</div>
+              <div id="acct_tfPkList" style="font-size:.76rem;margin:.3rem 0 .45rem"></div>
+              <div id="acct_tfPkWhy" style="font-size:.72rem;color:var(--text-muted);margin-bottom:.45rem"></div>
+              <button id="acct_tfPkAddBtn" class="sbtn sbtn-ghost" type="button" hidden>Add a Passkey</button>
+            </div>
+
             <!-- One password prompt for whichever change was asked for. -->
             <div id="acct_tfPwRow" style="display:none;margin-top:.7rem">
               <div class="ff-grid ff-one">
-                <div class="ff">
+                <div class="ff" id="acct_tfPkNameRow" style="display:none">
+                  <label class="sform-label" for="acct_tfPkName">Passkey Name</label>
+                  <input type="text" id="acct_tfPkName" class="sform-input" maxlength="60" placeholder="e.g. Work laptop">
+                  <div class="ff-help">So you can tell your passkeys apart.</div>
+                </div>
+                <div class="ff" id="acct_tfPwField">
                   <label class="sform-label" for="acct_tfPassword">Current Password</label>
                   <input type="password" id="acct_tfPassword" class="sform-input" autocomplete="current-password">
                   <div class="ff-help">Needed for any change to two-factor sign-in.</div>

@@ -27,6 +27,7 @@
  */
 
 import { loadBranding } from '../branding';
+import { assertionJSON, passkeyError, passkeysPossible, requestOptions } from '../webauthn';
 
 const byId = (id: string): HTMLElement | null => document.getElementById(id);
 
@@ -200,12 +201,24 @@ function showSSOError(): void {
 // password form comes back with the message.
 
 /** Show the second-step panel in place of the password form. */
-function showSecond(): void {
+function showSecond(methods: string[]): void {
   const lv = byId('loginView');
   const sv = byId('secondView');
   if (lv) lv.style.display = 'none';
   if (sv) sv.style.display = '';
   clearError('tfError');
+  // The passkey button only where it can work; the code field always, because
+  // a recovery code is typed there whatever else the account has.
+  const passkey = methods.includes('passkey') && passkeysPossible();
+  const pkBtn = byId('tfPasskeyBtn');
+  if (pkBtn) pkBtn.style.display = passkey ? '' : 'none';
+  const prompt = byId('tfPrompt');
+  if (prompt) {
+    prompt.textContent = methods.includes('totp')
+      ? 'Enter the 6-digit code from your authenticator app.'
+      : passkey ? 'Use your passkey, or type one of your recovery codes.'
+        : 'Type one of your recovery codes. Your passkeys work only on the address you added them on.';
+  }
   const code = byId('tfCode') as HTMLInputElement | null;
   if (code) {
     code.value = '';
@@ -268,7 +281,47 @@ function verifySecond(): void {
     });
 }
 
+/** Answer the second step with a passkey. */
+function usePasskey(): void {
+  clearError('tfError');
+  const btn = byId('tfPasskeyBtn') as HTMLButtonElement | null;
+  if (btn) btn.disabled = true;
+  const done = (): void => { if (btn) btn.disabled = false; };
+  const post = (url: string, body?: unknown): Promise<{ ok?: boolean; error?: string; restart?: boolean; publicKey?: Record<string, unknown> }> =>
+    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body) }).then((r) => r.json());
+  void post('/api/auth/2fa/passkey/begin')
+    .then((d) => {
+      if (!d.ok || !d.publicKey) {
+        done();
+        if (d.restart) backToPassword(d.error || 'Please sign in again.');
+        else showError('tfError', d.error || 'Passkey sign-in could not start.');
+        return undefined;
+      }
+      return navigator.credentials.get({ publicKey: requestOptions(d.publicKey) })
+        .then((cred) => post('/api/auth/2fa/passkey/finish',
+          { credential: assertionJSON(cred as PublicKeyCredential) }))
+        .then((f) => {
+          done();
+          if (f.ok) {
+            enterApp();
+            return;
+          }
+          if (f.restart) backToPassword(f.error || 'Please sign in again.');
+          else showError('tfError', f.error || 'That passkey was not accepted.');
+        }, (e) => {
+          done();
+          showError('tfError', passkeyError(e));
+        });
+    })
+    .catch(() => {
+      done();
+      showError('tfError', 'Network error. Please try again.');
+    });
+}
+
 function wireSecondStep(): void {
+  byId('tfPasskeyBtn')?.addEventListener('click', usePasskey);
   byId('tfBtn')?.addEventListener('click', verifySecond);
   byId('tfCode')?.addEventListener('keydown', (e) => {
     if ((e as KeyboardEvent).key === 'Enter') verifySecond();
@@ -345,7 +398,7 @@ function main(): void {
       body: JSON.stringify({ username, password }),
     })
       .then((r) => r.json())
-      .then((d: { ok?: boolean; error?: string; second?: boolean }) => {
+      .then((d: { ok?: boolean; error?: string; second?: boolean; methods?: string[] }) => {
         if (d.ok) {
           enterApp();
           return;
@@ -360,7 +413,7 @@ function main(): void {
           // it filled behind the second panel helps nobody.
           const pass = byId('loginPass') as HTMLInputElement | null;
           if (pass) pass.value = '';
-          showSecond();
+          showSecond(d.methods || []);
           return;
         }
         showError('loginError', d.error || 'Sign in failed.');

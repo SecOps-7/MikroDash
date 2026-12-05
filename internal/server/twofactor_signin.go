@@ -43,6 +43,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/go-webauthn/webauthn/webauthn"
+
 	"mikrodash/internal/audit"
 	"mikrodash/internal/twofactor"
 	"mikrodash/internal/websession"
@@ -71,6 +73,10 @@ type pendingSignIn struct {
 	provider string
 	created  time.Time
 	tries    int
+	// waRP and waSession are a passkey challenge asked for this sign-in, and
+	// the host it was asked on (twofactor_passkey.go).
+	waRP      string
+	waSession *webauthn.SessionData
 }
 
 // tfEnrolment is a secret shown to a person and not yet confirmed. It is not
@@ -90,8 +96,10 @@ type twoFactorState struct {
 	mu      sync.Mutex
 	pending map[string]*pendingSignIn
 	enrol   map[string]*tfEnrolment
-	fails   map[string][]time.Time
-	locked  map[string]time.Time
+	// ceremonies are passkeys being added from My Account.
+	ceremonies map[string]*waCeremony
+	fails      map[string][]time.Time
+	locked     map[string]time.Time
 	// now is the clock; nil means time.Now. A test moves it.
 	now func() time.Time
 }
@@ -343,6 +351,9 @@ func (s *Server) secondFactorsFor(userID string) ([]string, error) {
 	if st.TOTP {
 		methods = append(methods, "totp")
 	}
+	if st.Passkeys > 0 {
+		methods = append(methods, "passkey")
+	}
 	if st.Any() && st.RecoveryLeft > 0 {
 		methods = append(methods, "recovery")
 	}
@@ -390,6 +401,8 @@ func (s *Server) registerTwoFactor(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/auth/2fa/state", s.tfState)
 	mux.HandleFunc("POST /api/auth/2fa/verify", limit(s.tfVerify))
 	mux.HandleFunc("POST /api/auth/2fa/cancel", s.tfCancel)
+	mux.HandleFunc("POST /api/auth/2fa/passkey/begin", limit(s.tfPasskeyBegin))
+	mux.HandleFunc("POST /api/auth/2fa/passkey/finish", limit(s.tfPasskeyFinish))
 	s.registerTwoFactorAccount(mux)
 }
 
