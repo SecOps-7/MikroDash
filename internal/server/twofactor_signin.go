@@ -160,48 +160,94 @@ func (t *twoFactorState) dropPending(id string) {
 	t.mu.Unlock()
 }
 
-// failPending counts one wrong code and reports whether the sign-in is used up.
-func (t *twoFactorState) failPending(id string) bool {
+// ── AN ATTEMPT IS COUNTED BEFORE ITS CODE IS CHECKED ───────────────────────
+//
+// Both limits, five tries per pending sign-in and ten failures per account in
+// fifteen minutes, are claimed under the mutex by reserveAttempt, before the
+// code is looked at. Counting afterwards let requests sent in parallel all pass
+// the check before any of them was counted, and so try far more codes than the
+// limits allow. A reserved attempt that turns out wrong stays counted
+// (failAttempt then decides the lock); a right one clears the account's count.
+
+type attemptVerdict int
+
+const (
+	attemptOK attemptVerdict = iota
+	attemptGone
+	attemptLocked
+	attemptUsedUp
+)
+
+// reserveAttempt claims one try for a pending sign-in, or says why it cannot.
+func (t *twoFactorState) reserveAttempt(id string) (*pendingSignIn, time.Duration, attemptVerdict) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
+	now := t.clock()
 	p := t.pending[id]
-	if p == nil {
-		return true
+	if id == "" || p == nil || now.Sub(p.created) > tfPendingTTL {
+		delete(t.pending, id)
+		return nil, 0, attemptGone
 	}
-	p.tries++
+	if until, ok := t.locked[p.userID]; ok {
+		if left := until.Sub(now); left > 0 {
+			delete(t.pending, id)
+			return p, left, attemptLocked
+		}
+		delete(t.locked, p.userID)
+	}
 	if p.tries >= tfPendingTries {
 		delete(t.pending, id)
-		return true
+		return p, 0, attemptUsedUp
 	}
-	return false
-}
-
-// recordFailure counts a wrong code against a user and reports whether it is
-// the one that locks them.
-func (t *twoFactorState) recordFailure(userID string) bool {
-	t.mu.Lock()
-	defer t.mu.Unlock()
 	if t.fails == nil {
 		t.fails = map[string][]time.Time{}
 	}
-	if t.locked == nil {
-		t.locked = map[string]time.Time{}
-	}
-	now := t.clock()
 	kept := []time.Time{}
-	for _, at := range t.fails[userID] {
+	for _, at := range t.fails[p.userID] {
 		if now.Sub(at) <= tfLockWindow {
 			kept = append(kept, at)
 		}
 	}
-	kept = append(kept, now)
-	t.fails[userID] = kept
 	if len(kept) >= tfLockFailures {
-		t.locked[userID] = now.Add(tfLockFor)
-		delete(t.fails, userID)
-		return true
+		// The limit is reached by attempts still in flight: refused as a lock
+		// would be, without setting one, since none of them has failed yet.
+		t.fails[p.userID] = kept
+		return p, tfLockFor, attemptLocked
 	}
-	return false
+	p.tries++
+	t.fails[p.userID] = append(kept, now)
+	return p, 0, attemptOK
+}
+
+// failAttempt settles a reserved attempt that was wrong: whether it locks the
+// account, and whether it used up the pending sign-in.
+func (t *twoFactorState) failAttempt(id string, p *pendingSignIn) (locked, usedUp bool) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	now := t.clock()
+	n := 0
+	for _, at := range t.fails[p.userID] {
+		if now.Sub(at) <= tfLockWindow {
+			n++
+		}
+	}
+	if n >= tfLockFailures {
+		if t.locked == nil {
+			t.locked = map[string]time.Time{}
+		}
+		if _, already := t.locked[p.userID]; !already {
+			t.locked[p.userID] = now.Add(tfLockFor)
+			locked = true
+		}
+		delete(t.fails, p.userID)
+		delete(t.pending, id)
+		return locked, true
+	}
+	if p.tries >= tfPendingTries {
+		delete(t.pending, id)
+		return false, true
+	}
+	return false, false
 }
 
 // lockedFor is how long a user's second step stays locked; zero when it is not.
@@ -388,14 +434,16 @@ func lockMessage(left time.Duration) string {
 // code, and on success makes the session.
 func (s *Server) tfVerify(w http.ResponseWriter, r *http.Request) {
 	id := tfCookieValue(r)
-	p := s.tf.getPending(id)
-	if p == nil {
+	p, left, verdict := s.tf.reserveAttempt(id)
+	switch verdict {
+	case attemptGone:
 		s.tfRestart(w, http.StatusUnauthorized, "Your sign-in expired. Please sign in again.")
 		return
-	}
-	if left := s.tf.lockedFor(p.userID); left > 0 {
-		s.tf.dropPending(id)
+	case attemptLocked:
 		s.tfRestart(w, http.StatusTooManyRequests, lockMessage(left))
+		return
+	case attemptUsedUp:
+		s.tfRestart(w, http.StatusUnauthorized, "Too many wrong codes. Please sign in again.")
 		return
 	}
 	var body struct {
@@ -415,8 +463,8 @@ func (s *Server) tfVerify(w http.ResponseWriter, r *http.Request) {
 	s.finishSecondStep(w, r, id, p, method)
 }
 
-// tfFailed counts a wrong answer: against the pending sign-in, and against the
-// user, whose tenth failure locks the second step.
+// tfFailed records a wrong answer, whose attempt reserveAttempt already
+// counted, and says what happens next.
 func (s *Server) tfFailed(w http.ResponseWriter, r *http.Request, id string,
 	p *pendingSignIn, method string) {
 	s.loginRecorder(r, p.username).Record(audit.Event{
@@ -424,13 +472,13 @@ func (s *Server) tfFailed(w http.ResponseWriter, r *http.Request, id string,
 		TargetID: p.userID, TargetName: p.username,
 		Extra: []audit.KV{{Key: "method", Value: method}},
 	})
-	if s.tf.recordFailure(p.userID) {
-		s.tf.dropPending(id)
+	locked, usedUp := s.tf.failAttempt(id, p)
+	if locked {
 		s.secondStepLocked(r, p)
 		s.tfRestart(w, http.StatusTooManyRequests, lockMessage(tfLockFor))
 		return
 	}
-	if s.tf.failPending(id) {
+	if usedUp {
 		s.tfRestart(w, http.StatusUnauthorized, "Too many wrong codes. Please sign in again.")
 		return
 	}
@@ -441,6 +489,8 @@ func (s *Server) tfFailed(w http.ResponseWriter, r *http.Request, id string,
 func (s *Server) finishSecondStep(w http.ResponseWriter, r *http.Request, id string,
 	p *pendingSignIn, method string) {
 	s.tf.dropPending(id)
+	// The account's count of wrong codes starts again after a right one.
+	s.tf.clearUser(p.userID)
 	w.Header().Add("Set-Cookie", s.tfCookie("", -1))
 	action := "auth.login"
 	extra := []audit.KV{{Key: "secondFactor", Value: method}}
@@ -519,7 +569,7 @@ func (s *Server) secondStepLocked(r *http.Request, p *pendingSignIn) {
 		Note: fmt.Sprintf("%d wrong codes in %s; locked for %s",
 			tfLockFailures, tfLockWindow, tfLockFor),
 	})
-	s.dispatchSecurity("auth_lockout", "Two-factor sign-in locked",
+	s.dispatchSecurity("auth_lockout", p.userID, "Two-factor sign-in locked",
 		fmt.Sprintf("%s entered %d wrong codes within %d minutes, from %s. Their second step is locked for %d minutes.",
 			p.username, tfLockFailures, int(tfLockWindow/time.Minute), clientIPOf(r),
 			int(tfLockFor/time.Minute)))

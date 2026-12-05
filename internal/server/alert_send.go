@@ -285,7 +285,7 @@ func (s *Server) dispatchBackup(routerID, kind, title, body string) {
 // whatever routers those channels are scoped to. The cooldown is per event and
 // subject, so one person typing wrong codes all morning is one message per
 // cooldown, not one per lock.
-func (s *Server) dispatchSecurity(event, title, body string) {
+func (s *Server) dispatchSecurity(event, subject, title, body string) {
 	if s.dispatch == nil || !s.dispatch.Enabled() || s.auditDB == nil {
 		return
 	}
@@ -313,7 +313,9 @@ func (s *Server) dispatchSecurity(event, title, body string) {
 		return
 	}
 	msg := alertdispatch.Message{Title: title, Body: body}
-	key := "security:" + event + ":" + title
+	// The subject is the account, never the title: a key without it let one
+	// account's lockout silence another's for the whole cooldown.
+	key := "security:" + event + ":" + subject
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()

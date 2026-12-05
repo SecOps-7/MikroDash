@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -335,5 +336,52 @@ func TestTheSecondStepsAuditRowsNameTheAccountOnce(t *testing.T) {
 	}
 	if wrong != 1 || generic != 0 {
 		t.Errorf("one wrong code wrote %d auth.2fa rows and %d generic refusals", wrong, generic)
+	}
+}
+
+// Wrong codes sent all at once are counted as strictly as ones sent in turn:
+// an attempt is claimed before its code is checked, so forty parallel
+// requests against one pending sign-in get five tries between them, not forty.
+func TestParallelWrongCodesGetNoMoreTriesThanTheLimit(t *testing.T) {
+	th := newTFHarness(t)
+	th.enrol(th.signIn())
+	pending := th.password()
+	const n = 40
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	checked := 0
+	for i := range n {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			req := httptest.NewRequest("POST", "/api/auth/2fa/verify", strings.NewReader(`{"code":"000000"}`))
+			req.Header.Set("Content-Type", "application/json")
+			req.Header.Set("Cookie", pending)
+			req.RemoteAddr = fmt.Sprintf("203.0.113.%d:40000", i+1)
+			rec := httptest.NewRecorder()
+			th.h.ServeHTTP(rec, req)
+			body := rec.Body.String()
+			// A code that was looked at says so; a refused attempt says sign in again.
+			if strings.Contains(body, "That code is not right") || strings.Contains(body, "Too many wrong codes. Please") {
+				mu.Lock()
+				checked++
+				mu.Unlock()
+			}
+		}()
+	}
+	wg.Wait()
+	rows, err := th.db.QueryAuditEvents(db.Query{IncludeApp: true, Action: "auth.2fa", Limit: 500})
+	if err != nil {
+		t.Fatal(err)
+	}
+	wrong := 0
+	for _, row := range rows.Rows {
+		if row.Action == "auth.2fa" {
+			wrong++
+		}
+	}
+	if wrong != tfPendingTries {
+		t.Errorf("%d parallel wrong codes were checked %d times; the limit is %d (answers that looked checked: %d)",
+			n, wrong, tfPendingTries, checked)
 	}
 }
