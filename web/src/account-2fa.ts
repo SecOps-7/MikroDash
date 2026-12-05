@@ -32,6 +32,16 @@ export interface PasskeyRow {
   lastUsedAt: number | null;
 }
 
+export interface TrustedRow {
+  id: string;
+  label: string;
+  ip: string;
+  createdAt: number;
+  lastUsedAt: number | null;
+  expiresAt: number;
+  current: boolean;
+}
+
 export interface TwoFactorStatus {
   totp: boolean;
   recoveryLeft: number;
@@ -39,6 +49,7 @@ export interface TwoFactorStatus {
   passkeys?: PasskeyRow[];
   passkeyHost?: string;
   passkeyWhyNot?: string;
+  trusted?: TrustedRow[];
 }
 
 type Action = 'setup' | 'remove' | 'recovery' | 'passkeyAdd' | 'passkeyRemove';
@@ -120,6 +131,19 @@ export function renderTwoFactor(st: TwoFactorStatus): void {
         '">Remove</button></div>').join('')
       : '<span style="color:var(--text-muted)">None yet.</span>';
   }
+  const trusted = st.trusted || [];
+  show('acct_tfTrustBlock', trusted.length > 0);
+  const tl = el('acct_tfTrustList');
+  if (tl) {
+    tl.innerHTML = trusted.map((t) => '<div style="display:flex;align-items:center;gap:.5rem;padding:.2rem 0">' +
+      '<span style="flex:1"><strong>' + esc(t.label) + '</strong>' +
+      (t.current ? ' <span class="pill pill-sm pill-ok">This browser</span>' : '') +
+      ' <span style="color:var(--text-muted)">' + esc(t.ip) + ' · trusted ' + esc(day(t.createdAt)) +
+      ' · last used ' + esc(day(t.lastUsedAt)) + ' · until ' + esc(day(t.expiresAt)) +
+      '</span></span><button class="sbtn sbtn-ghost" type="button" data-trust-revoke="' + esc(t.id) +
+      '">Revoke</button></div>').join('');
+  }
+
   const here = !!st.passkeyHost && passkeysPossible();
   const add = el('acct_tfPkAddBtn');
   if (add) add.hidden = !here;
@@ -285,7 +309,28 @@ function downloadCodes(): void {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+/** Forget one trusted device, or all of them. Taking access away needs no password. */
+function revokeTrust(body: { id?: string; all?: boolean }): void {
+  void post('/api/account/2fa/trusted/revoke', body)
+    .then((d) => {
+      if (!d.ok) {
+        say(false, String(d.error || 'Failed'));
+        return;
+      }
+      const n = Number(d.revoked) || 0;
+      say(true, n === 1 ? 'Device revoked' : n + ' devices revoked');
+      loadTwoFactor();
+    })
+    .catch((e) => say(false, String(e)));
+}
+
 export function wireTwoFactor(): void {
+  el('acct_tfTrustAllBtn')?.addEventListener('click', () => revokeTrust({ all: true }));
+  el('acct_tfTrustList')?.addEventListener('click', (e) => {
+    const t = (e as Event).target as HTMLElement | null;
+    const id = t?.getAttribute?.('data-trust-revoke');
+    if (id) revokeTrust({ id });
+  });
   el('acct_tfSetupBtn')?.addEventListener('click', () => ask('setup'));
   el('acct_tfRemoveBtn')?.addEventListener('click', () => ask('remove'));
   el('acct_tfRecoveryBtn')?.addEventListener('click', () => ask('recovery'));

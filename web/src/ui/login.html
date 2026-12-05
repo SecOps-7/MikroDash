@@ -276,6 +276,10 @@
           <input class="form-input" id="tfCode" type="text" inputmode="numeric"
             autocomplete="one-time-code" spellcheck="false" maxlength="11" placeholder="123456">
         </div>
+        <!-- Shown when the install allows trusted devices (#175, phase 5). -->
+        <label class="login-note" id="tfTrustRow" style="display:none;gap:.5rem;align-items:center;justify-content:center;margin:0 0 .75rem">
+          <input type="checkbox" id="tfTrust"> <span id="tfTrustText">Trust this device</span>
+        </label>
         <button class="btn-primary" id="tfBtn" type="button">Verify</button>
         <!-- Shown by login.ts only when the account has a passkey and this
              browser, on this address, can use one. -->

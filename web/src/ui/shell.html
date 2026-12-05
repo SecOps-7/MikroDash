@@ -576,6 +576,14 @@
               <button id="acct_tfPkAddBtn" class="sbtn sbtn-ghost" type="button" hidden>Add a Passkey</button>
             </div>
 
+            <!-- Trusted devices (#175, phase 5): browsers that skip the code
+                 for a while. Shown only when there are any. -->
+            <div id="acct_tfTrustBlock" style="margin-top:.85rem;display:none">
+              <div class="sform-label">Trusted Devices</div>
+              <div id="acct_tfTrustList" style="font-size:.76rem;margin:.3rem 0 .45rem"></div>
+              <button id="acct_tfTrustAllBtn" class="sbtn sbtn-ghost" type="button">Revoke All</button>
+            </div>
+
             <!-- One password prompt for whichever change was asked for. -->
             <div id="acct_tfPwRow" style="display:none;margin-top:.7rem">
               <div class="ff-grid ff-one">

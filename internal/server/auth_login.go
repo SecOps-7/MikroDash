@@ -139,12 +139,27 @@ func (s *Server) authLogin(w http.ResponseWriter, r *http.Request) {
 			writeJSONErr(w, http.StatusTooManyRequests, lockMessage(left))
 			return
 		}
+		// A browser trusted for this account skips the code (phase 5,
+		// twofactor_trust.go). The password above was still required.
+		if s.skipSecondStep(r, found.ID) {
+			if err := s.completeSignIn(w, r, found.ID, found.Username, found.Role, audit.Event{
+				Action: "auth.login", TargetType: "user",
+				TargetID: found.ID, TargetName: found.Username,
+				Extra: []audit.KV{{Key: "secondFactor", Value: "trusted-device"}},
+			}); err != nil {
+				writeJSONErrFrom(w, http.StatusInternalServerError, err)
+				return
+			}
+			writeJSON(w, map[string]any{"ok": true, "role": found.Role, "username": found.Username})
+			return
+		}
 		if _, perr := s.beginSecondStep(w, r, &pendingSignIn{userID: found.ID,
 			username: found.Username, role: found.Role, via: "password"}); perr != nil {
 			writeJSONErrFrom(w, http.StatusInternalServerError, perr)
 			return
 		}
-		writeJSON(w, map[string]any{"ok": false, "second": true, "methods": methods})
+		writeJSON(w, map[string]any{"ok": false, "second": true, "methods": methods,
+			"trustDays": s.trustDays()})
 		return
 	}
 

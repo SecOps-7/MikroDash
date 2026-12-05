@@ -59,6 +59,7 @@ func (s *Server) registerTwoFactorAccount(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/account/2fa/passkey/begin", limit(s.acctPasskeyBegin))
 	mux.HandleFunc("POST /api/account/2fa/passkey/finish", limit(s.acctPasskeyFinish))
 	mux.HandleFunc("POST /api/account/2fa/passkey/remove", limit(s.acctPasskeyRemove))
+	mux.HandleFunc("POST /api/account/2fa/trusted/revoke", limit(s.acctTrustRevoke))
 }
 
 // qrDataURI renders text as a PNG QR code, as a data URI.
@@ -149,9 +150,15 @@ func (s *Server) acct2FA(w http.ResponseWriter, r *http.Request) {
 	// and if not, why: the card says it rather than offering a button that
 	// cannot work.
 	rp := s.passkeyRPFor(r)
+	trusted, err := s.trustedViews(r, u.ID)
+	if err != nil {
+		writeJSONErrFrom(w, http.StatusInternalServerError, err)
+		return
+	}
 	writeJSON(w, map[string]any{"ok": true, "totp": st.TOTP,
 		"recoveryLeft": st.RecoveryLeft, "hasPassword": u.PasswordHash != "",
-		"passkeys": passkeys, "passkeyHost": rp.id, "passkeyWhyNot": rp.why})
+		"passkeys": passkeys, "passkeyHost": rp.id, "passkeyWhyNot": rp.why,
+		"trusted": trusted, "trustDays": s.trustDays()})
 }
 
 func (s *Server) acctTOTPBegin(w http.ResponseWriter, r *http.Request) {

@@ -19,6 +19,34 @@ function setToggle(on: boolean): void {
   if (t) t.checked = on;
 }
 
+function setTrustDays(n: number): void {
+  const sel = el<HTMLSelectElement>('tfTrustDays');
+  if (sel) sel.value = String(n);
+}
+
+async function putTrustDays(n: number, before: number): Promise<void> {
+  try {
+    const r = await fetch('/api/twofactor/policy', {
+      method: 'PUT', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trustDays: n }),
+    });
+    const j = await r.json().catch(() => null);
+    if (!j || !j.ok) {
+      trustDaysNow = before;
+      setTrustDays(before);
+      void notice('Not changed', (j && j.error) || 'The setting could not be saved');
+      return;
+    }
+    setTrustDays(Number(j.trustDays) || 0);
+  } catch {
+    trustDaysNow = before;
+    setTrustDays(before);
+    void notice('Not changed', 'Request failed');
+  }
+}
+
+let trustDaysNow = 30;
+
 async function putPolicy(require: boolean): Promise<void> {
   try {
     const r = await fetch('/api/twofactor/policy', {
@@ -44,6 +72,12 @@ export async function loadTwoFactorPolicy(): Promise<void> {
   if (!t) return;
   if (!wired) {
     wired = true;
+    const sel = el<HTMLSelectElement>('tfTrustDays');
+    sel?.addEventListener('change', () => {
+      const before = trustDaysNow;
+      trustDaysNow = Number(sel.value) || 0;
+      void putTrustDays(trustDaysNow, before);
+    });
     t.addEventListener('change', () => {
       const on = t.checked;
       if (!on) {
@@ -63,7 +97,11 @@ export async function loadTwoFactorPolicy(): Promise<void> {
   try {
     const r = await fetch('/api/twofactor/policy', { credentials: 'same-origin' });
     const j = await r.json().catch(() => null);
-    if (j && j.ok) setToggle(!!j.require);
+    if (j && j.ok) {
+      setToggle(!!j.require);
+      trustDaysNow = Number(j.trustDays) || 0;
+      setTrustDays(trustDaysNow);
+    }
   } catch {
     // The switch keeps its last value; the Users table says more if the
     // server is unreachable.

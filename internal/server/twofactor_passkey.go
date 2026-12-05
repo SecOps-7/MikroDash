@@ -409,6 +409,7 @@ func (s *Server) tfPasskeyFinish(w http.ResponseWriter, r *http.Request) {
 	rpID, sd := s.tf.takePendingPasskey(id)
 	var body struct {
 		Credential json.RawMessage `json:"credential"`
+		Trust      bool            `json:"trust"`
 	}
 	_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, passkeyBodyMax)).Decode(&body)
 	if err := s.checkPasskey(r, p, rpID, sd, body.Credential); err != nil {
@@ -416,7 +417,7 @@ func (s *Server) tfPasskeyFinish(w http.ResponseWriter, r *http.Request) {
 		s.tfFailed(w, r, id, p, "passkey")
 		return
 	}
-	s.finishSecondStep(w, r, id, p, "passkey", nil)
+	s.finishSecondStep(w, r, id, p, "passkey", body.Trust, nil)
 }
 
 // checkPasskey validates a signed challenge and writes back the credential's

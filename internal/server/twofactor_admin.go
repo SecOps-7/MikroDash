@@ -31,6 +31,7 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 
 	"mikrodash/internal/audit"
@@ -68,33 +69,55 @@ func (s *Server) tfPolicyGet(w http.ResponseWriter, _ *http.Request, _ *Session)
 		writeJSONErrFrom(w, http.StatusInternalServerError, err)
 		return
 	}
-	writeJSON(w, map[string]any{"ok": true, "require": req})
+	writeJSON(w, map[string]any{"ok": true, "require": req, "trustDays": s.trustDays(),
+		"trustChoices": tfTrustChoices})
 }
 
+// tfPolicyPut changes either switch, or both: `require`, and `trustDays`
+// (one of tfTrustChoices; 0 turns trusted devices off).
 func (s *Server) tfPolicyPut(w http.ResponseWriter, r *http.Request, sess *Session) {
 	var body struct {
-		Require *bool `json:"require"`
+		Require   *bool `json:"require"`
+		TrustDays *int  `json:"trustDays"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body); err != nil ||
-		body.Require == nil {
-		writeJSONErr(w, http.StatusBadRequest, "require must be true or false")
+		(body.Require == nil && body.TrustDays == nil) {
+		writeJSONErr(w, http.StatusBadRequest, "Send require (true or false) or trustDays")
 		return
 	}
-	v := "0"
-	if *body.Require {
-		v = "1"
-	}
-	if err := s.auditDB.SetTwoFactorSetting(tfRequireKey, v); err != nil {
-		writeJSONErrFrom(w, http.StatusInternalServerError, err)
+	if body.TrustDays != nil && !validTrustDays(*body.TrustDays) {
+		writeJSONErr(w, http.StatusBadRequest, fmt.Sprintf("trustDays must be one of %v", tfTrustChoices))
 		return
 	}
-	log.Printf("[auth] two-factor sign-in required for everyone: %v", *body.Require)
-	s.httpRecorder(r, sess).Record(audit.Event{
-		Action: "settings.2fa.require", TargetType: "setting", TargetID: tfRequireKey,
-		TargetName: "Require two-factor sign-in",
-		Extra:      []audit.KV{{Key: "require", Value: *body.Require}},
-	})
-	writeJSON(w, map[string]any{"ok": true, "require": *body.Require})
+	if body.Require != nil {
+		v := "0"
+		if *body.Require {
+			v = "1"
+		}
+		if err := s.auditDB.SetTwoFactorSetting(tfRequireKey, v); err != nil {
+			writeJSONErrFrom(w, http.StatusInternalServerError, err)
+			return
+		}
+		log.Printf("[auth] two-factor sign-in required for everyone: %v", *body.Require)
+		s.httpRecorder(r, sess).Record(audit.Event{
+			Action: "settings.2fa.require", TargetType: "setting", TargetID: tfRequireKey,
+			TargetName: "Require two-factor sign-in",
+			Extra:      []audit.KV{{Key: "require", Value: *body.Require}},
+		})
+	}
+	if body.TrustDays != nil {
+		if err := s.auditDB.SetTwoFactorSetting(tfTrustDaysKey, strconv.Itoa(*body.TrustDays)); err != nil {
+			writeJSONErrFrom(w, http.StatusInternalServerError, err)
+			return
+		}
+		log.Printf("[auth] trusted devices: %d day(s)", *body.TrustDays)
+		s.httpRecorder(r, sess).Record(audit.Event{
+			Action: "settings.2fa.trustDays", TargetType: "setting", TargetID: tfTrustDaysKey,
+			TargetName: "Trusted devices",
+			Extra:      []audit.KV{{Key: "days", Value: *body.TrustDays}},
+		})
+	}
+	s.tfPolicyGet(w, r, sess)
 }
 
 // tfAdminReset clears every second factor a user has and signs them out
@@ -168,6 +191,7 @@ func (s *Server) tfSetupConfirm(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		EnrolID string `json:"enrolId"`
 		Code    string `json:"code"`
+		Trust   bool   `json:"trust"`
 	}
 	_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body)
 	e := s.tf.getEnrol(body.EnrolID, p.userID)
@@ -195,7 +219,7 @@ func (s *Server) tfSetupConfirm(w http.ResponseWriter, r *http.Request) {
 		TargetID: p.userID, TargetName: p.username,
 		Note: "set up at sign-in: two-factor sign-in is required",
 	})
-	s.finishSecondStep(w, r, id, p, "totp-setup", map[string]any{"recoveryCodes": codes})
+	s.finishSecondStep(w, r, id, p, "totp-setup", body.Trust, map[string]any{"recoveryCodes": codes})
 }
 
 // ── Single sign-on ─────────────────────────────────────────────────────────
@@ -255,6 +279,10 @@ func (s *Server) ssoSecondStep(w http.ResponseWriter, r *http.Request, row db.SS
 	if err != nil {
 		s.ssoFail(w, r, username, err, subject)
 		return true
+	}
+	// A browser trusted for this account skips the local step (phase 5).
+	if len(methods) > 0 && s.skipSecondStep(r, userID) {
+		return false
 	}
 	enrol := false
 	if len(methods) == 0 {

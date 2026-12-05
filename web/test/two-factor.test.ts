@@ -113,7 +113,8 @@ async function check(what: string, fn: () => Promise<void> | void) {
 const LOGIN_IDS = ['loadingView', 'loginView', 'firstRunView', 'secondView', 'loginUser', 'loginPass',
   'loginBtn', 'loginError', 'ssoButtons', 'tfCode', 'tfBtn', 'tfError', 'tfBack', 'tfPrompt', 'tfPasskeyBtn',
   'setupBtn', 'setupPass2', 'setupError', 'setupTfView', 'stfForm', 'stfQr', 'stfKey', 'stfCode', 'stfBtn',
-  'stfCodes', 'stfCodeList', 'stfSaved', 'stfContinue', 'stfError', 'stfBack', 'pkLoginBtn'];
+  'stfCodes', 'stfCodeList', 'stfSaved', 'stfContinue', 'stfError', 'stfBack', 'pkLoginBtn',
+  'tfTrustRow', 'tfTrust', 'tfTrustText'];
 
 async function mountLogin(routes: Record<string, unknown[]>, passkeys = false, search = '') {
   const els = makeDoc(LOGIN_IDS);
@@ -300,6 +301,32 @@ async function main() {
     assert.equal(m.store.justLoggedIn, '1', 'a passkey alone did not enter the app');
   });
 
+
+  await check('trust this device: offered when the install allows it, and sent with the code', async () => {
+    const off = await mountLogin({ '/api/auth/login': [{ ok: false, second: true, methods: ['totp'], trustDays: 0 }] });
+    off.els.loginUser.value = 'ops';
+    off.els.loginPass.value = 'pw';
+    off.els.loginBtn.fire('click');
+    await flush();
+    assert.equal(off.els.tfTrustRow.style.display, 'none', 'offered with trusted devices off');
+    const m = await mountLogin({
+      '/api/auth/login': [{ ok: false, second: true, methods: ['totp'], trustDays: 30 }],
+      '/api/auth/2fa/verify': [{ ok: true }],
+    });
+    m.els.loginUser.value = 'ops';
+    m.els.loginPass.value = 'pw';
+    m.els.loginBtn.fire('click');
+    await flush();
+    assert.equal(m.els.tfTrustRow.style.display, 'flex', 'not offered');
+    assert.equal(m.els.tfTrustText.textContent, 'Trust this device for 30 days');
+    m.els.tfTrust.checked = true;
+    m.els.tfCode.value = '123456';
+    m.els.tfBtn.fire('click');
+    await flush();
+    const sent = m.calls.find((c) => c.url === '/api/auth/2fa/verify');
+    assert.deepEqual(sent && sent.body, { code: '123456', trust: true });
+  });
+
   say('two-factor sign-in: the account card');
 
   const ACCT_IDS = ['acct_tfStatus', 'acct_tfSetupBtn', 'acct_tfRecoveryBtn', 'acct_tfRemoveBtn',
@@ -307,7 +334,7 @@ async function main() {
     'acct_tfKey', 'acct_tfCode', 'acct_tfConfirmBtn', 'acct_tfSetupCancel', 'acct_tfCodes',
     'acct_tfCodeList', 'acct_tfCopyBtn', 'acct_tfDownloadBtn', 'acct_tfSaved', 'acct_tfCodesDone',
     'acct_tfResult', 'acct_tfPkList', 'acct_tfPkWhy', 'acct_tfPkAddBtn', 'acct_tfPkNameRow', 'acct_tfPkName',
-    'acct_tfPwField'];
+    'acct_tfPwField', 'acct_tfTrustBlock', 'acct_tfTrustList', 'acct_tfTrustAllBtn'];
 
   function mountAccount(routes: Record<string, unknown[]>, passkeys = false) {
     const els = makeDoc(ACCT_IDS);
@@ -416,6 +443,25 @@ async function main() {
     assert.equal((fin.body as any).name, 'Laptop');
     assert.equal((fin.body as any).credential.response.attestationObject, 'Bw');
     assert.equal(m.els.acct_tfCodeList.textContent, 'abcde-fghjk', 'the first set of recovery codes was not shown');
+  });
+
+
+  await check('trusted devices: listed escaped with this browser marked, and revoked without a password', async () => {
+    const m = mountAccount({
+      '/api/account/2fa/trusted/revoke': [{ ok: true, revoked: 1 }],
+      '/api/account/2fa': [{ ok: true, totp: true, recoveryLeft: 10, hasPassword: true, trusted: [] }],
+    });
+    m.mod.renderTwoFactor({ totp: true, recoveryLeft: 10, hasPassword: true, trusted: [
+      { id: 't1', label: '<b>x</b>', ip: '192.0.2.4', createdAt: 1, lastUsedAt: null, expiresAt: 2, current: true }] });
+    assert.equal(m.els.acct_tfTrustBlock.style.display, '', 'the list is hidden with a device in it');
+    assert.ok(!m.els.acct_tfTrustList.innerHTML.includes('<b>'), 'a label was drawn as markup');
+    assert.ok(m.els.acct_tfTrustList.innerHTML.includes('This browser'), 'this browser is not marked');
+    m.els.acct_tfTrustList.fire('click', { target: { getAttribute: (k: string) => (k === 'data-trust-revoke' ? 't1' : null) } });
+    await flush();
+    const sent = m.calls.find((c) => c.url === '/api/account/2fa/trusted/revoke');
+    assert.deepEqual(sent && sent.body, { id: 't1' });
+    m.mod.renderTwoFactor({ totp: true, recoveryLeft: 10, hasPassword: true, trusted: [] });
+    assert.equal(m.els.acct_tfTrustBlock.style.display, 'none', 'an empty list is shown');
   });
 
   if (failed) {

@@ -430,7 +430,7 @@ func (s *Server) tfState(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, map[string]any{"ok": true, "pending": true, "methods": methods,
-		"username": p.username, "setup": p.enrol})
+		"username": p.username, "setup": p.enrol, "trustDays": s.trustDays()})
 }
 
 // tfCancel throws a pending sign-in away: the "Back" link.
@@ -461,7 +461,8 @@ func (s *Server) tfVerify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
-		Code string `json:"code"`
+		Code  string `json:"code"`
+		Trust bool   `json:"trust"`
 	}
 	_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body)
 
@@ -474,7 +475,7 @@ func (s *Server) tfVerify(w http.ResponseWriter, r *http.Request) {
 		s.tfFailed(w, r, id, p, method)
 		return
 	}
-	s.finishSecondStep(w, r, id, p, method, nil)
+	s.finishSecondStep(w, r, id, p, method, body.Trust, nil)
 }
 
 // reserveOrRestart claims one attempt on the pending sign-in, or sends the
@@ -519,10 +520,11 @@ func (s *Server) tfFailed(w http.ResponseWriter, r *http.Request, id string,
 	writeJSONErr(w, http.StatusUnauthorized, "That code is not right.")
 }
 
-// finishSecondStep turns a pending sign-in into a session. `more` is added to
-// the answer (the recovery codes of a factor set up at sign-in).
+// finishSecondStep turns a pending sign-in into a session. `trust` remembers
+// this browser (twofactor_trust.go); `more` is added to the answer (the
+// recovery codes of a factor set up at sign-in).
 func (s *Server) finishSecondStep(w http.ResponseWriter, r *http.Request, id string,
-	p *pendingSignIn, method string, more map[string]any) {
+	p *pendingSignIn, method string, trust bool, more map[string]any) {
 	s.tf.dropPending(id)
 	// The account's count of wrong codes starts again after a right one.
 	s.tf.clearUser(p.userID)
@@ -539,6 +541,9 @@ func (s *Server) finishSecondStep(w http.ResponseWriter, r *http.Request, id str
 	}); err != nil {
 		writeJSONErrFrom(w, http.StatusInternalServerError, err)
 		return
+	}
+	if trust {
+		s.trustThisBrowser(w, r, p)
 	}
 	log.Printf("[auth] second step passed - user=%q method=%s", logSafe(p.username), method)
 	out := map[string]any{"ok": true, "role": p.role, "username": p.username}

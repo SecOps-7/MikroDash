@@ -200,8 +200,24 @@ function showSSOError(): void {
 // pending sign-in is gone (expired, too many wrong codes, locked), so the
 // password form comes back with the message.
 
+/** The "Trust this device" box: shown when the install allows it. */
+function showTrust(days: number): void {
+  const row = byId('tfTrustRow');
+  if (row) row.style.display = days > 0 ? 'flex' : 'none';
+  const box = byId('tfTrust') as HTMLInputElement | null;
+  if (box) box.checked = false;
+  const text = byId('tfTrustText');
+  if (text) text.textContent = 'Trust this device for ' + days + ' days';
+}
+
+function trustAsked(): boolean {
+  const row = byId('tfTrustRow');
+  return !!(byId('tfTrust') as HTMLInputElement | null)?.checked && row?.style.display !== 'none';
+}
+
 /** Show the second-step panel in place of the password form. */
-function showSecond(methods: string[]): void {
+function showSecond(methods: string[], trustDays = 0): void {
+  showTrust(trustDays);
   const lv = byId('loginView');
   const sv = byId('secondView');
   if (lv) lv.style.display = 'none';
@@ -260,7 +276,7 @@ function verifySecond(): void {
   void fetch('/api/auth/2fa/verify', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ code }),
+    body: JSON.stringify({ code, trust: trustAsked() }),
   })
     .then((r) => r.json())
     .then((d: { ok?: boolean; error?: string; restart?: boolean }) => {
@@ -302,7 +318,7 @@ function usePasskey(): void {
       }
       return navigator.credentials.get({ publicKey: requestOptions(d.publicKey) })
         .then((cred) => post('/api/auth/2fa/passkey/finish',
-          { credential: assertionJSON(cred as PublicKeyCredential) }))
+          { credential: assertionJSON(cred as PublicKeyCredential), trust: trustAsked() }))
         .then((f) => {
           done();
           if (f.ok) {
@@ -436,13 +452,13 @@ function wireSetup(): void {
 function resumeSecondStep(): void {
   void fetch('/api/auth/2fa/state', { credentials: 'same-origin' })
     .then((r) => r.json())
-    .then((d: { pending?: boolean; setup?: boolean; methods?: string[] }) => {
+    .then((d: { pending?: boolean; setup?: boolean; methods?: string[]; trustDays?: number }) => {
       if (!d.pending) {
         showError('loginError', 'Your sign-in expired. Please sign in again.');
         return;
       }
       if (d.setup) showSetup();
-      else showSecond(d.methods || []);
+      else showSecond(d.methods || [], d.trustDays || 0);
     })
     .catch(() => showError('loginError', 'Network error. Please try again.'));
 }
@@ -567,7 +583,7 @@ function main(): void {
       body: JSON.stringify({ username, password }),
     })
       .then((r) => r.json())
-      .then((d: { ok?: boolean; error?: string; second?: boolean; setup?: boolean; methods?: string[] }) => {
+      .then((d: { ok?: boolean; error?: string; second?: boolean; setup?: boolean; methods?: string[]; trustDays?: number }) => {
         if (d.ok) {
           enterApp();
           return;
@@ -583,7 +599,7 @@ function main(): void {
           const pass = byId('loginPass') as HTMLInputElement | null;
           if (pass) pass.value = '';
           if (d.setup) showSetup();
-          else showSecond(d.methods || []);
+          else showSecond(d.methods || [], d.trustDays || 0);
           return;
         }
         showError('loginError', d.error || 'Sign in failed.');
