@@ -2,6 +2,42 @@
 
 All notable changes to MikroDash will be documented in this file.
 
+## [0.9.0] - Two-factor sign-in, with authenticator apps and passkeys
+
+### New
+
+- **Two-factor sign-in,** set up per person in My Account: an authenticator
+  app (scan a QR code), passkeys, or both, plus ten single-use recovery codes.
+- **Passkeys** work as the second step after a password, or on their own:
+  **Sign In with a Passkey** on the login page needs no username or password,
+  only the device's PIN or biometric. Passkeys need HTTPS with a host name;
+  on a plain http IP address use the authenticator app.
+- **Trust this device** at the second step skips the code (never the
+  password) for a number of days an administrator sets: Off, 7, 14, 30 or 90,
+  30 by default. My Account lists trusted browsers and revokes one or all.
+- **Administrator controls:** a 2FA pill on the Users card, **Reset 2FA** for
+  anyone, and **Require Two-Factor Sign-In** for everyone, which sends anyone
+  without a factor through setup at their next sign-in.
+- **Single sign-on:** a provider can be told which `amr` or `acr` values
+  prove it asked for a second factor; otherwise SSO users are asked for the
+  local factor they set up.
+- **Lockout:** ten wrong codes in fifteen minutes lock that account's second
+  step for fifteen minutes, and send a "Sign-in lockout" notification to any
+  channel that subscribes to it.
+- **Locked out?** `mikrodash reset-2fa -user <name>` on the host removes a
+  person's second factors.
+- Asked for in [#175](https://github.com/SecOps-7/MikroDash/issues/175),
+  thanks [@H3LLMANBR](https://github.com/H3LLMANBR).
+
+### Internal
+
+- New dependencies: `github.com/boombuler/barcode` (the QR code, drawn by the
+  server) and `github.com/go-webauthn/webauthn` (passkeys), both credited in
+  `THIRD_PARTY_NOTICES.md`.
+- Database schema 44 to 48: authenticator secrets, recovery codes, passkeys,
+  the second-factor settings, the SSO claim column and trusted devices. The
+  upgrade runs on first start.
+
 ## [0.8.90] - IPv6 across the app, and a Clients page
 
 ### New
