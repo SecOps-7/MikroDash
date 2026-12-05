@@ -34,6 +34,12 @@ func envOr(key, def string) string {
 }
 
 func main() {
+	// The one subcommand: the host-side way back in when every second factor
+	// is lost (#175). See reset2fa.go. Checked before the server's flags, which
+	// would otherwise refuse the word.
+	if len(os.Args) > 1 && os.Args[1] == "reset-2fa" {
+		os.Exit(resetTwoFactor(os.Args[2:], os.Stdout))
+	}
 	var (
 		listen = flag.String("listen", ":3082", "address to serve on")
 		// ── RETIRED: THE NODE COEXISTENCE MODE ─────────────────────────────

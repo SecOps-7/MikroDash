@@ -3,12 +3,14 @@ package server
 import (
 	"context"
 	"log"
+	"slices"
 	"strings"
 	"time"
 
 	"mikrodash/internal/alert"
 	"mikrodash/internal/alertdispatch"
 	"mikrodash/internal/alertmail"
+	"mikrodash/internal/db"
 	"mikrodash/internal/mailer"
 	"mikrodash/internal/notify"
 )
@@ -266,6 +268,55 @@ func (s *Server) dispatchBackup(routerID, kind, title, body string) {
 			// one unreachable destination must not stop the others.
 			s.dispatch.Deliver(ctx, &recipients[i], key, msg)
 		}
+		for i := range chans {
+			s.dispatch.Deliver(ctx, &chans[i], key, msg)
+		}
+	}()
+}
+
+// dispatchSecurity sends an event about signing in to MikroDash itself, such as
+// a locked second step (#175).
+//
+// ── THE INSTALL'S CHANNELS ONLY ────────────────────────────────────────────
+//
+// These events belong to no router, so a channel's router filter cannot speak
+// for them, and a user's own channel must not hear about somebody else's
+// account. So they go to the install's channels that subscribe to the event,
+// whatever routers those channels are scoped to. The cooldown is per event and
+// subject, so one person typing wrong codes all morning is one message per
+// cooldown, not one per lock.
+func (s *Server) dispatchSecurity(event, title, body string) {
+	if s.dispatch == nil || !s.dispatch.Enabled() || s.auditDB == nil {
+		return
+	}
+	rows, err := s.auditDB.NotifyChannels()
+	if err != nil {
+		log.Printf("[alert] could not read notification channels: %v", err)
+		return
+	}
+	chans := []alertdispatch.Recipient{}
+	for _, r := range rows {
+		if r.Owner != db.InstallOwner {
+			continue
+		}
+		spec := notify.DecodeChannel(r.ID, r.Name, r.Kind, r.Enabled == 1,
+			s.openChannelConfig(r.Config), r.Events, r.Routers, r.IfaceTypes, r.Tuning)
+		if !spec.Enabled || !slices.Contains(spec.Events, event) || !spec.Deliverable() {
+			continue
+		}
+		chans = append(chans, alertdispatch.Recipient{
+			ID: "chan:" + r.ID, URLs: spec.URLs, Settings: spec.Settings,
+			CooldownSec: spec.Tuning.CooldownSec,
+		})
+	}
+	if len(chans) == 0 {
+		return
+	}
+	msg := alertdispatch.Message{Title: title, Body: body}
+	key := "security:" + event + ":" + title
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
 		for i := range chans {
 			s.dispatch.Deliver(ctx, &chans[i], key, msg)
 		}

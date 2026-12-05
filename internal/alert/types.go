@@ -40,6 +40,10 @@ type Type struct {
 	// `(*Server).dispatchBackup`, not from the evaluator, and so are checked
 	// against a different source by the ledger.
 	Backup bool
+	// Security marks the events about signing in to MikroDash itself (#175).
+	// They belong to no router: `(*Server).dispatchSecurity` sends them to the
+	// install's own channels, and the ledger checks them against its callers.
+	Security bool
 }
 
 // types is the catalogue. Ordered for display rather than alphabetically: the
@@ -120,6 +124,11 @@ var types = []Type{
 		Key:   "backup_fail",
 		Label: "Backup failed", Backup: true,
 		Desc: "A scheduled backup did not complete",
+	},
+	{
+		Key:   "auth_lockout",
+		Label: "Sign-in lockout", Security: true,
+		Desc: "Someone entered too many wrong two-factor codes and that account's second step was locked",
 	},
 }
 

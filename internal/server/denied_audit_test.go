@@ -268,6 +268,9 @@ func TestAnAnonymousWriteIsRefusedOrPublic(t *testing.T) {
 	public := map[string]string{
 		"POST /api/auth/login":  "signing in",
 		"POST /api/users/setup": "first-run setup, guarded by the setup code",
+		// Throwing away a pending sign-in needs no session: there is none yet,
+		// and all it can do is forget the caller's own pending cookie (#175).
+		"POST /api/auth/2fa/cancel": "abandoning a sign-in's second step",
 	}
 	_, h := deniedServer(t)
 	answered := map[string]int{}

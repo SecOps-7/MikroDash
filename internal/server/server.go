@@ -316,6 +316,10 @@ type Server struct {
 	// build themselves on first use - so nothing has to be constructed for an
 	// install that never configures a provider. See sso_login.go.
 	sso ssoState
+	// tf is the runtime half of two-factor sign-in (#175): sign-ins waiting for
+	// their second step, enrolments in progress, failure counts. Zero-valued is
+	// usable. See twofactor_signin.go.
+	tf twoFactorState
 	// staticDir is the shared asset tree; see Options.StaticDir.
 	staticDir string
 	// geoDir is where the two DB-IP databases ship. Kept as a field, not just
@@ -660,6 +664,9 @@ func (s *Server) routes() *http.ServeMux {
 	// life of the tab. See internal/server/wireguard.go.
 	s.registerWireguard(mux)
 	s.registerAuthLogin(mux)
+	// The second step of signing in, and the account's own two-factor
+	// settings (#175). See twofactor_signin.go.
+	s.registerTwoFactor(mux)
 	// Signing in through an identity provider. Registered beside the password
 	// form because it is the same question asked a different way, and because
 	// the password form must never stop being registered alongside it - that is

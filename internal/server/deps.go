@@ -64,6 +64,9 @@ const (
 // are different licences and naming the wrong one is a false statement about
 // somebody else's terms.
 var moduleLicences = map[string]string{
+	// Two-factor sign-in's QR code (#175); read from its LICENSE in the module
+	// cache on 2026-12-05.
+	"github.com/boombuler/barcode":            "MIT",
 	"github.com/coder/websocket":              "ISC",
 	"github.com/dustin/go-humanize":           "MIT",
 	"github.com/go-pdf/fpdf":                  "MIT",
@@ -110,6 +113,7 @@ var moduleLicences = map[string]string{
 // `TestEveryDirectRequirementIsRecordedAsDirect`. A new direct dependency that
 // is not here would silently never appear on the page.
 var directModules = map[string]bool{
+	"github.com/boombuler/barcode":            true,
 	"github.com/coder/websocket":              true,
 	"github.com/evanw/esbuild":                true,
 	"github.com/go-pdf/fpdf":                  true,

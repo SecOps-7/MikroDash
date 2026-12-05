@@ -119,7 +119,7 @@ func TestDocumentedClaimsAreTrue(t *testing.T) {
 		{
 			label: "go.mod: direct dependencies",
 			// "Seven are in: ..." - spelled, so the digit is derived below.
-			find: regexp.MustCompile(`(?i)\b(seven|eight|six|nine) are in:`),
+			find: regexp.MustCompile(`(?i)\b(six|seven|eight|nine|ten|eleven) are in:`),
 			measure: func(t *testing.T, root string) int {
 				mod := mustRead(t, filepath.Join(root, "go.mod"))
 				block := sliceBetween(t, mod, "require (", "\n)")

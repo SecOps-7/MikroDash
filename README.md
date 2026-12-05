@@ -435,9 +435,26 @@ MikroDash is built for your **local network**. It serves plain HTTP; terminate T
 - **Single sign-on is OpenID Connect**, with PKCE, a nonce, and the ID token checked against the provider's own key set. An account whose username collides with a local one is refused rather than merged, and a person whose claims map to no role cannot sign in at all.
 - **The backup migration export is off by default**, and stores that device's passwords and keys on the server when you turn it on. Encrypted at rest, which protects a copy of the volume - not somebody who already has `/data`.
 - **Shared links are read-only and made only by a global administrator**, in Settings, Shared links. A link shows one page, a slideshow, one Dashboard card or a sensor feed to anyone who has it, with no account and no way to change anything. It ends when revoked, when it expires, or when its creator stops being an administrator, and it can be limited to addresses and to the sites allowed to frame it. Treat a link like a password: anyone holding it can view. A link to the Devices page shows every device with all its details, addresses included.
+- **Two-factor sign-in** is set up per person in **My Account**: an authenticator app (any app that reads a QR code, such as Google Authenticator, Aegis or 1Password) plus ten single-use recovery codes. After a correct password the sign-in asks for a code. Ten wrong codes in fifteen minutes lock that account's second step for fifteen minutes and send a "Sign-in lockout" notification to any channel that subscribes to it.
 - **Sign-in is rate limited** per client, and every change, and every refused change, is recorded in the audit trail.
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+<details>
+<summary><strong>Locked out of two-factor sign-in</strong></summary>
+
+<br>
+
+Lost the phone and the recovery codes? Anyone with access to the host can remove a person's second factors, which needs no password or code because whoever can run it already holds `/data`:
+
+```bash
+docker exec MikroDash mikrodash reset-2fa -list            # who has a second factor
+docker exec MikroDash mikrodash reset-2fa -user <username> # remove theirs
+```
+
+It takes effect at once, with no restart, and is recorded in the audit trail. The person then signs in with their password and sets a factor up again from My Account.
+
+</details>
 
 <details>
 <summary><strong>Behind a reverse proxy</strong></summary>

@@ -255,22 +255,19 @@ func (s *Server) ssoCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	sess, err := s.sessions4Web.Create(userID, username, legacyRole,
-		s.sessionTimeout(), nil)
-	if err != nil {
-		s.ssoFail(w, r, username, err, verified.Subject)
-		return
-	}
-	w.Header().Add("Set-Cookie",
-		s.sessions4Web.BuildCookieHeader(sess.Token, sess.ExpiresAt, s.forceHTTPS))
-	log.Printf("[sso] sign-in - provider=%q user=%q role=%s",
-		logSafe(row.Name), logSafe(username), legacyRole)
-	s.loginRecorder(r, username).Record(audit.Event{
+	// THROUGH completeSignIn, the one place a session is made (see
+	// twofactor_signin.go).
+	if err := s.completeSignIn(w, r, userID, username, legacyRole, audit.Event{
 		Action: "auth.sso", Outcome: "ok",
 		TargetType: "user", TargetID: userID, TargetName: username,
 		Extra: []audit.KV{{Key: "provider", Value: row.Name}},
 		Note:  "signed in through an identity provider",
-	})
+	}); err != nil {
+		s.ssoFail(w, r, username, err, verified.Subject)
+		return
+	}
+	log.Printf("[sso] sign-in - provider=%q user=%q role=%s",
+		logSafe(row.Name), logSafe(username), legacyRole)
 
 	// ── BACK THROUGH THE LOGIN PAGE, NOT STRAIGHT INTO THE APP ─────────────
 	//

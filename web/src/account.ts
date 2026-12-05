@@ -14,6 +14,7 @@
 
 import { fmtTs } from './timefmt';
 import { el, esc } from './dom.js';
+import { closeTwoFactor, loadTwoFactor, wireTwoFactor } from './account-2fa';
 
 export interface AccessGrants {
   global?: string[];
@@ -147,6 +148,8 @@ export function loadAccount(): void {
   void fetch('/api/account/sessions').then((r) => r.json())
     .then((d) => { if (d && d.ok) renderSessions(d.sessions); })
     .catch(() => {});
+  // Two-factor sign-in (#175). Its own module: see account-2fa.ts.
+  loadTwoFactor();
 
   const v = el('acct_version');
   if (v && !v.textContent) {
@@ -162,6 +165,9 @@ export function openAccountModal(): void {
   // Collapsed unless asked for: opening the modal to check which routers you
   // can see should not present three empty password boxes.
   setPwFormOpen(false);
+  // Any half-finished two-factor change is dropped, with the secret or codes it
+  // was showing.
+  closeTwoFactor();
   modal.classList.add('open');
   loadAccount();
 }
@@ -194,6 +200,7 @@ export function wireAccount(): void {
   el('authUserChip')?.addEventListener('click', () => { openAccountModal(); });
   el('acct_pwToggleBtn')?.addEventListener('click', () => { setPwFormOpen(true); });
   el('acct_pwCancelBtn')?.addEventListener('click', () => { setPwFormOpen(false); });
+  wireTwoFactor();
 
   const pwBtn = el<HTMLButtonElement>('acct_pwSaveBtn');
   pwBtn?.addEventListener('click', () => {

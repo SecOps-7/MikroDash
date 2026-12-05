@@ -261,6 +261,26 @@
         <div id="ssoButtons"></div>
       </div>
 
+      <!-- The second step of signing in (#175): shown by login.ts after a
+           correct password, for an account with a second factor. -->
+      <div id="secondView" style="display:none">
+        <h2>Two-Factor Sign-In</h2>
+        <p class="login-note" id="tfPrompt" style="margin-top:0;margin-bottom:1rem">
+          Enter the 6-digit code from your authenticator app.
+        </p>
+        <div class="form-group">
+          <label class="login-label" for="tfCode">Code</label>
+          <input class="form-input" id="tfCode" type="text" inputmode="numeric"
+            autocomplete="one-time-code" spellcheck="false" maxlength="11" placeholder="123456">
+        </div>
+        <button class="btn-primary" id="tfBtn" type="button">Verify</button>
+        <div class="login-error" id="tfError"></div>
+        <p class="login-note">
+          Lost your phone? Type one of your recovery codes instead.<br>
+          <a href="#" id="tfBack">Back to sign in</a>
+        </p>
+      </div>
+
       <!-- First-run: create admin account -->
       <div id="firstRunView" style="display:none">
         <h2>Create Admin Account</h2>

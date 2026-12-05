@@ -436,6 +436,7 @@ eight direct dependencies were documented and the modules they pull in were not.
 
 | Module | Licence |
 |---|---|
+| github.com/boombuler/barcode | MIT |
 | github.com/coder/websocket | ISC |
 | github.com/dustin/go-humanize | MIT |
 | github.com/go-pdf/fpdf | MIT |

@@ -553,6 +553,84 @@
           </div>
         </div>
 
+        <!-- Two-factor sign-in (#175). Filled and wired by account-2fa.ts. -->
+        <div class="scard">
+          <div class="scard-header">
+            <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/><path d="M9.5 9.5l2 2 3.5-3.5"/></svg>
+            <span class="scard-title">Two-Factor Sign-In</span>
+          </div>
+          <div class="scard-body">
+            <div id="acct_tfStatus" style="font-size:.78rem;margin-bottom:.6rem">Loading…</div>
+            <div id="acct_tfActions" style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem">
+              <button id="acct_tfSetupBtn" class="sbtn sbtn-primary" type="button">Set Up Authenticator App</button>
+              <button id="acct_tfRecoveryBtn" class="sbtn sbtn-ghost" type="button" hidden>New Recovery Codes</button>
+              <button id="acct_tfRemoveBtn" class="sbtn sbtn-ghost" type="button" hidden>Remove Authenticator App</button>
+            </div>
+
+            <!-- One password prompt for whichever change was asked for. -->
+            <div id="acct_tfPwRow" style="display:none;margin-top:.7rem">
+              <div class="ff-grid ff-one">
+                <div class="ff">
+                  <label class="sform-label" for="acct_tfPassword">Current Password</label>
+                  <input type="password" id="acct_tfPassword" class="sform-input" autocomplete="current-password">
+                  <div class="ff-help">Needed for any change to two-factor sign-in.</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:.7rem">
+                <button id="acct_tfPwGo" class="sbtn sbtn-primary" type="button">Continue</button>
+                <button id="acct_tfPwCancel" class="sbtn sbtn-ghost" type="button">Cancel</button>
+              </div>
+            </div>
+
+            <!-- Scan, then prove it worked: nothing is saved until a code verifies. -->
+            <div id="acct_tfSetup" style="display:none;margin-top:.7rem">
+              <p style="font-size:.74rem;color:var(--text-muted);margin:0 0 .5rem">
+                Scan this with your authenticator app, or type the key into it by hand.
+                Then enter the 6-digit code it shows.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start">
+                <img id="acct_tfQr" alt="QR code for your authenticator app" width="180" height="180"
+                  style="background:#fff;padding:6px;border-radius:6px">
+                <div style="flex:1;min-width:180px">
+                  <label class="sform-label">Key</label>
+                  <code id="acct_tfKey" style="display:block;font-family:var(--font-mono);font-size:.82rem;word-break:break-all;margin-bottom:.6rem"></code>
+                  <div class="ff-grid ff-one">
+                    <div class="ff">
+                      <label class="sform-label" for="acct_tfCode">Code from the app</label>
+                      <input type="text" id="acct_tfCode" class="sform-input" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456">
+                      <div class="ff-help"></div>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:.7rem">
+                    <button id="acct_tfConfirmBtn" class="sbtn sbtn-primary" type="button">Turn On</button>
+                    <button id="acct_tfSetupCancel" class="sbtn sbtn-ghost" type="button">Cancel</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recovery codes, shown once. -->
+            <div id="acct_tfCodes" style="display:none;margin-top:.7rem">
+              <p style="font-size:.74rem;color:var(--text-muted);margin:0 0 .5rem">
+                Save these recovery codes somewhere safe. Each one signs you in once if you lose
+                your phone. They will not be shown again.</p>
+              <pre id="acct_tfCodeList" style="font-family:var(--font-mono);font-size:.82rem;columns:2;margin:0 0 .6rem"></pre>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:.6rem">
+                <button id="acct_tfCopyBtn" class="sbtn sbtn-ghost" type="button">Copy</button>
+                <button id="acct_tfDownloadBtn" class="sbtn sbtn-ghost" type="button">Download</button>
+              </div>
+              <div class="ff-grid ff-one">
+                <div class="ff">
+                  <label class="sform-label" for="acct_tfSaved">I have saved these codes</label>
+                  <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="acct_tfSaved"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
+                  <div class="ff-help">Done stays off until this is on.</div>
+                </div>
+              </div>
+              <button id="acct_tfCodesDone" class="sbtn sbtn-primary" type="button" disabled>Done</button>
+            </div>
+            <span id="acct_tfResult" style="font-size:.75rem;display:block;margin-top:.5rem"></span>
+          </div>
+        </div>
+
         <div class="scard">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>

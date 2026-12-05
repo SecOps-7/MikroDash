@@ -192,6 +192,95 @@ function showSSOError(): void {
     + (ref ? ' (reference ' + ref + ')' : ''));
 }
 
+// ── THE SECOND STEP (#175) ──────────────────────────────────────────────────
+//
+// The server holds the sign-in as PENDING behind an HttpOnly cookie this page
+// never sees; all this page sends is the code. A `restart` answer means the
+// pending sign-in is gone (expired, too many wrong codes, locked), so the
+// password form comes back with the message.
+
+/** Show the second-step panel in place of the password form. */
+function showSecond(): void {
+  const lv = byId('loginView');
+  const sv = byId('secondView');
+  if (lv) lv.style.display = 'none';
+  if (sv) sv.style.display = '';
+  clearError('tfError');
+  const code = byId('tfCode') as HTMLInputElement | null;
+  if (code) {
+    code.value = '';
+    code.focus();
+  }
+}
+
+/** Back to the password form, with a message when there is one. */
+function backToPassword(msg?: string): void {
+  const lv = byId('loginView');
+  const sv = byId('secondView');
+  if (sv) sv.style.display = 'none';
+  if (lv) lv.style.display = '';
+  if (msg) showError('loginError', msg);
+  byId('loginPass')?.focus();
+}
+
+function verifySecond(): void {
+  clearError('tfError');
+  const input = byId('tfCode') as HTMLInputElement | null;
+  const code = input?.value.trim() || '';
+  if (!code) {
+    showError('tfError', 'Enter the code from your authenticator app.');
+    return;
+  }
+  const btn = byId('tfBtn') as HTMLButtonElement | null;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Verifying…';
+  }
+  const done = (): void => {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Verify';
+    }
+  };
+  void fetch('/api/auth/2fa/verify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code }),
+  })
+    .then((r) => r.json())
+    .then((d: { ok?: boolean; error?: string; restart?: boolean }) => {
+      done();
+      if (d.ok) {
+        enterApp();
+        return;
+      }
+      if (d.restart) {
+        backToPassword(d.error || 'Please sign in again.');
+        return;
+      }
+      if (input) input.value = '';
+      showError('tfError', d.error || 'That code is not right.');
+      input?.focus();
+    })
+    .catch(() => {
+      done();
+      showError('tfError', 'Network error. Please try again.');
+    });
+}
+
+function wireSecondStep(): void {
+  byId('tfBtn')?.addEventListener('click', verifySecond);
+  byId('tfCode')?.addEventListener('keydown', (e) => {
+    if ((e as KeyboardEvent).key === 'Enter') verifySecond();
+  });
+  byId('tfBack')?.addEventListener('click', (e) => {
+    (e as Event).preventDefault();
+    // Thrown away on the server too, so the pending sign-in does not linger.
+    void fetch('/api/auth/2fa/cancel', { method: 'POST' }).catch(() => {});
+    backToPassword();
+  });
+}
+
 function main(): void {
   // The install's own name and icon, before anybody signs in (issue #131).
   void loadBranding(' - Sign In');
@@ -256,16 +345,25 @@ function main(): void {
       body: JSON.stringify({ username, password }),
     })
       .then((r) => r.json())
-      .then((d: { ok?: boolean; error?: string }) => {
+      .then((d: { ok?: boolean; error?: string; second?: boolean }) => {
         if (d.ok) {
           enterApp();
-        } else {
-          if (btn) {
-            btn.disabled = false;
-            btn.textContent = 'Sign In';
-          }
-          showError('loginError', d.error || 'Sign in failed.');
+          return;
         }
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+        }
+        if (d.second) {
+          // The password was right and the account has a second factor.
+          // The password field is cleared: it has done its job, and leaving
+          // it filled behind the second panel helps nobody.
+          const pass = byId('loginPass') as HTMLInputElement | null;
+          if (pass) pass.value = '';
+          showSecond();
+          return;
+        }
+        showError('loginError', d.error || 'Sign in failed.');
       })
       .catch(() => {
         if (btn) {
@@ -277,6 +375,7 @@ function main(): void {
   }
 
   byId('loginBtn')?.addEventListener('click', doLogin);
+  wireSecondStep();
   byId('loginPass')?.addEventListener('keydown', (e) => {
     if ((e as KeyboardEvent).key === 'Enter') doLogin();
   });

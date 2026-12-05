@@ -70,7 +70,7 @@ func TestEveryAlertTypeRaisedHasACatalogueEntry(t *testing.T) {
 	// Every display string the catalogue knows, on both the down and up sides.
 	known := map[string]bool{}
 	for _, ty := range alert.Types() {
-		if ty.Backup {
+		if ty.Backup || ty.Security {
 			continue
 		}
 		known[ty.Down] = true
@@ -98,7 +98,7 @@ func TestEveryCatalogueEntryIsRaisedBySomeRule(t *testing.T) {
 
 	stale := []string{}
 	for _, ty := range alert.Types() {
-		if ty.Backup {
+		if ty.Backup || ty.Security {
 			continue
 		}
 		if !raised[ty.Down] {
@@ -130,7 +130,7 @@ func TestEveryCatalogueEntryIsRaisedBySomeRule(t *testing.T) {
 // plus the runner's kind, pinned by TestTheBackupEventsMatchTheBackupRunner.
 func TestACatalogueKeyIsTheStoredFormOfItsDownType(t *testing.T) {
 	for _, ty := range alert.Types() {
-		if ty.Backup {
+		if ty.Backup || ty.Security {
 			continue
 		}
 		if got := alert.StoredType(ty.Down); got != ty.Key {
@@ -177,6 +177,51 @@ func TestTheBackupEventsMatchTheBackupRunner(t *testing.T) {
 		if !listed[kind] {
 			t.Errorf("the backup runner raises kind %q and alert.Types() has no entry for "+
 				"it - no channel can subscribe to it", kind)
+		}
+	}
+}
+
+// THE SECURITY EVENTS (#175), against the server code that sends them. Like
+// the backup events they record no alert row, so their key is checked against
+// the `dispatchSecurity("<key>"` calls instead, both ways.
+func TestTheSecurityEventsMatchTheirSenders(t *testing.T) {
+	root := repoRoot(t)
+	dir := filepath.Join(root, "internal", "server")
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sent := map[string]bool{}
+	call := regexp.MustCompile(`dispatchSecurity\(\s*"([^"]+)"`)
+	for _, e := range entries {
+		if !strings.HasSuffix(e.Name(), ".go") || strings.HasSuffix(e.Name(), "_test.go") {
+			continue
+		}
+		b, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range call.FindAllStringSubmatch(string(b), -1) {
+			sent[m[1]] = true
+		}
+	}
+	if len(sent) == 0 {
+		t.Fatal("no dispatchSecurity calls found - this scan has broken")
+	}
+	listed := map[string]bool{}
+	for _, ty := range alert.Types() {
+		if !ty.Security {
+			continue
+		}
+		listed[ty.Key] = true
+		if !sent[ty.Key] {
+			t.Errorf("alert.Types() lists security event %q, and nothing sends it", ty.Key)
+		}
+	}
+	for key := range sent {
+		if !listed[key] {
+			t.Errorf("the server sends security event %q and alert.Types() has no entry "+
+				"for it - no channel can subscribe to it", key)
 		}
 	}
 }

@@ -442,6 +442,11 @@ func (s *Server) userDelete(w http.ResponseWriter, r *http.Request, sess *Sessio
 		if err := s.auditDB.RemoveUserNotifyConfig(id); err != nil {
 			log.Printf("[users] clearing notification config for %s: %v", id, err)
 		}
+		// Second factors (#175): a reused id must not inherit somebody else's
+		// authenticator, any more than their channel credentials.
+		if _, err := s.auditDB.DeleteTwoFactor(id); err != nil {
+			log.Printf("[users] clearing two-factor sign-in for %s: %v", id, err)
+		}
 	}
 
 	EvPermsChanged.BroadcastAll(s.hub, map[string]any{})

@@ -3,6 +3,7 @@ module mikrodash
 go 1.27.3
 
 require (
+	github.com/boombuler/barcode v1.1.1
 	github.com/coder/websocket v1.8.15
 	github.com/evanw/esbuild v0.28.2
 	github.com/go-pdf/fpdf v0.9.0

@@ -47,8 +47,8 @@ It **discovers** what to check rather than working from a list, so a new check r
 
 | | |
 |---|---|
-| `internal/verify/` | 118 Go tests - static checks over the current source. Picked up by `go test ./...`. |
-| `web/test/` | 123 test files that bundle the app's TypeScript and run it against a DOM shim, via `npm test` in `web/`. |
+| `internal/verify/` | 120 Go tests - static checks over the current source. Picked up by `go test ./...`. |
+| `web/test/` | 124 test files that bundle the app's TypeScript and run it against a DOM shim, via `npm test` in `web/`. |
 
 Package tests use the standard library `testing` package only.
 

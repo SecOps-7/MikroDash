@@ -124,22 +124,40 @@ func (s *Server) authLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	sess, err := s.sessions4Web.Create(found.ID, found.Username, found.Role,
-		s.sessionTimeout(), nil)
-	if err != nil {
+	// ── THE SECOND STEP, FOR A USER WHO HAS ONE (#175) ──────────────────
+	//
+	// Asked only AFTER the password is right, so a stranger learns nothing
+	// about which accounts have a second factor. A database failure here is a
+	// 500, never a skipped step. See twofactor_signin.go.
+	methods, ferr := s.secondFactorsFor(found.ID)
+	if ferr != nil {
+		writeJSONErrFrom(w, http.StatusInternalServerError, ferr)
+		return
+	}
+	if len(methods) > 0 {
+		if left := s.tf.lockedFor(found.ID); left > 0 {
+			writeJSONErr(w, http.StatusTooManyRequests, lockMessage(left))
+			return
+		}
+		if _, perr := s.beginSecondStep(w, r, &pendingSignIn{userID: found.ID,
+			username: found.Username, role: found.Role, via: "password"}); perr != nil {
+			writeJSONErrFrom(w, http.StatusInternalServerError, perr)
+			return
+		}
+		writeJSON(w, map[string]any{"ok": false, "second": true, "methods": methods})
+		return
+	}
+
+	if err := s.completeSignIn(w, r, found.ID, found.Username, found.Role, audit.Event{
+		Action: "auth.login", TargetType: "user",
+		TargetID: found.ID, TargetName: found.Username,
+	}); err != nil {
 		// A FAILED RANDOM READ IS A 500, never a weaker token. See
-		// websession.Create: a predictable token is a silent auth bypass, and an
-		// operator retrying a 500 costs nothing by comparison.
+		// websession.Create.
 		writeJSONErrFrom(w, http.StatusInternalServerError, err)
 		return
 	}
-	w.Header().Set("Set-Cookie",
-		s.sessions4Web.BuildCookieHeader(sess.Token, sess.ExpiresAt, s.forceHTTPS))
 	log.Printf("[auth] login — user=%q role=%s", found.Username, found.Role)
-	s.loginRecorder(r, found.Username).Record(audit.Event{
-		Action: "auth.login", TargetType: "user",
-		TargetID: found.ID, TargetName: found.Username,
-	})
 	writeJSON(w, map[string]any{"ok": true, "role": found.Role, "username": found.Username})
 }
 

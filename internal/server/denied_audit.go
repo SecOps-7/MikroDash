@@ -38,6 +38,8 @@ import (
 var deniedAuditExempt = map[string]string{
 	"POST /api/auth/login": "a failed sign-in is recorded by the login route " +
 		"(auth.login, outcome denied) under its own rate limit",
+	"POST /api/auth/2fa/verify": "a wrong second-step code is recorded by the route " +
+		"(auth.2fa, outcome denied) with the account it was for, and counts toward its lock",
 	"POST " + ztp.LANPath: "an enrolment refusal is recorded by the enrolment " +
 		"route itself (ztp.enrol.denied), with the device it names",
 	"POST /share/api/ticket": "a refused share-ticket renewal is recorded by the share " +
