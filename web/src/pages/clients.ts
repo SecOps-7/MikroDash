@@ -31,9 +31,10 @@ import type { AppUsagePayload } from '../gen/payloads';
 import type { PillTone } from '../palette';
 import { esc, el, fmtBytes, sparkPoints, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
 import { fmtMonthDay, fmtTime } from '../timefmt';
+import { initAppsUnnamed, type UnnamedPeriod } from './apps-unnamed';
 import {
   hourView, historyView, categoryRows, appRow, catRow, shareCell, badge, rates, call, catLabel, paintRing, ringSlices,
-  toneColour, tilesThatFit, watchTiles,
+  toneColour, tilesThatFit, watchTiles, tableApps, UNNAMED_ID,
   COLS, CAT_COLS, SPAN, EMPTY_HISTORY, type AppHistory, type AppsView, type AppsPeriod,
 } from './apps';
 
@@ -263,7 +264,7 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     if (view === 'categories') {
       renderSortHeader('clientsAppsThead', CAT_COLS, catSort, render);
       if (!body) return;
-      const rows = v ? categoryRows(v)
+      const rows = v ? categoryRows({ ...v, apps: tableApps(v) })
         .filter((c) => !q || c.label.toLowerCase().includes(q) || c.apps.some((x) => x.name.toLowerCase().includes(q)))
         .map((c) => ({ ...c, count: c.apps.length })) : [];
       if (!rows.length) { waiting(CAT_COLS.length); return; }
@@ -272,7 +273,7 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     }
     renderSortHeader('clientsAppsThead', APP_COLS, appSort, render);
     if (!body) return;
-    const rows = v ? v.apps.filter((x) => !q || x.name.toLowerCase().includes(q) || catLabel(x.category).toLowerCase().includes(q)) : [];
+    const rows = v ? tableApps(v).filter((x) => !q || x.name.toLowerCase().includes(q) || catLabel(x.category).toLowerCase().includes(q)) : [];
     if (!rows.length) { waiting(APP_COLS.length); return; }
     body.innerHTML = sortRows(rows, appSort.col, appSort.dir)
       .map((x) => appRow(x, v!.hour, false, '<td class="text-end">' + activeHtml(x.active) + '</td>')).join('');
@@ -405,9 +406,20 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
 
   // ── events ───────────────────────────────────────────────────────────────
 
+  // The Unnamed detail of the open client, without the app editor: naming
+  // traffic is Apps Usage's.
+  const unnamedDlg = initAppsUnnamed({ prefix: 'clientsUnnamed', routerId: () => routerId, canEdit: () => false });
+
   document.addEventListener('click', (e) => {
     const target = e.target as HTMLElement | null;
     if (target?.closest?.('#clientsBody [data-clientsback]')) { back(); return; }
+    // The open client's Unnamed row or group: its detail for this period (#176).
+    const un = target?.closest?.('#clientsAppsTable [data-app], #clientsAppsTable [data-cat]') as HTMLElement | null;
+    if (un && client && (un.dataset.app === UNNAMED_ID || un.dataset.cat === UNNAMED_ID)) {
+      const c = clients?.clients.find((x) => x.key === client);
+      unnamedDlg.open(tab as UnnamedPeriod, { key: client, label: (c && (c.name || c.host || c.ip)) || client });
+      return;
+    }
     const cat = target?.closest?.('#clientsBody [data-cat]') as HTMLElement | null;
     if (cat && cat.dataset.cat !== undefined) {
       const id = cat.dataset.cat;

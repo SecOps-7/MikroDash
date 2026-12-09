@@ -32,7 +32,10 @@ const m = require(OUT);
 const IDS = ['clientsBadge', 'clientsTabs', 'clientsView', 'clientsSearch', 'clientsBody', 'clientsNote',
   'clientsList', 'clientsThead', 'clientsTable', 'clientsDetail', 'clientsBar', 'clientsTotal', 'clientsTotalRx',
   'clientsTotalTx', 'clientsApps', 'clientsAppsFoot', 'clientsTop', 'clientsTopFoot', 'clientsActive',
-  'clientsActiveFoot', 'clientsAppsThead', 'clientsAppsTable', 'clientsListTotal', 'clientsListRx', 'clientsListTx',
+  'clientsActiveFoot', 'clientsAppsThead', 'clientsAppsTable',
+  // #176: the open client's Unnamed detail.
+  'clientsUnnamedTable', 'clientsUnnamedSearch', 'clientsUnnamedGroup', 'clientsUnnamedTitle', 'clientsUnnamedNote',
+  'clientsUnnamedThead', 'clientsUnnamedModal', 'clientsListTotal', 'clientsListRx', 'clientsListTx',
   'clientsListCount', 'clientsListCountFoot', 'clientsListTop', 'clientsListTopFoot', 'clientsListActive',
   'clientsListActiveFoot', 'clientsRing', 'clientsRingValue', 'clientsRingLabel', 'clientsTiles'];
 

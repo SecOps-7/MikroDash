@@ -269,6 +269,7 @@ func (s *Server) shareAppHistory(w http.ResponseWriter, q url.Values, _ *db.Shar
 		return
 	}
 	h := buildAppHistory(rows, starts, to, apps.Current())
+	s.withLedger(&h, rid, starts, to, false)
 	h.Recording = s.appUsage.recording(rid)
 	writeJSON(w, h)
 }

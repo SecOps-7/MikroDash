@@ -116,6 +116,8 @@ export interface AppUsagePayload {
   rxBytes: number;
   txBytes: number;
   unnamedBytes: number;
+  unnamedRxBytes: number;
+  unnamedTxBytes: number;
   apps: AppUsage[];
   devices: Record<string, AppDevice[]> | null;
   dnsNames: number;

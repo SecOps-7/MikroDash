@@ -83,5 +83,39 @@
           </div>
         </div>
       </div>
+
+      <div class="rtr-modal-bg" id="clientsUnnamedModal">
+        <div class="rtr-modal au-unnamed-modal">
+          <div class="rtr-modal-hdr">
+            <span class="rtr-modal-title" id="clientsUnnamedTitle">Unnamed traffic</span>
+            <button class="rtr-modal-close" data-modal-close="clientsUnnamedModal" aria-label="Close">&#10005;</button>
+          </div>
+          <div class="rtr-modal-body">
+            <div class="ff-inline au-unnamed-bar">
+              <div class="ff">
+                <label class="sform-label" for="clientsUnnamedSearch">Search</label>
+                <input id="clientsUnnamedSearch" class="sform-input" type="search" placeholder="address, owner, port" autocomplete="off">
+                <div class="ff-help"></div>
+              </div>
+              <div class="ff">
+                <label class="sform-label" for="clientsUnnamedGroup">Group by</label>
+                <select id="clientsUnnamedGroup" class="sform-input">
+                  <option value="">destination</option>
+                  <option value="owner">network owner</option>
+                  <option value="port">port</option>
+                </select>
+                <div class="ff-help"></div>
+              </div>
+            </div>
+            <div class="muted-note au-unnamed-note" id="clientsUnnamedNote"></div>
+            <div class="data-scroll au-unnamed-wrap">
+              <table class="table table-vcenter mb-0">
+                <thead><tr id="clientsUnnamedThead"></tr></thead>
+                <tbody id="clientsUnnamedTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>

@@ -31,6 +31,8 @@ const IDS = ['appsBadge', 'appsTabs', 'appsSearch', 'appsTotal', 'appsTotalRx', 
   // #167: the view switch, the Unnamed card and dialog, Manage apps.
   'appsView', 'appsUsageBody', 'appsUnnamedCard', 'appsManage', 'appsManageBtn', 'appsManageSearch',
   'appsRuleFields', 'appsRuleSave', 'appsCategorySave', 'appsUnnamedTable', 'appsUnnamedSearch', 'appsUnnamedAssign',
+  // #176: the dialog's grouping, its title, note and header, and the dialog.
+  'appsUnnamedGroup', 'appsUnnamedTitle', 'appsUnnamedNote', 'appsUnnamedThead', 'appsUnnamedModal', 'appsUnnamedTarget', 'appsUnnamedTargetField',
   'appsManageThead', 'appsManageTable', 'appsCategoryTable'];
 
 const MB = 1048576;

@@ -517,6 +517,10 @@ type AppHistoryBucket struct {
 	TS      int64            `json:"ts"`
 	Apps    map[string]int64 `json:"apps"`
 	Unnamed int64            `json:"unnamed"`
+	// Recorded is how many of the bucket's minutes were recorded (#176, the
+	// operator's decision 8): for the router, or per client with a client.
+	// Only meaningful from AppHistory.LedgerSince on.
+	Recorded int `json:"recorded"`
 }
 
 // AppHistory is what GET /api/apps/history answers.
@@ -543,6 +547,37 @@ type AppHistory struct {
 	// traffic's; both 0 without a client.
 	ActiveMin        int `json:"activeMin"`
 	UnnamedActiveMin int `json:"unnamedActiveMin"`
+	// LedgerSince is the first hour of the recording ledger (0: none): from
+	// it on, a bucket with nothing recorded was not recorded, rather than
+	// quiet. Before it the two cannot be told apart.
+	LedgerSince int64 `json:"ledgerSince"`
+}
+
+// applyLedger counts each bucket's recorded minutes from the ledger's hours:
+// the router's, or with `client` the per-client ones. Pure.
+func applyLedger(h *AppHistory, hours []db.RecordingHour, starts []int64, client bool) {
+	for _, r := range hours {
+		i := sort.Search(len(starts), func(i int) bool { return starts[i] > r.Hour }) - 1
+		if i < 0 || i >= len(h.Buckets) {
+			continue
+		}
+		m := r.Minutes
+		if client {
+			m = r.ClientMinutes
+		}
+		h.Buckets[i].Recorded += bits.OnesCount64(m)
+	}
+}
+
+// withLedger adds the recording ledger to a history answer; a ledger that
+// cannot be read leaves the answer as it was, which draws no gaps.
+func (s *Server) withLedger(h *AppHistory, rid string, starts []int64, to int64, client bool) {
+	hours, err := s.auditDB.RecordingHours(rid, starts[0], to)
+	if err != nil {
+		return
+	}
+	applyLedger(h, hours, starts, client)
+	h.LedgerSince, _, _ = s.auditDB.RecordingSince(rid)
 }
 
 // appHistoryBuckets is where each period's buckets start: the last 24 hours by
@@ -696,6 +731,7 @@ func (s *Server) appHistoryGet(w http.ResponseWriter, r *http.Request) {
 		}
 		h = buildAppHistory(rows, starts, to, apps.Current())
 	}
+	s.withLedger(&h, rid, starts, to, client != "")
 	h.Recording = s.appUsage.recording(rid)
 	h.ClientsRecording = s.appUsage.recordingClients(rid)
 	h.ClientsSince, _ = s.auditDB.AppClientsSince(rid)

@@ -195,3 +195,20 @@ func TestNoRestRowIsInventedByRounding(t *testing.T) {
 		t.Errorf("the rows come to %d bytes, the total is 2001", rows)
 	}
 }
+
+// TestTheLedgerFillsTheBuckets: each bucket counts the minutes recorded in
+// its hours, the router's or per client.
+func TestTheLedgerFillsTheBuckets(t *testing.T) {
+	starts := []int64{0, hourMs, 2 * hourMs}
+	h := AppHistory{Buckets: make([]AppHistoryBucket, 3)}
+	hours := []db.RecordingHour{{Hour: 0, Minutes: 0b111, ClientMinutes: 0b1}, {Hour: 2 * hourMs, Minutes: 1<<60 - 1}, {Hour: -hourMs, Minutes: 1}}
+	applyLedger(&h, hours, starts, false)
+	if h.Buckets[0].Recorded != 3 || h.Buckets[1].Recorded != 0 || h.Buckets[2].Recorded != 60 {
+		t.Errorf("router: %+v", h.Buckets)
+	}
+	c := AppHistory{Buckets: make([]AppHistoryBucket, 3)}
+	applyLedger(&c, hours, starts, true)
+	if c.Buckets[0].Recorded != 1 || c.Buckets[2].Recorded != 0 {
+		t.Errorf("per client: %+v", c.Buckets)
+	}
+}

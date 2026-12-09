@@ -31,8 +31,10 @@
 //     (categoryRows), each category opening onto its apps. Categories are the
 //     catalogue's and the administrators' own (GET /api/apps/catalogue, or
 //     /api/apps/categories on a shared page).
-//   - The Unnamed card opens the last hour's unnamed traffic in detail
-//     (apps-unnamed.ts).
+//   - The Unnamed card opens the unnamed traffic in detail for the tab that
+//     is showing (apps-unnamed.ts, #176), and so do the table's Unnamed row
+//     and the Categories view's Unnamed group. Unnamed is not
+//     "uncategorized": that is an app given no category.
 //   - A Manage apps button for a global administrator, opening a dialog of
 //     their own apps and their additions to built-in ones (apps-manage.ts).
 //
@@ -51,7 +53,7 @@ import { esc, el, pill, fmtBytes, sparkPoints, renderSortHeader, sortRows, type 
 import { fmtMonthDay, fmtTime } from '../timefmt';
 import { TONE_TOKEN, type PillTone } from '../palette';
 import { initAppsManage, type AppCatalogue } from './apps-manage';
-import { initAppsUnnamed } from './apps-unnamed';
+import { initAppsUnnamed, type UnnamedPeriod } from './apps-unnamed';
 
 const LOGO_BASE = '/vendor/app-icons/';
 const RING_R = 80;
@@ -122,6 +124,7 @@ export function setAppCategories(list: readonly CategoryInfo[]): void {
  *  that has no app at all). */
 export function catLabel(c: string): string {
   if (!c) return 'uncategorized';
+  if (c === UNNAMED_ID) return 'unnamed';
   return customCats.get(c)?.name || CAT_LABEL[c] || c;
 }
 
@@ -143,6 +146,8 @@ export function monogram(name: string): string {
 export function logoHtml(a: Brand, size: 'sm' | 'md' | 'lg'): string {
   const style = '--app:' + esc(a.color);
   const cls = 'app-logo app-logo-' + size + (a.dark ? ' is-dark' : '');
+  // Unnamed traffic has no app, so no initials either: a question mark.
+  if (a.id === UNNAMED_ID) return '<span class="' + cls + ' is-mono" role="img" aria-label="Unnamed" style="' + style + '">?</span>';
   // An administrator's app shows a built-in app's logo by that app's id.
   const file = a.icon || a.id;
   if (a.logo === 'mask') {
@@ -183,6 +188,9 @@ export interface AppsView {
   hour: boolean;
   rx: number; tx: number;
   unnamed: number;
+  /** The unnamed bytes by direction, and one client's estimated active time
+   *  in them, for the table's Unnamed row (#176). */
+  unnamedRx: number; unnamedTx: number; unnamedActive: number;
   apps: ViewApp[];
   /** "in the last hour", "in the last 24 hours", ... for the labels. */
   span: string;
@@ -194,7 +202,7 @@ export interface AppsView {
 /** GET /api/apps/history. */
 export interface AppHistory {
   apps: Array<Brand & { category: string; custom?: boolean; rxBytes: number; txBytes: number; activeMin?: number }>;
-  buckets: Array<{ ts: number; apps: Record<string, number>; unnamed: number }>;
+  buckets: Array<{ ts: number; apps: Record<string, number>; unnamed: number; recorded?: number }>;
   unnamedRxBytes: number; unnamedTxBytes: number;
   from: number; to: number;
   /** Whether this router's app usage is being kept: its Reporting setting. */
@@ -203,6 +211,19 @@ export interface AppHistory {
   clientsRecording?: boolean; clientsSince?: number;
   /** A client's estimated active time, with a client. */
   activeMin?: number; unnamedActiveMin?: number;
+  /** The first hour of the recording ledger (#176): from it on, a bucket with
+   *  no minute recorded was not recorded, rather than quiet. */
+  ledgerSince?: number;
+}
+
+/** Whether a bucket is a known gap: finished, covered by the ledger, and not
+ *  one minute of it recorded. The current bucket never is: its minutes reach
+ *  the ledger as they are written. Pure. */
+export function unrecorded(h: AppHistory, i: number): boolean {
+  const b = h.buckets[i];
+  if (!b || !h.ledgerSince || i === h.buckets.length - 1) return false;
+  const end = h.buckets[i + 1]!.ts;
+  return end > h.ledgerSince && (b.recorded || 0) === 0;
 }
 
 export type AppsPeriod = 'day' | 'week' | 'month';
@@ -221,6 +242,7 @@ export function hourSpan(p: AppUsagePayload): string {
 export function hourView(p: AppUsagePayload): AppsView {
   return {
     hour: true, rx: p.rxBytes, tx: p.txBytes, unnamed: p.unnamedBytes, span: hourSpan(p), active: p.activeMin || 0,
+    unnamedRx: p.unnamedRxBytes || 0, unnamedTx: p.unnamedTxBytes || 0, unnamedActive: p.unnamedActiveMin || 0,
     apps: p.apps.map((a) => ({ id: a.id, name: a.name, category: a.category, color: a.color, logo: a.logo,
       dark: a.dark, icon: a.icon, rx: a.rxBytes, tx: a.txBytes, total: a.totalBytes, share: a.share, devices: a.devices,
       top: a.top, spark: a.spark, active: a.activeMin || 0 })),
@@ -236,6 +258,7 @@ export function historyView(h: AppHistory, period: AppsPeriod): AppsView {
   const all = rx + tx;
   return {
     hour: false, rx, tx, unnamed: h.unnamedRxBytes + h.unnamedTxBytes, span: SPAN[period], active: h.activeMin || 0,
+    unnamedRx: h.unnamedRxBytes, unnamedTx: h.unnamedTxBytes, unnamedActive: h.unnamedActiveMin || 0,
     apps: h.apps.map((a) => {
       const total = a.rxBytes + a.txBytes;
       return { id: a.id, name: a.name, category: a.category, color: a.color, logo: a.logo, dark: a.dark, icon: a.icon,
@@ -243,6 +266,29 @@ export function historyView(h: AppHistory, period: AppsPeriod): AppsView {
         spark: h.buckets.map((b) => b.apps[a.id] || 0), active: a.activeMin || 0 };
     }),
   };
+}
+
+/** The id the table's Unnamed row and category group go by: apps.UnnamedID,
+ *  which no app has. */
+export const UNNAMED_ID = '_unnamed';
+
+/** The view's unnamed traffic as a row of the table (#176): not an app, so
+ *  it is in no card, ring slice or tile of its own (the Unnamed card and the
+ *  ring's grey slice are those), but in the Applications table and the
+ *  Categories table it sits among the apps by its bytes (the operator's
+ *  decision 9), under its own group, never "uncategorized". Pure. */
+export function unnamedApp(v: AppsView): ViewApp {
+  const total = v.unnamedRx + v.unnamedTx;
+  const all = v.rx + v.tx;
+  return { id: UNNAMED_ID, name: 'Unnamed', category: UNNAMED_ID, color: 'var(--border)', logo: '', dark: false,
+    rx: v.unnamedRx, tx: v.unnamedTx, total, share: all > 0 ? (100 * total) / all : 0, devices: 0, top: '', spark: [],
+    active: v.unnamedActive };
+}
+
+/** The apps the table lists: the view's, and its Unnamed row when there is
+ *  unnamed traffic. Pure. */
+export function tableApps(v: AppsView): ViewApp[] {
+  return v.unnamedRx + v.unnamedTx > 0 ? [...v.apps, unnamedApp(v)] : v.apps;
 }
 
 /** One category's traffic in a view. */
@@ -294,8 +340,14 @@ export function historyBars(h: AppHistory, period: AppsPeriod): string {
     '<line class="au-hist-grid" x1="' + L + '" x2="' + W + '" y1="' + y(max * f).toFixed(1) + '" y2="' + y(max * f).toFixed(1) + '"/>' +
     '<text class="au-hist-axis" x="' + (L - 4) + '" y="' + (y(max * f) + 3).toFixed(1) + '" text-anchor="end">' +
     esc(f === 0 ? '0' : fmtBytes(Math.round(max * f))) + '</text>').join('');
+  let gaps = 0;
   h.buckets.forEach((b, i) => {
     const x = L + i * slot + (slot - bw) / 2;
+    if (unrecorded(h, i)) {
+      gaps++;
+      out += '<rect class="au-hist-gap" x="' + (L + i * slot).toFixed(1) + '" y="' + T + '" width="' + slot.toFixed(1) +
+        '" height="' + ph + '"><title>' + esc(label(b.ts) + ' · not recorded') + '</title></rect>';
+    }
     let acc = 0;
     const seg = (v: number, colour: string, name: string): void => {
       if (v <= 0) return;
@@ -315,7 +367,8 @@ export function historyBars(h: AppHistory, period: AppsPeriod): string {
   const legend = named.map((a) => '<span class="au-hist-key"><i style="background:' + esc(a.color || 'var(--text-muted)') +
     '"></i>' + esc(a.name) + '</span>').join('') +
     (h.apps.length > named.length ? '<span class="au-hist-key"><i style="background:var(--text-muted)"></i>other apps</span>' : '') +
-    (h.buckets.some((b) => b.unnamed > 0) ? '<span class="au-hist-key"><i style="background:var(--border)"></i>unnamed</span>' : '');
+    (h.buckets.some((b) => b.unnamed > 0) ? '<span class="au-hist-key"><i style="background:var(--border)"></i>unnamed</span>' : '') +
+    (gaps ? '<span class="au-hist-key"><i class="au-hist-gap-key"></i>not recorded</span>' : '');
   return '<svg class="au-hist-chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="App usage by ' +
     (period === 'day' ? 'hour' : 'day') + '">' + out + '</svg><div class="au-hist-legend">' + legend + '</div>';
 }
@@ -422,7 +475,7 @@ export function appRow(a: ViewApp, hour: boolean, child: boolean, extra = ''): s
     // Under a category, the second column is the category's app count:
     // an app's own row leaves it empty.
     (child ? '<td></td>'
-      : '<td>' + catPill(a.category) + '</td><td class="text-end mono">' + (hour ? a.devices : '-') + '</td>') +
+      : '<td>' + catPill(a.category) + '</td><td class="text-end mono">' + (hour && a.id !== UNNAMED_ID ? a.devices : '-') + '</td>') +
     '<td class="text-end mono au-rx">' + esc(fmtBytes(a.rx)) + '</td>' +
     '<td class="text-end mono au-tx">' + esc(fmtBytes(a.tx)) + '</td>' +
     '<td class="text-end mono">' + esc(fmtBytes(a.total)) + '</td>' + shareCell(a.share) + (child ? '' : extra) + '</tr>';
@@ -432,12 +485,13 @@ export function appRow(a: ViewApp, hour: boolean, child: boolean, extra = ''): s
 export function catRow(c: CatRow & { count: number }, open: boolean, hour: boolean): string {
   return '<tr class="au-row au-cat-row" data-cat="' + esc(c.id) + '" aria-expanded="' + open +
     '" style="--app:' + toneColour(c.tone) + '">' +
-    '<td><span class="au-cat-caret" aria-hidden="true">' + (open ? '&#9662;' : '&#9656;') + '</span> ' + catPill(c.id) + '</td>' +
-    '<td class="text-end mono">' + c.count + '</td>' +
+    // The Unnamed group opens the Unnamed detail, not a list of apps.
+    '<td><span class="au-cat-caret" aria-hidden="true">' + (c.id === UNNAMED_ID ? '' : open ? '&#9662;' : '&#9656;') + '</span> ' + catPill(c.id) + '</td>' +
+    '<td class="text-end mono">' + (c.id === UNNAMED_ID ? '-' : c.count) + '</td>' +
     '<td class="text-end mono au-rx">' + esc(fmtBytes(c.rx)) + '</td>' +
     '<td class="text-end mono au-tx">' + esc(fmtBytes(c.tx)) + '</td>' +
     '<td class="text-end mono">' + esc(fmtBytes(c.total)) + '</td>' + shareCell(c.share) + '</tr>' +
-    (open ? c.apps.map((a) => appRow(a, hour, true)).join('') : '');
+    (open && c.id !== UNNAMED_ID ? c.apps.map((a) => appRow(a, hour, true)).join('') : '');
 }
 
 export function initAppsPage(socket: Socket, isVisible: (page: string) => boolean): void {
@@ -466,7 +520,7 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
 
   const manage = initAppsManage({ routerId: () => routerId, onChanged: () => loadCatalogue() });
   const unnamed = initAppsUnnamed({
-    routerId: () => routerId, canEdit: () => !!catalogue?.canEdit, manage,
+    prefix: 'appsUnnamed', routerId: () => routerId, canEdit: () => !!catalogue?.canEdit, manage,
     apps: () => (catalogue?.apps || []).map((a) => ({ id: a.id, name: a.name })),
   });
 
@@ -578,7 +632,7 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
     if (view === 'categories') {
       renderSortHeader('appsThead', CAT_COLS, catSort, () => renderTable(v));
       if (!body) return;
-      const rows = categoryRows(v)
+      const rows = categoryRows({ ...v, apps: tableApps(v) })
         .filter((c) => !q || c.label.toLowerCase().includes(q) || c.apps.some((a) => a.name.toLowerCase().includes(q)))
         .map((c) => ({ ...c, count: c.apps.length }));
       if (!rows.length) {
@@ -591,7 +645,7 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
     const cols = COLS;
     renderSortHeader('appsThead', cols, sort, () => renderTable(v));
     if (!body) return;
-    const rows = v.apps.filter((a) => !q || a.name.toLowerCase().includes(q) || catLabel(a.category).toLowerCase().includes(q));
+    const rows = tableApps(v).filter((a) => !q || a.name.toLowerCase().includes(q) || catLabel(a.category).toLowerCase().includes(q));
     if (!rows.length) {
       body.innerHTML = '<tr><td colspan="' + cols.length + '" class="empty-state">' +
         (q ? 'No app matches' : v.hour ? 'Waiting for traffic' : 'Nothing recorded yet') + '</td></tr>';
@@ -740,6 +794,10 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
   document.addEventListener('click', (e) => {
     const target = e.target as HTMLElement | null;
     const cat = target?.closest?.('#appsUsageBody [data-cat]') as HTMLElement | null;
+    if (cat && cat.dataset.cat === UNNAMED_ID) {
+      unnamed.open(tab as UnnamedPeriod);
+      return;
+    }
     if (cat && cat.dataset.cat !== undefined) {
       // A category tile opens its row in the table; a row opens or closes.
       const id = cat.dataset.cat;
@@ -750,9 +808,11 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
       return;
     }
     const t = target?.closest?.('#page-apps [data-app]') as HTMLElement | null;
-    if (t && t.dataset.app) open(t.dataset.app);
+    if (t && t.dataset.app === UNNAMED_ID) unnamed.open(tab as UnnamedPeriod);
+    else if (t && t.dataset.app) open(t.dataset.app);
   });
-  el('appsUnnamedCard')?.addEventListener('click', () => unnamed.open());
+  // The Unnamed card opens the detail for the tab that is showing (#176).
+  el('appsUnnamedCard')?.addEventListener('click', () => unnamed.open(tab as UnnamedPeriod));
   el('appsManageBtn')?.addEventListener('click', () => manage.open());
   el<HTMLInputElement>('appsSearch')?.addEventListener('input', (e) => {
     query = (e.target as HTMLInputElement).value;

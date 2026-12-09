@@ -232,6 +232,10 @@ type AppUsagePayload struct {
 	// it by network owner went with the page's section that showed it (the
 	// operator, 2026-11-12).
 	UnnamedBytes int64 `json:"unnamedBytes"`
+	// UnnamedRxBytes and UnnamedTxBytes are it by direction, for the Unnamed
+	// row of the page's table (#176).
+	UnnamedRxBytes int64 `json:"unnamedRxBytes"`
+	UnnamedTxBytes int64 `json:"unnamedTxBytes"`
 	// Apps is every app with traffic in the window, busiest first.
 	Apps []AppUsage `json:"apps"`
 	// Devices is each listed app's devices over the window, by app id.
@@ -961,6 +965,7 @@ func BuildAppsFor(w *appsWindow, ts int64, nameOf func(ip string) (name, mac str
 	// To.
 	out := &AppUsagePayload{TS: ts, From: min(max(start, w.since), ts), To: ts,
 		RxBytes: whole(sum.all.rx), TxBytes: whole(sum.all.tx), UnnamedBytes: whole(sum.unnamed.rx + sum.unnamed.tx),
+		UnnamedRxBytes: whole(sum.unnamed.rx), UnnamedTxBytes: whole(sum.unnamed.tx),
 		Apps: []AppUsage{}, Devices: map[string][]AppDevice{}, ActiveMin: activeAll, UnnamedActiveMin: activeUnnamed}
 
 	for id, a := range sum.apps {
