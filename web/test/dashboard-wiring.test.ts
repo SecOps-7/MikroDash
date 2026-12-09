@@ -100,6 +100,11 @@ const CARDS = {
   // Apps Usage: the Apps Usage page's last hour, fed through the card's own
   // room and cleared on a router switch.
   'dashboard-card-apps': { event: 'apps:update', also: ['router:switched'] },
+  // Clients Usage: each apps:update is its cue to read the Clients page's
+  // last hour (a fetch, so its drawing is web/test/dashboard-card-clients
+  // .test.ts's to check, not this synchronous probe's); it follows the active
+  // router and clears on a switch.
+  'dashboard-card-clients': { event: 'apps:update', also: ['router:active', 'router:switched'] },
   'dashboard-card-connlists': 'conn:update',
   'dashboard-card-logs': { event: 'logs:new', also: ['logs:history'] },
   // Shares traffic:update with the chart, and owns two more events of its own.
@@ -269,7 +274,15 @@ function drainFrames(rounds = 3) {
 globalThis.CustomEvent = function (type, init) { return { type, detail: init && init.detail }; };
 const { initDashboard } = require(OUT);
 const emitted = [];
-initDashboard({ on: (e, cb) => { subscribed.set(e, cb); }, emit: (e, d) => emitted.push([e, d]) });
+// EVERY handler is kept and called, as the real socket does. Keeping only the
+// last one per event meant an event two cards share probed only the card
+// registered last: a second `apps:update` card (Clients Usage) hid the Apps
+// Usage card from this check entirely.
+initDashboard({
+  on: (e, cb) => { if (!subscribed.has(e)) subscribed.set(e, []); subscribed.get(e).push(cb); },
+  emit: (e, d) => emitted.push([e, d]),
+});
+const allOf = (e) => { const cbs = subscribed.get(e); return cbs ? (d) => { for (const f of cbs) f(d); } : undefined; };
 fs.rmSync(OUT, { force: true });
 
 // ── every card's event is subscribed, AND its handler reaches the DOM ──────
@@ -336,7 +349,7 @@ const PROBE = {
 };
 for (const [m, entry] of Object.entries(CARDS)) {
   const event = cardEvent(entry);
-  const cb = subscribed.get(event);
+  const cb = allOf(event);
   if (!cb) {
     problems.push('nothing subscribes ' + event + ' - ' + m + ' is a renderer nothing calls');
     continue;
@@ -344,7 +357,7 @@ for (const [m, entry] of Object.entries(CARDS)) {
   touched.clear();
   try {
     for (const pre of cardPrelude(entry)) {
-      const preCb = subscribed.get(pre);
+      const preCb = allOf(pre);
       if (!preCb) { problems.push('nothing subscribes ' + pre + ', the prelude for ' + event); continue; }
       preCb(PROBE[pre]);
       drainFrames();
@@ -431,7 +444,7 @@ for (const event of subscribed.keys()) {
     if (sends() !== 1) {
       problems.push('a card room focused twice on one connection was sent ' + sends() + ' times, want 1');
     }
-    const disconnect = subscribed.get('disconnect');
+    const disconnect = allOf('disconnect');
     if (!disconnect) {
       problems.push('nothing clears the sent rooms on disconnect, so a reconnect would never re-subscribe');
     } else {

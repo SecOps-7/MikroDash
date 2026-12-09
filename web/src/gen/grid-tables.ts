@@ -251,6 +251,14 @@ export const DEFAULT_LAYOUT: readonly GridCard[] = [
     "w": 8,
     "h": 6,
     "visible": false
+  },
+  {
+    "id": "dc-card-clients",
+    "x": 1,
+    "y": 1,
+    "w": 8,
+    "h": 6,
+    "visible": false
   }
 ];
 
@@ -282,7 +290,8 @@ export const CARD_LABELS: Readonly<Record<string, string>> = {
   "dc-card-secscore": "Security Score",
   "dc-card-wanflow": "WAN Flow",
   "dc-card-domainroute": "Domain Routing",
-  "dc-card-apps": "Apps Usage"
+  "dc-card-apps": "Apps Usage",
+  "dc-card-clients": "Clients Usage"
 };
 
 /**
@@ -302,5 +311,6 @@ export const CARD_ROOMS: Readonly<Record<string, string>> = {
   "dc-card-secscore": "secscore",
   "dc-card-wanflow": "wan",
   "dc-card-domainroute": "domainroute",
-  "dc-card-apps": "apps"
+  "dc-card-apps": "apps",
+  "dc-card-clients": "clients"
 };

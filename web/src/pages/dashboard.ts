@@ -44,6 +44,7 @@ import { initSecScoreCard, switchSecScoreCard } from './dashboard-card-secscore'
 import { initDomainRouteCard } from './dashboard-card-domainroute';
 import { initWanFlowCard } from './dashboard-card-wanflow';
 import { initAppsCard } from './dashboard-card-apps';
+import { initClientsCard } from './dashboard-card-clients';
 import { renderConnListCards } from './dashboard-card-connlists';
 import { createConnMap } from './dashboard-card-map';
 import { renderConnFlowCard } from './dashboard-card-connflow';
@@ -134,6 +135,7 @@ export function initDashboard(socket: Socket): void {
   initDomainRouteCard(socket);
   initWanFlowCard(socket);
   initAppsCard(socket);
+  initClientsCard(socket);
   socket.on('stream:health', (d) => renderStreamHealth(d));
   socket.on('wan:status', (d) => renderWanStatus(d));
   socket.on('logs:history', (d) => onLogsHistory(d));

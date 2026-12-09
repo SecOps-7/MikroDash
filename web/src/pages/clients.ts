@@ -40,7 +40,7 @@ import {
 
 /** The tones the ring and the tiles take, in turn, busiest client first:
  *  palette roles, no new colours. As the Apps Usage Clients view had them. */
-const CLIENT_TONES: readonly PillTone[] = ['rx', 'tx', 'alt', 'warn', 'pink', 'ok', 'err'];
+export const CLIENT_TONES: readonly PillTone[] = ['rx', 'tx', 'alt', 'warn', 'pink', 'ok', 'err'];
 
 /** One client over a period: GET /api/apps/clients. */
 export interface ClientView {

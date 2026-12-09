@@ -67,8 +67,9 @@ var (
 	// AND THE CLIENTS PAGE (#173): its last hour is read from this collector's
 	// window, and each reading is its cue to read the clients again. Joining the
 	// room here is what keeps the collector, `arp` and `dhcpLeases` running for
-	// somebody who has only the Clients page open.
-	appsRooms         = Rooms{"page-apps", "page-clients", "dash-card-apps"}
+	// somebody who has only the Clients page open. AND THE CLIENTS USAGE CARD,
+	// for the same cue.
+	appsRooms         = Rooms{"page-apps", "page-clients", "dash-card-apps", "dash-card-clients"}
 	bandwidthRooms    = Rooms{"page-bandwidth"}
 	bridgesRooms      = Rooms{"page-bridges"}
 	capsmanRooms      = Rooms{"page-capsman"}

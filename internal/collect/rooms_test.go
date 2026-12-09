@@ -154,7 +154,7 @@ func TestDemandRoomsIsTheAudiencePlusTheDependencies(t *testing.T) {
 			"page-bandwidth", "page-apps", "dash-card-apps",
 			// The Clients page joins the apps collector's rooms (#173), so the
 			// leases that name its devices run for it too.
-			"page-clients",
+			"page-clients", "dash-card-clients",
 			// The device modal's client count (2026-10-01).
 			"device-peek",
 		}},

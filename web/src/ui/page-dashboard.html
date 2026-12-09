@@ -547,6 +547,38 @@
         </div>
       </div>
 
+      <!-- dc-card-clients: Clients Usage ────────────────────────────────────
+           The Clients page's last hour (pages/dashboard-card-clients.ts): the
+           page's ring with the hour's total, and the busiest clients with
+           their initials, share bars and bytes. Read from /api/apps/clients
+           at each apps:update through the dash-card-clients room. -->
+      <div id="dc-card-clients" class="dash-card">
+        <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
+        <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
+        <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
+        <button class="dash-remove-btn" data-card="dc-card-clients" type="button" title="Remove card">&#x2715;</button>
+        <div class="card au-card">
+          <div class="card-header">
+            <h3 class="card-title mb-0">Clients Usage</h3>
+            <span class="au-card-span" id="dcClientsSpan"></span>
+          </div>
+          <div class="card-body au-card-body">
+            <div class="au-card-ring">
+              <svg id="dcClientsRing" class="au-ring" viewBox="0 0 200 200" role="img"
+                   aria-label="Each client's share of the last hour's traffic"></svg>
+              <div class="au-ring-centre">
+                <span class="au-ring-value" id="dcClientsTotal">-</span>
+                <span class="au-ring-label">total</span>
+              </div>
+            </div>
+            <div class="au-card-side">
+              <div class="au-card-totals" id="dcClientsTotals"></div>
+              <ol class="au-card-list" id="dcClientsList"><li class="au-card-empty">Waiting for the first reading.</li></ol>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- dc-card-secscore: Security Score ─────────────────────────────────
            The Security Scan page's score card on the Dashboard: the same ring and
            grade, the issues by severity, the report's age and a Rescan. Fed by

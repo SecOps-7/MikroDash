@@ -160,6 +160,10 @@ var All = []Card{
 	// page, whose data it is. While it is on a Dashboard the collector runs,
 	// with its once-a-minute DNS cache read, so it waits in the Add panel.
 	{ID: "dc-card-apps", Label: "Apps Usage", Room: "apps", Page: "apps", X: 1, Y: 1, W: 8, H: 6},
+	// The Clients page's last hour, small: gated on the Clients page, which is
+	// what "may see each device's usage" means. Each apps:update is its cue to
+	// read the clients again, as the page does.
+	{ID: "dc-card-clients", Label: "Clients Usage", Room: "clients", Page: "clients", X: 1, Y: 1, W: 8, H: 6},
 }
 
 // PageFor is the page a card room borrows its data from, and therefore the

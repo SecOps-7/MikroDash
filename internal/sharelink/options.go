@@ -312,6 +312,7 @@ var cardsNotShareable = map[string]string{
 	"dc-card-diagnostics": "reports on this MikroDash process, sent per viewer",
 	"dc-card-secscore":    "filled per viewer from the scans that viewer may read",
 	"dc-card-domainroute": "filled per viewer from what that viewer's grants allow",
+	"dc-card-clients":     "each device's usage, which no shared link shows (the Clients page is never shared)",
 }
 
 // CardFeedOf is a shareable card's feed.
