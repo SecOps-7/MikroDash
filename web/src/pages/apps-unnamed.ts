@@ -170,7 +170,9 @@ export function initAppsUnnamed(o: {
         return '<td class="tbl-pick">' + (edit && !rest ? '<input type="checkbox" aria-label="Pick this row" data-pick="' +
           esc(r.key) + '"' + (picked.has(r.key) ? ' checked' : '') + '>' : '') + '</td>';
       case 'clientLabel':
-        return '<td>' + esc(r.clientLabel) + (r.clientName ? '<div class="muted-note mono">' + esc(r.client) + '</div>' : '') + '</td>';
+        // The key under a name, unless it only repeats it (ip:<the address>).
+        return '<td>' + esc(r.clientLabel) + (r.clientName && r.client !== 'ip:' + r.clientName
+          ? '<div class="muted-note mono">' + esc(r.client) + '</div>' : '') + '</td>';
       case 'dst': return '<td class="mono">' + esc(r.dst) + '</td>';
       case 'portNum':
         return '<td class="text-end">' + (rest ? '' : '<span class="mono">' + esc(r.port || '-') + '</span> ' + protoPill(r.proto)) + '</td>';

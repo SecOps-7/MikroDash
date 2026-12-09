@@ -112,7 +112,8 @@ const DAY = 24 * HOUR;
   global.fetch = (url) => {
     calls.push(String(url));
     const rows = [row({ reason: 'rest', dst: '', port: '', proto: '', asn: 0, owner: '', rxBytes: 5000, txBytes: 0 }),
-      row({ dst: '203.0.113.6', port: '3074', rxBytes: 900, matches: 'Xbox' }), row({})];
+      row({ dst: '203.0.113.6', port: '3074', rxBytes: 900, matches: 'Xbox' }), row({}),
+      row({ dst: '203.0.113.7', proto: 'icmp', port: '', client: 'ip:192.168.88.40', clientName: '192.168.88.40', clientMac: '', rxBytes: 50 })];
     return Promise.resolve({ ok: true, statusText: 'OK', json: () => Promise.resolve({ period: 'week', group: '', from: 0, to: 1,
       rows, total: 2, rxBytes: 6000, txBytes: 20, partial: true, detailSince: 1, dailyBefore: 0 }) });
   };
@@ -124,7 +125,10 @@ const DAY = 24 * HOUR;
     assert.ok(/last 7 days/.test(doc.nodes['appsUnnamedTitle'].textContent), 'title: ' + doc.nodes['appsUnnamedTitle'].textContent);
     const html = String(doc.nodes['appsUnnamedTable'].innerHTML);
     const order = [...html.matchAll(/<tr[^>]*>/g)].length;
-    assert.strictEqual(order, 3, 'three rows: ' + html);
+    assert.strictEqual(order, 4, 'four rows: ' + html);
+    // A device named only by its address: the key under it would repeat it.
+    assert.ok(!html.includes('>ip:192.168.88.40<'), 'the key repeats the address:\n' + html);
+    assert.ok(html.includes('>mac:02:00:00:00:00:0a<'), 'a named device lost its key line:\n' + html);
     assert.ok(html.indexOf('203.0.113.6') < html.indexOf('203.0.113.5') && html.indexOf('203.0.113.5') < html.indexOf('Other destinations (not kept)'),
       'not busiest first with the rest row last, though the rest row is the biggest:\n' + html);
     assert.ok(html.includes('now matches Xbox'), 'the hint is missing:\n' + html);

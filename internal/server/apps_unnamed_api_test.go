@@ -110,6 +110,32 @@ func TestAStoredPeriodsUnnamedDetail(t *testing.T) {
 	}
 }
 
+// TestAStoredICMPRowHasNoPort: a protocol without ports is stored as port 0,
+// and read back as none, as the live hour shows it, not as "0". Found live.
+func TestAStoredICMPRowHasNoPort(t *testing.T) {
+	s := unnamedAPIServer(t, unnamedAppsGrant+unnamedClientsGrant)
+	h := time.Now().Truncate(time.Hour).UnixMilli()
+	if err := s.auditDB.AddAppUnnamed([]db.AppUnnamedRow{{RouterID: "r-A", Client: "ip:192.168.88.30", Dst: "203.0.113.40",
+		Proto: "icmp", Reason: collect.UnnamedNoName, Span: hourMs, Start: h, RxBytes: 5000}}); err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range []string{"", "&group=dest", "&group=port"} {
+		_, u, body := unnamedCall(t, s, "/api/apps/unnamed?routerId=r-A&period=week"+g)
+		found := false
+		for _, r := range u.Rows {
+			if r.Proto == "icmp" {
+				found = true
+				if r.Port != "" {
+					t.Errorf("group %q: icmp read back with port %q", g, r.Port)
+				}
+			}
+		}
+		if !found {
+			t.Errorf("group %q: no icmp row in %s", g, body)
+		}
+	}
+}
+
 // TestOneClientsUnnamedDetailNeedsTheClientsPage: with a client, the rows are
 // its own and the totals its own; an Apps Usage grant alone is refused.
 func TestOneClientsUnnamedDetailNeedsTheClientsPage(t *testing.T) {

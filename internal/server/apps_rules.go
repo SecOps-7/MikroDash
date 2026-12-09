@@ -472,7 +472,9 @@ func (s *Server) storedUnnamed(rid, client, period, group string) (collect.AppUn
 	for _, l := range lines {
 		row := collect.AppUnnamedRow{Dst: l.Dst, Proto: l.Proto, ASN: l.ASN, Reason: l.Reason, Client: l.Client,
 			RxBytes: l.RxBytes, TxBytes: l.TxBytes, From: l.First, To: l.Last, Span: l.Span}
-		if group != "owner" {
+		// Port 0 is stored for a protocol without ports (ICMP): shown as
+		// none, as the live hour shows it.
+		if group != "owner" && l.Port != 0 {
 			row.Port = strconv.Itoa(l.Port)
 		}
 		if group != "" {
