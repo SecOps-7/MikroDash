@@ -7,7 +7,9 @@ package server
 //	GET    /api/apps/categories?routerId=          the categories (a shared page reads this one)
 //	GET    /api/apps/clients?routerId=&period=     the clients over the last hour or a stored period
 //	GET    /api/apps/live?routerId=&client=        the last hour for one client
-//	GET    /api/apps/unnamed?routerId=             the last hour's unnamed traffic in detail
+//	GET    /api/apps/unnamed?routerId=&period=&client=&group=
+//	                                               the unnamed traffic in detail: the last
+//	                                               hour, or a stored period (#176)
 //
 // A client is a device key (collect.ClientKey: "mac:<mac>" or "ip:<address>"),
 // the same on the last hour and the stored periods (#173), so a client picked
@@ -48,11 +50,14 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
 
 	"mikrodash/internal/apps"
+	"mikrodash/internal/asn"
 	"mikrodash/internal/audit"
 	"mikrodash/internal/collect"
 	"mikrodash/internal/db"
@@ -292,16 +297,190 @@ func (s *Server) appLiveGet(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, map[string]any{"payload": p})
 }
 
+// appUnnamedGet is the Unnamed traffic in detail (#176): the last hour from
+// the collector's memory, or a stored period from app_unnamed_usage, for every
+// client or one (the Clients page's grant, as every per-client read), listed
+// by destination or grouped by owner or port. Never on a shared link: the
+// share handlers do not route here.
 func (s *Server) appUnnamedGet(w http.ResponseWriter, r *http.Request) {
-	rid := r.URL.Query().Get("routerId")
-	if s.routerPageGate(w, r, "apps", rid, "read") == nil {
+	q := r.URL.Query()
+	rid := q.Get("routerId")
+	client, ok := clientParam(w, r)
+	if !ok {
 		return
 	}
-	out := collect.AppUnnamed{Rows: []collect.AppUnnamedRow{}}
-	if a := s.appsCollector(rid); a != nil {
-		out = a.Unnamed()
+	group := q.Get("group")
+	if group != "" && group != "owner" && group != "port" {
+		writeJSONErr(w, http.StatusBadRequest, "group is owner, port or nothing")
+		return
+	}
+	if s.routerPageGate(w, r, clientsPage(client), rid, "read") == nil {
+		return
+	}
+	period := q.Get("period")
+	var out collect.AppUnnamed
+	if period == "" || period == "hour" {
+		period = "hour"
+		out = collect.AppUnnamed{Rows: []collect.AppUnnamedRow{}}
+		if a := s.appsCollector(rid); a != nil {
+			out = a.Unnamed(client)
+		}
+		if group != "" {
+			out.Rows = groupLiveUnnamed(out.Rows, group)
+			out.Total = len(out.Rows)
+		}
+	} else {
+		var err error
+		if out, err = s.storedUnnamed(rid, client, period, group); err != nil {
+			writeJSONErr(w, http.StatusInternalServerError, "the unnamed traffic could not be read")
+			return
+		}
+	}
+	out.Period, out.Group = period, group
+	cat := apps.Current()
+	for i := range out.Rows {
+		out.Rows[i].Matches = matchesNow(cat, out.Rows[i], group)
 	}
 	writeJSON(w, out)
+}
+
+// matchesNow is the app a row's owner or port names now (the operator's
+// decision 6): the AS number and the port only, never a DNS name, as the
+// catalogue and the rules stand.
+func matchesNow(cat *apps.Catalogue, row collect.AppUnnamedRow, group string) string {
+	if cat == nil || row.Reason == collect.UnnamedRest {
+		return ""
+	}
+	asn, proto, port := row.ASN, row.Proto, 0
+	if group != "owner" {
+		port, _ = strconv.Atoi(row.Port)
+	}
+	if group == "port" {
+		asn = 0
+	}
+	if m := cat.Classify(nil, asn, proto, port); m.App != nil {
+		return m.App.Name
+	}
+	return ""
+}
+
+// groupLiveUnnamed sums the last hour's listed rows by owner or by port, as
+// the stored periods are. The rows were already cut to the busiest, so a
+// grouped last hour is of those.
+func groupLiveUnnamed(rows []collect.AppUnnamedRow, group string) []collect.AppUnnamedRow {
+	type acc struct {
+		row            collect.AppUnnamedRow
+		clients, dests map[string]bool
+	}
+	by := map[string]*acc{}
+	var order []string
+	for _, r := range rows {
+		k := r.Proto + "/" + r.Port
+		g := collect.AppUnnamedRow{Proto: r.Proto, Port: r.Port}
+		if group == "owner" {
+			k = strconv.FormatUint(uint64(r.ASN), 10)
+			g = collect.AppUnnamedRow{ASN: r.ASN, Owner: r.Owner}
+		}
+		a := by[k]
+		if a == nil {
+			a = &acc{row: g, clients: map[string]bool{}, dests: map[string]bool{}}
+			by[k] = a
+			order = append(order, k)
+		}
+		a.row.RxBytes += r.RxBytes
+		a.row.TxBytes += r.TxBytes
+		a.clients[r.Client] = true
+		a.dests[r.Dst+"|"+r.Proto+"|"+r.Port] = true
+	}
+	out := make([]collect.AppUnnamedRow, 0, len(order))
+	for _, k := range order {
+		a := by[k]
+		a.row.Clients, a.row.Dests = len(a.clients), len(a.dests)
+		out = append(out, a.row)
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		return out[i].RxBytes+out[i].TxBytes > out[j].RxBytes+out[j].TxBytes
+	})
+	return out
+}
+
+// storedUnnamed is a stored period's detail: the rows in the period's window
+// (the history's display-timezone buckets), busiest first, their totals read
+// from the same tables as the history so they match the card, and what the
+// detail covers.
+func (s *Server) storedUnnamed(rid, client, period, group string) (collect.AppUnnamed, error) {
+	out := collect.AppUnnamed{Rows: []collect.AppUnnamedRow{}}
+	if s.auditDB == nil {
+		return out, nil
+	}
+	loc, err := time.LoadLocation(s.displayTZ())
+	if err != nil {
+		loc = time.UTC
+	}
+	now := time.Now()
+	starts := appHistoryBuckets(period, now, loc)
+	to := now.UnixMilli()
+	out.From, out.To = starts[0], to
+	out.DailyBefore = db.AppUnnamedDailyBefore(now, loc)
+	if client != "" {
+		rows, err := s.auditDB.AppClientUsage(rid, client, starts[0], to)
+		if err != nil {
+			return out, err
+		}
+		h := buildClientHistory(rows, starts, to, apps.Current())
+		out.RxBytes, out.TxBytes = h.UnnamedRxBytes, h.UnnamedTxBytes
+	} else {
+		rows, err := s.auditDB.AppUsage(rid, starts[0], to)
+		if err != nil {
+			return out, err
+		}
+		h := buildAppHistory(rows, starts, to, apps.Current())
+		out.RxBytes, out.TxBytes = h.UnnamedRxBytes, h.UnnamedTxBytes
+	}
+	if _, out.DetailSince, err = s.auditDB.RecordingSince(rid); err != nil {
+		return out, err
+	}
+	lines, total, restRx, restTx, err := s.auditDB.AppUnnamedDetail(db.AppUnnamedQuery{RouterID: rid, Client: client,
+		From: starts[0], To: to, Group: group})
+	if err != nil {
+		return out, err
+	}
+	names, err := s.auditDB.AppClients(rid)
+	if err != nil {
+		return out, err
+	}
+	owners, _ := asn.Current()
+	out.Total = total
+	for _, l := range lines {
+		row := collect.AppUnnamedRow{Dst: l.Dst, Proto: l.Proto, ASN: l.ASN, Reason: l.Reason, Client: l.Client,
+			RxBytes: l.RxBytes, TxBytes: l.TxBytes, From: l.First, To: l.Last, Span: l.Span}
+		if group == "" || group == "port" {
+			row.Port = strconv.Itoa(l.Port)
+		}
+		if group != "" {
+			row.Clients, row.Dests = l.Clients, l.Dests
+		}
+		// The owner's name is looked up now, from an address it was seen at,
+		// so a newer DB-IP table names old rows too.
+		if l.ASN != 0 && l.Dst != "" {
+			if o, ok := owners.Owner(l.Dst); ok && o.Num == l.ASN {
+				row.Owner = o.Org
+			}
+		}
+		if group == "owner" {
+			row.Dst = ""
+		}
+		if c, ok := names[l.Client]; ok {
+			row.ClientName, row.ClientMAC = firstNonEmpty(c.Name, firstNonEmpty(c.Host, c.IP)), c.MAC
+		}
+		out.Rows = append(out.Rows, row)
+	}
+	if restRx+restTx > 0 {
+		out.Partial = true
+		out.Rows = append(out.Rows, collect.AppUnnamedRow{Reason: collect.UnnamedRest, Client: client,
+			RxBytes: restRx, TxBytes: restTx, From: starts[0], To: to})
+	}
+	return out, nil
 }
 
 // ── writing ─────────────────────────────────────────────────────────────────

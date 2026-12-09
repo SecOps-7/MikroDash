@@ -46,8 +46,24 @@ package server
 // data about the people on the network, kept as long as the app history
 // (decision 5), readable by anyone who may open Apps Usage for the router
 // (decision 7) and by the AI agent's app usage tool (decision 8), and never
-// through a shared link. Still never stored: a name the DNS cache gave, a
-// destination address, or the unnamed traffic's destinations.
+// through a shared link. Still never stored: a name the DNS cache gave.
+//
+// ── AND ITS UNNAMED TRAFFIC'S DESTINATIONS (#176) ───────────────────────────
+//
+// Under the same per-client switch (the operator's decision 1, 2026-12-09), a
+// minute's unnamed traffic is kept by client and destination address,
+// protocol and port, with the network owner's AS number and why it went
+// unnamed (internal/db/appunnamed.go): hourly for a week, then daily, for
+// thirty days at most. A router keeps at most db.AppUnnamedPerHour
+// destinations an hour; the rest of each client's unnamed bytes is its rest
+// row, and takeAll makes the integers agree, so a client's rows for an hour
+// add up to its unnamed row in app_client_usage byte for byte.
+//
+// ── THE LEDGER (decision 8) ─────────────────────────────────────────────────
+//
+// Every closed minute of a router with Reporting on sets its bit in the hour's
+// ledger, and in the per-client half too when that is recorded, so a period
+// can say which hours were not recorded rather than drawing them as quiet.
 
 import (
 	"log"
@@ -55,6 +71,7 @@ import (
 	"math/bits"
 	"net/http"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -104,11 +121,37 @@ type appUsageRecorder struct {
 	clients map[string]bool
 	accC    map[appClientKey]*appClientBytes
 	seen    map[appClientID]db.AppClientRow
+	// accU is the unnamed detail of the per-client routers (#176), and kept the
+	// destinations each router's hour has admitted, at most
+	// db.AppUnnamedPerHour; an hour that is over is forgotten.
+	accU map[appUnnamedKey]*appUnnamedBytes
+	kept map[appHourID]map[appUnnamedKey]bool
+	// ledger is the minutes recorded per router and hour since the last flush.
+	ledger map[appHourID]*db.RecordingHour
+}
+
+// appUnnamedKey is one client's unnamed traffic to one destination in one hour.
+type appUnnamedKey struct {
+	router, client, dst, proto, port, reason string
+	hour                                     int64
+}
+
+type appUnnamedBytes struct {
+	asn    uint
+	rx, tx float64
+}
+
+// appHourID is one router's hour.
+type appHourID struct {
+	router string
+	hour   int64
 }
 
 func newAppUsageRecorder() *appUsageRecorder {
 	return &appUsageRecorder{reporting: map[string]bool{}, acc: map[appUsageKey]*appUsageBytes{},
-		clients: map[string]bool{}, accC: map[appClientKey]*appClientBytes{}, seen: map[appClientID]db.AppClientRow{}}
+		clients: map[string]bool{}, accC: map[appClientKey]*appClientBytes{}, seen: map[appClientID]db.AppClientRow{},
+		accU: map[appUnnamedKey]*appUnnamedBytes{}, kept: map[appHourID]map[appUnnamedKey]bool{},
+		ledger: map[appHourID]*db.RecordingHour{}}
 }
 
 // add takes one closed minute of one router. Called on the collector's
@@ -140,8 +183,61 @@ func (r *appUsageRecorder) add(routerID string, m collect.AppMinute) {
 		put(id, b)
 	}
 	put(apps.UnnamedID, m.Unnamed)
+	bit := uint64(1) << uint((m.Start-hour)/60_000)
+	l := r.ledger[appHourID{routerID, hour}]
+	if l == nil {
+		l = &db.RecordingHour{RouterID: routerID, Hour: hour}
+		r.ledger[appHourID{routerID, hour}] = l
+	}
+	l.Minutes |= bit
 	if r.clients[routerID] {
 		r.addClients(routerID, hour, m)
+		r.addUnnamed(routerID, hour, m)
+		// Only a minute that carried its clients counts as recorded per client:
+		// one that closed before the switch reached the collector did not.
+		if m.Clients != nil {
+			l.ClientMinutes |= bit
+		}
+	}
+}
+
+// addUnnamed sums one minute's unnamed detail into its hour (#176). A
+// destination the hour has not seen is admitted while the router's hour holds
+// fewer than db.AppUnnamedPerHour; past that its bytes are left to the
+// client's rest row, which takeAll fills to the client's total. The caller
+// holds r.mu.
+func (r *appUsageRecorder) addUnnamed(routerID string, hour int64, m collect.AppMinute) {
+	id := appHourID{routerID, hour}
+	set := r.kept[id]
+	if set == nil {
+		// A new hour: the previous hours of this router are closed, and their
+		// admitted sets are not needed again.
+		for k := range r.kept {
+			if k.router == routerID && k.hour < hour {
+				delete(r.kept, k)
+			}
+		}
+		set = map[appUnnamedKey]bool{}
+		r.kept[id] = set
+	}
+	for _, u := range m.UnnamedRows {
+		if u.Rx <= 0 && u.Tx <= 0 || u.Reason == collect.UnnamedRest {
+			continue
+		}
+		k := appUnnamedKey{routerID, u.Client, u.Dst, u.Proto, u.Port, u.Reason, hour}
+		if !set[k] {
+			if len(set) >= db.AppUnnamedPerHour {
+				continue
+			}
+			set[k] = true
+		}
+		a := r.accU[k]
+		if a == nil {
+			a = &appUnnamedBytes{asn: u.ASN}
+			r.accU[k] = a
+		}
+		a.rx += u.Rx
+		a.tx += u.Tx
 	}
 }
 
@@ -196,6 +292,16 @@ func (r *appUsageRecorder) setClients(routerID string, on bool) {
 			delete(r.accC, k)
 		}
 	}
+	for k := range r.accU {
+		if k.router == routerID {
+			delete(r.accU, k)
+		}
+	}
+	for k := range r.kept {
+		if k.router == routerID {
+			delete(r.kept, k)
+		}
+	}
 	for k := range r.seen {
 		if k.router == routerID {
 			delete(r.seen, k)
@@ -231,6 +337,11 @@ func (r *appUsageRecorder) setReporting(routerID string, on bool) {
 			delete(r.acc, k)
 		}
 	}
+	for k := range r.ledger {
+		if k.router == routerID {
+			delete(r.ledger, k)
+		}
+	}
 }
 
 // recording is whether a router's app usage is being kept.
@@ -243,17 +354,42 @@ func (r *appUsageRecorder) recording(routerID string) bool {
 	return r.reporting[routerID]
 }
 
-// take empties the sums into rows: the routers' totals, their clients' (#173),
+// take is takeAll's first three: the routers' totals, their clients' (#173),
 // and what was known of those clients.
 func (r *appUsageRecorder) take() ([]db.AppUsageRow, []db.AppClientUsageRow, []db.AppClientRow) {
+	f := r.takeAll()
+	return f.totals, f.clients, f.seen
+}
+
+// appUsageFlush is everything summed since the last flush, as rows.
+type appUsageFlush struct {
+	totals  []db.AppUsageRow
+	clients []db.AppClientUsageRow
+	seen    []db.AppClientRow
+	unnamed []db.AppUnnamedRow
+	ledger  []db.RecordingHour
+}
+
+// takeAll empties the sums into rows.
+//
+// ── THE UNNAMED DETAIL ADDS UP IN INTEGERS ──────────────────────────────────
+//
+// Each client's unnamed bytes in an hour go to app_client_usage rounded, once
+// per flush. Its destination rows are rounded DOWN and its rest row is the
+// difference, so the rows written by one flush sum to exactly what that flush
+// added to the total: round(x) - sum(floor(y_i)) is never negative while the
+// y_i sum to at most x. Flush by flush, so the tables agree for good.
+func (r *appUsageRecorder) takeAll() appUsageFlush {
 	if r == nil {
-		return nil, nil, nil
+		return appUsageFlush{}
 	}
 	r.mu.Lock()
-	acc, accC, seen := r.acc, r.accC, r.seen
+	acc, accC, seen, accU, ledger := r.acc, r.accC, r.seen, r.accU, r.ledger
 	r.acc = map[appUsageKey]*appUsageBytes{}
 	r.accC = map[appClientKey]*appClientBytes{}
 	r.seen = map[appClientID]db.AppClientRow{}
+	r.accU = map[appUnnamedKey]*appUnnamedBytes{}
+	r.ledger = map[appHourID]*db.RecordingHour{}
 	r.mu.Unlock()
 	rows := make([]db.AppUsageRow, 0, len(acc))
 	for k, b := range acc {
@@ -269,22 +405,86 @@ func (r *appUsageRecorder) take() ([]db.AppUsageRow, []db.AppClientUsageRow, []d
 	for _, c := range seen {
 		who = append(who, c)
 	}
-	return rows, crows, who
+	led := make([]db.RecordingHour, 0, len(ledger))
+	for _, l := range ledger {
+		led = append(led, *l)
+	}
+	return appUsageFlush{totals: rows, clients: crows, seen: who, unnamed: unnamedRows(accC, accU), ledger: led}
+}
+
+// unnamedRows turns a flush's unnamed detail into rows that add up, client by
+// client and hour by hour, to the unnamed bytes the same flush gives
+// app_client_usage: destinations rounded down, the difference the rest row.
+func unnamedRows(accC map[appClientKey]*appClientBytes, accU map[appUnnamedKey]*appUnnamedBytes) []db.AppUnnamedRow {
+	type cid struct {
+		router, client string
+		hour           int64
+	}
+	listed := map[cid][2]int64{}
+	out := make([]db.AppUnnamedRow, 0, len(accU))
+	for k, b := range accU {
+		port, _ := strconv.Atoi(k.port)
+		rx, tx := int64(math.Floor(b.rx)), int64(math.Floor(b.tx))
+		out = append(out, db.AppUnnamedRow{RouterID: k.router, Client: k.client, Dst: k.dst, Proto: k.proto,
+			Port: port, ASN: b.asn, Reason: k.reason, Span: hourMs, Start: k.hour, RxBytes: rx, TxBytes: tx})
+		c := cid{k.router, k.client, k.hour}
+		l := listed[c]
+		listed[c] = [2]int64{l[0] + rx, l[1] + tx}
+	}
+	for k, b := range accC {
+		if k.app != apps.UnnamedID {
+			continue
+		}
+		l := listed[cid{k.router, k.client, k.hour}]
+		rx, tx := int64(math.Round(b.rx))-l[0], int64(math.Round(b.tx))-l[1]
+		if rx > 0 || tx > 0 {
+			out = append(out, db.AppUnnamedRow{RouterID: k.router, Client: k.client, Reason: db.AppUnnamedRest,
+				Span: hourMs, Start: k.hour, RxBytes: max(rx, 0), TxBytes: max(tx, 0)})
+		}
+	}
+	return out
 }
 
 // flushAppUsage writes what the recorder summed since the last flush. Called
 // once a minute by the feature loop. Without a database the sums are dropped,
 // so they cannot pile up.
 func (s *Server) flushAppUsage() {
-	rows, crows, who := s.appUsage.take()
+	f := s.appUsage.takeAll()
 	if s.auditDB == nil {
 		return
 	}
-	if err := s.auditDB.AddAppUsage(rows); err != nil {
+	if err := s.auditDB.AddAppUsage(f.totals); err != nil {
 		log.Printf("[app-history] %v", err)
 	}
-	if err := s.auditDB.AddAppClientUsage(crows, who); err != nil {
+	if err := s.auditDB.AddAppClientUsage(f.clients, f.seen); err != nil {
 		log.Printf("[app-history] per client: %v", err)
+	}
+	if err := s.auditDB.AddAppUnnamed(f.unnamed); err != nil {
+		log.Printf("[app-history] unnamed detail: %v", err)
+	}
+	if err := s.auditDB.AddRecordingHours(f.ledger); err != nil {
+		log.Printf("[app-history] recording ledger: %v", err)
+	}
+}
+
+// rollUpAppUnnamed folds the Unnamed detail's week-old days into daily rows,
+// cut on the display timezone's days so a day row lines up with a day bar (the
+// operator's decision 10). Run by the daily prune, before it sweeps.
+func (s *Server) rollUpAppUnnamed() {
+	if s.auditDB == nil {
+		return
+	}
+	loc, err := time.LoadLocation(s.displayTZ())
+	if err != nil {
+		loc = time.UTC
+	}
+	written, removed, err := s.auditDB.RollUpAppUnnamed(time.Now(), loc)
+	if err != nil {
+		log.Printf("[app-history] unnamed detail roll-up: %v (%d day row(s), %d hour row(s) before it stopped)", err, written, removed)
+		return
+	}
+	if removed > 0 {
+		log.Printf("[app-history] unnamed detail: %d hour row(s) folded into %d day row(s)", removed, written)
 	}
 }
 

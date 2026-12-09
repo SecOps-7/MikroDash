@@ -85,6 +85,8 @@ var routerDataTablesPortAdded = []string{
 	"app_usage",
 	"app_client_usage",
 	"app_clients",
+	"app_unnamed_usage",
+	"app_recording_hours",
 }
 
 // routerPurgeExcluded is what a router purge must NEVER touch, with the reason.

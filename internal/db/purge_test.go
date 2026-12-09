@@ -183,6 +183,10 @@ var portAddedRouterPurgeTables = map[string]string{
 		"had. Per-device history of a router that is gone is data nobody can look at, about people",
 	"app_clients": "the devices this router's per-client app usage named (#173): their MACs, " +
 		"addresses and names, which must not outlive the history they named",
+	"app_unnamed_usage": "the destinations this router's devices reached with unnamed traffic (#176), " +
+		"an opt-in live never had: per-device data about people, which must not outlive its router",
+	"app_recording_hours": "when this router's app usage was recorded (#176): it qualifies history " +
+		"that goes with the router, so it goes too",
 }
 
 // TestPortAddedRouterPurgeTablesAreRecorded — BOTH DIRECTIONS.
@@ -264,6 +268,8 @@ var purgeInsert = map[string]string{
 	"app_usage":            `INSERT INTO app_usage (router_id, app, hour, rx_bytes, tx_bytes) VALUES (?, 'netflix', 0, 1, 2)`,
 	"app_client_usage":     `INSERT INTO app_client_usage (router_id, client, app, hour, rx_bytes, tx_bytes, active) VALUES (?, 'mac:02:00:00:00:00:01', 'netflix', 0, 1, 2, 1)`,
 	"app_clients":          `INSERT INTO app_clients (router_id, client, last_seen) VALUES (?, 'mac:02:00:00:00:00:01', 1)`,
+	"app_unnamed_usage":    `INSERT INTO app_unnamed_usage (router_id, client, dst, proto, port, reason, span, start, rx_bytes, tx_bytes) VALUES (?, 'mac:02:00:00:00:00:01', '198.51.100.7', 'udp', 3478, 'no-name', 3600000, 0, 1, 2)`,
+	"app_recording_hours":  `INSERT INTO app_recording_hours (router_id, hour, minutes) VALUES (?, 0, 1)`,
 }
 
 func purgeDB(t *testing.T) *DB {
@@ -273,7 +279,7 @@ func purgeDB(t *testing.T) *DB {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := h.Exec(alertEventsDDL + purgeDDL + monitorRunsDDL + clientWatchDDL + alertSentDDL + appUsageDDL + appClientsDDL); err != nil {
+	if _, err := h.Exec(alertEventsDDL + purgeDDL + monitorRunsDDL + clientWatchDDL + alertSentDDL + appUsageDDL + appClientsDDL + appUnnamedDDL); err != nil {
 		t.Fatal(err)
 	}
 	for _, table := range append([]string{"ping_samples", "traffic_samples", "bandwidth_usage",

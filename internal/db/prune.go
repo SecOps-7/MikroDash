@@ -221,6 +221,12 @@ var pruneRules = []pruneRule{
 	// name goes once it has not been seen for as long.
 	{"app_client_usage", "hour", PruneDays.MetricDays, true},
 	{"app_clients", "last_seen", PruneDays.MetricDays, true},
+	// The Unnamed detail (#176): thirty days at most, the longest tab, or the
+	// metric policy when shorter (the operator's decision 3). Hourly rows are
+	// folded into daily ones after a week by RollUpAppUnnamed, before this
+	// runs. The recording ledger ages with the history it qualifies.
+	{"app_unnamed_usage", "start", unnamedDetailDays, true},
+	{"app_recording_hours", "hour", PruneDays.MetricDays, true},
 }
 
 const msPerDay = 86400000

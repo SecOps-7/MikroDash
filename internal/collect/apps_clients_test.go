@@ -113,7 +113,7 @@ func TestTheClientCapKeepsTheTotals(t *testing.T) {
 		rates = append(rates, netflixAt(src, 1+float64(i)))
 	}
 	s := appsSumOf(rates...)
-	clients, names := s.byClient(func(ip string) ClientSeen { return ClientSeen{IP: ip} })
+	clients, names, _ := s.byClient(func(ip string) ClientSeen { return ClientSeen{IP: ip} })
 	if len(clients) != appsClientsPerMinute+1 || len(names) != appsClientsPerMinute {
 		t.Fatalf("%d clients and %d names, want %d and %d", len(clients), len(names), appsClientsPerMinute+1, appsClientsPerMinute)
 	}

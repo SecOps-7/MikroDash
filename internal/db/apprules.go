@@ -141,6 +141,20 @@ func (d *DB) FoldAppUsage(app, into string) error {
 	    tx_bytes = tx_bytes + excluded.tx_bytes, active = active | excluded.active`, into, app); err != nil {
 		return err
 	}
+	// Folded into Unnamed, a client's unnamed bytes for those hours grow while
+	// its unnamed detail (#176) does not: the bytes join its rest row, so the
+	// detail still adds up to the total. Before the DELETE below, which takes
+	// the rows this reads.
+	if into == UnnamedAppID {
+		if _, err := tx.Exec(`INSERT INTO app_unnamed_usage
+		    (router_id, client, dst, proto, port, asn, reason, span, start, rx_bytes, tx_bytes)
+		  SELECT router_id, client, '', '', 0, 0, ?, ?, hour, rx_bytes, tx_bytes FROM app_client_usage WHERE app = ? AND true
+		  ON CONFLICT(router_id, client, dst, proto, port, reason, span, start) DO UPDATE SET
+		    rx_bytes = rx_bytes + excluded.rx_bytes, tx_bytes = tx_bytes + excluded.tx_bytes`,
+			AppUnnamedRest, hourSpan, app); err != nil {
+			return err
+		}
+	}
 	if _, err := tx.Exec(`DELETE FROM app_client_usage WHERE app = ?`, app); err != nil {
 		return err
 	}

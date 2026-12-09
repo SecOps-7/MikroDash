@@ -56,8 +56,8 @@ package collect
 // partial. Each minute also keeps every client's unnamed bytes, so one client's
 // view (BuildAppsFor) adds up exactly: its apps, from the per-app devices the
 // drill-down already kept, plus its unnamed bytes. The unnamed rows (the
-// destinations) are the last hour in memory, gone on a restart, and never
-// stored.
+// destinations) are the last hour in memory, gone on a restart; past it they
+// are stored only per client, below.
 //
 // ── PER CLIENT, AND WHAT OF IT IS STORED (#173) ─────────────────────────────
 //
@@ -65,8 +65,11 @@ package collect
 // device's MAC where one is known (ClientKey), and that IS stored, for a router
 // with Reporting and its own per-client switch on: each device's bytes per app
 // per hour, its estimated active minutes and its last-known MAC, address,
-// lease name and DHCP hostname (internal/db/appclients_schema.go). Still never
-// stored: a name from the DNS cache, a destination address, or an unnamed row.
+// lease name and DHCP hostname (internal/db/appclients_schema.go). The same
+// switch keeps the unnamed rows (AppMinute.UnnamedRows, #176) by client and
+// destination, each client's adding up to its unnamed bytes
+// (internal/db/appunnamed.go). Still never stored: a name from the DNS cache,
+// or where named traffic went.
 //
 // ── WHAT IT CANNOT SEE ──────────────────────────────────────────────────────
 //
@@ -138,6 +141,9 @@ const (
 	// UnnamedNoName: the DNS cache held no name for the address, and neither
 	// its port nor its network owner named an app.
 	UnnamedNoName = "no-name"
+	// UnnamedRest: not a reason a destination went unnamed but the rows a
+	// minute did not keep by destination; stored history only (#176).
+	UnnamedRest = "rest"
 	// UnnamedUnknownName: the cache held names for it, and no app in the
 	// catalogue or the rules claims any of them.
 	UnnamedUnknownName = "unknown-name"
@@ -279,12 +285,32 @@ type AppUnnamedRow struct {
 	ClientMAC  string `json:"clientMac"`
 	RxBytes    int64  `json:"rxBytes"`
 	TxBytes    int64  `json:"txBytes"`
-}
-
-// AppUnnamed is the last hour's unnamed traffic in detail.
-type AppUnnamed struct {
+	// From and To bound the intervals a stored row was seen in, and Span is
+	// the widest of them: an hour, or a day once rolled up (#176). All 0 for
+	// the last hour, which is one interval.
 	From int64 `json:"from"`
 	To   int64 `json:"to"`
+	Span int64 `json:"span"`
+	// Clients and Dests are how many a grouped row covers (Group "owner" or
+	// "port"); 0 otherwise.
+	Clients int `json:"clients"`
+	Dests   int `json:"dests"`
+	// Matches is the app this row's owner or port would be named as now, by
+	// the catalogue and the rules as they stand: a hint worked out when read,
+	// never stored, from the AS number and port only (the operator's decision
+	// 6, #176). "" when nothing matches.
+	Matches string `json:"matches"`
+}
+
+// AppUnnamed is the unnamed traffic in detail: the last hour's from memory, or
+// a stored period's (#176).
+type AppUnnamed struct {
+	// Period is "hour" for the last hour, or "day", "week" or "month"; Group
+	// is "", "owner" or "port". As asked.
+	Period string `json:"period"`
+	Group  string `json:"group"`
+	From   int64  `json:"from"`
+	To     int64  `json:"to"`
 	// Rows, busiest first, at most appsUnnamedRows; Total is how many there
 	// were before the cut.
 	Rows  []AppUnnamedRow `json:"rows"`
@@ -294,8 +320,15 @@ type AppUnnamed struct {
 	RxBytes int64 `json:"rxBytes"`
 	TxBytes int64 `json:"txBytes"`
 	// Partial: a minute had more destinations than it keeps, so the rows miss
-	// some that the totals count.
+	// some that the totals count. In a stored period: some bytes were kept
+	// only as rest rows (Reason UnnamedRest, "Other destinations").
 	Partial bool `json:"partial"`
+	// DetailSince is the first hour the stored detail covers for this router
+	// (0: none yet); before it a period has totals only. DailyBefore: rows
+	// older than this are one per destination per day. Both 0 for the last
+	// hour.
+	DetailSince int64 `json:"detailSince"`
+	DailyBefore int64 `json:"dailyBefore"`
 }
 
 // AppMinute is one closed minute of one router's app traffic, in bytes, by app
@@ -314,6 +347,23 @@ type AppMinute struct {
 	// Names is what was known of each client in Clients when the minute
 	// closed, by the same key.
 	Names map[string]ClientSeen
+	// UnnamedRows is the minute's unnamed traffic by client and destination
+	// (#176), with Clients: nil without it. Each client's rows, its rest row
+	// included, add up to its Clients[...][apps.UnnamedID] exactly.
+	UnnamedRows []UnnamedBytes
+}
+
+// UnnamedBytes is one client's unnamed traffic to one destination in a closed
+// minute, or, with Reason UnnamedRest, the part of it the minute did not keep
+// by destination (past appsUnnamedPerMinute).
+type UnnamedBytes struct {
+	Client string
+	Dst    string
+	Proto  string
+	Port   string
+	ASN    uint
+	Reason string
+	AppBytes
 }
 
 // ClientSeen is what is known of one client: its MAC (from the lease, ARP or
@@ -641,8 +691,71 @@ func (s *appsSum) minute(start int64, identify func(ip string) ClientSeen) AppMi
 		out.Apps[id] = AppBytes{Rx: a.rx, Tx: a.tx}
 	}
 	if identify != nil {
-		out.Clients, out.Names = s.byClient(identify)
+		var keyOf map[string]string
+		out.Clients, out.Names, keyOf = s.byClient(identify)
+		out.UnnamedRows = s.unnamedByClient(keyOf, out.Clients)
 	}
+	return out
+}
+
+// unnamedByClient is the bucket's unnamed detail keyed by client (keyOf maps
+// each address to its ClientKey, as byClient chose), two addresses of one
+// device to one destination summed, plus a rest row per client for what the
+// detail did not keep: so each client's rows add up to its unnamed bytes in
+// `clients`. Sorted, so the output does not depend on map order.
+func (s *appsSum) unnamedByClient(keyOf map[string]string, clients map[string]map[string]AppBytes) []UnnamedBytes {
+	type k struct{ client, dst, proto, port, reason string }
+	sums := map[k]*UnnamedBytes{}
+	listed := map[string]AppBytes{}
+	for key, r := range s.unnamedBy {
+		c := keyOf[key.src]
+		if c == "" {
+			c = ClientOther
+		}
+		kk := k{c, key.dst, key.proto, key.port, r.reason}
+		u := sums[kk]
+		if u == nil {
+			u = &UnnamedBytes{Client: c, Dst: key.dst, Proto: key.proto, Port: key.port, ASN: r.asn, Reason: r.reason}
+			sums[kk] = u
+		}
+		u.Rx += r.rx
+		u.Tx += r.tx
+		l := listed[c]
+		l.Rx += r.rx
+		l.Tx += r.tx
+		listed[c] = l
+	}
+	out := make([]UnnamedBytes, 0, len(sums)+len(clients))
+	for _, u := range sums {
+		out = append(out, *u)
+	}
+	for c, by := range clients {
+		total, ok := by[apps.UnnamedID]
+		if !ok {
+			continue
+		}
+		rest := AppBytes{Rx: max(total.Rx-listed[c].Rx, 0), Tx: max(total.Tx-listed[c].Tx, 0)}
+		// Under a byte is the float arithmetic, not traffic.
+		if rest.Rx+rest.Tx >= 1 {
+			out = append(out, UnnamedBytes{Client: c, Reason: UnnamedRest, AppBytes: rest})
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		a, b := out[i], out[j]
+		if a.Client != b.Client {
+			return a.Client < b.Client
+		}
+		if a.Dst != b.Dst {
+			return a.Dst < b.Dst
+		}
+		if a.Proto != b.Proto {
+			return a.Proto < b.Proto
+		}
+		if a.Port != b.Port {
+			return a.Port < b.Port
+		}
+		return a.Reason < b.Reason
+	})
 	return out
 }
 
@@ -652,7 +765,7 @@ func (s *appsSum) minute(start int64, identify func(ip string) ClientSeen) AppMi
 // addresses of one device (its IPv4 and IPv6, or a renewed lease) are one
 // client. The busiest appsClientsPerMinute addresses are named; the rest are
 // ClientOther. Pure apart from identify.
-func (s *appsSum) byClient(identify func(ip string) ClientSeen) (map[string]map[string]AppBytes, map[string]ClientSeen) {
+func (s *appsSum) byClient(identify func(ip string) ClientSeen) (map[string]map[string]AppBytes, map[string]ClientSeen, map[string]string) {
 	byIP := map[string]map[string]AppBytes{}
 	totals := map[string]float64{}
 	put := func(ip, id string, v rxTx) {
@@ -689,6 +802,7 @@ func (s *appsSum) byClient(identify func(ip string) ClientSeen) (map[string]map[
 	})
 	clients := map[string]map[string]AppBytes{}
 	names := map[string]ClientSeen{}
+	keyOf := make(map[string]string, len(ips))
 	for i, ip := range ips {
 		key := ClientOther
 		if i < appsClientsPerMinute {
@@ -701,6 +815,7 @@ func (s *appsSum) byClient(identify func(ip string) ClientSeen) (map[string]map[
 				names[key] = seen
 			}
 		}
+		keyOf[ip] = key
 		m := clients[key]
 		if m == nil {
 			m = map[string]AppBytes{}
@@ -713,7 +828,7 @@ func (s *appsSum) byClient(identify func(ip string) ClientSeen) (map[string]map[
 			m[id] = x
 		}
 	}
-	return clients, names
+	return clients, names, keyOf
 }
 
 // span is the window the page shows: the open minute and the fifty-nine
@@ -935,7 +1050,7 @@ func AppClients(w *appsWindow, identify func(ip string) ClientSeen) []AppClient 
 		if m < start || m >= end {
 			continue
 		}
-		clients, names := b.byClient(ident)
+		clients, names, _ := b.byClient(ident)
 		for key, apps := range clients {
 			if key == ClientOther {
 				continue
@@ -1010,7 +1125,11 @@ func (w *appsWindow) unnamedRows() (map[unnamedKey]*unnamedRow, bool) {
 // BuildUnnamed is the last hour's unnamed traffic by client and destination,
 // busiest first, every client's: a client's own unnamed bytes are its
 // breakdown's, on the Clients page. Pure apart from nameOf.
-func BuildUnnamed(w *appsWindow, ts int64, nameOf func(ip string) (name, mac string)) AppUnnamed {
+//
+// With `match` (one client's addresses, KeyMatcher) the rows and the totals
+// are that client's alone: the totals from every minute's per-address sums,
+// which no cap cuts.
+func BuildUnnamed(w *appsWindow, ts int64, nameOf func(ip string) (name, mac string), match func(ip string) bool) AppUnnamed {
 	start, end := w.span()
 	out := AppUnnamed{From: min(max(start, w.since), ts), To: ts, Rows: []AppUnnamedRow{}}
 	var rx, tx float64
@@ -1018,8 +1137,17 @@ func BuildUnnamed(w *appsWindow, ts int64, nameOf func(ip string) (name, mac str
 		if m < start || m >= end {
 			continue
 		}
-		rx += b.unnamed.rx
-		tx += b.unnamed.tx
+		if match == nil {
+			rx += b.unnamed.rx
+			tx += b.unnamed.tx
+			continue
+		}
+		for ip, u := range b.unnamedOf {
+			if match(ip) {
+				rx += u.rx
+				tx += u.tx
+			}
+		}
 	}
 	out.RxBytes, out.TxBytes = int64(math.Round(rx)), int64(math.Round(tx))
 	rows, partial := w.unnamedRows()
@@ -1030,7 +1158,7 @@ func BuildUnnamed(w *appsWindow, ts int64, nameOf func(ip string) (name, mac str
 	}
 	list := make([]kv, 0, len(rows))
 	for k, r := range rows {
-		if math.Round(r.rx+r.tx) > 0 {
+		if math.Round(r.rx+r.tx) > 0 && (match == nil || match(k.src)) {
 			list = append(list, kv{k, r})
 		}
 	}
@@ -1446,12 +1574,16 @@ func (a *Apps) Clients() []AppClient {
 }
 
 // Unnamed is the last hour's unnamed traffic in detail, for every client or
-// one, by its ClientKey.
-func (a *Apps) Unnamed() AppUnnamed {
+// one, by its ClientKey ("" every client).
+func (a *Apps) Unnamed(client string) AppUnnamed {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	ts := a.window.prevTS
-	return BuildUnnamed(a.window, ts, a.nameOf)
+	var match func(string) bool
+	if client != "" {
+		match = KeyMatcher(client, a.identify)
+	}
+	return BuildUnnamed(a.window, ts, a.nameOf, match)
 }
 
 // Preview is how much of the last hour's unnamed traffic a rule would have

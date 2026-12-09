@@ -21,8 +21,9 @@ package db
 // device that has left is still named in the 30-day view). The hostname is
 // the name the device gave itself in its DHCP request, not a DNS lookup.
 //
-// Still never stored: any name the DNS cache gave, any destination address,
-// and the unnamed traffic's destinations. `app_usage` keeps the router's
+// Still never stored: any name the DNS cache gave, or the destination of
+// traffic an app was named for. The unnamed traffic's destinations ARE kept
+// under this same switch since #176 (appunnamed.go). `app_usage` keeps the router's
 // totals as before; these rows add up to it, split by client.
 //
 // `client` is collect.ClientKey: "mac:<mac>" where a MAC is known, else

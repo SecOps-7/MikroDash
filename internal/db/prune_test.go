@@ -152,6 +152,11 @@ var portAddedPrunes = map[string]string{
 		"(the operator's decision 5: no setting of its own)",
 	"app_clients": "what was last known of each client in app_client_usage (#173). Keyed on last_seen " +
 		"and on the same policy, so a device's name goes once none of its hours is left to name",
+	"app_unnamed_usage": "the Unnamed traffic's destinations per client (#176), an opt-in live never " +
+		"had. Thirty days at most, the longest tab, or the metric policy when that is shorter (the " +
+		"operator's decision 3); hourly rows are rolled up to daily ones after a week before this runs",
+	"app_recording_hours": "the minutes app usage was recorded in, per router and hour (#176), so a " +
+		"period can show which hours went unrecorded. It qualifies the app history, so it ages with it",
 	"monitor_runs": "when each router was being observed (2026-10-01), so the Devices page's " +
 		"connectivity strip can draw time nobody was watching as not-monitored. Live had no such " +
 		"record. It ages on the connectivity policy because a run only means anything beside the " +
@@ -283,6 +288,13 @@ func TestPruneDeletesOnlyWhatIsOlderThanItsOwnPolicy(t *testing.T) {
 			`INSERT INTO app_client_usage (router_id, client, app, hour, rx_bytes, tx_bytes, active) VALUES ('r1', 'mac:02:00:00:00:00:01', 'netflix', ?, 1, 1, 1)`, nil},
 		{"app_clients", 10,
 			`INSERT INTO app_clients (router_id, client, last_seen) VALUES ('r1', 'ip:' || ?1, ?1)`, nil},
+		// The Unnamed detail (#176): at most thirty days, so the metric policy
+		// (10 here) governs.
+		{"app_unnamed_usage", 10,
+			`INSERT INTO app_unnamed_usage (router_id, client, dst, proto, port, reason, span, start, rx_bytes, tx_bytes)
+			 VALUES ('r1', 'mac:02:00:00:00:00:01', '198.51.100.7', 'tcp', 443, 'no-name', 3600000, ?, 1, 1)`, nil},
+		{"app_recording_hours", 10,
+			`INSERT INTO app_recording_hours (router_id, hour, minutes) VALUES ('r1', ?, 1)`, nil},
 	}
 
 	for _, s := range seeds {
@@ -343,7 +355,7 @@ func openTestDB(t *testing.T) *DB {
 	}
 	// AND THE REAL `monitorRunsDDL`, the constant itself rather than a retyped
 	// copy, for the same reason as the line above.
-	if _, err := h.Exec(historyDDL + monitorRunsDDL + clientWatchDDL + appUsageDDL + shareLinksDDL + appClientsDDL); err != nil {
+	if _, err := h.Exec(historyDDL + monitorRunsDDL + clientWatchDDL + appUsageDDL + shareLinksDDL + appClientsDDL + appUnnamedDDL); err != nil {
 		t.Fatal(err)
 	}
 	_ = h.Close()

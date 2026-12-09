@@ -148,7 +148,13 @@ CREATE TABLE app_client_usage (router_id TEXT NOT NULL, client TEXT NOT NULL, ap
   active INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (router_id, client, app, hour));
 CREATE TABLE app_clients (router_id TEXT NOT NULL, client TEXT NOT NULL, mac TEXT NOT NULL DEFAULT '',
   ip TEXT NOT NULL DEFAULT '', name TEXT NOT NULL DEFAULT '', host TEXT NOT NULL DEFAULT '',
-  last_seen INTEGER NOT NULL, PRIMARY KEY (router_id, client));`
+  last_seen INTEGER NOT NULL, PRIMARY KEY (router_id, client));
+CREATE TABLE app_unnamed_usage (router_id TEXT NOT NULL, client TEXT NOT NULL, dst TEXT NOT NULL,
+  proto TEXT NOT NULL, port INTEGER NOT NULL, asn INTEGER NOT NULL DEFAULT 0, reason TEXT NOT NULL,
+  span INTEGER NOT NULL, start INTEGER NOT NULL, rx_bytes INTEGER NOT NULL DEFAULT 0,
+  tx_bytes INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (router_id, client, dst, proto, port, reason, span, start));
+CREATE TABLE app_recording_hours (router_id TEXT NOT NULL, hour INTEGER NOT NULL,
+  minutes INTEGER NOT NULL DEFAULT 0, client_minutes INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (router_id, hour));`
 
 // TestTheAppHistoryFollowsItsGates. Reading the history needs a signed-in
 // user and the Apps Usage page on that router; there is no feature switch any

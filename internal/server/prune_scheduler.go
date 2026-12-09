@@ -189,6 +189,9 @@ func (s *Server) runPrune() {
 	// already been offered to the roll-up, so the coarse history survives the
 	// fine one rather than both ending at the same date.
 	s.auditDB.CompactLogged(time.Now().UnixMilli())
+	// The same order for the Unnamed detail (#176): a week-old day is folded
+	// into daily rows before the sweep could reach any of it.
+	s.rollUpAppUnnamed()
 
 	n := s.auditDB.PruneLogged(s.retentionPolicy(), time.Now().UnixMilli())
 	if n == 0 {

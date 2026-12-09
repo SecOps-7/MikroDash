@@ -61,7 +61,7 @@ func TestOneClientsViewIsThatClientsAlone(t *testing.T) {
 func TestTheUnnamedDetail(t *testing.T) {
 	w := detailWindow(t)
 	ts := appsM + 120_000
-	u := BuildUnnamed(w, ts, func(ip string) (string, string) { return "dev-" + ip, "02:00:00:00:00:01" })
+	u := BuildUnnamed(w, ts, func(ip string) (string, string) { return "dev-" + ip, "02:00:00:00:00:01" }, nil)
 	if u.Total != 2 || len(u.Rows) != 2 || u.Partial {
 		t.Fatalf("detail %+v", u)
 	}
@@ -106,7 +106,7 @@ func TestTheUnnamedDetailIsCappedNotLost(t *testing.T) {
 		w.add(SumApps(in), ts, 5000, nil)
 	}
 	ts := appsM + 10_000
-	u := BuildUnnamed(w, ts, nil)
+	u := BuildUnnamed(w, ts, nil, nil)
 	all := BuildApps(w, ts, nil)
 	one := BuildAppsFor(w, ts, nil, ipIs("192.168.88.10"))
 	if !u.Partial || u.Total != appsUnnamedPerMinute || len(u.Rows) != appsUnnamedRows {
