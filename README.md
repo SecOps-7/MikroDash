@@ -120,6 +120,8 @@ A worked deployment on a separate Docker host is in [`docs/deploy-r5s.md`](docs/
 
 [![Deploy on RepoCloud](https://d16t0pc4846x52.cloudfront.net/deploylobe.svg)](https://repocloud.io/details/MikroDash/)
 
+[![Self-host on Simafri](https://www.simafri.com/assets/img/self-host-on-simafri.svg)](https://www.simafri.com/en/guides/self-host-mikrodash/)
+
 ---
 
 ## 🧭 Features
