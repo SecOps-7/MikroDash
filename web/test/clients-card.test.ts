@@ -16,7 +16,7 @@ import { makeDoc } from './dom-shim.js';
 
 const ROOT = process.env.MIKRODASH_ROOT || path.join(__dirname, '..', '..');
 const ENTRY = path.join(ROOT, 'testdata', '.clients-card-entry.ts');
-fs.writeFileSync(ENTRY, "export { clientsByUse, clientsCardRows, initClientsCard } from '../web/src/pages/dashboard-card-clients.js';\n");
+fs.writeFileSync(ENTRY, "export { badgeText, clientsByUse, clientsCardRows, initClientsCard } from '../web/src/pages/dashboard-card-clients.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.clients-card.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
   [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
@@ -42,6 +42,12 @@ const client = (key: string, name: string, ip: string, total: number, share: num
   assert.ok(rows.indexOf('Lounge TV') < rows.indexOf('198.51.100.11'), 'busiest first');
   assert.ok(rows.includes('width:90.0%') && rows.includes('--app:var(--accent-rx)'), 'a row\'s bar is not its share in its tone:\n' + rows);
   assert.ok(rows.includes('>LT<'), 'a client has no initials badge:\n' + rows);
+  assert.ok(rows.includes('>11<'), 'a device known only by its address is not badged by its last octet:\n' + rows);
+  // Badges: a name's initials, an address's last octet, a MAC's last byte.
+  assert.strictEqual(m.badgeText('Lounge TV'), 'Lounge TV');
+  assert.strictEqual(m.badgeText('192.168.88.15'), '15');
+  assert.strictEqual(m.badgeText('02:00:00:00:00:0a'), '0A');
+  assert.strictEqual(m.badgeText('2001:db8::1a2b'), '2B');
   const all = m.clientsCardRows(list, 10);
   assert.ok(!all.includes('<b>x</b>') && all.includes('&lt;b&gt;x&lt;/b&gt;'), 'a client name is not escaped');
   assert.strictEqual((m.clientsCardRows(list, 0).match(/au-card-row/g) || []).length, 1, 'a card with no height shows none');
@@ -75,11 +81,12 @@ const client = (key: string, name: string, ip: string, total: number, share: num
     assert.deepStrictEqual(calls, [], 'it read before it knew the router');
 
     handlers['router:active']({ activeId: 'r1' });
-    handlers['apps:update']({});
+    // A reading twelve minutes into measuring: the card's span is the reading's.
+    handlers['apps:update']({ from: 0, to: 12 * 60000 });
     await tick();
     assert.deepStrictEqual(calls, ['/api/apps/clients?routerId=r1&period=hour'], 'not the hour\'s clients: ' + calls);
     assert.strictEqual(doc.nodes['dcClientsTotal'].textContent, '9.8 KB', 'the centre is not the clients summed (10000 B)');
-    assert.strictEqual(doc.nodes['dcClientsSpan'].textContent, 'last hour');
+    assert.strictEqual(doc.nodes['dcClientsSpan'].textContent, 'last 12 minutes', 'the span is not the reading\'s');
     const totals = String(doc.nodes['dcClientsTotals'].innerHTML);
     assert.ok(totals.includes('2 clients') && totals.includes('au-rx') && totals.includes('au-tx'), 'totals: ' + totals);
     const list = String(doc.nodes['dcClientsList'].innerHTML);
