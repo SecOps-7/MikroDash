@@ -299,9 +299,15 @@ func (s *Server) appLiveGet(w http.ResponseWriter, r *http.Request) {
 
 // appUnnamedGet is the Unnamed traffic in detail (#176): the last hour from
 // the collector's memory, or a stored period from app_unnamed_usage, for every
-// client or one (the Clients page's grant, as every per-client read), listed
-// by destination or grouped by owner or port. Never on a shared link: the
-// share handlers do not route here.
+// client or one, listed by destination or grouped by owner or port. Never on a
+// shared link: the share handlers do not route here.
+//
+// ── WHICH DEVICE IS THE CLIENTS PAGE'S GRANT ────────────────────────────────
+//
+// A row naming a device (its key, name or MAC) is per-device data, which since
+// #173 is read with the Clients page's grant on the router. One client's detail
+// needs it outright; every client's, without it, is summed over the devices
+// (group "dest") and names none. Grouping by owner or port names none either.
 func (s *Server) appUnnamedGet(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	rid := q.Get("routerId")
@@ -310,12 +316,16 @@ func (s *Server) appUnnamedGet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	group := q.Get("group")
-	if group != "" && group != "owner" && group != "port" {
-		writeJSONErr(w, http.StatusBadRequest, "group is owner, port or nothing")
+	if group != "" && group != "owner" && group != "port" && group != "dest" {
+		writeJSONErr(w, http.StatusBadRequest, "group is dest, owner, port or nothing")
 		return
 	}
-	if s.routerPageGate(w, r, clientsPage(client), rid, "read") == nil {
+	sess := s.routerPageGate(w, r, clientsPage(client), rid, "read")
+	if sess == nil {
 		return
+	}
+	if group == "" && client == "" && !permitted(s.rbac.CanPage(s.userIDFor(sess.Username), "clients", "read", rid)) {
+		group = "dest"
 	}
 	period := q.Get("period")
 	var out collect.AppUnnamed
@@ -364,9 +374,10 @@ func matchesNow(cat *apps.Catalogue, row collect.AppUnnamedRow, group string) st
 	return ""
 }
 
-// groupLiveUnnamed sums the last hour's listed rows by owner or by port, as
-// the stored periods are. The rows were already cut to the busiest, so a
-// grouped last hour is of those.
+// groupLiveUnnamed sums the last hour's listed rows by destination (every
+// client summed), by owner or by port, as the stored periods are. The rows
+// were already cut to the busiest, so a grouped last hour is of those. No
+// grouped row names a client.
 func groupLiveUnnamed(rows []collect.AppUnnamedRow, group string) []collect.AppUnnamedRow {
 	type acc struct {
 		row            collect.AppUnnamedRow
@@ -377,7 +388,11 @@ func groupLiveUnnamed(rows []collect.AppUnnamedRow, group string) []collect.AppU
 	for _, r := range rows {
 		k := r.Proto + "/" + r.Port
 		g := collect.AppUnnamedRow{Proto: r.Proto, Port: r.Port}
-		if group == "owner" {
+		switch group {
+		case "dest":
+			k = r.Dst + "|" + r.Proto + "|" + r.Port + "|" + r.Reason
+			g = collect.AppUnnamedRow{Dst: r.Dst, Proto: r.Proto, Port: r.Port, ASN: r.ASN, Owner: r.Owner, Reason: r.Reason}
+		case "owner":
 			k = strconv.FormatUint(uint64(r.ASN), 10)
 			g = collect.AppUnnamedRow{ASN: r.ASN, Owner: r.Owner}
 		}
@@ -396,6 +411,9 @@ func groupLiveUnnamed(rows []collect.AppUnnamedRow, group string) []collect.AppU
 	for _, k := range order {
 		a := by[k]
 		a.row.Clients, a.row.Dests = len(a.clients), len(a.dests)
+		if group == "dest" {
+			a.row.Dests = 0
+		}
 		out = append(out, a.row)
 	}
 	sort.SliceStable(out, func(i, j int) bool {
@@ -454,11 +472,14 @@ func (s *Server) storedUnnamed(rid, client, period, group string) (collect.AppUn
 	for _, l := range lines {
 		row := collect.AppUnnamedRow{Dst: l.Dst, Proto: l.Proto, ASN: l.ASN, Reason: l.Reason, Client: l.Client,
 			RxBytes: l.RxBytes, TxBytes: l.TxBytes, From: l.First, To: l.Last, Span: l.Span}
-		if group == "" || group == "port" {
+		if group != "owner" {
 			row.Port = strconv.Itoa(l.Port)
 		}
 		if group != "" {
 			row.Clients, row.Dests = l.Clients, l.Dests
+		}
+		if group == "dest" {
+			row.Dests = 0
 		}
 		// The owner's name is looked up now, from an address it was seen at,
 		// so a newer DB-IP table names old rows too.

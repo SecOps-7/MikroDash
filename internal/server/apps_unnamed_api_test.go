@@ -73,7 +73,7 @@ const (
 // rest row last as "rest", totals from the history tables (so they match the
 // card), when the detail began, and the hint where a port now names an app.
 func TestAStoredPeriodsUnnamedDetail(t *testing.T) {
-	s := unnamedAPIServer(t, unnamedAppsGrant)
+	s := unnamedAPIServer(t, unnamedAppsGrant+unnamedClientsGrant)
 	code, u, body := unnamedCall(t, s, "/api/apps/unnamed?routerId=r-A&period=week")
 	if code != 200 {
 		t.Fatalf("%d %s", code, body)
@@ -161,5 +161,35 @@ func TestTheLastHourGroupsLikeAStoredPeriod(t *testing.T) {
 	}
 	if g := groupLiveUnnamed(rows, "owner"); len(g) != 2 || g[0].ASN != 2 || g[1].Dests != 2 || g[1].Clients != 1 {
 		t.Errorf("by owner: %+v", g)
+	}
+}
+
+// TestWithoutTheClientsGrantNoDeviceIsNamed: an Apps Usage grant alone reads
+// every client's detail summed over the devices, by destination, with no
+// device's key, name or MAC; the same holds for the last hour's grouping.
+// Fails on the code that listed devices to an Apps Usage grant.
+func TestWithoutTheClientsGrantNoDeviceIsNamed(t *testing.T) {
+	s := unnamedAPIServer(t, unnamedAppsGrant)
+	code, u, body := unnamedCall(t, s, "/api/apps/unnamed?routerId=r-A&period=week")
+	if code != 200 {
+		t.Fatalf("%d %s", code, body)
+	}
+	for _, leak := range []string{"Lounge TV", "02:00:00:00:00:0A", "mac:", "ip:192.168.88.12"} {
+		if strings.Contains(body, leak) {
+			t.Errorf("an Apps Usage grant was shown %q: %s", leak, body)
+		}
+	}
+	if u.Group != "dest" || u.Total != 3 || u.RxBytes != 1600 || u.Rows[0].Clients != 1 {
+		t.Errorf("group %q, %d of %d, totals %d: %+v", u.Group, len(u.Rows), u.Total, u.RxBytes, u.Rows)
+	}
+	// The control: with the Clients grant too, the same read names the device.
+	if _, _, body := unnamedCall(t, unnamedAPIServer(t, unnamedAppsGrant+unnamedClientsGrant), "/api/apps/unnamed?routerId=r-A&period=week"); !strings.Contains(body, "Lounge TV") {
+		t.Errorf("with the Clients grant the device is not named: %s", body)
+	}
+	if g := groupLiveUnnamed([]collect.AppUnnamedRow{
+		{Client: "192.168.88.10", ClientName: "Lounge TV", ClientMAC: "02:00:00:00:00:0A", Dst: "203.0.113.5", Proto: "udp", Port: "9", RxBytes: 2},
+		{Client: "192.168.88.12", Dst: "203.0.113.5", Proto: "udp", Port: "9", RxBytes: 3},
+	}, "dest"); len(g) != 1 || g[0].RxBytes != 5 || g[0].Clients != 2 || g[0].Client != "" || g[0].ClientName != "" || g[0].ClientMAC != "" {
+		t.Errorf("the last hour by destination: %+v", g)
 	}
 }

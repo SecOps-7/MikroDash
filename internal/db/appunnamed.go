@@ -178,8 +178,9 @@ type AppUnnamedQuery struct {
 	// Client limits it to one client; "" is every client.
 	Client   string
 	From, To int64
-	// Group: "" lists by client and destination; "owner" sums by AS number;
-	// "port" sums by protocol and port.
+	// Group: "" lists by client and destination; "dest" by destination,
+	// every client summed (no client in the answer); "owner" sums by AS
+	// number; "port" sums by protocol and port.
 	Group string
 	Limit int
 }
@@ -232,6 +233,9 @@ func (d *DB) AppUnnamedDetail(q AppUnnamedQuery) (lines []AppUnnamedGroup, total
 	case "port":
 		sel = `'', '', proto, port, 0, '', COUNT(DISTINCT client), COUNT(DISTINCT dst)`
 		group = `proto, port`
+	case "dest":
+		sel = `'', dst, proto, port, MAX(asn), reason, COUNT(DISTINCT client), 1`
+		group = `dst, proto, port, reason`
 	default:
 		sel = `client, dst, proto, port, MAX(asn), reason, 1, 1`
 		group = `client, dst, proto, port, reason`
