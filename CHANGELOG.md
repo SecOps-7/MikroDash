@@ -2,6 +2,40 @@
 
 All notable changes to MikroDash will be documented in this file.
 
+## [0.9.1] - Unnamed traffic history, and a Clients Usage card
+
+### New
+
+- **Unnamed traffic for every period.** On Apps Usage, the Unnamed card and
+  the new **Unnamed** row in the Applications table open the detail for the
+  tab you are on (last hour, 24 hours, 7 days, 30 days), not just the last hour.
+- **Unnamed per device.** On Clients, a device's breakdown has an **Unnamed**
+  row on every period; click it for that device's destinations, ports,
+  network owners and intervals.
+- **Group by** destination, network owner or port in the Unnamed detail, and a
+  **now matches** hint where a stored row would be named by an app today.
+- **Unnamed stays its own group** in the Categories view, apart from
+  "uncategorized" (an app with no category).
+- **Hours not recorded** show as grey "not recorded" bands in the history
+  bars, rather than looking like quiet hours.
+- **Clients Usage Dashboard card:** your clients' last hour, beside Apps
+  Usage. Add it with **Edit, + Add Card, Clients Usage**. It follows the Clients
+  permission and is never on a shared link.
+- **What is stored:** with **Per-client app history** on, the Unnamed detail is kept per device:
+  the destination address, protocol, port and network owner, hourly for 7 days
+  and then daily (the busiest 200 per device per day), for at most 30 days.
+  Names from the DNS cache are still never stored.
+- **Permissions:** someone with Apps Usage but not Clients sees the Unnamed
+  detail summed by destination, with no devices named.
+- Asked for in [#176](https://github.com/SecOps-7/MikroDash/issues/176),
+  thanks [@wweziz000](https://github.com/wweziz000).
+
+### Internal
+
+- Database schema 48 to 49: the Unnamed detail and the recording-hours ledger.
+  The upgrade runs on first start.
+- `apps:update` carries the Unnamed bytes by direction.
+
 ## [0.9.0] - Two-factor sign-in, with authenticator apps and passkeys
 
 ### New
