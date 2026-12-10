@@ -3,6 +3,7 @@
 // topology.ts; it reads and writes the page's shared state (TopoState) and
 // reaches the rest of the page through `deps`.
 
+import { t } from '../i18n';
 import { el as byId } from '../dom';
 import { mergePeers } from './topo-merge';
 import type { RouterRecord } from '../events-hand';
@@ -93,8 +94,8 @@ export function topoPersist(st: TopoState, deps: {
     const b = byId('topoFleetBtn');
     if (!b) return;
     b.classList.toggle('is-on', st.fleetOn);
-    b.textContent = st.fleetBusy ? 'Fleet…'
-      : (st.fleetOn && st.fleetStat.answered ? 'Fleet ' + st.fleetStat.answered : 'Fleet');
+    b.textContent = st.fleetBusy ? t('pages.networkTopology.fleetBusy')
+      : (st.fleetOn && st.fleetStat.answered ? t('pages.networkTopology.fleetN', { count: st.fleetStat.answered }) : t('pages.networkTopology.fleet'));
   }
 
   // ── the operator's own cabling ────────────────────────────────────────────
@@ -183,7 +184,7 @@ export function topoPersist(st: TopoState, deps: {
     if (!b) return;
     b.classList.toggle('is-on', st.pinsEnabled);
     const n = Object.keys(st.pins).length;
-    b.textContent = n ? 'Pins ' + n : 'Pins';
+    b.textContent = n ? t('pages.networkTopology.pinsN', { count: n }) : t('pages.networkTopology.pins');
   }
 
   return { applyData, loadPeers, syncFleetBtn, loadPins, savePins, syncPinsBtn };

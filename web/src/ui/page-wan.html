@@ -2,10 +2,10 @@
     <div class="container-fluid px-0" style="width:100%">
 
       <div class="wl-summary-row wl-summary-row-4">
-        <div class="wl-summary-card"><div class="wl-summary-title">Uplinks</div><div class="fa-stat-val" id="wanSumCount">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Carrying Traffic</div><div class="fa-stat-val" id="wanSumActive" style="font-size:1.1rem">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Public Address</div><div class="fa-stat-val" id="wanSumPublic" style="font-size:1.1rem">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Throughput</div><div class="fa-stat-val" id="wanSumRate" style="font-size:1.1rem">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title" data-i18n="pages.wan.uplinks">Uplinks</div><div class="fa-stat-val" id="wanSumCount">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title" data-i18n="pages.wan.carryingTraffic">Carrying Traffic</div><div class="fa-stat-val" id="wanSumActive" style="font-size:1.1rem">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title" data-i18n="pages.wan.publicAddress">Public Address</div><div class="fa-stat-val" id="wanSumPublic" style="font-size:1.1rem">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title" data-i18n="pages.wan.throughput">Throughput</div><div class="fa-stat-val" id="wanSumRate" style="font-size:1.1rem">-</div></div>
       </div>
 
       <!-- detect-interface-list defaults to none, so a router nobody has
@@ -14,10 +14,10 @@
       <div id="wanNoticeCard" style="display:none;margin-bottom:.85rem"><div class="q-ftbanner q-ft-unknown" id="wanNotice"></div></div>
 
       <div class="card" id="wanCard">
-        <div class="stale-overlay">&#9679; stale</div>
+        <div class="stale-overlay" data-i18n="common.stale">&#9679; stale</div>
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Internet Uplinks</h3>
+            <h3 class="card-title mb-0" data-i18n="pages.wan.internetUplinks">Internet Uplinks</h3>
             <span id="wanBadge" class="card-badge">0</span>
           </div>
           <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -27,11 +27,11 @@
                  always one you may change - so the operator can declare the
                  list here instead. Hidden entirely without write access. -->
             <span class="topo-tools" id="wanSrcBtns" style="display:none" role="group"
-                  aria-label="Where the uplink list comes from">
+                  aria-label="Where the uplink list comes from" data-i18n-attr="aria-label:pages.wan.whereTheUplinkList">
               <button class="chip is-on" id="wanSrcAuto" type="button"
-                      title="Believe /interface/detect-internet">Auto</button>
+                      title="Believe /interface/detect-internet" data-i18n="pages.wan.auto" data-i18n-attr="title:pages.wan.believeInterfaceDetectInternet">Auto</button>
               <button class="chip" id="wanSrcManual" type="button"
-                      title="Use the list below instead">Manual</button>
+                      title="Use the list below instead" data-i18n="pages.wan.manual" data-i18n-attr="title:pages.wan.useTheListBelow">Manual</button>
             </span>
           </div>
         </div>
@@ -39,9 +39,9 @@
              checkboxes that change nothing, which is worse than no list. -->
         <div id="wanPicker" class="wan-picker" style="display:none">
           <div class="wan-picker-hdr">
-            <span>Interfaces that carry the internet</span>
+            <span data-i18n="pages.wan.interfacesThatCarryThe">Interfaces that carry the internet</span>
             <span class="muted-note" id="wanPickerNote"></span>
-            <button class="sbtn sbtn-outline is-sm" id="wanPickerApply" type="button">Apply</button>
+            <button class="sbtn sbtn-outline is-sm" id="wanPickerApply" type="button" data-i18n="pages.wan.apply">Apply</button>
           </div>
           <div class="wan-picker-list" id="wanPickerList"></div>
         </div>
@@ -52,7 +52,7 @@
                         <col style="width:17%"><col style="width:14%"><col style="width:12%"></colgroup>
               <thead><tr id="wanThead"></tr></thead>
               <tbody id="wanTable">
-                <tr><td colspan="7" class="empty-state">Waiting for WAN data&hellip;</td></tr>
+                <tr><td colspan="7" class="empty-state" data-i18n="pages.wan.waitingForWanData">Waiting for WAN data&hellip;</td></tr>
               </tbody>
             </table>
           </div>
@@ -68,12 +68,12 @@
              and the totals are in the summary and the table above, and the
              diagram carries each uplink's numbers. -->
         <div class="card-header">
-          <h3 class="card-title mb-0">WAN Flow</h3>
+          <h3 class="card-title mb-0" data-i18n="pages.wan.wanFlow">WAN Flow</h3>
         </div>
         <div class="card-body wan-flow-body">
           <div class="wan-flow-wrap" id="wanFlowWrap">
             <svg id="wanFlowSvg" class="wan-flow-svg" width="100%" role="img"
-                 aria-label="Where the WAN traffic goes: from this router through each uplink to the internet, upload in green and download in blue"></svg>
+                 aria-label="Where the WAN traffic goes: from this router through each uplink to the internet, upload in green and download in blue" data-i18n-attr="aria-label:pages.wan.whereTheWanTraffic"></svg>
             <div class="wan-flow-empty" id="wanFlowEmpty" hidden></div>
           </div>
         </div>
@@ -84,8 +84,8 @@
       <div class="rtr-modal-bg" id="wanWarnWrap">
        <div class="rtr-modal pmodal">
         <div class="rtr-modal-hdr">
-          <span class="rtr-modal-title" id="wanWarnTitle">This will interrupt your own connection</span>
-          <button class="rtr-modal-close" data-modal-close="wanWarnWrap" aria-label="Close">&#10005;</button>
+          <span class="rtr-modal-title" id="wanWarnTitle" data-i18n="pages.wan.thisWillInterruptYour">This will interrupt your own connection</span>
+          <button class="rtr-modal-close" data-modal-close="wanWarnWrap" aria-label="Close" data-i18n-attr="aria-label:common.close">&#10005;</button>
         </div>
         <div class="rtr-modal-body">
           <input type="hidden" id="wanWarnId">
@@ -95,8 +95,8 @@
           <div id="wanWarnBody" style="font-size:.8rem;line-height:1.5"></div>
         </div>
         <div class="rtr-modal-footer">
-          <button class="sbtn sbtn-outline" data-modal-close="wanWarnWrap">Cancel</button>
-          <button class="sbtn sbtn-danger" id="wanWarnGo">Do it anyway</button>
+          <button class="sbtn sbtn-outline" data-modal-close="wanWarnWrap" data-i18n="common.cancel">Cancel</button>
+          <button class="sbtn sbtn-danger" id="wanWarnGo" data-i18n="pages.wan.doItAnyway">Do it anyway</button>
         </div>
        </div>
       </div>

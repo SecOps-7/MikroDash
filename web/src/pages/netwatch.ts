@@ -15,6 +15,7 @@ import type { Socket } from '../socket';
 import { esc, el, resRow, pill } from '../dom';
 import { mountAdds, mountRows } from '../resource';
 import type { NetwatchPayload } from '../gen/payloads';
+import { t, onLangChange } from '../i18n';
 
 export function initNetwatchPage(socket: Socket, isVisible: (page: string) => boolean): void {
   let last: NetwatchPayload | null = null;
@@ -26,16 +27,16 @@ export function initNetwatchPage(socket: Socket, isVisible: (page: string) => bo
     const badge = el('netwatchPageBadge');
     if (badge) badge.textContent = String(hosts.length);
     if (!hosts.length) {
-      tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No hosts configured</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" class="empty-state">' + esc(t('pages.netwatch.noHosts')) + '</td></tr>';
       return;
     }
     tbody.innerHTML = hosts.map((h) => {
       const status = h.disabled
-        ? pill('Disabled', 'warn')
+        ? pill(t('pages.netwatch.disabled'), 'warn')
         : h.status === 'up'
-          ? '<span class="pill pill-ok pill-dot">Up</span>'
+          ? '<span class="pill pill-ok pill-dot">' + esc(t('common.up')) + '</span>'
           : h.status === 'down'
-            ? '<span class="pill pill-err pill-dot">Down</span>'
+            ? '<span class="pill pill-err pill-dot">' + esc(t('common.down')) + '</span>'
             : pill(h.status || '?', 'muted');
       return '<tr' + (h.disabled ? ' style="opacity:.55"' : '') + resRow(h.id, h.host) + '>' +
         '<td>' + status + '</td>' +
@@ -57,4 +58,5 @@ export function initNetwatchPage(socket: Socket, isVisible: (page: string) => bo
   });
   mountAdds(socket);
   mountRows(socket);
+  onLangChange(() => { if (isVisible('netwatch')) render(); });
 }

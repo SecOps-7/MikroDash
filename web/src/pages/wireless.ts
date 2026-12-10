@@ -12,6 +12,7 @@
 // comparison. Two copies would mean one network wearing two colours depending on
 // which page you were looking at.
 
+import { t, onLangChange } from '../i18n';
 import { netFlowUpdate } from './dashboard-card-netflow';
 import { esc, el, bandBadge, standardBadge, bandRank, ssidColours, installWifiGlobals,
   renderSortHeader, lsGet, lsSet, pill, mutedDash, type SortState } from '../dom';
@@ -53,10 +54,10 @@ export function parseTxRate(raw: string): string {
 }
 
 function sigQuality(dbm: number): string {
-  if (dbm >= -55) return '<span style="color:rgb(from var(--accent-tx) r g b / .9)">Excellent</span>';
-  if (dbm >= -65) return '<span style="color:rgb(from var(--accent-rx) r g b / .9)">Good</span>';
-  if (dbm >= -75) return '<span style="color:rgb(from var(--accent-warn) r g b / .9)">Fair</span>';
-  return '<span style="color:rgb(from var(--accent-err) r g b / .9)">Poor</span>';
+  if (dbm >= -55) return '<span style="color:rgb(from var(--accent-tx) r g b / .9)">' + esc(t('pages.wifiClients.excellent')) + '</span>';
+  if (dbm >= -65) return '<span style="color:rgb(from var(--accent-rx) r g b / .9)">' + esc(t('pages.wifiClients.good')) + '</span>';
+  if (dbm >= -75) return '<span style="color:rgb(from var(--accent-warn) r g b / .9)">' + esc(t('pages.wifiClients.fair')) + '</span>';
+  return '<span style="color:rgb(from var(--accent-err) r g b / .9)">' + esc(t('pages.wifiClients.poor')) + '</span>';
 }
 
 /** A rate as a NUMBER, for sorting. Zero when it cannot be read, so an
@@ -145,15 +146,15 @@ const mfpRank = (c: WirelessClient): number => (c.mfp === false ? 0 : c.mfp === 
  *  signed in with. A dash when the router reports neither. */
 function securityCell(c: WirelessClient): string {
   const mfp = c.mfp === true
-    ? '<span title="Management frame protection (802.11w) in use">' + pill('MFP', 'ok') + '</span>'
+    ? '<span title="' + esc(t('pages.wifiClients.mfpTip')) + '">' + pill('MFP', 'ok') + '</span>'
     : c.mfp === false
-      ? '<span title="This client does not use management frame protection (802.11w)">' + pill('No MFP', 'warn') + '</span>'
+      ? '<span title="' + esc(t('pages.wifiClients.noMfpTip')) + '">' + pill(t('pages.wifiClients.noMfp'), 'warn') + '</span>'
       : '';
   const who = c.eapIdentity
-    ? '<div style="font-size:.62rem;color:var(--text-muted);margin-top:.1rem" title="EAP identity">' +
+    ? '<div style="font-size:.62rem;color:var(--text-muted);margin-top:.1rem" title="' + esc(t('pages.wifiClients.eapIdentity')) + '">' +
       esc(c.eapIdentity) + '</div>'
     : '';
-  if (!mfp && !who) return mutedDash('Not reported. RouterOS 7.25 and later report management frame protection.');
+  if (!mfp && !who) return mutedDash(t('pages.wifiClients.notReported'));
   return mfp + who;
 }
 
@@ -268,7 +269,7 @@ export function initWirelessPage(socket: Socket, isVisible: (page: string) => bo
     if (!btn) return;
     btn.classList.toggle('active', grouped);
     btn.setAttribute('aria-pressed', grouped ? 'true' : 'false');
-    btn.textContent = grouped ? 'Grouped by AP' : 'Flat list';
+    btn.textContent = grouped ? t('pages.wifiClients.groupedByAp') : t('pages.wifiClients.flatList');
   }
 
   function persist(): void {
@@ -309,6 +310,8 @@ export function initWirelessPage(socket: Socket, isVisible: (page: string) => bo
     '</tr>';
   }
 
+  let lastData: WirelessPayload | null = null;
+
   function renderWireless(): void {
     if (!wirelessTable) return;
     // Interface carries NO key: the table is GROUPED by interface, so sorting on
@@ -327,19 +330,19 @@ export function initWirelessPage(socket: Socket, isVisible: (page: string) => bo
     // The wl-col-* classes are passed through because the matching td carries
     // them.
     renderSortHeader('wlThead', [
-      { key: 'name', label: 'Device' },
-      { label: 'Interface', cls: 'wl-col-iface' },
-      { key: 'band', label: 'Band' },
-      { key: 'standard', label: 'Standard' },
-      { key: 'security', label: 'Security' },
-      { key: 'signal', label: 'Signal', cls: 'text-end' },
-      { key: 'txRate', label: 'TX / RX' },
-      { key: 'uptime', label: 'Uptime', cls: 'wl-col-uptime' },
+      { key: 'name', label: () => t('pages.wifiClients.device') },
+      { label: () => t('pages.wifiClients.interface'), cls: 'wl-col-iface' },
+      { key: 'band', label: () => t('pages.wifiClients.band') },
+      { key: 'standard', label: () => t('pages.wifiClients.standard') },
+      { key: 'security', label: () => t('pages.wifiClients.security') },
+      { key: 'signal', label: () => t('pages.wifiClients.signal'), cls: 'text-end' },
+      { key: 'txRate', label: () => t('pages.wifiClients.txRx') },
+      { key: 'uptime', label: () => t('common.uptime'), cls: 'wl-col-uptime' },
     ], sort, () => { syncSortBtns(); renderWireless(); });
 
     const rows = sortClients(clients, sort.col, sort.dir);
     if (!rows.length) {
-      wirelessTable.innerHTML = '<tr><td colspan="8" class="empty-state">No wireless clients</td></tr>';
+      wirelessTable.innerHTML = '<tr><td colspan="8" class="empty-state">' + esc(t('pages.wifiClients.noWirelessClients')) + '</td></tr>';
       return;
     }
 
@@ -383,11 +386,10 @@ export function initWirelessPage(socket: Socket, isVisible: (page: string) => bo
           '<button type="button" class="wl-group-toggle" id="' + btnId + '"' +
             ' aria-expanded="' + (shut ? 'false' : 'true') + '">' +
             '<span class="wl-group-caret">' + (shut ? '&#9656;' : '&#9662;') + '</span>' +
-            '<span class="wl-group-label">' + esc(g.iface) + '</span>' +
+            '<span class="wl-group-label">' + esc(key === 'unknown' ? t('pages.wifiClients.unknown') : g.iface) + '</span>' +
             (isCapsman ? '<span class="pill pill-alt ms-1">CAP</span>' : '') +
             (g.ssid ? '<span class="wl-group-sub">' + esc(g.ssid) + '</span>' : '') +
-            '<span class="wl-group-sub">' + g.clients.length + ' client' +
-              (g.clients.length !== 1 ? 's' : '') + '</span>' +
+            '<span class="wl-group-sub">' + esc(t('pages.wifiClients.nClients', { count: g.clients.length })) + '</span>' +
           '</button>' +
         '</td></tr>';
       }
@@ -421,10 +423,9 @@ export function initWirelessPage(socket: Socket, isVisible: (page: string) => bo
       // with no wireless, and reading as "none" would send someone hunting.
       const managed = (data && data.ssidsManagedElsewhere) || 0;
       list.innerHTML = '<div class="wl-ssid-empty">' +
-        (managed
-          ? managed + ' radio' + (managed === 1 ? '' : 's') +
-            ' managed by CAPsMAN - SSIDs are set on the manager.'
-          : 'No SSIDs configured on this router.') +
+        esc(managed
+          ? t('pages.wifiClients.managedElsewhere', { count: managed })
+          : t('pages.wifiClients.noSsids')) +
         '</div>';
       return;
     }
@@ -506,6 +507,7 @@ export function initWirelessPage(socket: Socket, isVisible: (page: string) => bo
   }
 
   socket.on('wireless:update', (data) => {
+    lastData = data;
     clients = (data && data.clients) || [];
     renderCards(data);
     renderWireless();
@@ -545,6 +547,12 @@ export function initWirelessPage(socket: Socket, isVisible: (page: string) => bo
   });
 
   syncGroupBtn();
+
+  onLangChange(() => {
+    syncGroupBtn();
+    if (lastData) renderCards(lastData);
+    renderWireless();
+  });
 
   void isVisible;
 }

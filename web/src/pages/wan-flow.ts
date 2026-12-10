@@ -36,6 +36,7 @@ import { isRosDisconnected } from '../banners';
 import {
   ease, flowOf, fmtMb, layout, particleSpeed, ribbon, NODE_H, type Band, type Flow, type Layout,
 } from './wan-flow-layout';
+import { t } from '../i18n';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -178,11 +179,11 @@ export function createWanFlow(socket: Socket, o: WanFlowOptions): WanFlow {
     // The two ends: a glowing pillar each, where every ribbon meets.
     const pillar = (x: number, label: string, cls: string): void => {
       svg('rect', { class: 'wf-pillar ' + cls, x, y: L.stackTop - 6, width: 14, height: L.stackH + 12, rx: 7 }, host);
-      const t = svg('text', { class: 'wf-end-label', x: x + 7, y: L.stackTop - 16, 'text-anchor': 'middle' }, host);
-      t.textContent = label;
+      const txt = svg('text', { class: 'wf-end-label', x: x + 7, y: L.stackTop - 16, 'text-anchor': 'middle' }, host);
+      txt.textContent = label;
     };
-    pillar(L.xRouter - 14, 'ROUTER', 'is-router');
-    pillar(L.xNet, 'INTERNET', 'is-net');
+    pillar(L.xRouter - 14, t('pages.wan.flow.router'), 'is-router');
+    pillar(L.xNet, t('pages.wan.flow.internet'), 'is-net');
 
     const ribbons = svg('g', { class: 'wf-ribbons' }, host);
     const dots = svg('g', { class: 'wf-dots', filter: 'url(#' + o.id + 'Glow)' }, host);
@@ -224,7 +225,7 @@ export function createWanFlow(socket: Socket, o: WanFlowOptions): WanFlow {
     });
     const empty = el(ids.empty);
     const why = !flow.rows.length ? o.noUplinks()
-      : !ratesAvailable ? 'Waiting for interface rates. They come from the interface status collector.' : '';
+      : !ratesAvailable ? t('pages.wan.flow.waitingRates') : '';
     if (empty) { empty.textContent = why; empty.hidden = !why; }
     el(ids.card)?.classList.toggle('is-paused', !live());
   }

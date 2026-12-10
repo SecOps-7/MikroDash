@@ -35,7 +35,7 @@ const OUT = path.join(ROOT, 'web', 'dist', '_compare', 'port-iface-history.cjs')
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
   [path.join(ROOT, 'web', 'test', 'iface-history-entry.ts'),
-    '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+    '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 
 /** The one browser-local store every `open` in this file shares. */

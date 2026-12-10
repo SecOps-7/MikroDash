@@ -23,6 +23,7 @@
 import { esc, el, debounce } from '../dom';
 import type { Socket } from '../socket';
 import type { LogEntry } from '../gen/payloads';
+import { t, onLangChange } from '../i18n';
 
 interface Buffered { html: string; severity: string; text: string }
 
@@ -79,8 +80,9 @@ export function initLogsPage(socket: Socket, isVisible: (page: string) => boolea
       const n = counts[sev]!;
       // "1 error" but "2 errors", and `info`/`debug` never pluralise - they are
       // the level's name, not a count of things with a plural.
-      e.textContent = n + ' ' + (sev === 'error' && n !== 1 ? 'errors'
-        : sev === 'warning' && n !== 1 ? 'warnings' : sev);
+      e.textContent = sev === 'error' ? t('pages.logs.errorCount', { count: n })
+        : sev === 'warning' ? t('pages.logs.warningCount', { count: n })
+        : sev === 'info' ? t('pages.logs.infoCount', { count: n }) : t('pages.logs.debugCount', { count: n });
     });
   }
 
@@ -148,7 +150,14 @@ export function initLogsPage(socket: Socket, isVisible: (page: string) => boolea
 
   toggleScroll?.addEventListener('click', () => {
     autoScroll = !autoScroll;
-    toggleScroll.textContent = autoScroll ? 'Pause' : 'Resume';
+    toggleScroll.textContent = autoScroll ? t('pages.logs.pause') : t('pages.logs.resume');
+  });
+
+  // The template's words come back with the language: the counts and the
+  // button are what the page has changed since.
+  onLangChange(() => {
+    updateLogCounts();
+    if (toggleScroll) toggleScroll.textContent = autoScroll ? t('pages.logs.pause') : t('pages.logs.resume');
   });
 
   // Clear empties the VIEW and the buffer, not the router's log. The next

@@ -15,6 +15,7 @@ import { esc, el, pill, renderSortHeader, sortRows, type SortCol, type SortState
 import { paletteCss, type PaletteToken } from '../palette';
 import { featureOn, onFeatures } from '../caps';
 import { fmtTime } from '../timefmt';
+import { t, onLangChange } from '../i18n';
 
 interface Watched {
   id: number; routerId: string; mac: string; label: string; graceMinutes: number;
@@ -30,14 +31,14 @@ const AP_COLOURS: PaletteToken[] = ['--accent-rx', '--accent-tx', '--accent-alt'
 /** A gap longer than this between two samples is the client being away. */
 const AWAY_MS = 3 * 60_000;
 
-const FIXED_NOTE = 'Seen only through a static or DHCP-made ARP entry, which the router never probes, ' +
-  'so whether it is here cannot be told and no alert is raised.';
+const fixedNote = (): string =>
+  t('pages.wifiClients.fixedNote');
 
 const COLS_W: SortCol[] = [
-  { key: 'label', label: 'Label' },
+  { key: 'label', label: () => t('pages.wifiClients.label2') },
   { key: 'mac', label: 'MAC' },
-  { key: 'state', label: 'Now' },
-  { key: 'graceMinutes', label: 'Grace' },
+  { key: 'state', label: () => t('pages.wifiClients.now') },
+  { key: 'graceMinutes', label: () => t('pages.wifiClients.grace') },
   { label: '' },
 ];
 
@@ -57,12 +58,12 @@ export function historyEvents(samples: Sample[]): Array<{ ts: number; text: stri
   for (const s of samples) {
     const where = s.ap || s.iface;
     if (!prev) {
-      out.push({ ts: s.ts, text: 'on ' + where });
+      out.push({ ts: s.ts, text: t('pages.wifiClients.evOn', { where }) });
     } else if (s.ts - prev.ts > AWAY_MS) {
-      out.push({ ts: prev.ts, text: 'gone for ' + Math.round((s.ts - prev.ts) / 60_000) + ' min' });
-      out.push({ ts: s.ts, text: 'back on ' + where });
+      out.push({ ts: prev.ts, text: t('pages.wifiClients.evGone', { minutes: Math.round((s.ts - prev.ts) / 60_000) }) });
+      out.push({ ts: s.ts, text: t('pages.wifiClients.evBack', { where }) });
     } else if (where !== (prev.ap || prev.iface)) {
-      out.push({ ts: s.ts, text: 'moved to ' + where });
+      out.push({ ts: s.ts, text: t('pages.wifiClients.evMoved', { where }) });
     }
     prev = s;
   }
@@ -120,7 +121,7 @@ export function initClientFeatures(socket: Socket, rerender: () => void): Client
     const rc = el('wlRecCard');
     if (rc) rc.style.display = featureOn('wifiHistoryEnabled') && routerId ? '' : 'none';
     const tg = el('wlRecToggle');
-    if (tg) tg.textContent = recording ? 'Stop recording' : 'Record this router';
+    if (tg) tg.textContent = recording ? t('pages.wifiClients.stopRecording') : t('pages.wifiClients.recordThisRouter');
     const hc = el('wlHistCard');
     if (hc && (!featureOn('wifiHistoryEnabled') || !histMac)) hc.style.display = 'none';
   }
@@ -137,7 +138,7 @@ export function initClientFeatures(socket: Socket, rerender: () => void): Client
     call<{ recording: boolean }>('/api/wifi/history/record', { method: 'POST',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ routerId, on }) })
       .then((d) => { recording = d.recording; const n = el('wlRecNote'); if (n) n.textContent = ''; syncCards(); })
-      .catch((e: Error) => { const n = el('wlRecNote'); if (n) n.textContent = 'not saved: ' + e.message; });
+      .catch((e: Error) => { const n = el('wlRecNote'); if (n) n.textContent = t('pages.wifiClients.notSaved', { reason: e.message }); });
   }
 
   function renderWatch(): void {
@@ -149,18 +150,18 @@ export function initClientFeatures(socket: Socket, rerender: () => void): Client
     const rows = watched.map((w) => ({ ...w, state: !w.known ? 'unknown' : w.present ? 'here' : 'gone' }));
     const hint = el('wlWatchHint');
     if (hint) {
-      hint.textContent = watched.some((w) => w.fixed) ? FIXED_NOTE : '';
+      hint.textContent = watched.some((w) => w.fixed) ? fixedNote() : '';
       hint.style.display = hint.textContent ? '' : 'none';
     }
     body.innerHTML = rows.length ? sortRows(rows, sortW.col, sortW.dir).map((w) =>
       '<tr><td>' + esc(w.label || '-') + '</td><td class="mono">' + esc(w.mac) + '</td>' +
-      '<td>' + (w.fixed ? '<span title="' + esc(FIXED_NOTE) + '">' : '<span>') +
-        pill(w.state, w.state === 'here' ? 'ok' : w.state === 'gone' ? 'err' : 'muted') + '</span>' +
-        (w.state === 'gone' && w.lastSeen ? ' last seen ' + esc(fmtTime(w.lastSeen)) : '') + '</td>' +
-      '<td>' + w.graceMinutes + ' min</td>' +
+      '<td>' + (w.fixed ? '<span title="' + esc(fixedNote()) + '">' : '<span>') +
+        pill(w.state === 'here' ? t('pages.wifiClients.stateHere') : w.state === 'gone' ? t('pages.wifiClients.stateGone') : t('pages.wifiClients.stateUnknown'), w.state === 'here' ? 'ok' : w.state === 'gone' ? 'err' : 'muted') + '</span>' +
+        (w.state === 'gone' && w.lastSeen ? ' ' + esc(t('pages.wifiClients.lastSeen', { time: fmtTime(w.lastSeen) })) : '') + '</td>' +
+      '<td>' + esc(t('pages.wifiClients.nMin', { count: w.graceMinutes })) + '</td>' +
       '<td class="text-end"><button class="sbtn sbtn-danger is-sm" type="button" data-unwatch="' + esc(w.mac) +
-        '">Remove</button></td></tr>').join('')
-      : '<tr><td colspan="5" class="empty-state">Nothing watched. Star a client, or add a MAC above.</td></tr>';
+        '">' + esc(t('pages.wifiClients.remove')) + '</button></td></tr>').join('')
+      : '<tr><td colspan="5" class="empty-state">' + esc(t('pages.wifiClients.nothingWatchedHelp')) + '</td></tr>';
   }
 
   function loadWatch(): void {
@@ -175,7 +176,7 @@ export function initClientFeatures(socket: Socket, rerender: () => void): Client
     call('/api/watch', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ routerId, mac, label, graceMinutes: grace }) })
       .then(loadWatch)
-      .catch((e: Error) => { const n = el('wlWatchNote'); if (n) n.textContent = 'not saved: ' + e.message; });
+      .catch((e: Error) => { const n = el('wlWatchNote'); if (n) n.textContent = t('pages.wifiClients.notSaved', { reason: e.message }); });
   }
 
   function unwatch(mac: string): void {
@@ -189,14 +190,13 @@ export function initClientFeatures(socket: Socket, rerender: () => void): Client
     if (!card || !body || !histMac || !routerId) return;
     card.style.display = '';
     const title = el('wlHistTitle');
-    if (title) title.textContent = 'History: ' + histLabel;
-    body.innerHTML = '<span class="empty-state">reading…</span>';
+    if (title) title.textContent = t('pages.wifiClients.historyTitle', { label: histLabel });
+    body.innerHTML = '<span class="empty-state">' + esc(t('pages.wifiClients.reading')) + '</span>';
     call<{ samples: Sample[]; from: number; to: number }>('/api/wifi/history?routerId=' + encodeURIComponent(routerId) +
       '&mac=' + encodeURIComponent(histMac) + '&hours=' + histHours)
       .then((d) => {
         if (!d.samples.length) {
-          body.innerHTML = '<span class="empty-state">No samples yet: the history is written once a minute ' +
-            'from when this router was set to be recorded.</span>';
+          body.innerHTML = '<span class="empty-state">' + esc(t('pages.wifiClients.noSamples')) + '</span>';
           return;
         }
         const events = historyEvents(d.samples).slice(-30).reverse();
@@ -204,21 +204,21 @@ export function initClientFeatures(socket: Socket, rerender: () => void): Client
           '<div class="wl-hist-events">' + events.map((e) =>
             '<div><span class="mono">' + esc(fmtTime(e.ts)) + '</span> ' + esc(e.text) + '</div>').join('') + '</div>';
       })
-      .catch((e: Error) => { body.innerHTML = '<span class="empty-state">Not read: ' + esc(e.message) + '</span>'; });
+      .catch((e: Error) => { body.innerHTML = '<span class="empty-state">' + esc(t('pages.wifiClients.notRead', { reason: e.message })) + '</span>'; });
   }
 
   // ── wiring ───────────────────────────────────────────────────────────────
 
   el('wirelessTable')?.addEventListener('click', (ev) => {
-    const t = ev.target as HTMLElement;
-    const star = t.closest?.('[data-watch]') as HTMLElement | null;
+    const tgt = ev.target as HTMLElement;
+    const star = tgt.closest?.('[data-watch]') as HTMLElement | null;
     if (star) {
       const mac = star.getAttribute('data-watch') || '';
       if (watchedMacs().has(mac.toUpperCase())) unwatch(mac);
       else saveWatch(mac, star.getAttribute('data-label') || '', 10);
       return;
     }
-    const name = t.closest?.('[data-wlhist]') as HTMLElement | null;
+    const name = tgt.closest?.('[data-wlhist]') as HTMLElement | null;
     if (name) {
       histMac = name.getAttribute('data-wlhist') || '';
       histLabel = name.textContent || histMac;
@@ -263,6 +263,7 @@ export function initClientFeatures(socket: Socket, rerender: () => void): Client
     // Presence moves on the server's minute; the card follows while it is shown.
     tick = setInterval(loadWatch, 60_000);
   });
+  onLangChange(() => { syncCards(); renderWatch(); if (histMac) loadHistory(); });
   onFeatures(() => { syncCards(); loadWatch(); loadRecording(); rerender(); });
   syncCards();
 
@@ -272,11 +273,11 @@ export function initClientFeatures(socket: Socket, rerender: () => void): Client
       const on = watchedMacs().has((c.mac || '').toUpperCase());
       return ' <button class="icon-btn" type="button" data-watch="' + esc(c.mac) +
         '" data-label="' + esc(c.comment || c.name || '') + '" aria-pressed="' + on + '" title="' +
-        (on ? 'Stop watching' : 'Watch: alert when it is gone') + '">' + (on ? '★' : '☆') + '</button>';
+        esc(on ? t('pages.wifiClients.stopWatching') : t('pages.wifiClients.watchTip')) + '">' + (on ? '★' : '☆') + '</button>';
     },
     nameAttrs(c) {
       if (!featureOn('wifiHistoryEnabled')) return '';
-      return ' data-wlhist="' + esc(c.mac) + '" class="wl-hist-link" title="Open its history"';
+      return ' data-wlhist="' + esc(c.mac) + '" class="wl-hist-link" title="' + esc(t('pages.wifiClients.openHistory')) + '"';
     },
   };
 }

@@ -30,7 +30,8 @@
 import { topoPanel } from './topology-panel';
 import { topoPersist } from './topology-persist';
 import { fmtTime } from '../timefmt';
-import { esc, el as byId, fmtMbps, svgEl, attr, text, lsGet, lsSet } from '../dom';
+import { t, onLangChange } from '../i18n';
+import { marks, esc, el as byId, fmtMbps, svgEl, attr, text, lsGet, lsSet } from '../dom';
 import { mergePeers } from './topo-merge';
 import type { TopoPeer } from './topo-merge';
 import type { Socket } from '../socket';
@@ -113,11 +114,21 @@ export function glyph(type: string): string {
   return GLYPHS[type] || GLYPHS['unknown']!;
 }
 
-export const TYPE_LABEL: Record<string, string> = {
-  router: 'Router', switch: 'Switch', ap: 'Access point', station: 'Station',
-  phone: 'VoIP phone', modem: 'Modem', repeater: 'Repeater',
-  other: 'Other device', unknown: 'Unidentified',
-};
+/** The words for a device type; an unknown type is shown as it came. */
+export function typeLabel(type: string): string {
+  switch (type) {
+    case 'router': return t('pages.networkTopology.typeRouter');
+    case 'switch': return t('pages.networkTopology.typeSwitch');
+    case 'ap': return t('pages.networkTopology.typeAp');
+    case 'station': return t('pages.networkTopology.typeStation');
+    case 'phone': return t('pages.networkTopology.typePhone');
+    case 'modem': return t('pages.networkTopology.typeModem');
+    case 'repeater': return t('pages.networkTopology.typeRepeater');
+    case 'other': return t('pages.networkTopology.typeOther');
+    case 'unknown': return t('pages.networkTopology.typeUnknown');
+    default: return type;
+  }
+}
 
 // ── layout ──────────────────────────────────────────────────────────────────
 
@@ -461,10 +472,10 @@ export function initTopologyPage(socket: Socket, isVisible: (page: string) => bo
   }
 
   function tooltipFor(n: TopoNode): string {
-    const bits = [n.name || n.key, TYPE_LABEL[n.type] || n.type];
+    const bits = [n.name || n.key, typeLabel(n.type)];
     if (n.ip) bits.push(n.ip);
     if (n.board) bits.push(n.board);
-    if (n.gone) bits.push('last seen ' + fmtTime(n.lastSeen));
+    if (n.gone) bits.push(t('pages.networkTopology.lastSeen', { time: fmtTime(n.lastSeen) }));
     return bits.join(' · ');
   }
 
@@ -473,7 +484,7 @@ export function initTopologyPage(socket: Socket, isVisible: (page: string) => bo
       (n.vlanNames || []).length ? 'VLAN ' + n.vlanNames.join('/') : '',
       n.type === 'wifi-client'
         ? ('Wi-Fi' + (n.ssid ? ' · ' + n.ssid : '') + (n.signal ? ' · ' + n.signal + ' dBm' : ''))
-        : 'wired',
+        : t('pages.networkTopology.wired'),
       n.mac].filter(Boolean).join(' · ');
   }
 
@@ -559,22 +570,21 @@ export function initTopologyPage(socket: Socket, isVisible: (page: string) => bo
 
   function edgeTooltip(e: TopoEdge, r: Rate | null): string {
     if (e.pinned) {
-      let tip = 'pinned by hand: this device was told to hang off that one';
-      if (e.viaPort) tip += '\non ' + e.viaPort;
-      if (e.remoteIface) tip += '\nits port: ' + e.remoteIface;
+      let tip = t('pages.networkTopology.edgePinned');
+      if (e.viaPort) tip += '\n' + t('pages.networkTopology.edgeOn', { port: e.viaPort });
+      if (e.remoteIface) tip += '\n' + t('pages.networkTopology.edgeItsPort', { port: e.remoteIface });
       return tip;
     }
     if (e.inferred) {
       // Say plainly that this link is DEDUCED, and from what: the router can see
       // that the device is behind this switch, but not which switch port.
-      let tip = 'behind this device on ' + (e.viaPort || 'the same port') +
-        ' - inferred: seen via MNDP/CDP only, so it is not directly attached';
-      if (e.remoteIface) tip += '\nits port: ' + e.remoteIface;
+      let tip = t('pages.networkTopology.edgeInferred', { port: e.viaPort || t('pages.networkTopology.theSamePort') });
+      if (e.remoteIface) tip += '\n' + t('pages.networkTopology.edgeItsPort', { port: e.remoteIface });
       return tip;
     }
-    let tip = e.iface || 'link';
+    let tip = e.iface || t('pages.networkTopology.link');
     if (e.remoteIface) tip += '  →  ' + e.remoteIface;
-    if (e.shared) tip += '  (shared segment - more than one device on this port)';
+    if (e.shared) tip += '  ' + t('pages.networkTopology.sharedSegment');
     if (r) tip += '  ↓' + fmtMbps(r.rx) + '  ↑' + fmtMbps(r.tx);
     return tip;
   }
@@ -705,7 +715,7 @@ export function initTopologyPage(socket: Socket, isVisible: (page: string) => bo
     if (sig === vlanSig) return;
     vlanSig = sig;
     const keep = vlanFilter;
-    elVlan.innerHTML = '<option value="">All VLANs</option>' +
+    elVlan.innerHTML = '<option value="">' + esc(t('pages.networkTopology.allVlans')) + '</option>' +
       list.map((v) => '<option value="' + v.vid + '">' + esc(v.name) +
         (String(v.name) === String(v.vid) ? '' : ' (' + v.vid + ')') + '</option>').join('');
     // Keep the current selection if it still exists; otherwise fall back to all.
@@ -739,7 +749,7 @@ export function initTopologyPage(socket: Socket, isVisible: (page: string) => bo
     });
     // `n/a` and `-` say different things: the first is "this API user may not
     // measure it", the second is "nothing has answered yet".
-    if (st.data && st.data.pingDenied) text(byId('topoStatRtt'), 'n/a');
+    if (st.data && st.data.pingDenied) text(byId('topoStatRtt'), t('pages.networkTopology.na'));
     else if (worst === null) text(byId('topoStatRtt'), '-');
     else text(byId('topoStatRtt'), (worst as number).toFixed((worst as number) < 10 ? 1 : 0) + ' ms');
   }
@@ -757,7 +767,7 @@ export function initTopologyPage(socket: Socket, isVisible: (page: string) => bo
     const count = st.data ? st.data.nodes.filter((n) => n.kind !== 'core').length : 0;
     if (!st.data) {
       emptyEl.className = 'topo-empty show';
-      emptyEl.innerHTML = '<b>Waiting for the router…</b>';
+      emptyEl.innerHTML = '<b>' + esc(t('pages.networkTopology.waitingRouter')) + '</b>';
       return;
     }
     if (count) {
@@ -766,21 +776,19 @@ export function initTopologyPage(socket: Socket, isVisible: (page: string) => bo
       return;
     }
 
-    let html = '<b>No neighbouring devices discovered</b>';
+    const m = marks({ neighbor: '<code>/ip/neighbor</code>', read: '<code>read</code>', txOnly: '<code>tx-only</code>',
+      txAndRx: '<code>tx-and-rx</code>', settings: '<code>/ip/neighbor/discovery-settings</code>',
+      list: '<code>' + esc(st.data.discovery?.interfaceList || '') + '</code>' });
+    let html = '<b>' + esc(t('pages.networkTopology.noNeighbours')) + '</b>';
     const d = st.data.discovery;
     if (st.data.permissionDenied) {
-      html += '<div class="topo-empty-hint">This API user cannot read <code>/ip/neighbor</code>. ' +
-        'Grant the <code>read</code> policy to see discovered devices.</div>';
+      html += '<div class="topo-empty-hint">' + m.html(t('pages.networkTopology.emptyDenied', m.vars)) + '</div>';
     } else if (d && d.mode === 'tx-only') {
-      html += '<div class="topo-empty-hint">Discovery is set to <code>tx-only</code>, so this router ' +
-        'advertises itself but never records neighbours. Set it to <code>tx-and-rx</code> under ' +
-        '<code>/ip/neighbor/discovery-settings</code>.</div>';
+      html += '<div class="topo-empty-hint">' + m.html(t('pages.networkTopology.emptyTxOnly', m.vars)) + '</div>';
     } else if (d && d.interfaceList && d.interfaceList !== 'all') {
-      html += '<div class="topo-empty-hint">Discovery only runs on the <code>' + esc(d.interfaceList) +
-        '</code> interface list. Devices reached through other interfaces will not appear here.</div>';
+      html += '<div class="topo-empty-hint">' + m.html(t('pages.networkTopology.emptyList', m.vars)) + '</div>';
     } else {
-      html += '<div class="topo-empty-hint">Nothing is advertising LLDP, CDP or MNDP on this router\u2019s ' +
-        'discovery interfaces. Unmanaged switches and most end devices stay invisible by design.</div>';
+      html += '<div class="topo-empty-hint">' + esc(t('pages.networkTopology.emptyNothing')) + '</div>';
     }
     emptyEl.className = 'topo-empty show';
     emptyEl.innerHTML = html;
@@ -790,15 +798,16 @@ export function initTopologyPage(socket: Socket, isVisible: (page: string) => bo
     const footEl = byId('topoFoot');
     if (!footEl) return;
     const parts: string[] = [];
+    const footMark = marks({ test: '<code>test</code>' });
     const d = st.data && st.data.discovery;
-    if (d && d.protocol && d.protocol.length) parts.push('Discovery: ' + esc(d.protocol.join(', ')));
-    if (d && d.interfaceList) parts.push('on <code>' + esc(d.interfaceList) + '</code>');
+    if (d && d.protocol && d.protocol.length) parts.push(esc(t('pages.networkTopology.discoveryColon')) + ' ' + esc(d.protocol.join(', ')));
+    if (d && d.interfaceList) parts.push(marks({ list: '<code>' + esc(d.interfaceList) + '</code>' }).html(t('pages.networkTopology.onList', { list: '\u0001list\u0002' })));
     if (st.data && st.data.pingDenied) {
-      parts.push('<span style="color:var(--accent-warn)">latency needs the <code>test</code> policy</span>');
+      parts.push('<span style="color:var(--accent-warn)">' + footMark.html(t('pages.networkTopology.latencyNeeds', footMark.vars)) + '</span>');
     }
-    const legend = ([['up', '--accent-ok'], ['warn', '--accent-warn'], ['down', '--accent-err']] as const)
+    const legend = ([[t('common.up'), '--accent-ok'], [t('pages.networkTopology.warn'), '--accent-warn'], [t('common.down'), '--accent-err']] as const)
       .map((p) => '<span class="topo-legend" style="color:var(' + p[1] + ')">' +
-        '<span class="topo-swatch"></span>' + p[0] + '</span>').join('');
+        '<span class="topo-swatch"></span>' + esc(p[0]) + '</span>').join('');
     // Say which links are OBSERVED and which are DEDUCED, rather than presenting
     // the whole map as equally certain.
     const edges = (st.data && st.data.edges) || [];
@@ -806,23 +815,20 @@ export function initTopologyPage(socket: Socket, isVisible: (page: string) => bo
     const inferred = edges.filter((e) => e.inferred).length;
     const bits: string[] = [];
     if (inferred) {
-      bits.push('<span style="color:var(--accent-alt)">' + inferred + ' link' +
-        (inferred === 1 ? '' : 's') + ' inferred</span>');
+      bits.push('<span style="color:var(--accent-alt)">' + esc(t('pages.networkTopology.linksInferred', { count: inferred })) + '</span>');
     }
     if (pinnedN) {
-      bits.push('<span style="color:var(--accent-warn)">' + pinnedN + ' pinned</span>');
+      bits.push('<span style="color:var(--accent-warn)">' + esc(t('pages.networkTopology.nPinned', { count: pinnedN })) + '</span>');
     }
     if (st.fleetOn && st.fleetStat.answered) {
-      bits.push('<span style="color:var(--accent-rx)">merged from ' + st.fleetStat.answered +
-        ' router' + (st.fleetStat.answered === 1 ? '' : 's') +
+      bits.push('<span style="color:var(--accent-rx)">' + esc(t('pages.networkTopology.mergedFrom', { count: st.fleetStat.answered })) +
         (st.fleetStat.added ? ', +' + st.fleetStat.added : '') +
-        (st.fleetStat.moved ? ', ' + st.fleetStat.moved + ' moved' : '') +
-        (st.fleetStat.failed ? ', ' + st.fleetStat.failed + ' unreachable' : '') + '</span>');
+        (st.fleetStat.moved ? ', ' + esc(t('pages.networkTopology.nMoved', { count: st.fleetStat.moved })) : '') +
+        (st.fleetStat.failed ? ', ' + esc(t('pages.networkTopology.nUnreachable', { count: st.fleetStat.failed })) : '') + '</span>');
     } else if (st.fleetOn && st.fleetStat.failed) {
       // Every peer failed, or this router's own addresses could not be read:
       // the Fleet button is on and the map is this router's alone.
-      bits.push('<span style="color:var(--accent-warn)">fleet: nothing merged, ' +
-        st.fleetStat.failed + ' router' + (st.fleetStat.failed === 1 ? '' : 's') + ' not read</span>');
+      bits.push('<span style="color:var(--accent-warn)">' + esc(t('pages.networkTopology.fleetNothing', { count: st.fleetStat.failed })) + '</span>');
     }
     bits.push('LLDP/CDP/MNDP');
     const note = bits.join(' &middot; ');
@@ -1201,6 +1207,12 @@ export function initTopologyPage(socket: Socket, isVisible: (page: string) => bo
   applyView();
   wireInteraction();
   renderEmpty();
+
+  onLangChange(() => {
+    vlanSig = '';
+    persist.syncFleetBtn(); persist.syncPinsBtn();
+    if (st.data) render(); else renderEmpty();
+  });
 
   socket.on('topology:update', (p) => {
     if (!p) return;

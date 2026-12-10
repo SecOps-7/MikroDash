@@ -29,6 +29,7 @@ import { portSvg } from './port-svg';
 import type { Interface } from '../gen/payloads';
 import { initInterfaceHistory, recordLiveSamples } from './interfaces-history';
 import { chartInterface } from './dashboard-traffic';
+import { t, onLangChange } from '../i18n';
 
 const IFACE_SPARK_LEN = 30;
 // The empty-address placeholder in a tile: U+00A0, a NON-BREAKING space. A
@@ -108,13 +109,13 @@ function ifaceRateRow(dir: string, mbps: number, peak: number): string {
  */
 function iflCounter(v: number | null, delta: number | null): string {
   if (v === null || v === undefined) {
-    return '<span class="ifl-na" title="Not reported by this interface type">-</span>';
+    return '<span class="ifl-na" title="' + esc(t('pages.interfaces.notReported')) + '">-</span>';
   }
   const cls = v > 0 ? 'ifl-bad' : 'ifl-zero';
   let body = '<span class="' + cls + '">' + v.toLocaleString() + '</span>';
   if (delta !== null && delta > 0) {
-    body += '<span class="pill pill-err" style="margin-left:.3rem" title="' + delta.toLocaleString() +
-            ' since the last poll">+' + delta.toLocaleString() + '</span>';
+    body += '<span class="pill pill-err" style="margin-left:.3rem" title="' + esc(t('pages.interfaces.sinceLastPoll', { delta: delta.toLocaleString() })) +
+            '">+' + delta.toLocaleString() + '</span>';
   }
   return body;
 }
@@ -179,7 +180,7 @@ export function renderIfPorts(ifaces: Interface[]): void {
   if (!panel) return;
   const ethers = ifaces.filter((i) => i.type === 'ether');
   if (!ethers.length) {
-    panel.innerHTML = '<div style="font-size:.72rem;color:var(--text-muted)">No ethernet ports</div>';
+    panel.innerHTML = '<div style="font-size:.72rem;color:var(--text-muted)">' + esc(t('common.noEthernetPorts')) + '</div>';
     return;
   }
   // Port size scales down when there are many ports so they all fit one row.
@@ -189,7 +190,7 @@ export function renderIfPorts(ifaces: Interface[]): void {
     const state = i.disabled ? 'dis' : i.running ? 'up' : 'down';
     return '<div class="if-port-item" data-state="' + state + '" title="' + esc(i.name) +
       (i.ips && i.ips.length ? ' - ' + esc(i.ips[0]!) : '') +
-      (i.running ? ' (up)' : i.disabled ? ' (disabled)' : ' (down)') + '">' +
+      ' ' + esc(i.running ? t('pages.interfaces.portUp') : i.disabled ? t('pages.interfaces.portDisabled') : t('pages.interfaces.portDown')) + '">' +
       portSvg(sz) +
       '<span class="if-port-label">' + esc(i.name) + '</span>' +
     '</div>';
@@ -301,7 +302,7 @@ export function initInterfacesPage(socket: Socket, isVisible: (page: string) => 
     let rows = ifaces.filter((i) => !typeFilter || i.type === typeFilter);
     rows = iflSortRows(rows);
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="11" class="empty-state">No interfaces</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="11" class="empty-state">' + esc(t('pages.interfaces.noInterfaces')) + '</td></tr>';
       iflOrder = '';
       return;
     }
@@ -584,7 +585,7 @@ export function initInterfacesPage(socket: Socket, isVisible: (page: string) => 
     // The grid is hidden in list view, so its empty state is not enough - the
     // table would keep showing the previous poll's rows.
     if (!ifaces.length) {
-      if (ifaceGrid) ifaceGrid.innerHTML = '<div class="empty-state">No interfaces</div>';
+      if (ifaceGrid) ifaceGrid.innerHTML = '<div class="empty-state">' + esc(t('pages.interfaces.noInterfaces')) + '</div>';
       if (view === 'list') renderIfaceList([]);
       return;
     }
@@ -612,7 +613,7 @@ export function initInterfacesPage(socket: Socket, isVisible: (page: string) => 
       const types: string[] = [];
       ifaces.forEach((i) => { if (i.type && types.indexOf(i.type) === -1) types.push(i.type); });
       types.sort();
-      ifaceTypeFilter.innerHTML = '<option value="">All Types</option>' +
+      ifaceTypeFilter.innerHTML = '<option value="">' + esc(t('pages.interfaces.allTypes')) + '</option>' +
         types.map((t) => '<option value="' + esc(t) + '">' + esc(t) + '</option>').join('');
       if (typeFilter && types.indexOf(typeFilter) !== -1) ifaceTypeFilter.value = typeFilter;
       ifaceTypeFilter.classList.toggle('active', !!typeFilter);
@@ -668,6 +669,13 @@ export function initInterfacesPage(socket: Socket, isVisible: (page: string) => 
   head?.addEventListener('click', (e) => {
     const th = (e.target as HTMLElement | null)?.closest?.('th[data-sort]') as HTMLElement | null;
     if (th) iflSetSort(th.dataset.sort || '');
+  });
+
+  // The rows and tiles redraw on the next stream tick; what is cheap to redraw
+  // from the last payload is drawn now.
+  onLangChange(() => {
+    renderIfPorts(lastIfaces);
+    if (view === 'list') renderIfaceList(lastIfaces);
   });
 
   void isVisible;

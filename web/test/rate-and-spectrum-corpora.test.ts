@@ -56,7 +56,7 @@ const ROOT = process.env.MIKRODASH_ROOT || path.join(__dirname, '..', '..');
 function bundle(rel: string, out: string): string {
   const OUT = path.join(ROOT, 'testdata', out);
   execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
-    [path.join(ROOT, 'web', 'src', 'pages', rel), '--bundle', '--format=cjs',
+    [path.join(ROOT, 'web', 'src', 'pages', rel), '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs',
      '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
     { stdio: 'inherit' });
   return OUT;

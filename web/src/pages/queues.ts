@@ -33,10 +33,11 @@
 // slot and the move arrows are the engine's, and the self-throttle warning is the
 // `queueThrottle` guard answered in the engine's own prompt. This module renders.
 
-import { esc, el, renderSortHeader, fmtBytes, resRow, pill, type SortCol, mutedDash, sparkPoints } from '../dom';
+import { esc, el, marks, renderSortHeader, fmtBytes, resRow, pill, type SortCol, mutedDash, sparkPoints } from '../dom';
 import { mountAdds, mountRows } from '../resource';
 import type { Socket } from '../socket';
 import type { QueuesPayload } from '../gen/payloads';
+import { t, onLangChange } from '../i18n';
 
 // Order first, and it is not cosmetic - see the header.
 //
@@ -50,13 +51,13 @@ import type { QueuesPayload } from '../gen/payloads';
 // Making them sortable is not the fix. A simple queue is first-match-wins, so
 // position IS semantics, and a sorted view would misrepresent which rule wins.
 const SIMPLE_COLS: SortCol[] = [
-  { key: '', label: '#' }, { key: '', label: 'Name' }, { key: '', label: 'Target' },
-  { key: '', label: 'Limits' }, { key: '', label: 'Rate' }, { key: '', label: '' },
+  { key: '', label: '#' }, { key: '', label: () => t('common.name') }, { key: '', label: () => t('pages.queues.target') },
+  { key: '', label: () => t('pages.queues.limits') }, { key: '', label: () => t('pages.queues.rate') }, { key: '', label: '' },
 ];
 const TREE_COLS: SortCol[] = [
-  { key: '', label: 'Name' }, { key: '', label: 'Parent' },
-  { key: '', label: 'Packet Mark' },
-  { key: '', label: 'Max Limit' }, { key: '', label: 'Rate' }, { key: '', label: '' },
+  { key: '', label: () => t('common.name') }, { key: '', label: () => t('pages.queues.parent') },
+  { key: '', label: () => t('pages.queues.packetMark') },
+  { key: '', label: () => t('pages.queues.maxLimit') }, { key: '', label: () => t('pages.queues.rate') }, { key: '', label: '' },
 ];
 
 const HIST_MAX = 40;
@@ -94,7 +95,7 @@ export function initQueuesPage(socket: Socket, isVisible: (page: string) => bool
   /** A configured limit. 0 means explicitly unlimited, which is not "unset". */
   function fmtLimit(bps: number | null | undefined): string {
     if (bps === null || bps === undefined) return '-';
-    if (bps === 0) return '<span style="color:var(--text-muted)">unlimited</span>';
+    if (bps === 0) return '<span style="color:var(--text-muted)">' + esc(t('pages.queues.unlimited')) + '</span>';
     return esc(fmtBps(bps));
   }
 
@@ -153,13 +154,13 @@ export function initQueuesPage(socket: Socket, isVisible: (page: string) => bool
   function rateCell(key: string, up: number | null, down: number | null,
                     source: string | null, windowMs: number | null): string {
     if (up === null && down === null) {
-      return mutedDash(source === null ? 'No measurement yet'
-                                  : 'The router reported no rate for this queue');
+      return mutedDash(source === null ? t('pages.queues.noMeasurement')
+                                  : t('pages.queues.noRate'));
     }
     const h = hist[key] || { up: [], down: [] };
     const title = source === 'router'
-      ? 'Router-reported average (bytes/sec), shown until a window is measured'
-      : 'Measured over ' + ((windowMs || 0) / 1000).toFixed(1) + ' s';
+      ? t('pages.queues.routerAverage')
+      : t('pages.queues.measuredOver', { seconds: ((windowMs || 0) / 1000).toFixed(1) });
     return '<div class="q-rate" title="' + esc(title) + '">' +
       rateLine('tx', up, h.up) +
       (down === null ? '' : rateLine('rx', down, h.down)) + '</div>';
@@ -169,7 +170,7 @@ export function initQueuesPage(socket: Socket, isVisible: (page: string) => bool
   // too, and here they simply do not open a dialog.
   function lockNote(dynamic: boolean): string {
     return dynamic
-      ? '<span class="muted-note" title="Created automatically by another RouterOS feature - Kid Control, a DHCP lease, or a PPP profile. Change the feature that creates it.">&#128274; dynamic</span>'
+      ? '<span class="muted-note" title="' + esc(t('pages.queues.dynamicTip')) + '">&#128274; dynamic</span>'
       : '';
   }
 
@@ -177,9 +178,9 @@ export function initQueuesPage(socket: Socket, isVisible: (page: string) => bool
   // drawn while searching, where a move would pass rows the operator cannot see.
   function moveCell(at: number, last: number, dynamic: boolean): string {
     if (dynamic || !writable.simpleQueue || q()) return '';
-    return '<button class="fw-move" data-res-move="up" title="Move earlier - the first matching queue wins"' +
+    return '<button class="fw-move" data-res-move="up" title="' + esc(t('pages.queues.moveEarlier')) + '"' +
       (at === 0 ? ' disabled' : '') + '>&#9650;</button>' +
-      '<button class="fw-move" data-res-move="down" title="Move later"' +
+      '<button class="fw-move" data-res-move="down" title="' + esc(t('pages.queues.moveLater')) + '"' +
       (at === last ? ' disabled' : '') + '>&#9660;</button>';
   }
 
@@ -191,13 +192,14 @@ export function initQueuesPage(socket: Socket, isVisible: (page: string) => bool
    * both wrong and unhelpful, so it explains what the tab is for.
    */
   function emptyState(term: string, menu: string): string {
-    if (term) return 'No queues match that search.';
-    if (!data) return 'Waiting for queue data&hellip;';
-    if (data.denied) return 'This router\'s MikroDash account cannot read queues.';
+    const addMark = marks({ add: '<strong>' + esc(t('common.add')) + '</strong>' });
+    if (term) return esc(t('pages.queues.noMatch'));
+    if (!data) return esc(t('pages.queues.waitingForQueueData'));
+    if (data.denied) return esc(t('pages.queues.denied'));
     return menu === 'simple'
-      ? 'No simple queues on this router. A simple queue caps the bandwidth of one target - an address, a subnet, or an interface.' +
-        (writable.simpleQueue ? ' Use <strong>Add</strong> to create one.' : '')
-      : 'No queue trees on this router. A tree shapes traffic that firewall mangle rules have marked, which makes it the tool for shaping by protocol or application rather than by address.';
+      ? esc(t('pages.queues.noSimple')) +
+        (writable.simpleQueue ? ' ' + addMark.html(t('pages.queues.useAdd', addMark.vars)) : '')
+      : esc(t('pages.queues.noTree'));
   }
 
   function renderSimple(): void {
@@ -241,7 +243,7 @@ export function initQueuesPage(socket: Socket, isVisible: (page: string) => bool
       // Only a global-parented tree is bypassed by FastTrack; one parented to an
       // interface still works, so the chip is per row rather than per table.
       const ft = (ftActive && x.fasttrackBypassable && !x.disabled)
-        ? ' <span class="pill pill-warn" title="FastTrack bypasses queue trees parented to global">bypassed</span>' : '';
+        ? ' <span class="pill pill-warn" title="' + esc(t('pages.queues.bypassTip')) + '">' + esc(t('pages.queues.bypassed')) + '</span>' : '';
       return '<tr' + (x.disabled ? ' style="opacity:.62"' : '') + resRow(x.id, x.name, 'queueTree') + '>' +
         '<td>' + flags + esc(x.name) + (x.comment ? '<div class="muted-note">' + esc(x.comment) + '</div>' : '') + '</td>' +
         '<td>' + esc(x.parent || '-') + ft + '</td>' +
@@ -263,7 +265,7 @@ export function initQueuesPage(socket: Socket, isVisible: (page: string) => bool
       card.style.display = 'none';
       // A footnote, not an alarm: we cannot check, which is not the same as bad.
       if (nCard) nCard.style.display = '';
-      if (notice) notice.innerHTML = 'Cannot check for a FastTrack rule - Firewall collection is switched off for this router.';
+      if (notice) notice.innerHTML = esc(t('pages.queues.cannotCheck'));
       return;
     }
     if (nCard) nCard.style.display = 'none';
@@ -279,12 +281,10 @@ export function initQueuesPage(socket: Socket, isVisible: (page: string) => bool
     // FastTrack rule active, a fresh queue on the LAN still counted several
     // megabits within seconds. FastTrack diverts the connections it matches, not
     // all traffic, so the honest claim is "some of it bypasses these queues".
-    banner.innerHTML = '<strong>FastTrack is active on this router.</strong> ' +
-      'FastTracked connections bypass simple queues and any queue tree parented to <code>global</code>, so a queue here ' +
-      'only shapes the traffic FastTrack did not take' +
-      (ft.scoped ? ' - and this rule is narrowed, so it takes only part of it.' : ', which can be a small fraction of the total.') +
-      ' If a limit looks like it is having no effect, this is usually why. ' +
-      'To shape that traffic too, disable the FastTrack rule in <em>IP &rarr; Firewall &rarr; Filter</em>, or exclude the traffic from it.';
+    const m = marks({ global: '<code>global</code>', path: '<em translate="no">IP &rarr; Firewall &rarr; Filter</em>' });
+    banner.innerHTML = '<strong>' + esc(t('pages.queues.ftActive')) + '</strong> ' +
+      m.html(ft.scoped ? t('pages.queues.ftBodyScoped', m.vars) : t('pages.queues.ftBodySmall', m.vars)) + ' ' +
+      m.html(t('pages.queues.ftDisable', m.vars));
   }
 
   function renderSummary(): void {
@@ -307,8 +307,8 @@ export function initQueuesPage(socket: Socket, isVisible: (page: string) => bool
     renderSimple(); renderTree(); renderFasttrack(); renderSummary();
     const note = el('qActionNote');
     if (note) {
-      note.textContent = !writable[resKey(tab)] ? 'read-only - you do not have write access to this router'
-        : (data && data.stats === 'none') ? 'this router reports no queue statistics' : '';
+      note.textContent = !writable[resKey(tab)] ? t('pages.queues.readOnly')
+        : (data && data.stats === 'none') ? t('pages.queues.noStats') : '';
     }
   }
 
@@ -364,4 +364,6 @@ export function initQueuesPage(socket: Socket, isVisible: (page: string) => bool
     if ((e as CustomEvent).detail !== 'queues') return;
     if (data) render();
   });
+
+  onLangChange(() => { if (data && isVisible('queues')) render(); });
 }

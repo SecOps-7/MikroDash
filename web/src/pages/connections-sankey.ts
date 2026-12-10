@@ -14,6 +14,7 @@
 
 import type { ConnDestEntry, ConnSource } from '../gen/payloads';
 import { paletteCss } from '../palette';
+import { t } from '../i18n';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -230,7 +231,7 @@ export function renderSankey(
     lbl.textContent = short(n.label);
     g.appendChild(lbl);
     const title = document.createElementNS(NS, 'title');
-    title.textContent = n.label + ' · ' + n.count + ' conns';
+    title.textContent = n.label + ' · ' + t('pages.connections.conns', { n: n.count });
     g.appendChild(title);
     svg.appendChild(g);
   };

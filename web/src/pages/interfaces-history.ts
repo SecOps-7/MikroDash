@@ -44,6 +44,7 @@ import {
 } from './dashboard-traffic-buffer';
 import type { Interface, TrafficPoint } from '../gen/payloads';
 import { paletteColour, onPaletteChange } from '../palette';
+import { t } from '../i18n';
 
 declare const Chart: undefined | (new (canvas: HTMLCanvasElement, cfg: unknown) => ChartLike);
 
@@ -78,7 +79,7 @@ interface HistoryReply {
  * Live is first and is the default, because the question an operator opens an
  * interface to ask is almost always about now.
  */
-const LIVE_RANGES: Array<{ key: string; label: string; secs: number; smooth: boolean }> = [
+const LIVE_RANGES: Array<{ key: string; label: () => string; secs: number; smooth: boolean }> = [
   // `smooth` scrolls the window every frame so the line SLIDES rather than
   // stepping once a second. Whether that is worth paying for is decided by ONE
   // number: how far the window travels in a second, across a plot about 700px
@@ -89,19 +90,19 @@ const LIVE_RANGES: Array<{ key: string; label: string; secs: number; smooth: boo
   //	5m   300s    ~2.3 px/s   smoothed
   //	15m  900s    ~0.8 px/s   stepped
   //	30m 1800s    ~0.4 px/s   stepped
-  { key: 'live', label: 'Live', secs: 60, smooth: true },
-  { key: '5m', label: '5 min', secs: 300, smooth: true },
-  { key: '15m', label: '15 min', secs: 900, smooth: false },
-  { key: '30m', label: '30 min', secs: 1800, smooth: false },
+  { key: 'live', label: () => t('pages.interfaces.history.live'), secs: 60, smooth: true },
+  { key: '5m', label: () => t('pages.interfaces.history.min5'), secs: 300, smooth: true },
+  { key: '15m', label: () => t('pages.interfaces.history.min15'), secs: 900, smooth: false },
+  { key: '30m', label: () => t('pages.interfaces.history.min30'), secs: 1800, smooth: false },
 ];
 
 /** The ranges the SERVER answers. Its map of the same keys decides the
  *  aggregation each is drawn at; these are the labels and the keys it takes. */
-const HISTORY_RANGES: Array<{ key: string; label: string }> = [
-  { key: '1h', label: '1 hour' },
-  { key: '24h', label: '24 hours' },
-  { key: '7d', label: '7 days' },
-  { key: '30d', label: '30 days' },
+const HISTORY_RANGES: Array<{ key: string; label: () => string }> = [
+  { key: '1h', label: () => t('pages.interfaces.history.hour1') },
+  { key: '24h', label: () => t('pages.interfaces.history.hours24') },
+  { key: '7d', label: () => t('pages.interfaces.history.days7') },
+  { key: '30d', label: () => t('pages.interfaces.history.days30') },
 ];
 
 let activeID = '';
@@ -260,10 +261,10 @@ function stats(d: HistoryReply): string {
 
 function statsInner(d: HistoryReply): string {
   return '' +
-    statBox(fmtDataMB(d.rxTotalMb), 'Downloaded', 'ifh-rx') +
-    statBox(fmtDataMB(d.txTotalMb), 'Uploaded', 'ifh-tx') +
-    statBox(d.rxMaxMbps == null ? '-' : fmtMbps(d.rxMaxMbps), 'Peak down', 'ifh-rx') +
-    statBox(d.txMaxMbps == null ? '-' : fmtMbps(d.txMaxMbps), 'Peak up', 'ifh-tx');
+    statBox(fmtDataMB(d.rxTotalMb), t('pages.interfaces.history.downloaded'), 'ifh-rx') +
+    statBox(fmtDataMB(d.txTotalMb), t('pages.interfaces.history.uploaded'), 'ifh-tx') +
+    statBox(d.rxMaxMbps == null ? '-' : fmtMbps(d.rxMaxMbps), t('pages.interfaces.history.peakDown'), 'ifh-rx') +
+    statBox(d.txMaxMbps == null ? '-' : fmtMbps(d.txMaxMbps), t('pages.interfaces.history.peakUp'), 'ifh-tx');
 }
 
 /** The LIVE stat line: the current rate and the peak inside the window.
@@ -293,16 +294,16 @@ function liveStatsInner(all: readonly TrafficPoint[]): string {
   const nowPt = pts[pts.length - 1];
   const maxRx = pts.reduce((a, p) => (p.rx_mbps > a ? p.rx_mbps : a), 0);
   const maxTx = pts.reduce((a, p) => (p.tx_mbps > a ? p.tx_mbps : a), 0);
-  return statBox(fmtMbps(nowPt ? nowPt.rx_mbps : 0), 'Down', 'ifh-rx') +
-    statBox(fmtMbps(nowPt ? nowPt.tx_mbps : 0), 'Up', 'ifh-tx') +
-    statBox(fmtMbps(maxRx), 'Peak down', 'ifh-rx') +
-    statBox(fmtMbps(maxTx), 'Peak up', 'ifh-tx');
+  return statBox(fmtMbps(nowPt ? nowPt.rx_mbps : 0), t('pages.interfaces.history.down'), 'ifh-rx') +
+    statBox(fmtMbps(nowPt ? nowPt.tx_mbps : 0), t('pages.interfaces.history.up'), 'ifh-tx') +
+    statBox(fmtMbps(maxRx), t('pages.interfaces.history.peakDown'), 'ifh-rx') +
+    statBox(fmtMbps(maxTx), t('pages.interfaces.history.peakUp'), 'ifh-tx');
 }
 
 function rangeBar(): string {
-  const btn = (r: { key: string; label: string }): string =>
+  const btn = (r: { key: string; label: () => string }): string =>
     '<button type="button" class="ifh-range' + (r.key === range ? ' active' : '') +
-    '" data-ifh-range="' + esc(r.key) + '">' + esc(r.label) + '</button>';
+    '" data-ifh-range="' + esc(r.key) + '">' + esc(r.label()) + '</button>';
   return '<div class="ifh-ranges">' +
     LIVE_RANGES.map(btn).join('') +
     '<span class="ifh-range-sep"></span>' +
@@ -327,8 +328,8 @@ function recordControl(d: HistoryReply): string {
   const isWan = !!d.defaultIf && d.defaultIf === iface;
   const on = isWan || !!d.recorded;
   return '<label class="stoggle stoggle-bare ifh-rec">' +
-    '<span class="stoggle-label">Record Traffic History' +
-    (isWan ? '<span class="ifh-note-dim"> · this router&#39;s WAN</span>' : '') +
+    '<span class="stoggle-label">' + esc(t('pages.interfaces.history.record')) +
+    (isWan ? '<span class="ifh-note-dim"> · ' + esc(t('pages.interfaces.history.thisRoutersWan')) + '</span>' : '') +
     '</span>' +
     '<span class="stoggle-switch">' +
     '<input type="checkbox" class="ifh-record"' + (on ? ' checked' : '') +
@@ -355,7 +356,7 @@ function body(d: HistoryReply | null): string {
   if (isLive(range)) {
     const pts = liveWindow();
     if (!pts.length) {
-      return '<div class="ifh-note">Waiting for the first live sample&#8230;</div>';
+      return '<div class="ifh-note">' + esc(t('pages.interfaces.history.waitingSample')) + '</div>';
     }
     return '<div class="ifh-chart"><canvas id="ifhChart" height="150"></canvas></div>' +
       liveStats(pts) +
@@ -363,15 +364,15 @@ function body(d: HistoryReply | null): string {
       // an operator is looking when they wonder why the longer ranges are
       // empty. Live itself never depends on it.
       (d ? '<div class="ifh-note ifh-note-dim">' +
-        (d.recorded ? '' : 'Not recorded, so the ranges on the right have no history to draw. ') +
+        (d.recorded ? '' : esc(t('pages.interfaces.history.notRecordedRanges')) + ' ') +
         recordControl(d) + '</div>' : '');
   }
-  if (!d) return '<div class="ifh-note">Loading&#8230;</div>';
+  if (!d) return '<div class="ifh-note">' + esc(t('common.loading')) + '</div>';
   if (d.rows && d.rows.length) {
     return '<div class="ifh-chart"><canvas id="ifhChart" height="150"></canvas></div>' +
       stats(d) +
       '<div class="ifh-note ifh-note-dim">' +
-      (d.recorded ? '' : 'Recording is off, so this is the history kept from when it was on. ') +
+      (d.recorded ? '' : esc(t('pages.interfaces.history.recordingOff')) + ' ') +
       recordControl(d) + '</div>';
   }
   if (!d.recorded) {
@@ -379,16 +380,14 @@ function body(d: HistoryReply | null): string {
     // may change the router record; everybody else is told the state and who
     // can change it, rather than shown a control that would be refused.
     return '<div class="ifh-note">' +
-      '<div class="ifh-note-title">This interface is not being recorded</div>' +
-      '<div>History is kept for ' +
-      (d.defaultIf ? 'the WAN interface (' + esc(d.defaultIf) + ')' : 'the WAN interface') +
-      ' and any interface switched on here. Recording one costs a row a minute ' +
-      'on disk and no extra connection to the router. Live still works either way.</div>' +
+      '<div class="ifh-note-title">' + esc(t('pages.interfaces.history.notRecordedTitle')) + '</div>' +
+      '<div>' + esc(d.defaultIf ? t('pages.interfaces.history.keptForNamed', { name: d.defaultIf })
+        : t('pages.interfaces.history.keptFor')) + '</div>' +
       (d.mayRecord ? recordControl(d)
-        : '<div class="ifh-note-dim">An administrator can switch it on.</div>') +
+        : '<div class="ifh-note-dim">' + esc(t('pages.interfaces.history.adminCanSwitch')) + '</div>') +
       '</div>';
   }
-  return '<div class="ifh-note">No traffic recorded in this range yet.' +
+  return '<div class="ifh-note">' + esc(t('pages.interfaces.history.noneInRange')) +
     '<div class="ifh-note-dim">' + recordControl(d) + '</div></div>';
 }
 
@@ -743,9 +742,9 @@ export function initInterfaceHistory(socket: {
       // EVERY OPEN STARTS ON LIVE. See the declaration of `range`.
       range = 'live';
       return '<div class="ifh">' +
-        '<div class="ifh-head"><div class="ifh-title">Traffic</div>' +
+        '<div class="ifh-head"><div class="ifh-title">' + esc(t('pages.interfaces.history.traffic')) + '</div>' +
         rangeBar() + '</div>' +
-        '<div id="ifhBody"><div class="ifh-note">Loading&#8230;</div></div>' +
+        '<div id="ifhBody"><div class="ifh-note">' + esc(t('common.loading')) + '</div></div>' +
         '</div>';
     },
     wire() {

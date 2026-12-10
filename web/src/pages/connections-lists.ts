@@ -11,6 +11,7 @@ import { CC_NAMES, PORT_NAMES } from './connections-map';
 import type {
   ConnCountry, ConnCountryProto, ConnDestEntry, ConnPort, ConnSource, Lease,
 } from '../gen/payloads';
+import { t } from '../i18n';
 
 /** How many readings a country's sparkline keeps. */
 export const SPARK_LEN = 20;
@@ -213,7 +214,7 @@ export function syncCountryList(
     for (const k of Object.keys(rows)) delete rows[k];
     // "No geo data yet" rather than "no connections": on a router without the
     // MaxMind database this list is empty while the rest of the page is full.
-    list.innerHTML = '<div class="empty-state">No geo data yet</div>';
+    list.innerHTML = '<div class="empty-state">' + esc(t('pages.connections.noGeo')) + '</div>';
     return;
   }
 
@@ -259,7 +260,7 @@ export function countryListHTML(
     // "No geo data yet" rather than "no connections": on a router without the
     // MaxMind database this list is empty while the rest of the page is full,
     // and saying which is which saves someone hunting for a fault.
-    return '<div class="empty-state">No geo data yet</div>';
+    return '<div class="empty-state">' + esc(t('pages.connections.noGeo')) + '</div>';
   }
   return topCountries.map((e) =>
     countryRowHTML(e, drawSparkSVG(sparks[e.cc]), e.cc === selectedCC)).join('');

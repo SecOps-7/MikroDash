@@ -26,16 +26,18 @@
 // unchanged. The router's own opinion is still shown on each row, so a declared
 // uplink RouterOS does not call `internet` is visible as exactly that.
 
-import { esc, el, renderSortHeader, type SortCol, type SortState, mutedDash } from '../dom';
+import { esc, el, marks, renderSortHeader, type SortCol, type SortState, mutedDash } from '../dom';
 import { confirmAction } from '../confirm';
 import type { Socket } from '../socket';
 import type { WAN, WANPayload } from '../gen/payloads';
 import { fmtMb } from './wan-flow-layout';
 import { createWanFlow } from './wan-flow';
+import { t, onLangChange } from '../i18n';
 
 const COLS: SortCol[] = [
-  { key: '', label: 'Uplink' }, { key: '', label: 'Address' }, { key: '', label: 'Gateway' },
-  { key: '', label: 'Route' }, { key: '', label: 'Lease' }, { key: '', label: 'Rate' },
+  { key: '', label: () => t('pages.wan.uplink') }, { key: '', label: () => t('pages.wan.address') },
+  { key: '', label: () => t('pages.wan.gateway') }, { key: '', label: () => t('pages.wan.route') },
+  { key: '', label: () => t('pages.wan.lease') }, { key: '', label: () => t('pages.wan.rate') },
   { key: '', label: '' },
 ];
 
@@ -44,9 +46,9 @@ const COLS: SortCol[] = [
 /** The router's own timestamp, as an age. Its clock, not ours. */
 function since(ts: string): string {
   if (!ts) return '';
-  const t = Date.parse(ts.replace(' ', 'T'));
-  if (!isFinite(t)) return '';
-  const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
+  const at = Date.parse(ts.replace(' ', 'T'));
+  if (!isFinite(at)) return '';
+  const s = Math.max(0, Math.floor((Date.now() - at) / 1000));
   if (s < 90) return s + 's';
   if (s < 5400) return Math.round(s / 60) + 'm';
   if (s < 172800) return Math.round(s / 3600) + 'h';
@@ -56,7 +58,7 @@ function since(ts: string): string {
 function rateCell(w: WAN): string {
   if (w.rxMbps === null && w.txMbps === null) {
     // null is "Interface Rates is not collecting", which is not "idle".
-    return mutedDash('Interface Rates collection is off for this router');
+    return mutedDash(t('pages.wan.ratesOff'));
   }
   return '<div class="q-rate">' +
     '<div class="q-rate-line"><span class="q-rate-arrow ' + (w.rxMbps ? 'rx' : 'zero') + '">&#8595;</span>' +
@@ -69,12 +71,12 @@ function rateCell(w: WAN): string {
 function leaseCell(w: WAN): string {
   // "no DHCP client", not "static": a tunnel's address is configured rather
   // than leased, and calling that static invites reading it as a static WAN.
-  if (!w.dhcp) return '<span class="muted-note">no DHCP client</span>';
+  if (!w.dhcp) return '<span class="muted-note">' + esc(t('pages.wan.noDhcpClient')) + '</span>';
   const d = w.dhcp;
   const ok = d.status === 'bound';
   return '<div><span class="pill pill-' + (ok ? 'ok' : 'warn') + '">' + esc(d.status || '?') + '</span>' +
-    (d.expiresAfter ? '<div class="muted-note">expires in ' + esc(d.expiresAfter) + '</div>' : '') +
-    (d.invalid ? '<div class="muted-note" style="color:rgb(from var(--accent-err) r g b / .9)">invalid</div>' : '') + '</div>';
+    (d.expiresAfter ? '<div class="muted-note">' + esc(t('pages.wan.expiresIn', { after: d.expiresAfter })) + '</div>' : '') +
+    (d.invalid ? '<div class="muted-note" style="color:rgb(from var(--accent-err) r g b / .9)">' + esc(t('pages.wan.invalid')) + '</div>' : '') + '</div>';
 }
 
 export function initWanPage(socket: Socket, isVisible: (page: string) => boolean): void {
@@ -82,7 +84,7 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
   const flowCard = createWanFlow(socket, {
     id: 'wanFlow', fit: 'rows', visible: () => isVisible('wan'),
     cardId: 'wanFlowCard', wrapId: 'wanFlowWrap', svgId: 'wanFlowSvg', emptyId: 'wanFlowEmpty',
-    noUplinks: () => 'No uplinks to draw. The table above says why.',
+    noUplinks: () => t('pages.wan.noUplinks'),
   });
   const tb = el('wanTable');
   if (!tb) return;
@@ -131,8 +133,8 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
     if (picker) picker.style.display = (canWrite && srcMode === 'manual') ? '' : 'none';
     const note = el('wanPickerNote');
     if (note) {
-      note.textContent = srcDirty ? 'not applied yet'
-        : srcNames.length + ' selected';
+      note.textContent = srcDirty ? t('pages.wan.notApplied')
+        : t('pages.wan.selected', { count: srcNames.length });
     }
     const apply = el('wanPickerApply');
     // A pending selection promotes Apply to the primary action (variants swapped,
@@ -145,7 +147,7 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
     if (!list) return;
     const ifaces = (data && data.interfaces) || [];
     if (!ifaces.length) {
-      list.innerHTML = '<span class="muted-note">No interfaces reported yet.</span>';
+      list.innerHTML = '<span class="muted-note">' + esc(t('pages.wan.noInterfacesYet')) + '</span>';
       return;
     }
     list.innerHTML = ifaces.map((i) =>
@@ -154,7 +156,7 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
           (srcNames.indexOf(i.name) !== -1 ? ' checked' : '') + '>' +
         '<span class="wan-pick-name">' + esc(i.name) + '</span>' +
         '<span class="wan-pick-type">' + esc(i.type || '') + '</span>' +
-        (i.running ? '<span class="wan-pick-up">up</span>' : '') +
+        (i.running ? '<span class="wan-pick-up">' + esc(t('pages.wan.pickUp')) + '</span>' : '') +
       '</label>').join('');
   }
 
@@ -173,21 +175,21 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
       .then(() => {
         srcDirty = false;
         setStatus(srcMode === 'manual'
-          ? 'Using the uplinks you declared'
-          : 'Back to the router\'s own detection');
+          ? t('pages.wan.usingDeclared')
+          : t('pages.wan.backToDetection'));
         syncSource();
       })
-      .catch(() => setStatus('Could not save the uplink list'));
+      .catch(() => setStatus(t('pages.wan.saveFailed')));
   }
 
   function emptyState(): string {
-    if (!data) return 'Waiting for WAN data&hellip;';
-    if (data.denied) return 'This router\'s MikroDash account cannot read the internet-detection state.';
+    if (!data) return esc(t('pages.wan.waitingForWanData'));
+    if (data.denied) return esc(t('pages.wan.denied'));
     if (data.uplinkSource === 'manual') {
-      return 'No interfaces are declared as uplinks. Tick the ones that carry the internet.';
+      return esc(t('pages.wan.noneDeclared'));
     }
-    if (!data.detectionEnabled) return 'Internet detection is not enabled on this router.';
-    return 'No uplink currently reports an internet connection.';
+    if (!data.detectionEnabled) return esc(t('pages.wan.detectionOff'));
+    return esc(t('pages.wan.noneInternet'));
   }
 
   // The actions cell, reproducing the live markup attribute for attribute.
@@ -201,8 +203,8 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
     const b = (verb: string, label: string, cls?: string): string =>
       '<button class="sbtn ' + (cls === 'danger' ? 'sbtn-danger' : 'sbtn-outline') + '" data-wanact="' + verb +
       '" data-id="' + esc(w.dhcp!.id) + '" data-name="' + esc(w.name) + '"' +
-      (busy === w.dhcp!.id ? ' disabled' : '') + '>' + label + '</button>';
-    return b('renew', 'Renew') + ' ' + b('release', 'Release', 'danger');
+      (busy === w.dhcp!.id ? ' disabled' : '') + '>' + esc(label) + '</button>';
+    return b('renew', t('pages.wan.renew')) + ' ' + b('release', t('pages.wan.release'), 'danger');
   }
 
   function render(): void {
@@ -217,22 +219,21 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
         '<td>' + esc(w.name) +
         (w.manual
           ? '<span class="pill pill-warn" style="margin-left:.35rem"' +
-            ' title="You declared this an uplink. RouterOS ' +
-            (w.state === 'internet' ? 'agrees.' : 'does NOT report it as an internet link.') +
-            '">declared</span>' : '') +
-        '<div class="muted-note">' + esc(w.isTunnel ? 'tunnel · ' + w.type : w.type || 'interface') +
-        (age ? ' · up ' + esc(age) : '') +
-        (w.manual && w.state !== 'internet' ? ' · router does not agree' : '') + '</div></td>' +
+            ' title="' + esc(w.state === 'internet' ? t('pages.wan.declaredAgrees') : t('pages.wan.declaredDisagrees')) +
+            '">' + esc(t('pages.wan.declared')) + '</span>' : '') +
+        '<div class="muted-note">' + esc(w.isTunnel ? t('pages.wan.tunnelType', { type: w.type }) : w.type || t('pages.wan.interface')) +
+        (age ? ' · ' + esc(t('pages.wan.upFor', { age })) : '') +
+        (w.manual && w.state !== 'internet' ? ' · ' + esc(t('pages.wan.routerDisagrees')) : '') + '</div></td>' +
         '<td>' + (w.address ? esc(w.address) : mutedDash()) +
-        (w.isPublic === true ? '<div class="muted-note" style="color:var(--accent-rx)">public</div>'
-          : w.isPublic === false ? '<div class="muted-note">private</div>' : '') + '</td>' +
+        (w.isPublic === true ? '<div class="muted-note" style="color:var(--accent-rx)">' + esc(t('pages.wan.public')) + '</div>'
+          : w.isPublic === false ? '<div class="muted-note">' + esc(t('pages.wan.private')) + '</div>' : '') + '</td>' +
         '<td>' + (w.gateway ? esc(w.gateway) : mutedDash()) + '</td>' +
         '<td>' + (w.hasDefaultRoute
           ? (w.routeActive
-            ? '<span class="pill pill-ok">active</span>'
-            : '<span class="pill pill-alt">standby</span>') +
-          '<div class="muted-note">distance ' + esc(w.routeDistance || '?') + '</div>'
-          : mutedDash('No default route via this uplink')) + '</td>' +
+            ? '<span class="pill pill-ok">' + esc(t('pages.wan.routeActive')) + '</span>'
+            : '<span class="pill pill-alt">' + esc(t('pages.wan.routeStandby')) + '</span>') +
+          '<div class="muted-note">' + esc(t('pages.wan.distance', { distance: w.routeDistance || '?' })) + '</div>'
+          : mutedDash(t('pages.wan.noDefaultRoute'))) + '</td>' +
         '<td>' + leaseCell(w) + '</td>' +
         '<td>' + rateCell(w) + '</td>' +
         '<td>' + actions(w) + '</td>' +
@@ -242,7 +243,7 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
     const note = el('wanActionNote');
     // Never clears a message it did not write - see setStatus.
     if (note && !note.dataset.status) {
-      note.textContent = caps.permitted ? '' : 'read-only - you do not have write access to this router';
+      note.textContent = caps.permitted ? '' : t('pages.wan.readOnly');
     }
     renderNotice();
     renderSummary();
@@ -263,11 +264,9 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
     card.style.display = '';
     // The default is detect-interface-list=none, so this is the common case
     // rather than a fault. Say what to run.
-    body.innerHTML = '<strong>Internet detection is switched off on this router.</strong> ' +
-      'RouterOS decides which interfaces reach the internet, and it is not looking. ' +
-      'This page shows what it reports, so it has nothing to show until detection is on. Enable it with ' +
-      '<code>/interface detect-internet set detect-interface-list=all</code> - it is read-only and adds no traffic ' +
-      'beyond an occasional probe.';
+    const noticeMark = marks({ command: '<code>/interface detect-internet set detect-interface-list=all</code>' });
+    body.innerHTML = '<strong>' + esc(t('pages.wan.noticeTitle')) + '</strong> ' +
+      noticeMark.html(t('pages.wan.noticeBody', noticeMark.vars));
   }
 
   function renderSummary(): void {
@@ -275,7 +274,7 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
     const wans = d.wans || [];
     const set = (id: string, v: string) => { const n = el(id); if (n) n.textContent = v; };
     set('wanSumCount', String(wans.length || '-'));
-    set('wanSumActive', d.activeDefaultWan || (wans.length ? 'none active' : '-'));
+    set('wanSumActive', d.activeDefaultWan || (wans.length ? t('pages.wan.noneActive') : '-'));
     set('wanSumPublic', (d.publicIp || '').split('/')[0] || '-');
     const rateEl = el('wanSumRate');
     if (!rateEl) return;
@@ -301,8 +300,8 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
   }
 
   document.addEventListener('click', async (e) => {
-    const t = e.target as HTMLElement | null;
-    const b = t?.closest?.('[data-wanact]') as HTMLElement | null;
+    const target = e.target as HTMLElement | null;
+    const b = target?.closest?.('[data-wanact]') as HTMLElement | null;
     if (!b) return;
     const verb = b.getAttribute('data-wanact') || '';
     const id = b.getAttribute('data-id') || '';
@@ -313,11 +312,11 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
     // to dismiss both with one habit.
     const release = verb === 'release';
     if (!(await confirmAction({
-      title: release ? 'Release the DHCP lease?' : 'Renew the DHCP lease?',
+      title: release ? t('pages.wan.releaseTitle') : t('pages.wan.renewTitle'),
       message: release
-        ? 'The uplink goes down until the client rebinds - usually seconds, but it is a real outage.'
-        : 'The uplink blips briefly while the lease is renewed.',
-      subject: name, confirmLabel: release ? 'Release' : 'Renew', danger: release,
+        ? t('pages.wan.releaseMessage')
+        : t('pages.wan.renewMessage'),
+      subject: name, confirmLabel: release ? t('pages.wan.release') : t('pages.wan.renew'), danger: release,
     }))) return;
     send(verb, id, name);
   });
@@ -354,8 +353,8 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
     busy = '';
     // "Requested", not "renewed": the lease settles over the next second or two
     // and the next tick is what reports the outcome.
-    setStatus((d && d.action === 'release' ? 'Released the lease on ' : 'Requested a renewal on ') +
-      ((d && d.name) || ''));
+    setStatus(d && d.action === 'release' ? t('pages.wan.released', { name: (d && d.name) || '' })
+      : t('pages.wan.requestedRenewal', { name: (d && d.name) || '' }));
   });
 
   socket.on('wan:error', (d) => {
@@ -383,35 +382,32 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
 
       const body = el('wanWarnBody');
       if (body) {
+        const wm = marks({ address: '<code>' + esc(w.address || '') + '</code>', open: '<strong>', close: '</strong>' });
         body.innerHTML =
-          '<p>MikroDash reaches ' + esc(caps.routerName || 'this router') + ' from <code>' +
-            esc(w.address || '') + '</code>, which is not on any of its connected subnets - so that ' +
-            'traffic arrives over a WAN.</p>' +
+          '<p>' + wm.html(t('pages.wan.warnReaches', { ...wm.vars, router: caps.routerName || t('pages.wan.thisRouter') })) + '</p>' +
           (w.certain
-            ? '<p><strong>' + esc(w.wan || '') + ' is the uplink carrying the active default route</strong>, ' +
-              'which means it is carrying this session.</p>'
-            : '<p>This router has more than one active default route, so which uplink carries this ' +
-              'session cannot be determined - <strong>' + esc(w.wan || '') + ' may be the one.</strong></p>') +
-          '<p>' + (((el<HTMLInputElement>('wanWarnVerb')?.value) || '') === 'release'
-            ? 'Releasing the lease takes the uplink down until the client rebinds.'
-            : 'Renewing blips the uplink briefly.') +
-          ' The dashboard will lose this router until it comes back. It should return on its own.</p>' +
+            ? '<p>' + wm.html(t('pages.wan.warnCertain', { ...wm.vars, wan: String(w.wan || '') })) + '</p>'
+            : '<p>' + wm.html(t('pages.wan.warnUncertain', { ...wm.vars, wan: String(w.wan || '') })) + '</p>') +
+          '<p>' + esc(((el<HTMLInputElement>('wanWarnVerb')?.value) || '') === 'release'
+            ? t('pages.wan.warnRelease')
+            : t('pages.wan.warnRenew')) +
+          ' ' + esc(t('pages.wan.warnLoseRouter')) + '</p>' +
           (code === 'stale-warning'
-            ? '<p><em>The situation changed since you confirmed, so please confirm again.</em></p>' : '');
+            ? '<p><em>' + esc(t('pages.wan.warnStale')) + '</em></p>' : '');
       }
       el('wanWarnWrap')?.classList.add('open');
       return;
     }
 
     const msg: Record<string, string> = {
-      denied: 'You do not have write access to this router',
-      unavailable: 'WAN collection is not running for this router',
-      'bad-request': 'Invalid request',
-      'stale-row': 'That uplink changed on the router - the page has been refreshed',
-      'router-write-policy': 'The RouterOS user needs write permission for this',
-      unsupported: 'This router does not support that command',
+      denied: t('pages.wan.err.denied'),
+      unavailable: t('pages.wan.err.unavailable'),
+      'bad-request': t('pages.wan.err.badRequest'),
+      'stale-row': t('pages.wan.err.staleRow'),
+      'router-write-policy': t('pages.wan.err.writePolicy'),
+      unsupported: t('pages.wan.err.unsupported'),
     };
-    setStatus((code && msg[code]) || (d && d.message) || 'Action failed');
+    setStatus((code && msg[code]) || (d && d.message) || t('pages.wan.err.failed'));
     if (isVisible('wan')) render();
   });
 
@@ -461,4 +457,5 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
     socket.emit('wan:caps', {});
     if (data) render();
   });
+  onLangChange(() => { if (data && isVisible('wan')) render(); flowCard.redraw(); });
 }

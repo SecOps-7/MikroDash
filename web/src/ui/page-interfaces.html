@@ -5,7 +5,7 @@
 
         <!-- Interface Types card -->
         <div class="if-scard">
-          <div class="if-scard-title">Interface Types</div>
+          <div class="if-scard-title" data-i18n="pages.interfaces.interfaceTypes">Interface Types</div>
           <div class="if-type-grid" id="ifTypeGrid">
             <div class="if-type-item"><span class="if-type-label">-</span><span class="if-type-count">-</span></div>
           </div>
@@ -13,27 +13,27 @@
 
         <!-- Ports card -->
         <div class="if-scard">
-          <div class="if-scard-title">Physical Ports</div>
+          <div class="if-scard-title" data-i18n="pages.interfaces.physicalPorts">Physical Ports</div>
           <div class="if-ports-scroll" id="ifPortsPanel">
-            <div class="empty-state" style="font-size:.72rem">Waiting&hellip;</div>
+            <div class="empty-state" style="font-size:.72rem" data-i18n="pages.interfaces.waiting">Waiting&hellip;</div>
           </div>
         </div>
 
       </div>
 
       <div class="card" id="ifStatusCard">
-        <div class="stale-overlay">&#9679; stale</div>
+        <div class="stale-overlay" data-i18n="common.stale">&#9679; stale</div>
         <div class="card-header d-flex align-items-center gap-2">
-          <h3 class="card-title">Interfaces</h3>
+          <h3 class="card-title" data-i18n="pages.interfaces.interfaces">Interfaces</h3>
           <span id="ifaceCount" class="card-badge">0</span>
-          <select id="ifaceTypeFilter" class="sform-input sform-sm ms-auto" title="Filter by type" style="width:auto;min-width:120px">
-            <option value="">All Types</option>
+          <select id="ifaceTypeFilter" class="sform-input sform-sm ms-auto" title="Filter by type" style="width:auto;min-width:120px" data-i18n-attr="title:pages.interfaces.filterByType">
+            <option value="" data-i18n="pages.interfaces.allTypes">All Types</option>
           </select>
-          <select id="ifaceCardSize" class="sform-input sform-sm" title="View - larger cards show longer names in full; List adds counters and error columns" style="width:auto;min-width:120px">
-            <option value="sm">Compact</option>
-            <option value="md">Comfortable</option>
-            <option value="lg">Large</option>
-            <option value="list">List</option>
+          <select id="ifaceCardSize" class="sform-input sform-sm" title="View - larger cards show longer names in full; List adds counters and error columns" style="width:auto;min-width:120px" data-i18n-attr="title:pages.interfaces.viewLargerCardsShow">
+            <option value="sm" data-i18n="pages.interfaces.compact">Compact</option>
+            <option value="md" data-i18n="pages.interfaces.comfortable">Comfortable</option>
+            <option value="lg" data-i18n="pages.interfaces.large">Large</option>
+            <option value="list" data-i18n="pages.interfaces.list">List</option>
           </select>
           <!-- VETH and nothing else. A VLAN belongs on the VLANs page and a
                bridge on the Bridges page; the thing this card is missing is the
@@ -41,21 +41,21 @@
           <span data-res-add="veth"></span>
         </div>
         <div class="card-body" style="padding:.65rem .75rem">
-          <div class="iface-grid" id="ifaceGrid" data-res-rows="iface"><div class="empty-state">Waiting&#8230;</div></div>
+          <div class="iface-grid" id="ifaceGrid" data-res-rows="iface"><div class="empty-state" data-i18n="pages.interfaces.waiting">Waiting&#8230;</div></div>
           <div class="iface-list-wrap" id="ifaceListWrap" hidden>
             <table class="table iface-list">
               <thead><tr>
-                <th data-sort="name">Interface</th>
-                <th data-sort="type">Type</th>
+                <th data-sort="name" data-i18n="common.interface">Interface</th>
+                <th data-sort="type" data-i18n="pages.interfaces.type">Type</th>
                 <th data-sort="ip">IP</th>
                 <th class="ifl-num" data-sort="rxMbps">RX</th>
                 <th class="ifl-num" data-sort="txMbps">TX</th>
-                <th class="ifl-num" data-sort="rxBytes" title="Total received since the counter was last reset">Total RX</th>
-                <th class="ifl-num" data-sort="txBytes" title="Total sent since the counter was last reset">Total TX</th>
-                <th class="ifl-num" data-sort="errors" title="Link integrity faults: CRC/FCS, alignment, collisions. A rising count means a cable or duplex problem">Errors</th>
-                <th class="ifl-num" data-sort="drops" title="Packets discarded rather than corrupted: full queue, no buffer. A rising count means congestion">Drops</th>
-                <th class="ifl-num" data-sort="linkDowns" title="Times the link has gone down since the counter was last reset">Flaps</th>
-                <th data-sort="lastLinkUp" title="When the link last came up">Last Up</th>
+                <th class="ifl-num" data-sort="rxBytes" title="Total received since the counter was last reset" data-i18n="pages.interfaces.totalRx" data-i18n-attr="title:pages.interfaces.totalReceivedSinceThe">Total RX</th>
+                <th class="ifl-num" data-sort="txBytes" title="Total sent since the counter was last reset" data-i18n="pages.interfaces.totalTx" data-i18n-attr="title:pages.interfaces.totalSentSinceThe">Total TX</th>
+                <th class="ifl-num" data-sort="errors" title="Link integrity faults: CRC/FCS, alignment, collisions. A rising count means a cable or duplex problem" data-i18n="pages.interfaces.errors" data-i18n-attr="title:pages.interfaces.linkIntegrityFaultsCrc">Errors</th>
+                <th class="ifl-num" data-sort="drops" title="Packets discarded rather than corrupted: full queue, no buffer. A rising count means congestion" data-i18n="pages.interfaces.drops" data-i18n-attr="title:pages.interfaces.packetsDiscardedRatherThan">Drops</th>
+                <th class="ifl-num" data-sort="linkDowns" title="Times the link has gone down since the counter was last reset" data-i18n="pages.interfaces.flaps" data-i18n-attr="title:pages.interfaces.timesTheLinkHas">Flaps</th>
+                <th data-sort="lastLinkUp" title="When the link last came up" data-i18n="pages.interfaces.lastUp" data-i18n-attr="title:pages.interfaces.whenTheLinkLast">Last Up</th>
               </tr></thead>
               <tbody id="ifaceListBody" data-res-rows="iface"></tbody>
             </table>

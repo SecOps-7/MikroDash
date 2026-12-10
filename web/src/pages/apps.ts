@@ -54,6 +54,7 @@ import { fmtMonthDay, fmtTime } from '../timefmt';
 import { TONE_TOKEN, type PillTone } from '../palette';
 import { initAppsManage, type AppCatalogue } from './apps-manage';
 import { initAppsUnnamed, type UnnamedPeriod } from './apps-unnamed';
+import { t, onLangChange } from '../i18n';
 
 const LOGO_BASE = '/vendor/app-icons/';
 const RING_R = 80;
@@ -97,9 +98,29 @@ export const APP_CAT_TONE: Record<string, PillTone> = {
   shopping: 'warn', search: 'muted', vpn: 'err', iot: 'tx', cdn: 'muted', dns: 'muted', other: 'muted',
 };
 
-const CAT_LABEL: Record<string, string> = {
-  conferencing: 'calls', ai: 'AI', iot: 'devices', cdn: 'CDN', dns: 'network', vpn: 'VPN & remote',
-};
+/** A built-in category's label. A table of literal keys: t() takes no computed key. */
+function builtinCatLabel(c: string): string | undefined {
+  switch (c) {
+    case 'conferencing': return t('pages.apps.cat.calls');
+    case 'messaging': return t('pages.apps.cat.messaging');
+    case 'streaming': return t('pages.apps.cat.streaming');
+    case 'music': return t('pages.apps.cat.music');
+    case 'gaming': return t('pages.apps.cat.gaming');
+    case 'social': return t('pages.apps.cat.social');
+    case 'ai': return t('pages.apps.cat.ai');
+    case 'productivity': return t('pages.apps.cat.productivity');
+    case 'cloud': return t('pages.apps.cat.cloud');
+    case 'updates': return t('pages.apps.cat.updates');
+    case 'shopping': return t('pages.apps.cat.shopping');
+    case 'search': return t('pages.apps.cat.search');
+    case 'vpn': return t('pages.apps.cat.vpn');
+    case 'iot': return t('pages.apps.cat.iot');
+    case 'cdn': return t('pages.apps.cat.cdn');
+    case 'dns': return t('pages.apps.cat.dns');
+    case 'other': return t('pages.apps.cat.other');
+    default: return undefined;
+  }
+}
 
 /** The tones a category may take (internal/apps CategoryTones). */
 export const CAT_TONES: readonly PillTone[] = ['rx', 'tx', 'ok', 'warn', 'err', 'alt', 'pink', 'muted'];
@@ -123,9 +144,9 @@ export function setAppCategories(list: readonly CategoryInfo[]): void {
  *  "uncategorized" for a custom app given none (which is not unnamed traffic:
  *  that has no app at all). */
 export function catLabel(c: string): string {
-  if (!c) return 'uncategorized';
-  if (c === UNNAMED_ID) return 'unnamed';
-  return customCats.get(c)?.name || CAT_LABEL[c] || c;
+  if (!c) return t('pages.apps.uncategorized');
+  if (c === UNNAMED_ID) return t('pages.apps.unnamedLower');
+  return customCats.get(c)?.name || builtinCatLabel(c) || c;
 }
 
 export function catTone(c: string): PillTone {
@@ -147,7 +168,7 @@ export function logoHtml(a: Brand, size: 'sm' | 'md' | 'lg'): string {
   const style = '--app:' + esc(a.color);
   const cls = 'app-logo app-logo-' + size + (a.dark ? ' is-dark' : '');
   // Unnamed traffic has no app, so no initials either: a question mark.
-  if (a.id === UNNAMED_ID) return '<span class="' + cls + ' is-mono" role="img" aria-label="Unnamed" style="' + style + '">?</span>';
+  if (a.id === UNNAMED_ID) return '<span class="' + cls + ' is-mono" role="img" aria-label="' + esc(t('pages.apps.unnamed')) + '" style="' + style + '">?</span>';
   // An administrator's app shows a built-in app's logo by that app's id.
   const file = a.icon || a.id;
   if (a.logo === 'mask') {
@@ -228,14 +249,17 @@ export function unrecorded(h: AppHistory, i: number): boolean {
 
 export type AppsPeriod = 'day' | 'week' | 'month';
 
-export const SPAN: Record<AppsPeriod, string> = { day: 'in the last 24 hours', week: 'in the last 7 days', month: 'in the last 30 days' };
+/** What a stored period covers, as a phrase that ends a sentence. */
+export function periodSpan(p: AppsPeriod): string {
+  return p === 'day' ? t('pages.apps.span.day') : p === 'week' ? t('pages.apps.span.week') : t('pages.apps.span.month');
+}
 
 /** What the last hour's figures cover: "in the last hour", or, while less than
  *  an hour has been measured, the minutes that have. Pure. */
 export function hourSpan(p: AppUsagePayload): string {
   const mins = Math.floor(Math.max(0, p.to - p.from) / 60000);
-  if (mins >= 59) return 'in the last hour';
-  return mins < 2 ? 'in the last minute' : 'in the last ' + mins + ' minutes';
+  if (mins >= 59) return t('pages.apps.span.hour');
+  return mins < 2 ? t('pages.apps.span.minute') : t('pages.apps.span.minutes', { n: mins });
 }
 
 /** The last hour as a view. Pure. */
@@ -257,7 +281,7 @@ export function historyView(h: AppHistory, period: AppsPeriod): AppsView {
   for (const a of h.apps) { rx += a.rxBytes; tx += a.txBytes; }
   const all = rx + tx;
   return {
-    hour: false, rx, tx, unnamed: h.unnamedRxBytes + h.unnamedTxBytes, span: SPAN[period], active: h.activeMin || 0,
+    hour: false, rx, tx, unnamed: h.unnamedRxBytes + h.unnamedTxBytes, span: periodSpan(period), active: h.activeMin || 0,
     unnamedRx: h.unnamedRxBytes, unnamedTx: h.unnamedTxBytes, unnamedActive: h.unnamedActiveMin || 0,
     apps: h.apps.map((a) => {
       const total = a.rxBytes + a.txBytes;
@@ -280,7 +304,7 @@ export const UNNAMED_ID = '_unnamed';
 export function unnamedApp(v: AppsView): ViewApp {
   const total = v.unnamedRx + v.unnamedTx;
   const all = v.rx + v.tx;
-  return { id: UNNAMED_ID, name: 'Unnamed', category: UNNAMED_ID, color: 'var(--border)', logo: '', dark: false,
+  return { id: UNNAMED_ID, name: t('pages.apps.unnamed'), category: UNNAMED_ID, color: 'var(--border)', logo: '', dark: false,
     rx: v.unnamedRx, tx: v.unnamedTx, total, share: all > 0 ? (100 * total) / all : 0, devices: 0, top: '', spark: [],
     active: v.unnamedActive };
 }
@@ -346,7 +370,7 @@ export function historyBars(h: AppHistory, period: AppsPeriod): string {
     if (unrecorded(h, i)) {
       gaps++;
       out += '<rect class="au-hist-gap" x="' + (L + i * slot).toFixed(1) + '" y="' + T + '" width="' + slot.toFixed(1) +
-        '" height="' + ph + '"><title>' + esc(label(b.ts) + ' · not recorded') + '</title></rect>';
+        '" height="' + ph + '"><title>' + esc(label(b.ts) + ' · ' + t('pages.apps.notRecorded')) + '</title></rect>';
     }
     let acc = 0;
     const seg = (v: number, colour: string, name: string): void => {
@@ -357,8 +381,8 @@ export function historyBars(h: AppHistory, period: AppsPeriod): string {
       acc += v;
     };
     for (const a of named) seg(b.apps[a.id] || 0, a.color || 'var(--text-muted)', a.name);
-    seg(Object.entries(b.apps).reduce((s, [id, v]) => s + (ids.has(id) ? 0 : v), 0), 'var(--text-muted)', 'other apps');
-    seg(b.unnamed, 'var(--border)', 'unnamed');
+    seg(Object.entries(b.apps).reduce((s, [id, v]) => s + (ids.has(id) ? 0 : v), 0), 'var(--text-muted)', t('pages.apps.otherApps'));
+    seg(b.unnamed, 'var(--border)', t('pages.apps.unnamedLower'));
     if (i % every === 0) {
       out += '<text class="au-hist-axis" x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle">' +
         esc(label(b.ts)) + '</text>';
@@ -366,30 +390,30 @@ export function historyBars(h: AppHistory, period: AppsPeriod): string {
   });
   const legend = named.map((a) => '<span class="au-hist-key"><i style="background:' + esc(a.color || 'var(--text-muted)') +
     '"></i>' + esc(a.name) + '</span>').join('') +
-    (h.apps.length > named.length ? '<span class="au-hist-key"><i style="background:var(--text-muted)"></i>other apps</span>' : '') +
-    (h.buckets.some((b) => b.unnamed > 0) ? '<span class="au-hist-key"><i style="background:var(--border)"></i>unnamed</span>' : '') +
-    (gaps ? '<span class="au-hist-key"><i class="au-hist-gap-key"></i>not recorded</span>' : '');
-  return '<svg class="au-hist-chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="App usage by ' +
-    (period === 'day' ? 'hour' : 'day') + '">' + out + '</svg><div class="au-hist-legend">' + legend + '</div>';
+    (h.apps.length > named.length ? '<span class="au-hist-key"><i style="background:var(--text-muted)"></i>' + esc(t('pages.apps.otherApps')) + '</span>' : '') +
+    (h.buckets.some((b) => b.unnamed > 0) ? '<span class="au-hist-key"><i style="background:var(--border)"></i>' + esc(t('pages.apps.unnamedLower')) + '</span>' : '') +
+    (gaps ? '<span class="au-hist-key"><i class="au-hist-gap-key"></i>' + esc(t('pages.apps.notRecorded')) + '</span>' : '');
+  return '<svg class="au-hist-chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' +
+    esc(period === 'day' ? t('pages.apps.usageByHour') : t('pages.apps.usageByDay')) + '">' + out + '</svg><div class="au-hist-legend">' + legend + '</div>';
 }
 
 export const CAT_COLS: SortCol[] = [
-  { key: 'label', label: 'Category' },
-  { key: 'count', label: 'Apps', cls: 'text-end' },
+  { key: 'label', label: () => t('pages.apps.category') },
+  { key: 'count', label: () => t('pages.apps.apps'), cls: 'text-end' },
   { key: 'rx', label: 'Rx', cls: 'text-end' },
   { key: 'tx', label: 'Tx', cls: 'text-end' },
-  { key: 'total', label: 'Total', cls: 'text-end' },
-  { key: 'share', label: 'Share' },
+  { key: 'total', label: () => t('pages.apps.total'), cls: 'text-end' },
+  { key: 'share', label: () => t('pages.apps.share') },
 ];
 
 export const COLS: SortCol[] = [
-  { key: 'name', label: 'App' },
-  { key: 'category', label: 'Category' },
-  { key: 'devices', label: 'Devices', cls: 'text-end' },
+  { key: 'name', label: () => t('pages.apps.app') },
+  { key: 'category', label: () => t('pages.apps.category') },
+  { key: 'devices', label: () => t('pages.apps.devices'), cls: 'text-end' },
   { key: 'rx', label: 'Rx', cls: 'text-end' },
   { key: 'tx', label: 'Tx', cls: 'text-end' },
-  { key: 'total', label: 'Total', cls: 'text-end' },
-  { key: 'share', label: 'Share' },
+  { key: 'total', label: () => t('pages.apps.total'), cls: 'text-end' },
+  { key: 'share', label: () => t('pages.apps.share') },
 ];
 
 export function call<T>(url: string, init?: RequestInit): Promise<T> {
@@ -536,9 +560,12 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
     if (topEl) topEl.innerHTML = top
       ? '<span class="au-top">' + badge(top, 'sm') + '<span>' + esc(top.name) + '</span></span>' : '-';
     setText('appsTopFoot', top
-      ? fmtBytes(top.total) + ', ' + top.share.toFixed(0) + '% of ' + (v.hour ? 'traffic' : 'recorded') : ' ');
+      ? (v.hour
+        ? t('pages.apps.topShareTraffic', { bytes: fmtBytes(top.total), pct: top.share.toFixed(0) })
+        : t('pages.apps.topShareRecorded', { bytes: fmtBytes(top.total), pct: top.share.toFixed(0) }))
+      : ' ');
     setText('appsUnnamed', total > 0 ? pctLabel(v.unnamed, total) : '-');
-    setText('appsUnnamedFoot', fmtBytes(v.unnamed) + ' not named');
+    setText('appsUnnamedFoot', t('pages.apps.notNamed', { bytes: fmtBytes(v.unnamed) }));
     const n = v.apps.length;
     const b = el('appsBadge');
     if (b) {
@@ -560,13 +587,15 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
       paintRing(svg, arcs, ringSlices(cats.map((c) => ({ id: 'cat:' + c.id, color: toneColour(c.tone), total: c.total })),
         v.unnamed), total);
       const n = cats.length;
-      setText('appsRingLabel', n ? n + (n === 1 ? ' category' : ' categories') : 'all traffic');
+      setText('appsRingLabel', n ? t('pages.apps.ringCategories', { count: n }) : t('pages.apps.allTraffic'));
       orbit.innerHTML = '';
       return;
     }
     paintRing(svg, arcs, ringSlices(v.apps, v.unnamed), total);
     const n = v.apps.length;
-    setText('appsRingLabel', n ? n + (n === 1 ? ' app ' : ' apps ') + (v.hour ? 'this hour' : 'recorded') : 'all traffic');
+    setText('appsRingLabel', n
+      ? (v.hour ? t('pages.apps.ringAppsHour', { count: n }) : t('pages.apps.ringAppsRecorded', { count: n }))
+      : t('pages.apps.allTraffic'));
 
     // The logos of the busiest apps, sitting on the ring at the middle of their
     // arc. Percentages, so the orbit scales with the ring.
@@ -593,27 +622,27 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
       wrap.innerHTML = cats.length ? cats.map((c) =>
         '<button type="button" class="au-tile" data-cat="' + esc(c.id) + '" style="--app:' + toneColour(c.tone) + '">' +
           '<span class="au-tile-head"><span class="au-tile-id">' + catPill(c.id) +
-          '<span class="au-tile-who">' + c.apps.length + (c.apps.length === 1 ? ' app' : ' apps') + '</span></span></span>' +
+          '<span class="au-tile-who">' + esc(t('pages.apps.appCount', { count: c.apps.length })) + '</span></span></span>' +
           '<span class="au-tile-rate">' + esc(fmtBytes(c.total)) + '</span>' +
           '<span class="au-tile-sub">' + rates(c.rx, c.tx) + '</span>' +
           '<span class="au-tile-who">' + esc(c.apps.slice(0, 3).map((a) => a.name).join(', ')) + '</span>' +
           '<span class="au-share" aria-hidden="true"><span style="width:' + Math.min(100, c.share).toFixed(1) + '%"></span></span>' +
         '</button>').join('')
-        : '<div class="au-empty">' + (v.hour ? 'No app traffic in the last hour yet.' : 'Nothing recorded ' + esc(v.span) + ' yet.') + '</div>';
+        : '<div class="au-empty">' + esc(v.hour ? t('pages.apps.noTrafficHour') : t('pages.apps.nothingRecorded', { span: v.span })) + '</div>';
       return;
     }
     const list = v.apps.slice(0, tilesThatFit(wrap));
     if (!list.length) {
-      wrap.innerHTML = '<div class="au-empty">' + (v.hour ? 'No app traffic in the last hour yet. Apps appear here as devices use them.'
-        : 'Nothing recorded ' + esc(v.span) + ' yet.') + '</div>';
+      wrap.innerHTML = '<div class="au-empty">' + esc(v.hour ? t('pages.apps.noTrafficHourAppear')
+        : t('pages.apps.nothingRecorded', { span: v.span })) + '</div>';
       return;
     }
     wrap.innerHTML = list.map((a) => {
       const spark = a.spark.length > 1
         ? '<svg class="au-tile-spark" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true">' +
           '<polyline points="' + sparkPoints(a.spark, 120, 28, 2) + '"/></svg>' : '';
-      const who = !v.hour ? a.share.toFixed(0) + '% of recorded'
-        : esc(a.devices + (a.devices === 1 ? ' device' : ' devices')) + (a.top ? ', mostly ' + esc(a.top) : '');
+      const who = esc(!v.hour ? t('pages.apps.shareOfRecorded', { pct: a.share.toFixed(0) })
+        : a.top ? t('pages.apps.devicesMostly', { count: a.devices, name: a.top }) : t('pages.apps.deviceCount', { count: a.devices }));
       return '<button type="button" class="au-tile" data-app="' + esc(a.id) + '" style="--app:' + esc(a.color) + '">' +
         '<span class="au-tile-head">' + badge(a, 'lg') +
           '<span class="au-tile-id"><span class="au-tile-name">' + esc(a.name) + '</span>' + catPill(a.category) + '</span></span>' +
@@ -636,7 +665,7 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
         .filter((c) => !q || c.label.toLowerCase().includes(q) || c.apps.some((a) => a.name.toLowerCase().includes(q)))
         .map((c) => ({ ...c, count: c.apps.length }));
       if (!rows.length) {
-        body.innerHTML = '<tr><td colspan="6" class="empty-state">' + (q ? 'No category matches' : v.hour ? 'Waiting for traffic' : 'Nothing recorded yet') + '</td></tr>';
+        body.innerHTML = '<tr><td colspan="6" class="empty-state">' + esc(q ? t('pages.apps.noCategoryMatches') : v.hour ? t('pages.apps.waitingTraffic') : t('pages.apps.nothingYet')) + '</td></tr>';
         return;
       }
       body.innerHTML = sortRows(rows, catSort.col, catSort.dir).map((c) => catRow(c, openCats.has(c.id), v.hour)).join('');
@@ -648,7 +677,7 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
     const rows = tableApps(v).filter((a) => !q || a.name.toLowerCase().includes(q) || catLabel(a.category).toLowerCase().includes(q));
     if (!rows.length) {
       body.innerHTML = '<tr><td colspan="' + cols.length + '" class="empty-state">' +
-        (q ? 'No app matches' : v.hour ? 'Waiting for traffic' : 'Nothing recorded yet') + '</td></tr>';
+        esc(q ? t('pages.apps.noAppMatches') : v.hour ? t('pages.apps.waitingTraffic') : t('pages.apps.nothingYet')) + '</td></tr>';
       return;
     }
     body.innerHTML = sortRows(rows, sort.col, sort.dir).map((a) => appRow(a, v.hour, false)).join('');
@@ -663,17 +692,15 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
     const p = last;
     if (tab !== 'hour') {
       if (!routerId) {
-        parts.push('Select a router to see its stored app usage.');
+        parts.push(t('pages.apps.selectRouter'));
       } else if (stored && !stored.recording) {
-        parts.push('App usage is stored only for routers with Reporting on, and it is off for this router. ' +
-          'Turn on Reporting in the router\'s settings on the Devices page to keep its app usage by the hour.');
+        parts.push(t('pages.apps.reportingOff'));
       }
     } else if (p) {
       if (!p.dnsAt) {
-        parts.push('Reading the router\'s DNS cache. Until it arrives, apps are named by port and network owner only.');
+        parts.push(t('pages.apps.readingDns'));
       } else if (!p.dnsNames) {
-        parts.push('The router\'s DNS cache is empty, so apps are named by port and network owner only. ' +
-          'Devices on this network are not using the router for DNS, or use their own encrypted DNS.');
+        parts.push(t('pages.apps.dnsEmpty'));
       }
     }
     const text = parts.join(' ');
@@ -700,21 +727,20 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
       rates(a.rx, a.tx) + ' <span class="muted-note">' + esc(v.span) + '</span>';
     if (!v.hour) {
       body.innerHTML = sum + '</div>' +
-        '<div class="empty-state">The devices that used it are listed on the Last hour tab. ' +
-        'The Clients page shows each device\'s own usage, where the router keeps per-client history.</div>';
+        '<div class="empty-state">' + esc(t('pages.apps.modalStored')) + '</div>';
       return;
     }
     const hp = last;
     const la = hp && hp.apps.find((x) => x.id === openApp);
     const devs: AppDevice[] = (hp && hp.devices && hp.devices[a.id]) || [];
-    const via = !la ? '' : la.via === 'name' ? 'by DNS name' : la.via === 'port' ? 'by port' : la.via === 'asn' ? 'by network owner' : '';
-    body.innerHTML = sum + (via ? ', <span class="muted-note">named ' + via + '</span>' : '') + '</div>' +
+    const via = !la ? '' : la.via === 'name' ? t('pages.apps.namedByName') : la.via === 'port' ? t('pages.apps.namedByPort') : la.via === 'asn' ? t('pages.apps.namedByOwner') : '';
+    body.innerHTML = sum + (via ? ', <span class="muted-note">' + esc(via) + '</span>' : '') + '</div>' +
       (devs.length
-        ? '<table class="table table-vcenter mb-0"><thead><tr><th>Device</th><th>Address</th><th class="text-end">Rx</th><th class="text-end">Tx</th></tr></thead><tbody>' +
+        ? '<table class="table table-vcenter mb-0"><thead><tr><th>' + esc(t('pages.apps.device')) + '</th><th>' + esc(t('pages.apps.address')) + '</th><th class="text-end">Rx</th><th class="text-end">Tx</th></tr></thead><tbody>' +
           devs.map((d) => '<tr><td>' + esc(d.name || '-') + (d.mac ? '<div class="muted-note mono">' + esc(d.mac) + '</div>' : '') + '</td>' +
             '<td class="mono">' + esc(d.ip) + '</td><td class="text-end mono au-rx">' + esc(fmtBytes(d.rxBytes)) + '</td>' +
             '<td class="text-end mono au-tx">' + esc(fmtBytes(d.txBytes)) + '</td></tr>').join('') + '</tbody></table>'
-        : '<div class="empty-state">No device used it in the last hour.</div>');
+        : '<div class="empty-state">' + esc(t('pages.apps.noDeviceUsed')) + '</div>');
   }
 
   /** The header's view switch. */
@@ -781,7 +807,7 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
       .then((h) => { if (tab === want && routerId === rid) { stored = h; render(); } })
       .catch((e: Error) => {
         const n = el('appsNote');
-        if (n && tab === want) { n.textContent = 'The stored usage could not be read: ' + e.message; n.hidden = false; }
+        if (n && tab === want) { n.textContent = t('pages.apps.readError', { message: e.message }); n.hidden = false; }
       });
   }
 
@@ -862,4 +888,5 @@ export function initAppsPage(socket: Socket, isVisible: (page: string) => boolea
     if (!catalogue) loadCatalogue();
     if (tab === 'hour') render(); else loadHistory();
   });
+  onLangChange(render);
 }

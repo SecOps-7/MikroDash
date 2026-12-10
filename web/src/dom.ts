@@ -7,6 +7,25 @@
 
 import { paletteCss, type PillTone } from './palette';
 
+/**
+ * A translated sentence with markup inside it: the translator keeps `{{name}}`
+ * where the markup goes, and the page says what each name stands for.
+ *
+ *   const m = marks({ open: '<strong>', close: '</strong>' });
+ *   el.innerHTML = m.html(t('some.key', { ...m.vars, wan }));
+ *
+ * Everything else in the sentence, variables included, is escaped; only the
+ * markup the page gave is let through.
+ */
+export function marks(tags: Record<string, string>): { vars: Record<string, string>; html: (text: string) => string } {
+  const vars: Record<string, string> = {};
+  for (const k of Object.keys(tags)) vars[k] = '\u0001' + k + '\u0002';
+  return {
+    vars,
+    html: (text: string): string => esc(text).replace(/\u0001(\w+)\u0002/g, (_m, k: string) => tags[k] ?? ''),
+  };
+}
+
 /** Escape for HTML text and attribute contexts, exactly as `esc` does. */
 export function esc(s: unknown): string {
   return String(s)
@@ -48,7 +67,9 @@ export function debounce(fn: () => void, ms: number): () => void {
 
 export interface SortCol {
   key?: string;
-  label: string;
+  /** A function returns plain words (a `t()` call) and is escaped here; a string
+   *  is trusted markup, kept for the headers not yet converted. */
+  label: string | (() => string);
   cls?: string;
   style?: string;
 }
@@ -208,7 +229,7 @@ export function renderSortHeader(
     const allCls = [c.cls || '', c.key ? 'th-sort' : '', sortCls].filter(Boolean).join(' ');
     const cls = allCls ? ` class="${allCls}"` : '';
     const sty = c.style ? ` style="${c.style}"` : '';
-    return `<th${sty}${cls}>${c.label}</th>`;
+    return `<th${sty}${cls}>${typeof c.label === 'function' ? esc(c.label()) : c.label}</th>`;
   }).join('');
 
   tr.querySelectorAll('th').forEach((th, i) => {

@@ -30,6 +30,7 @@ interface BwChart {
 }
 type BwChartCtor = new (canvas: unknown, cfg: unknown) => BwChart;
 import type { Socket } from '../socket';
+import { t, onLangChange } from '../i18n';
 
 /**
  * A mini bar, normalised to the busiest row IN THE CURRENT VIEW.
@@ -288,7 +289,7 @@ export function initBandwidthPage(socket: Socket, isVisible: (page: string) => b
   function render(): void {
     const rows = filtered();
     if (!rows.length) {
-      tbody!.innerHTML = '<tr><td colspan="8" class="tbl-empty">No active bandwidth</td></tr>';
+      tbody!.innerHTML = '<tr><td colspan="8" class="tbl-empty">' + esc(t('pages.bandwidth.noActive')) + '</td></tr>';
       if (stats) stats.textContent = '';
       return;
     }
@@ -324,7 +325,7 @@ export function initBandwidthPage(socket: Socket, isVisible: (page: string) => b
       '</tr>';
     }).join('');
 
-    if (stats) stats.textContent = rows.length + ' device' + (rows.length !== 1 ? 's' : '');
+    if (stats) stats.textContent = t('pages.bandwidth.devices', { count: rows.length });
   }
 
   function refreshSortHeaders(): void {
@@ -372,7 +373,7 @@ export function initBandwidthPage(socket: Socket, isVisible: (page: string) => b
     const existing = Array.from(selIface.options).map((o) => o.value).filter(Boolean).sort();
     if (ifaces.length === existing.length && ifaces.every((n, i) => n === existing[i])) return;
     const cur = selIface.value;
-    selIface.innerHTML = '<option value="">All interfaces</option>';
+    selIface.innerHTML = '<option value="">' + esc(t('pages.bandwidth.allInterfaces')) + '</option>';
     ifaces.forEach((name) => {
       const o = document.createElement('option');
       o.value = name;
@@ -492,5 +493,11 @@ export function initBandwidthPage(socket: Socket, isVisible: (page: string) => b
   document.addEventListener('mikrodash:pagechange', (e) => {
     // Picks up whatever arrived while the page was hidden.
     if ((e as CustomEvent).detail === 'bandwidth') render();
+  });
+
+  onLangChange(() => {
+    const first = selIface?.options[0];
+    if (first && first.value === '') first.textContent = t('pages.bandwidth.allInterfaces');
+    if (isVisible('bandwidth')) render();
   });
 }

@@ -29,16 +29,17 @@ import type {
   CapsChannelProfile, CapsDatapathProfile, CapsTotals, CapsmanPayload,
 } from '../gen/payloads';
 import { initCapVersions } from './caps-versions';
+import { t, onLangChange } from '../i18n';
 
 const COLS: SortCol[] = [
-  { key: 'identity', label: 'Identity' },
-  { key: 'board', label: 'Board' },
-  { key: 'version', label: 'Version' },
-  { key: 'serial', label: 'Serial' },
-  { key: 'state', label: 'State' },
-  { key: 'connected', label: 'Connected' },
-  { key: 'radios', label: 'Radios' },
-  { key: 'clients', label: 'Clients' },
+  { key: 'identity', label: () => t('pages.capsman.identity') },
+  { key: 'board', label: () => t('pages.capsman.board') },
+  { key: 'version', label: () => t('pages.capsman.version') },
+  { key: 'serial', label: () => t('pages.capsman.serial') },
+  { key: 'state', label: () => t('common.state') },
+  { key: 'connected', label: () => t('pages.capsman.connected') },
+  { key: 'radios', label: () => t('pages.capsman.radios') },
+  { key: 'clients', label: () => t('pages.capsman.clients') },
 ];
 
 const CAPS_RES: Record<string, string> = {
@@ -75,11 +76,11 @@ const MUTED = 'style="color:var(--text-muted)"';
  * differs: a v1 row cannot be edited here, and the title says why so nobody
  * spends a minute clicking one.
  */
-const V1_PILL = '<span class="pill pill-warn" style="margin-left:.35rem"' +
-  ' title="Legacy CAPsMAN (/caps-man) - shown here, configured on the router">v1</span>';
+const v1Pill = (): string => '<span class="pill pill-warn" style="margin-left:.35rem"' +
+  ' title="' + esc(t('pages.capsman.v1Tip')) + '">v1</span>';
 
 /** The v1 pill, or nothing. */
-function v1(on: boolean): string { return on ? V1_PILL : ''; }
+function v1(on: boolean): string { return on ? v1Pill() : ''; }
 
 export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boolean): void {
   const tbodyEl = el('capsmanTable');
@@ -115,7 +116,7 @@ export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boo
     // `ok`; `/caps-man/remote-cap` says `Run`. Matching only the first painted
     // every legacy CAP amber on a fleet that was entirely healthy.
     const ok = /^(ok|run)$/i.test((state || '').trim());
-    return pill(state || 'unknown', ok ? 'ok' : 'warn');
+    return pill(state || t('pages.capsman.unknown'), ok ? 'ok' : 'warn');
   }
 
   function clientRow(c: CapsClient): string {
@@ -167,12 +168,12 @@ export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boo
       // ToDo #20; the fix landed live on 2026-08-25 and is adopted here, in the
       // same order.
       const msg = !st.available
-        ? 'This router has neither CAPsMAN menu - no manager and no CAP mode here.'
+        ? t('pages.capsman.neither')
         : (st.role === 'cap'
-          ? 'This router is a CAP, not a manager - it has no CAPs of its own.'
-          : (q ? 'No CAPs match that search.'
-            : 'No CAPs are connected to this manager.'));
-      tbody.innerHTML = '<tr><td colspan="8" class="empty-state">' + msg + '</td></tr>';
+          ? t('pages.capsman.isCap')
+          : (q ? t('pages.capsman.noMatch')
+            : t('pages.capsman.noneConnected')));
+      tbody.innerHTML = '<tr><td colspan="8" class="empty-state">' + esc(msg) + '</td></tr>';
     } else {
       tbody.innerHTML = rows.map((c) => {
         const isOpen = !!open[c.identity];
@@ -231,13 +232,13 @@ export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boo
     if (data.role === 'cap' || (data.role === 'both' && c.currentIdentity)) {
       panel.style.display = '';
       body.innerHTML = '<div class="kv-grid">' +
-        '<div class="kv-item"><div class="kv-key">Managed by</div><div class="kv-val on">' +
-          esc(c.currentIdentity || 'discovering…') + '</div></div>' +
-        '<div class="kv-item"><div class="kv-key">Manager address</div><div class="kv-val">' +
+        '<div class="kv-item"><div class="kv-key">' + esc(t('pages.capsman.managedBy')) + '</div><div class="kv-val on">' +
+          esc(c.currentIdentity || t('pages.capsman.discovering')) + '</div></div>' +
+        '<div class="kv-item"><div class="kv-key">' + esc(t('pages.capsman.managerAddress')) + '</div><div class="kv-val">' +
           esc(c.currentAddress || '-') + '</div></div>' +
-        '<div class="kv-item"><div class="kv-key">Discovery interfaces</div><div class="kv-val">' +
+        '<div class="kv-item"><div class="kv-key">' + esc(t('pages.capsman.discoveryInterfaces')) + '</div><div class="kv-val">' +
           esc((c.discoveryInterfaces || []).join(', ') || '-') + '</div></div>' +
-        '<div class="kv-item"><div class="kv-key">Certificate</div><div class="kv-val">' +
+        '<div class="kv-item"><div class="kv-key">' + esc(t('pages.capsman.certificate')) + '</div><div class="kv-val">' +
           esc(c.certificate || '-') + '</div></div>' +
       '</div>';
     } else {
@@ -247,9 +248,9 @@ export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boo
 
   function renderSummary(): void {
     if (!data) return;
-    const t = data.totals;
+    const tot = data.totals;
     const modes: Record<string, string> = {
-      manager: 'Manager', cap: 'CAP', both: 'Manager + CAP', none: 'Off',
+      manager: t('pages.capsman.modeManager'), cap: 'CAP', both: t('pages.capsman.modeBoth'), none: t('pages.capsman.modeOff'),
     };
     const set = (id: string, v: string) => { const e = el(id); if (e) e.textContent = v; };
     // WHICH MANAGERS ARE ON, not just that one is. A router running both trees
@@ -258,10 +259,10 @@ export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boo
     const trees = data.legacyManager
       ? (data.manager.enabled ? ' (v1 + v2)' : ' (v1)')
       : '';
-    set('capSumMode', data.available ? ((modes[data.role] || '-') + trees) : 'Unsupported');
-    set('capSumCaps', t.caps === undefined ? '-' : String(t.caps));
-    set('capSumRadios', t.radios === undefined ? '-' : String(t.radios));
-    set('capSumClients', t.clients === undefined ? '-' : String(t.clients));
+    set('capSumMode', data.available ? ((modes[data.role] || '-') + trees) : t('pages.capsman.unsupported'));
+    set('capSumCaps', tot.caps === undefined ? '-' : String(tot.caps));
+    set('capSumRadios', tot.radios === undefined ? '-' : String(tot.radios));
+    set('capSumClients', tot.clients === undefined ? '-' : String(tot.clients));
   }
 
   // ── The configuration card ────────────────────────────────────────────────
@@ -271,15 +272,15 @@ export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boo
   }
 
   function yesNo(v: boolean): string {
-    return v ? pill('yes', 'rx') : pill('no', 'muted');
+    return v ? pill(t('pages.capsman.yes'), 'rx') : pill(t('pages.capsman.no'), 'muted');
   }
 
   /** Rows for a tab, from the one payload the collector already sends. */
-  function rowsFor(t: string): unknown[] {
+  function rowsFor(which: string): unknown[] {
     if (!data) return [];
-    if (t === 'provisioning') return data.provisioning || [];
+    if (which === 'provisioning') return data.provisioning || [];
     const p = data.profiles as unknown as Record<string, unknown[]> | null;
-    return (p && p[t]) || [];
+    return (p && p[which]) || [];
   }
 
   function provRow(p: CapsProvisioning, at: number, last: number, canMove: boolean): string {
@@ -287,8 +288,8 @@ export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boo
     // flow, including the guard prompt it can raise. Order is meaning here -
     // the first rule whose bands match a joining radio wins.
     const move = canMove
-      ? '<button class="fw-move" data-res-move="up" title="Move up"' + (at === 0 ? ' disabled' : '') + '>&#9650;</button>' +
-        '<button class="fw-move" data-res-move="down" title="Move down"' + (at === last ? ' disabled' : '') + '>&#9660;</button>'
+      ? '<button class="fw-move" data-res-move="up" title="' + esc(t('pages.firewall.moveUp')) + '"' + (at === 0 ? ' disabled' : '') + '>&#9650;</button>' +
+        '<button class="fw-move" data-res-move="down" title="' + esc(t('pages.firewall.moveDown')) + '"' + (at === last ? ' disabled' : '') + '>&#9660;</button>'
       : '';
     // A LEGACY ROW CARRIES NO ID and therefore no `data-id`, which is what makes
     // it read-only without a branch here: the resource engine only opens a row
@@ -301,7 +302,7 @@ export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boo
              (p.disabled ? ' style="opacity:.5"' : '') + '>' +
       '<td class="fw-movecell">' + (p.legacy ? v1(true) : move) + '</td>' +
       '<td>' + ((p.supportedBands || []).map((b) => pill(b, bandTone(b))).join(' ') ||
-        '<span class="muted-note">any</span>') + '</td>' +
+        '<span class="muted-note">' + esc(t('pages.capsman.any')) + '</span>') + '</td>' +
       '<td>' + dash(p.action) + '</td>' +
       '<td>' + dash(p.masterConfiguration) + '</td>' +
       '<td>' + ((p.slaveConfigurations || []).map(esc).join(', ') ||
@@ -315,9 +316,9 @@ export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boo
       '<td>' + esc(c.name) + v1(c.legacy) +
         // A profile carrying `manager` is the CAP-side setting MikroTik warns
         // must never be provisioned onward. Worth flagging where it appears.
-        (c.manager ? '<span class="pill pill-warn" style="margin-left:.35rem">manager</span>' : '') + '</td>' +
+        (c.manager ? '<span class="pill pill-warn" style="margin-left:.35rem">' + esc(t('pages.capsman.managerPill')) + '</span>' : '') + '</td>' +
       '<td>' + dash(c.ssid) +
-        (c.hideSsid ? '<span class="pill pill-muted" style="margin-left:.35rem">Hidden</span>' : '') + '</td>' +
+        (c.hideSsid ? '<span class="pill pill-muted" style="margin-left:.35rem">' + esc(t('pages.capsman.hidden')) + '</span>' : '') + '</td>' +
       '<td>' + dash(c.country) + '</td>' +
       '<td>' + dash(c.security) + '</td>' +
       '<td>' + dash(c.channel) + '</td>' +
@@ -331,7 +332,7 @@ export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boo
     const isOpen = !String(s.authTypes || '').trim();
     return '<tr' + resRow(s.id, s.name, 'capsSecurity') + (s.disabled ? ' style="opacity:.5"' : '') + '>' +
       '<td>' + esc(s.name) + v1(s.legacy) + '</td>' +
-      '<td>' + (isOpen ? pill('Open', 'err') : pill(s.authTypes, 'rx')) + '</td>' +
+      '<td>' + (isOpen ? pill(t('pages.capsman.open'), 'err') : pill(s.authTypes, 'rx')) + '</td>' +
       '<td>' + dash(s.wps) + '</td>' +
       '<td>' + yesNo(s.ft) + '</td>' +
     '</tr>';
@@ -357,18 +358,18 @@ export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boo
     '</tr>';
   }
 
-  function renderTab(t: string): void {
-    const tbody = el(TBODY[t] || '');
+  function renderTab(which: string): void {
+    const tbody = el(TBODY[which] || '');
     if (!tbody) return;
-    const rows = rowsFor(t);
+    const rows = rowsFor(which);
 
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="' + String(COLSPAN[t] || 0) + '" class="empty-state">' +
-        (data ? 'Nothing configured here yet.' : 'Waiting for CAPsMAN data&hellip;') + '</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="' + String(COLSPAN[which] || 0) + '" class="empty-state">' +
+        esc(data ? t('pages.capsman.nothingConfigured') : t('pages.capsman.waitingForCapsmanData')) + '</td></tr>';
       return;
     }
 
-    if (t === 'provisioning') {
+    if (which === 'provisioning') {
       // THE MOVE BOUNDS ARE THE EDITABLE ROWS', not the table's. A v1 rule is
       // appended to the same table and cannot be reordered from here, so
       // counting it would disable the arrow on the last rule that can be.
@@ -381,9 +382,9 @@ export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boo
       return;
     }
 
-    const fn = t === 'configuration' ? (r: unknown) => configRow(r as CapsConfigProfile)
-      : t === 'security' ? (r: unknown) => securityRow(r as CapsSecurityProfile)
-        : t === 'channel' ? (r: unknown) => channelRow(r as CapsChannelProfile)
+    const fn = which === 'configuration' ? (r: unknown) => configRow(r as CapsConfigProfile)
+      : which === 'security' ? (r: unknown) => securityRow(r as CapsSecurityProfile)
+        : which === 'channel' ? (r: unknown) => channelRow(r as CapsChannelProfile)
           : (r: unknown) => datapathRow(r as CapsDatapathProfile);
     tbody.innerHTML = rows.map(fn).join('');
   }
@@ -395,9 +396,9 @@ export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boo
     // rather than showing five empty tables that look like a failure.
     if (note) {
       note.textContent = (data && data.role === 'cap')
-        ? 'This router is a CAP - these are set on its manager.'
+        ? t('pages.capsman.capNote')
         : (data && data.legacyManager
-          ? 'Rows marked v1 belong to the legacy /caps-man tree and are read-only here.'
+          ? t('pages.capsman.v1Note')
           : '');
     }
   }
@@ -479,4 +480,9 @@ export function initCapsmanPage(socket: Socket, isVisible: (page: string) => boo
   });
 
   el<HTMLInputElement>('capsmanSearch')?.addEventListener('input', debounce(render, 150));
+
+  onLangChange(() => {
+    if (data) { renderSummary(); if (isVisible('capsman')) render(); }
+    renderCard();
+  });
 }

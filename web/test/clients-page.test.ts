@@ -20,10 +20,10 @@ import { makeDoc } from './dom-shim.js';
 const say = console.log.bind(console);
 const ROOT = process.env.MIKRODASH_ROOT || path.join(__dirname, '..', '..');
 const ENTRY = path.join(ROOT, 'testdata', '.clients-page-entry.ts');
-fs.writeFileSync(ENTRY, "export { initClientsPage, fmtActive, clientLabel, ACTIVE_TIP } from '../web/src/pages/clients.js';\n");
+fs.writeFileSync(ENTRY, "export { initClientsPage, fmtActive, clientLabel, activeTip } from '../web/src/pages/clients.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.clients-page.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
-  [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+  [ENTRY, '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 fs.rmSync(ENTRY, { force: true });
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -62,7 +62,7 @@ const CLIENTS = { recording: true, since: 0, clients: [
   assert.strictEqual(m.fmtActive(180), '3 h');
   assert.strictEqual(m.clientLabel({ key: 'ip:198.51.100.7', name: '', host: '', ip: '', mac: '' }), '198.51.100.7');
   assert.strictEqual(m.clientLabel(CLIENTS.clients[0]), 'laptop', 'a hostname names a client with no lease name');
-  assert.ok(/8 KiB/.test(m.ACTIVE_TIP) && /not screen time/.test(m.ACTIVE_TIP), 'the tooltip does not state the rule and its limit');
+  assert.ok(/8 KiB/.test(m.activeTip()) && /not screen time/.test(m.activeTip()), 'the tooltip does not state the rule and its limit');
 
   const calls = [];
   global.fetch = (url) => {

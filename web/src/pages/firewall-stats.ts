@@ -31,12 +31,13 @@
  */
 
 import { registerExtra } from '../resource';
-import { el, fmtBytes, fmtBps } from '../dom';
+import { el, esc, fmtBytes, fmtBps } from '../dom';
 import { fmtTime } from '../timefmt';
 import { trafficTickPlugin } from './dashboard-traffic';
 import { axisWindow, easeBuffer, smoothMax, smoothOffset, KEEPALIVE_SLACK_MS } from './dashboard-traffic-buffer';
 import type { FirewallPayload, FirewallRule } from '../gen/payloads';
 import { paletteColour, onPaletteChange, monoFont } from '../palette';
+import { t } from '../i18n';
 
 declare const Chart: undefined | (new (canvas: HTMLCanvasElement, cfg: unknown) => ChartLike);
 
@@ -255,11 +256,11 @@ function makeChart(): void {
     data: {
       datasets: [
         {
-          label: 'Rate', data: [], yAxisID: 'y',
+          label: t('pages.firewall.stats.rate'), data: [], yAxisID: 'y',
           borderWidth: 1.5, tension: 0.3, pointRadius: 0, fill: true,
         },
         {
-          label: 'Packet rate', data: [], yAxisID: 'y1',
+          label: t('pages.firewall.stats.packetRate'), data: [], yAxisID: 'y1',
           borderWidth: 1.5, tension: 0.3, pointRadius: 0,
         },
       ],
@@ -278,8 +279,8 @@ function makeChart(): void {
             title: (items: Array<{ parsed: { x: number } }>): string =>
               items[0] ? fmtTime(items[0].parsed.x) : '',
             label: (i: { datasetIndex: number; parsed: { y: number } }): string =>
-              i.datasetIndex === 0 ? ' Rate: ' + fmtBps(i.parsed.y)
-                : ' Packet rate: ' + Math.round(i.parsed.y).toLocaleString() + ' p/s',
+              i.datasetIndex === 0 ? ' ' + t('pages.firewall.stats.rateValue', { value: fmtBps(i.parsed.y) })
+                : ' ' + t('pages.firewall.stats.packetRateValue', { value: Math.round(i.parsed.y).toLocaleString() + ' p/s' }),
           },
         },
       },
@@ -326,11 +327,11 @@ export function initFirewallStats(getLast: () => Partial<FirewallPayload>): void
         return '<div class="fws"><div id="fwsBody">' +
           '<div class="chart-legend">' +
           '<div class="legend-item"><div class="legend-dot" style="background:var(--accent-rx)"></div>' +
-          '<span style="color:var(--text-muted)">Rate</span><span class="legend-rate" id="fwsRate">-</span></div>' +
+          '<span style="color:var(--text-muted)">' + esc(t('pages.firewall.stats.rate')) + '</span><span class="legend-rate" id="fwsRate">-</span></div>' +
           '<div class="legend-item"><div class="legend-dot" style="background:var(--accent-alt)"></div>' +
-          '<span style="color:var(--text-muted)">Packet rate</span><span class="legend-rate" id="fwsPps">-</span></div>' +
+          '<span style="color:var(--text-muted)">' + esc(t('pages.firewall.stats.packetRate')) + '</span><span class="legend-rate" id="fwsPps">-</span></div>' +
           '</div>' +
-          '<div class="ifh-note" id="fwsGone" style="display:none">This rule is not in the table on screen any more.</div>' +
+          '<div class="ifh-note" id="fwsGone" style="display:none">' + esc(t('pages.firewall.stats.gone')) + '</div>' +
           '<div class="fws-chart"><canvas id="fwsChart"></canvas></div></div></div>';
       },
       // DEFERRED: the dialog wires its extra before it opens, and a reading

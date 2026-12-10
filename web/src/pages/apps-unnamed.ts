@@ -24,6 +24,7 @@ import { esc, el, pill, protoPill, fmtBytes, renderSortHeader, sortRows, type So
 import { fmtMonthDay, fmtTime } from '../timefmt';
 import { notice } from '../confirm';
 import type { AppsManage, PortRule, RulePrefill } from './apps-manage';
+import { t, onLangChange } from '../i18n';
 
 /** One row of GET /api/apps/unnamed. */
 export interface UnnamedRow {
@@ -57,9 +58,15 @@ export const REST = 'rest';
 const HOUR = 3600_000;
 const DAY = 24 * HOUR;
 
-const PERIOD_LABEL: Record<UnnamedPeriod, string> = {
-  hour: 'in the last hour', day: 'in the last 24 hours', week: 'in the last 7 days', month: 'in the last 30 days',
-};
+/** The span as a phrase ending a sentence, and as the noun of the title. */
+function periodLabel(p: UnnamedPeriod): string {
+  return p === 'hour' ? t('pages.apps.span.hour') : p === 'day' ? t('pages.apps.span.day')
+    : p === 'week' ? t('pages.apps.span.week') : t('pages.apps.span.month');
+}
+function periodNoun(p: UnnamedPeriod): string {
+  return p === 'hour' ? t('pages.apps.unnamedModal.hour') : p === 'day' ? t('pages.apps.unnamedModal.day')
+    : p === 'week' ? t('pages.apps.unnamedModal.week') : t('pages.apps.unnamedModal.month');
+}
 
 /** Ports a rule cannot claim (internal/apps webPorts). */
 const WEB_PORTS = new Set([80, 443]);
@@ -100,18 +107,20 @@ export function coverageNotes(d: Pick<UnnamedDetail, 'period' | 'from' | 'detail
   const out: string[] = [];
   if (d.period === 'hour') return out;
   if (!d.detailSince) {
-    out.push('No detail is stored for this router yet: it is kept while Per-client app history is on. The total still counts it.');
+    out.push(t('pages.apps.unnamedModal.noDetail'));
     return out;
   }
-  if (d.detailSince > d.from) out.push('Detail from ' + fmtMonthDay(d.detailSince) + ' ' + fmtTime(d.detailSince, false) + '; before that, totals only.');
-  if (d.dailyBefore > d.from) out.push('Older than 7 days: one row per destination per day.');
+  if (d.detailSince > d.from) out.push(t('pages.apps.unnamedModal.detailFrom', { at: fmtMonthDay(d.detailSince) + ' ' + fmtTime(d.detailSince, false) }));
+  if (d.dailyBefore > d.from) out.push(t('pages.apps.unnamedModal.older'));
   return out;
 }
 
-const REASON: Record<string, [string, 'muted' | 'warn']> = {
-  'no-name': ['no DNS name', 'muted'],
-  'unknown-name': ['name not known', 'warn'],
-};
+/** Why a destination is unnamed: the words and the pill's tone, or nothing for a reason this build does not know. */
+function reasonOf(reason: string): [string, 'muted' | 'warn'] | undefined {
+  if (reason === 'no-name') return [t('pages.apps.unnamedModal.noDnsName'), 'muted'];
+  if (reason === 'unknown-name') return [t('pages.apps.unnamedModal.nameNotKnown'), 'warn'];
+  return undefined;
+}
 
 type Shown = UnnamedRow & { clientLabel: string; ownerLabel: string; portNum: number; key: string; total: number; interval: string };
 
@@ -119,16 +128,16 @@ type Shown = UnnamedRow & { clientLabel: string; ownerLabel: string; portNum: nu
  *  when they apply. Pure. */
 export function unnamedColumns(group: UnnamedGroup, stored: boolean, pick: boolean): SortCol[] {
   const cols: SortCol[] = pick ? [{ label: '' }] : [];
-  if (group === '') cols.push({ key: 'clientLabel', label: 'Client' });
-  if (group === '' || group === 'dest') cols.push({ key: 'dst', label: 'Destination' });
-  if (group !== 'owner') cols.push({ key: 'portNum', label: 'Port', cls: 'text-end' });
-  if (group !== 'port') cols.push({ key: 'ownerLabel', label: 'Network owner' });
-  if (group === '' || group === 'dest') cols.push({ key: 'reason', label: 'Why unnamed' });
-  if (group === 'owner' || group === 'port') cols.push({ key: 'dests', label: 'Destinations', cls: 'text-end' });
-  if (group !== '') cols.push({ key: 'clients', label: 'Devices', cls: 'text-end' });
-  if (stored) cols.push({ key: 'from', label: 'Interval' });
+  if (group === '') cols.push({ key: 'clientLabel', label: () => t('pages.connections.client') });
+  if (group === '' || group === 'dest') cols.push({ key: 'dst', label: () => t('pages.connections.destination') });
+  if (group !== 'owner') cols.push({ key: 'portNum', label: () => t('common.port'), cls: 'text-end' });
+  if (group !== 'port') cols.push({ key: 'ownerLabel', label: () => t('pages.apps.unnamedModal.networkOwner') });
+  if (group === '' || group === 'dest') cols.push({ key: 'reason', label: () => t('pages.apps.unnamedModal.whyUnnamed') });
+  if (group === 'owner' || group === 'port') cols.push({ key: 'dests', label: () => t('pages.apps.unnamedModal.destinations'), cls: 'text-end' });
+  if (group !== '') cols.push({ key: 'clients', label: () => t('pages.apps.devices'), cls: 'text-end' });
+  if (stored) cols.push({ key: 'from', label: () => t('pages.apps.unnamedModal.interval') });
   cols.push({ key: 'rxBytes', label: 'Rx', cls: 'text-end' }, { key: 'txBytes', label: 'Tx', cls: 'text-end' },
-    { key: 'total', label: 'Total', cls: 'text-end' });
+    { key: 'total', label: () => t('pages.apps.total'), cls: 'text-end' });
   return cols;
 }
 
@@ -164,10 +173,10 @@ export function initAppsUnnamed(o: {
   function cell(c: SortCol, r: Shown, edit: boolean, first: boolean): string {
     const rest = r.reason === REST;
     // The rest row names itself in its first text column, whichever that is.
-    if (rest && first) return '<td><span class="muted-note">Other destinations (not kept)</span></td>';
+    if (rest && first) return '<td><span class="muted-note">' + esc(t('pages.apps.unnamedModal.otherDestinations')) + '</span></td>';
     switch (c.key) {
       case undefined:
-        return '<td class="tbl-pick">' + (edit && !rest ? '<input type="checkbox" aria-label="Pick this row" data-pick="' +
+        return '<td class="tbl-pick">' + (edit && !rest ? '<input type="checkbox" aria-label="' + esc(t('pages.apps.unnamedModal.pickRow')) + '" data-pick="' +
           esc(r.key) + '"' + (picked.has(r.key) ? ' checked' : '') + '>' : '') + '</td>';
       case 'clientLabel':
         // The key under a name, unless it only repeats it (ip:<the address>).
@@ -177,11 +186,11 @@ export function initAppsUnnamed(o: {
       case 'portNum':
         return '<td class="text-end">' + (rest ? '' : '<span class="mono">' + esc(r.port || '-') + '</span> ' + protoPill(r.proto)) + '</td>';
       case 'ownerLabel':
-        return '<td>' + (rest ? '' : r.ownerLabel ? esc(r.ownerLabel) : '<span class="muted-note">unknown</span>') + '</td>';
+        return '<td>' + (rest ? '' : r.ownerLabel ? esc(r.ownerLabel) : '<span class="muted-note">' + esc(t('pages.apps.unnamedModal.unknown')) + '</span>') + '</td>';
       case 'reason': {
         if (rest) return '<td></td>';
-        const why = REASON[r.reason] || [r.reason, 'muted'];
-        return '<td>' + pill(why[0], why[1], true) + (r.matches ? ' ' + pill('now matches ' + r.matches, 'alt', true) : '') + '</td>';
+        const why = reasonOf(r.reason) || [r.reason, 'muted'];
+        return '<td>' + pill(why[0], why[1], true) + (r.matches ? ' ' + pill(t('pages.apps.unnamedModal.nowMatches', { app: r.matches }), 'alt', true) : '') + '</td>';
       }
       case 'dests': return '<td class="text-end mono">' + (rest ? '' : r.dests) + '</td>';
       case 'clients': return '<td class="text-end mono">' + (rest ? '' : r.clients) + '</td>';
@@ -199,18 +208,18 @@ export function initAppsUnnamed(o: {
     const edit = canPick();
     const cols = unnamedColumns(g, stored, edit);
     const title = el(id('Title'));
-    if (title) title.textContent = 'Unnamed traffic' + (client ? ' of ' + client.label : '') + ', ' + PERIOD_LABEL[period].replace(/^in the /, '');
+    if (title) title.textContent = client ? t('pages.apps.unnamedModal.titleOf', { client: client.label, period: periodNoun(period) })
+      : t('pages.apps.unnamedModal.title', { period: periodNoun(period) });
     const note = el(id('Note'));
     const listed = detail ? detail.rows.filter((r) => r.reason !== REST).length : 0;
     if (note) {
-      const parts = ['Where the traffic no app was found for went ' + PERIOD_LABEL[period] + ': ' +
-        (detail ? fmtBytes(detail.rxBytes + detail.txBytes) : '-') + '.'];
+      const parts = [t('pages.apps.unnamedModal.where', { span: periodLabel(period), bytes: detail ? fmtBytes(detail.rxBytes + detail.txBytes) : '-' })];
       if (detail) parts.push(...coverageNotes(detail));
-      parts.push('DNS names are not shown, and there are no query counts: the router\'s DNS cache is not a per-device log of what was asked. Amounts are bytes.');
-      if (g === 'dest' && group === '') parts.push('Summed over the devices: naming them needs the Clients page.');
-      if (detail && detail.total > listed) parts.push('Showing the busiest ' + listed + ' of ' + detail.total + '.');
-      if (detail?.partial && !stored) parts.push('Some minutes had more destinations than are kept, so a few small ones are missing here; the totals still count them.');
-      if (edit) parts.push('Pick rows to name them as an app: by their network owner, or by port when the owner is unknown.');
+      parts.push(t('pages.apps.unnamedModal.dnsNote'));
+      if (g === 'dest' && group === '') parts.push(t('pages.apps.unnamedModal.summed'));
+      if (detail && detail.total > listed) parts.push(t('pages.apps.unnamedModal.busiest', { listed, total: detail.total }));
+      if (detail?.partial && !stored) parts.push(t('pages.apps.unnamedModal.partial'));
+      if (edit) parts.push(t('pages.apps.unnamedModal.pickHelp'));
       note.textContent = parts.join(' ');
     }
     renderSortHeader(id('Thead'), cols, sort, render);
@@ -218,9 +227,9 @@ export function initAppsUnnamed(o: {
     if (body) {
       const rows = rowsShown();
       const n = cols.length;
-      if (!detail) body.innerHTML = '<tr><td colspan="' + n + '" class="empty-state">Loading</td></tr>';
+      if (!detail) body.innerHTML = '<tr><td colspan="' + n + '" class="empty-state">' + esc(t('pages.apps.unnamedModal.loading')) + '</td></tr>';
       else if (!rows.length) {
-        body.innerHTML = '<tr><td colspan="' + n + '" class="empty-state">' + (query ? 'Nothing matches' : 'No unnamed traffic ' + PERIOD_LABEL[period]) + '</td></tr>';
+        body.innerHTML = '<tr><td colspan="' + n + '" class="empty-state">' + esc(query ? t('pages.apps.unnamedModal.nothingMatches') : t('pages.apps.unnamedModal.noUnnamed', { span: periodLabel(period) })) + '</td></tr>';
       } else {
         // The rest row is not a destination: it stays last whatever the sort.
         const kept = sortRows(rows.filter((r) => r.reason !== REST), sort.col, sort.dir);
@@ -257,7 +266,7 @@ export function initAppsUnnamed(o: {
       .catch((e: Error) => {
         if (mine !== seq) return;
         const body = el(id('Table'));
-        if (body) body.innerHTML = '<tr><td colspan="12" class="empty-state">' + esc('Could not be read: ' + e.message) + '</td></tr>';
+        if (body) body.innerHTML = '<tr><td colspan="12" class="empty-state">' + esc(t('pages.apps.unnamedModal.readError', { message: e.message })) + '</td></tr>';
       });
   }
 
@@ -270,8 +279,8 @@ export function initAppsUnnamed(o: {
     // Where picked rows go: a new app, or any app there is.
     const target = o.manage ? el('appsUnnamedTarget') as HTMLSelectElement | null : null;
     if (target && o.apps) {
-      target.innerHTML = '<option value="">to a new app</option>' + o.apps().slice().sort((a, b) => a.name.localeCompare(b.name))
-        .map((a) => '<option value="' + esc(a.id) + '">to ' + esc(a.name) + '</option>').join('');
+      target.innerHTML = '<option value="">' + esc(t('pages.apps.unnamedModal.toNewApp')) + '</option>' + o.apps().slice().sort((a, b) => a.name.localeCompare(b.name))
+        .map((a) => '<option value="' + esc(a.id) + '">' + esc(t('pages.apps.unnamedModal.toApp', { name: a.name })) + '</option>').join('');
     }
     el(id('Modal'))?.classList.add('open');
     load();
@@ -295,14 +304,16 @@ export function initAppsUnnamed(o: {
     const rows = (detail?.rows || []).filter((r) => r.reason !== REST && picked.has(rowKey(r)));
     const p = prefillFrom(rows);
     if (!p.asns.length && !p.ports.length) {
-      void notice('Nothing to name them by', 'None of the picked rows has a known network owner or a port other than 80 or 443, so there is nothing to name them by. ' +
-        'Add the app\'s domains in Manage apps instead.');
+      void notice(t('pages.apps.unnamedModal.nothingToNameTitle'), t('pages.apps.unnamedModal.nothingToNameMessage'));
       return;
     }
     const target = (el('appsUnnamedTarget') as HTMLSelectElement | null)?.value || '';
     el(id('Modal'))?.classList.remove('open');
     o.manage.openEditor(target || null, p);
   });
+
+  // The open dialog draws again with its detail as it stands.
+  onLangChange(render);
 
   return { open };
 }

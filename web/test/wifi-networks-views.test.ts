@@ -33,7 +33,7 @@ const ENTRY = path.join(ROOT, 'testdata', '.wnv-entry.ts');
 fs.writeFileSync(ENTRY, "export { initWifiPage } from '../web/src/pages/wifi.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.wnv.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
-  [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+  [ENTRY, '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 fs.rmSync(ENTRY, { force: true });
 

@@ -20,7 +20,7 @@ fs.writeFileSync(ENTRY, "export { initAppsPage, APP_CAT_TONE, monogram, historyV
   "export { applyPageVisibility } from '../web/src/caps.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.apps.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
-  [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+  [ENTRY, '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 fs.rmSync(ENTRY, { force: true });
 
@@ -110,7 +110,7 @@ function boot() {
   // catalogue says this viewer may edit.
   assert.ok(/class="sbtn[^"]*" id="appsManageBtn" hidden/.test(html), 'Manage apps is not a hidden header button');
   assert.ok(/id="appsManageModal"/.test(html), 'Manage apps has no dialog');
-  assert.ok(/class="stab active"[^>]*data-appstab="hour">Last hour</.test(html), 'Last hour is not the default tab');
+  assert.ok(/class="stab active"[^>]*data-appstab="hour"[^>]*>Last hour</.test(html), 'Last hour is not the default tab');
   assert.ok(!/appsUnnamedWrap|appsUnnamedList|appsRecord/.test(html), 'the owner list or the record button is back in the markup');
   say('ok  the last hour: bytes on the cards, ring and tiles; Last hour first; no owner list');
 }

@@ -16,6 +16,7 @@
 import { CC_NAMES, NUM_TO_ISO2, centroidOf, coordsToD, makeArcD } from './connections-map';
 import { esc, iso2Flag } from '../dom';
 import type { ConnCountryProto } from '../gen/payloads';
+import { t } from '../i18n';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -546,7 +547,7 @@ export function bindMapTooltip(
       const flag = iso2Flag(cc);
       tooltipEl.innerHTML = flag + ' <strong>' + esc(CC_NAMES[cc] || cc) + '</strong>' +
         (city ? ' · ' + esc(city) : '') +
-        (count ? ' &nbsp;<span style="color:var(--accent-rx)">' + count + ' conns</span>' : '') +
+        (count ? ' &nbsp;<span style="color:var(--accent-rx)">' + esc(t('pages.connections.conns', { n: count })) + '</span>' : '') +
         ((proto.tcp || proto.udp)
           ? '<br><span style="color:var(--text-muted);font-size:.6rem">TCP:' +
             (proto.tcp || 0) + ' UDP:' + (proto.udp || 0) + '</span>'

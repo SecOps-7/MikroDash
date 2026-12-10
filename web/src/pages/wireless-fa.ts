@@ -13,6 +13,7 @@
  */
 
 import type { WifiscanRow } from '../gen/payloads';
+import { t } from '../i18n';
 import type { HandEvents } from '../events-hand';
 import { paletteCss, paletteColour, toRgba, type PaletteToken } from '../palette';
 
@@ -149,8 +150,8 @@ export function gridHTML(rows: WifiscanRow[], currentChannelMhz: number | null):
     return `<div class="fa-chan${isCur ? ' is-current' : ''}"` +
       ` style="background:${congestionColour(load, 0.22)}` +
       `;border-color:${congestionColour(load, 0.5)}"` +
-      ` title="${esc(String(r.chRaw || r.ch))}${r.nets != null ? ` · ${r.nets} networks` : ''}">` +
-      `<div class="fa-chan-num">${r.chNum == null ? '-' : `ch ${r.chNum}`}</div>` +
+      ` title="${esc(String(r.chRaw || r.ch))}${r.nets != null ? ` · ${esc(t('pages.wifiClients.fa.nNetworks', { count: r.nets }))}` : ''}">` +
+      `<div class="fa-chan-num">${r.chNum == null ? '-' : `${esc(t('pages.wifiClients.fa.ch', { num: r.chNum }))}`}</div>` +
       `<div class="fa-chan-freq">${r.ch}</div>` +
       `<div class="fa-chan-load" style="color:${congestionColour(load, 1)}">` +
       `${load == null ? '-' : `${load}%`}</div>` +
@@ -169,16 +170,11 @@ export function gridHTML(rows: WifiscanRow[], currentChannelMhz: number | null):
  */
 export function warningHTML(ifaces: FaIface[], selected: string): string {
   const rec = ifaces.filter((i) => i.name === selected)[0];
-  if (!rec) return 'Scanning takes the selected radio off the air.';
+  if (!rec) return esc(t('pages.wifiClients.fa.warnSelected'));
   const n = rec.clients || 0;
-  if (n === 0) {
-    return 'This radio has <b>no clients connected</b>, so scanning it should ' +
-      'interrupt nobody. Other radios on this router are unaffected.';
-  }
-  return `Scanning takes this radio off the air. Its <b>${n} connected ` +
-    `${n === 1 ? 'client' : 'clients'} will be disconnected</b> for the duration of the ` +
-    'scan, including any on its other SSIDs, and may take some seconds to return afterwards. ' +
-    'Other radios on this router are unaffected.';
+  const bold = marks({ open: '<b>', close: '</b>' });
+  if (n === 0) return bold.html(t('pages.wifiClients.fa.warnIdle', bold.vars));
+  return bold.html(t('pages.wifiClients.fa.warnClients', { ...bold.vars, count: n }));
 }
 
 /**
@@ -191,11 +187,11 @@ export function warningHTML(ifaces: FaIface[], selected: string): string {
  * clue which radio is idle and which carries the network.
  */
 export function ifaceOptionsHTML(ifaces: FaIface[]): string {
-  if (!ifaces.length) return '<option disabled selected>No scannable radio</option>';
+  if (!ifaces.length) return '<option disabled selected>' + esc(t('pages.wifiClients.fa.noScannable')) + '</option>';
   return ifaces.map((i) => {
     const n = i.clients || 0;
     return `<option value="${esc(i.name)}">${esc(i.name)}` +
-      ` · ${n ? `${n} ${n === 1 ? 'client' : 'clients'}` : 'no clients'}</option>`;
+      ` · ${esc(n ? t('pages.wifiClients.fa.nClients', { count: n }) : t('pages.wifiClients.fa.noClients'))}</option>`;
   }).join('');
 }
 
@@ -234,12 +230,12 @@ export function scanStatus(endsAt: number, now: number): string {
   const left = Math.max(0, Math.ceil((endsAt - now) / 1000));
   // Past zero the router owes us a result; say we are waiting rather than
   // counting into negative numbers.
-  return left > 0 ? `Scanning… ${left}s - clients disconnected` : 'Finishing…';
+  return left > 0 ? t('pages.wifiClients.fa.scanning', { seconds: left }) : t('pages.wifiClients.fa.finishing');
 }
 
 // ── the dialog itself ───────────────────────────────────────────────────────
 
-import { el } from '../dom';
+import { el, marks } from '../dom';
 import { makeSpectrumChart, renderSpectrum, destroySpectrumChart } from './wireless-fa-chart';
 import type { Socket } from '../socket';
 
@@ -354,7 +350,7 @@ export function initFrequencyAnalyser(socket: Socket): void {
       legendClick: (e, item, legend) => faLegendClick(e, item, legend),
     });
     render();
-    setStatus('Idle', false);
+    setStatus(t('pages.wifiClients.fa.idle'), false);
     socket.emit('wifiscan:interfaces');
   }
 
@@ -401,8 +397,7 @@ export function initFrequencyAnalyser(socket: Socket): void {
     if (keep && ifaces.some((i) => i.name === keep)) ifaceSel.value = keep;
     scanBtn.disabled = !ifaces.length;
     if (!ifaces.length) {
-      emptyEl!.textContent = 'This router reports no radio that can be scanned. ' +
-        'Virtual APs, CAPsMAN-managed radios and the legacy wireless package are not supported.';
+      emptyEl!.textContent = t('pages.wifiClients.fa.noRadio');
     }
     updateWarning();
   });
@@ -433,9 +428,9 @@ export function initFrequencyAnalyser(socket: Socket): void {
     // end of a timed burst and must not read as a warning.
     const n = d.sampleCount || 0;
     setStatus(d.reason === 'complete'
-      ? `Done - ${rows.length} channels from ${n} samples`
-      : d.reason === 'disconnected' ? 'Router disconnected mid-scan'
-        : d.reason === 'aborted' ? 'Stopped' : `Ended: ${d.reason || 'unknown'}`, false);
+      ? t('pages.wifiClients.fa.done', { channels: rows.length, samples: n })
+      : d.reason === 'disconnected' ? t('pages.wifiClients.fa.disconnected')
+        : d.reason === 'aborted' ? t('pages.wifiClients.fa.stopped') : t('pages.wifiClients.fa.ended', { reason: d.reason || t('pages.wifiClients.fa.unknown') }), false);
   });
 
   socket.on('wifiscan:error', (d) => {
@@ -479,16 +474,16 @@ export function initFrequencyAnalyser(socket: Socket): void {
  */
 export function scanErrorText(d: Pick<HandEvents['wifiscan:error'], 'code' | 'message' | 'iface'>): string {
   switch (d.code) {
-    case 'busy': return `Already scanning ${d.iface || 'this router'}`;
-    case 'fleet-busy': return 'Too many scans running across the fleet - try again shortly';
-    case 'cooldown': return 'Scanned very recently - wait a few seconds';
-    case 'denied': return 'Not permitted to scan this router';
-    case 'router-offline': return 'Router is offline';
-    case 'capsman-managed': return 'That radio is managed by CAPsMAN';
-    case 'not-a-radio': return 'That interface is not a radio';
-    case 'no-such-interface': return 'No such radio on this router';
-    case 'unavailable': return 'Radio list not ready yet - try again in a moment';
-    default: return d.message || 'Scan failed';
+    case 'busy': return t('pages.wifiClients.fa.errBusy', { target: d.iface || t('pages.wifiClients.fa.thisRouter') });
+    case 'fleet-busy': return t('pages.wifiClients.fa.errFleetBusy');
+    case 'cooldown': return t('pages.wifiClients.fa.errCooldown');
+    case 'denied': return t('pages.wifiClients.fa.errDenied');
+    case 'router-offline': return t('pages.wifiClients.fa.errOffline');
+    case 'capsman-managed': return t('pages.wifiClients.fa.errCapsman');
+    case 'not-a-radio': return t('pages.wifiClients.fa.errNotRadio');
+    case 'no-such-interface': return t('pages.wifiClients.fa.errNoSuch');
+    case 'unavailable': return t('pages.wifiClients.fa.errUnavailable');
+    default: return d.message || t('pages.wifiClients.fa.errFailed');
   }
 }
 
@@ -511,12 +506,15 @@ export function spectrumTooltipLines(
 ): string[] {
   if (!row) return [];
   const out: string[] = [];
-  if (row.load != null) out.push('Load        ' + row.load + '%');
-  if (row.nets != null) out.push('Networks    ' + row.nets);
-  if (row.nf != null) out.push('Noise floor ' + row.nf + ' dBm');
-  if (row.maxSig != null) out.push('Max signal  ' + row.maxSig + ' dBm');
-  if (row.minSig != null) out.push('Min signal  ' + row.minSig + ' dBm');
-  if (row.ch === currentChannelMhz) out.push('- this radio -');
+  // The tooltip is monospaced: every label is padded to one width, and the
+  // padding is added here rather than carried in the translation.
+  const pad = (label: string): string => label.padEnd(11) + ' ';
+  if (row.load != null) out.push(pad(t('pages.wifiClients.fa.tipLoad')) + row.load + '%');
+  if (row.nets != null) out.push(pad(t('pages.wifiClients.fa.tipNetworks')) + row.nets);
+  if (row.nf != null) out.push(pad(t('pages.wifiClients.fa.tipNoise')) + row.nf + ' dBm');
+  if (row.maxSig != null) out.push(pad(t('pages.wifiClients.fa.tipMax')) + row.maxSig + ' dBm');
+  if (row.minSig != null) out.push(pad(t('pages.wifiClients.fa.tipMin')) + row.minSig + ' dBm');
+  if (row.ch === currentChannelMhz) out.push(t('pages.wifiClients.fa.thisRadio'));
   return out;
 }
 
@@ -605,10 +603,10 @@ export function spectrumConfig(deps: {
         // Congestion stays on the chart as the bar colour and is readable as a
         // number in the tooltip and the grid above - it does not need a line of
         // its own competing with the signal trace.
-        { label: 'Signal power', data: [], yAxisID: 'y', order: 3,
+        { label: t('pages.wifiClients.fa.signalPower'), data: [], yAxisID: 'y', order: 3,
           backgroundColor: [], borderRadius: 2, borderSkipped: false },
         // The reference the signal is measured against.
-        { label: 'Noise floor', type: 'line', data: [], yAxisID: 'y', order: 2,
+        { label: t('pages.wifiClients.fa.noiseFloor'), type: 'line', data: [], yAxisID: 'y', order: 2,
           borderColor: paletteColour('--text-muted', 0.75), borderDash: [4, 3],
           borderWidth: 1.5, pointRadius: 0, tension: 0.25, fill: false, spanGaps: true },
       ],
@@ -636,7 +634,7 @@ export function spectrumConfig(deps: {
             title: (c: { dataIndex: number }[]): string => {
               const r = deps.rows()[c[0]!.dataIndex];
               if (!r) return '';
-              return r.ch + ' MHz' + (r.chNum != null ? '  (ch ' + r.chNum + ')' : '');
+              return r.ch + ' MHz' + (r.chNum != null ? '  (' + t('pages.wifiClients.fa.ch', { num: r.chNum }) + ')' : '');
             },
             // The bars carry no per-dataset line; every measurement is in the
             // body below.
@@ -720,7 +718,7 @@ interface ChartDefaults {
  */
 export function faBandLegend(): LegendItem {
   return {
-    text: 'Active Channel',
+    text: t('pages.wifiClients.fa.activeChannel'),
     fillStyle: paletteColour('--accent-rx', 0.35),
     strokeStyle: paletteColour('--accent-rx', 0.85),
     lineWidth: 1.5,

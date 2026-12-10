@@ -2,50 +2,50 @@
     <div class="container-fluid px-0" style="width:100%">
 
       <div class="topo-stats" id="topoStats">
-        <div class="topo-stat"><span class="topo-stat-num" id="topoStatDevices">-</span><span class="topo-stat-lbl">Devices</span></div>
-        <div class="topo-stat"><span class="topo-stat-num" id="topoStatLinks">-</span><span class="topo-stat-lbl">Links</span></div>
-        <div class="topo-stat"><span class="topo-stat-num" id="topoStatThru">-</span><span class="topo-stat-lbl">Throughput</span></div>
-        <div class="topo-stat"><span class="topo-stat-num" id="topoStatRtt">-</span><span class="topo-stat-lbl">Worst latency</span></div>
+        <div class="topo-stat"><span class="topo-stat-num" id="topoStatDevices">-</span><span class="topo-stat-lbl" data-i18n="pages.networkTopology.devices">Devices</span></div>
+        <div class="topo-stat"><span class="topo-stat-num" id="topoStatLinks">-</span><span class="topo-stat-lbl" data-i18n="pages.networkTopology.links">Links</span></div>
+        <div class="topo-stat"><span class="topo-stat-num" id="topoStatThru">-</span><span class="topo-stat-lbl" data-i18n="pages.networkTopology.throughput">Throughput</span></div>
+        <div class="topo-stat"><span class="topo-stat-num" id="topoStatRtt">-</span><span class="topo-stat-lbl" data-i18n="pages.networkTopology.worstLatency">Worst latency</span></div>
       </div>
 
       <div class="card" id="topologyCard">
-        <div class="stale-overlay">&#9679; stale</div>
+        <div class="stale-overlay" data-i18n="common.stale">&#9679; stale</div>
         <div class="rt-toolbar">
-          <span class="rt-card-title" style="margin-bottom:0;flex-shrink:0">Network Topology</span>
-          <input type="text" class="sform-input sform-sm" id="topoSearch" style="flex:1 1 0;min-width:0" placeholder="Find a device by name, IP or MAC…">
-          <select class="sform-input sform-sm" id="topoVlan" style="width:auto" aria-label="VLAN filter" title="Show only clients on a VLAN">
-            <option value="">All VLANs</option>
+          <span class="rt-card-title" style="margin-bottom:0;flex-shrink:0" data-i18n="pages.networkTopology.networkTopology">Network Topology</span>
+          <input type="text" class="sform-input sform-sm" id="topoSearch" style="flex:1 1 0;min-width:0" placeholder="Find a device by name, IP or MAC…" data-i18n-attr="placeholder:pages.networkTopology.findADeviceBy">
+          <select class="sform-input sform-sm" id="topoVlan" style="width:auto" aria-label="VLAN filter" title="Show only clients on a VLAN" data-i18n-attr="title:pages.networkTopology.showOnlyClientsOn;aria-label:pages.networkTopology.vlanFilter">
+            <option value="" data-i18n="pages.networkTopology.allVlans">All VLANs</option>
           </select>
-          <select class="sform-input sform-sm" id="topoType" style="width:auto" aria-label="Device type filter">
-            <option value="">All types</option>
-            <option value="router">Routers</option>
-            <option value="switch">Switches</option>
-            <option value="ap">Access points</option>
-            <option value="station">Stations</option>
-            <option value="other">Other</option>
+          <select class="sform-input sform-sm" id="topoType" style="width:auto" aria-label="Device type filter" data-i18n-attr="aria-label:pages.networkTopology.deviceTypeFilter">
+            <option value="" data-i18n="pages.networkTopology.allTypes">All types</option>
+            <option value="router" data-i18n="pages.networkTopology.routers">Routers</option>
+            <option value="switch" data-i18n="pages.networkTopology.switches">Switches</option>
+            <option value="ap" data-i18n="pages.networkTopology.accessPoints">Access points</option>
+            <option value="station" data-i18n="pages.networkTopology.stations">Stations</option>
+            <option value="other" data-i18n="common.other">Other</option>
           </select>
-          <button class="chip is-on" id="topoFlowBtn" title="Toggle animated traffic flow">Flow</button>
-          <button class="chip is-on" id="topoRateBtn" title="Toggle link rate labels">Rates</button>
-          <button class="chip" id="topoClientsBtn" title="Show every client device. Collapsed by default - use the count chip on a device to expand just that one.">Clients</button>
+          <button class="chip is-on" id="topoFlowBtn" title="Toggle animated traffic flow" data-i18n="pages.networkTopology.flow" data-i18n-attr="title:pages.networkTopology.toggleAnimatedTrafficFlow">Flow</button>
+          <button class="chip is-on" id="topoRateBtn" title="Toggle link rate labels" data-i18n="pages.networkTopology.rates" data-i18n-attr="title:pages.networkTopology.toggleLinkRateLabels">Rates</button>
+          <button class="chip" id="topoClientsBtn" title="Show every client device. Collapsed by default - use the count chip on a device to expand just that one." data-i18n="pages.networkTopology.clients" data-i18n-attr="title:pages.networkTopology.showEveryClientDevice">Clients</button>
           <!-- The operator's own cabling. A discovery protocol cannot see
                through a switch that forwards none of it, so everything behind
                one looks directly attached; this is where that gets corrected by
                hand. Off turns every pin off at once without losing any of them. -->
-          <button class="chip is-on" id="topoPinsBtn" title="Use the links you pinned by hand. Set one from a device's panel.">Pins</button>
+          <button class="chip is-on" id="topoPinsBtn" title="Use the links you pinned by hand. Set one from a device's panel." data-i18n="pages.networkTopology.pins" data-i18n-attr="title:pages.networkTopology.useTheLinksYou">Pins</button>
           <!-- Every other router this dashboard holds, read once and folded into
                one graph: devices no single router can see, and devices a peer
                reports on a port that is not its uplink. -->
-          <button class="chip" id="topoFleetBtn" title="Merge the other routers' neighbour tables into this map">Fleet</button>
+          <button class="chip" id="topoFleetBtn" title="Merge the other routers' neighbour tables into this map" data-i18n="pages.networkTopology.fleet" data-i18n-attr="title:pages.networkTopology.mergeTheOtherRouters">Fleet</button>
           <span class="topo-tools">
-            <button class="sbtn sbtn-outline is-sm" id="topoZoomOut" title="Zoom out" aria-label="Zoom out">&minus;</button>
-            <button class="sbtn sbtn-outline is-sm" id="topoZoomIn" title="Zoom in" aria-label="Zoom in">+</button>
-            <button class="sbtn sbtn-outline is-sm" id="topoFit" title="Fit to view">Fit</button>
-            <button class="sbtn sbtn-outline is-sm" id="topoRelayout" title="Discard saved positions and lay out again">Re-layout</button>
+            <button class="sbtn sbtn-outline is-sm" id="topoZoomOut" title="Zoom out" aria-label="Zoom out" data-i18n-attr="title:pages.networkTopology.zoomOut;aria-label:pages.networkTopology.zoomOut">&minus;</button>
+            <button class="sbtn sbtn-outline is-sm" id="topoZoomIn" title="Zoom in" aria-label="Zoom in" data-i18n-attr="title:pages.networkTopology.zoomIn;aria-label:pages.networkTopology.zoomIn">+</button>
+            <button class="sbtn sbtn-outline is-sm" id="topoFit" title="Fit to view" data-i18n="pages.networkTopology.fit" data-i18n-attr="title:pages.networkTopology.fitToView">Fit</button>
+            <button class="sbtn sbtn-outline is-sm" id="topoRelayout" title="Discard saved positions and lay out again" data-i18n="pages.networkTopology.reLayout" data-i18n-attr="title:pages.networkTopology.discardSavedPositionsAnd">Re-layout</button>
           </span>
         </div>
 
         <div class="topo-stage" id="topoStage">
-          <svg id="topoSvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Network topology map">
+          <svg id="topoSvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Network topology map" data-i18n-attr="aria-label:pages.networkTopology.networkTopologyMap">
             <g id="topoViewport">
               <g id="topoEdges"></g>
               <g id="topoFlow"></g>

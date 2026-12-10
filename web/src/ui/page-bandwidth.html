@@ -2,13 +2,13 @@
     <div id="bandwidthCard" style="width:100%">
     <div class="bw-header-row">
       <div class="bw-chart-card">
-        <div class="bw-chart-card-title">WAN Traffic</div>
+        <div class="bw-chart-card-title" data-i18n="pages.bandwidth.wanTraffic">WAN Traffic</div>
         <div class="bw-chart-wrap"><canvas id="bwTrafficChart"></canvas></div>
       </div>
       <div class="bw-stat-col">
         <div class="bw-stat-card">
           <div>
-            <div class="bw-stat-label bw-stat-label-rx">&#8595; RX &nbsp;<span class="bw-stat-sub">download</span></div>
+            <div class="bw-stat-label bw-stat-label-rx">&#8595; RX &nbsp;<span class="bw-stat-sub" data-i18n="pages.bandwidth.download">download</span></div>
             <div class="bw-stat-val-row">
               <span class="bw-stat-num" id="bwLiveRxNum">-</span>
               <span class="bw-stat-unit" id="bwLiveRxUnit"></span>
@@ -16,7 +16,7 @@
           </div>
           <div style="width:100%;height:1px;background:var(--border)"></div>
           <div>
-            <div class="bw-stat-label bw-stat-label-tx">&#8593; TX &nbsp;<span class="bw-stat-sub">upload</span></div>
+            <div class="bw-stat-label bw-stat-label-tx">&#8593; TX &nbsp;<span class="bw-stat-sub" data-i18n="pages.bandwidth.upload">upload</span></div>
             <div class="bw-stat-val-row">
               <span class="bw-stat-num" id="bwLiveTxNum">-</span>
               <span class="bw-stat-unit" id="bwLiveTxUnit"></span>
@@ -26,29 +26,29 @@
       </div>
     </div>
     <div class="bw-toolbar">
-      <input class="sform-input sform-sm" id="bwSearch" type="text" style="flex:1 1 0;min-width:0" placeholder="Search IP / hostname / MAC…">
+      <input class="sform-input sform-sm" id="bwSearch" type="text" style="flex:1 1 0;min-width:0" placeholder="Search IP / hostname / MAC…" data-i18n-attr="placeholder:pages.bandwidth.searchIpHostnameMac">
       <!-- How many rows survived the four filters beside it. app.js has always
            computed this and written it here; the element itself was missing, so
            the count was discarded on every frame. -->
       <span id="bwStats" class="muted-note" aria-live="polite"></span>
-      <select id="bwIface" class="sform-input sform-sm" style="width:auto;margin-left:auto" aria-label="Interface filter">
-        <option value="">All interfaces</option>
+      <select id="bwIface" class="sform-input sform-sm" style="width:auto;margin-left:auto" aria-label="Interface filter" data-i18n-attr="aria-label:pages.bandwidth.interfaceFilter">
+        <option value="" data-i18n="pages.bandwidth.allInterfaces">All interfaces</option>
       </select>
-      <select id="bwScope" class="sform-input sform-sm" style="width:auto" aria-label="Traffic scope filter">
+      <select id="bwScope" class="sform-input sform-sm" style="width:auto" aria-label="Traffic scope filter" data-i18n-attr="aria-label:pages.bandwidth.trafficScopeFilter">
         <option value="">LAN + WAN</option>
-        <option value="lan">LAN only</option>
-        <option value="wan">WAN only</option>
+        <option value="lan" data-i18n="pages.bandwidth.lanOnly">LAN only</option>
+        <option value="wan" data-i18n="pages.bandwidth.wanOnly">WAN only</option>
       </select>
-      <select id="bwIpver" class="sform-input sform-sm" style="width:auto" aria-label="IP version filter">
+      <select id="bwIpver" class="sform-input sform-sm" style="width:auto" aria-label="IP version filter" data-i18n-attr="aria-label:pages.bandwidth.ipVersionFilter">
         <option value="">IPv4 + IPv6</option>
-        <option value="4">IPv4 only</option>
-        <option value="6">IPv6 only</option>
+        <option value="4" data-i18n="pages.bandwidth.ipv4Only">IPv4 only</option>
+        <option value="6" data-i18n="pages.bandwidth.ipv6Only">IPv6 only</option>
       </select>
-      <select id="bwTopN" class="sform-input sform-sm" style="width:auto" aria-label="Number of devices to show">
-        <option value="10" selected>Top 10</option>
-        <option value="20">Top 20</option>
-        <option value="50">Top 50</option>
-        <option value="0">All</option>
+      <select id="bwTopN" class="sform-input sform-sm" style="width:auto" aria-label="Number of devices to show" data-i18n-attr="aria-label:pages.bandwidth.numberOfDevicesTo">
+        <option value="10" selected data-i18n="pages.bandwidth.top10">Top 10</option>
+        <option value="20" data-i18n="pages.bandwidth.top20">Top 20</option>
+        <option value="50" data-i18n="pages.bandwidth.top50">Top 50</option>
+        <option value="0" data-i18n="common.all">All</option>
       </select>
     </div>
     <div class="bw-table-wrap">
@@ -65,18 +65,18 @@
         </colgroup>
         <thead>
           <tr>
-            <th id="bwThDevice">Device</th>
-            <th id="bwThDst">Destination</th>
+            <th id="bwThDevice" data-i18n="common.device">Device</th>
+            <th id="bwThDst" data-i18n="pages.bandwidth.destination">Destination</th>
             <th id="bwThRx">RX</th>
             <th id="bwThTx">TX</th>
-            <th id="bwThTotal" class="sort-desc">Total</th>
-            <th id="bwThIface">Interface</th>
-            <th id="bwThProto">Proto</th>
-            <th id="bwThOrg">ASN / Org</th>
+            <th id="bwThTotal" class="sort-desc" data-i18n="pages.bandwidth.total">Total</th>
+            <th id="bwThIface" data-i18n="common.interface">Interface</th>
+            <th id="bwThProto" data-i18n="pages.bandwidth.proto">Proto</th>
+            <th id="bwThOrg" data-i18n="pages.bandwidth.asnOrg">ASN / Org</th>
           </tr>
         </thead>
         <tbody id="bwTbody">
-          <tr><td colspan="8" class="tbl-empty">Waiting for data…</td></tr>
+          <tr><td colspan="8" class="tbl-empty" data-i18n="pages.bandwidth.waitingForData">Waiting for data…</td></tr>
         </tbody>
       </table>
     </div>

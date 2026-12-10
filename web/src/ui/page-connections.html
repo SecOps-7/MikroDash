@@ -5,24 +5,24 @@
       <div class="card conn-main">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Connections</h3>
-            <span id="connMapBadge" class="card-badge" title="Connections on the router">0</span>
+            <h3 class="card-title mb-0" data-i18n="pages.connections.connections">Connections</h3>
+            <span id="connMapBadge" class="card-badge" title="Connections on the router" data-i18n-attr="title:pages.connections.connectionsOnTheRouter">0</span>
             <span id="connTabs" class="stab-bar rttab-bar" role="tablist">
-              <button class="stab active" type="button" role="tab" aria-selected="true" data-conntab="map">Connections Map</button>
-              <button class="stab" type="button" role="tab" aria-selected="false" data-conntab="list">Connections List</button>
+              <button class="stab active" type="button" role="tab" aria-selected="true" data-conntab="map" data-i18n="pages.connections.connectionsMap">Connections Map</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" data-conntab="list" data-i18n="pages.connections.connectionsList">Connections List</button>
             </span>
           </div>
           <div class="hdr-actions d-flex align-items-center gap-2">
             <input id="connListSearch" class="sform-input sform-sm" type="search" placeholder="Search connections"
-              aria-label="Search connections" autocomplete="off" hidden>
-            <select id="connSrcFilter" class="sform-input sform-sm" style="width:auto;min-width:160px" title="Filter by Client">
-              <option value="">All Clients</option>
+              aria-label="Search connections" autocomplete="off" hidden data-i18n-attr="placeholder:pages.connections.searchConnections;aria-label:pages.connections.searchConnections">
+            <select id="connSrcFilter" class="sform-input sform-sm" style="width:auto;min-width:160px" title="Filter by Client" data-i18n-attr="title:pages.connections.filterByClient">
+              <option value="" data-i18n="pages.connections.allClients">All Clients</option>
             </select>
           </div>
         </div>
         <div class="card-body" id="connPanelList" hidden>
           <div class="conn-list-bar">
-            <span class="conn-sub" id="connListStatus">Waiting for the connection table…</span>
+            <span class="conn-sub" id="connListStatus" data-i18n="pages.connections.waitingForTheConnection">Waiting for the connection table…</span>
             <div class="conn-pager" id="connListPager"></div>
           </div>
           <div class="conn-scroll" id="connListScroll">
@@ -37,10 +37,10 @@
             <svg id="worldMap" viewBox="0 0 1000 500" style="width:100%;display:block;touch-action:none"></svg>
             <div class="map-tooltip" id="mapTooltip"></div>
             <div style="position:absolute;bottom:.5rem;right:.5rem;display:flex;flex-direction:column;gap:3px;z-index:2">
-              <button id="mapZoomReset" class="icon-btn" type="button" title="Reset zoom">&#8634;</button>
-              <button id="mapZoomIn" class="icon-btn" type="button" title="Zoom in">+</button>
-              <button id="mapZoomOut" class="icon-btn" type="button" title="Zoom out">−</button>
-              <button id="mapFullscreenBtn" class="icon-btn" type="button" title="Fullscreen map"><svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
+              <button id="mapZoomReset" class="icon-btn" type="button" title="Reset zoom" data-i18n-attr="title:pages.connections.resetZoom">&#8634;</button>
+              <button id="mapZoomIn" class="icon-btn" type="button" title="Zoom in" data-i18n-attr="title:pages.connections.zoomIn">+</button>
+              <button id="mapZoomOut" class="icon-btn" type="button" title="Zoom out" data-i18n-attr="title:pages.connections.zoomOut">−</button>
+              <button id="mapFullscreenBtn" class="icon-btn" type="button" title="Fullscreen map" data-i18n-attr="title:pages.connections.fullscreenMap"><svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
             </div>
           </div>
         </div>
@@ -48,8 +48,8 @@
       <div class="conn-bottom-grid">
         <div class="card">
           <div class="card-header d-flex align-items-center justify-content-between">
-            <h3 class="card-title">Top Countries</h3>
-            <span id="connFilterLabel" style="font-family:var(--font-mono);font-size:.65rem;color:var(--accent-rx);display:none">● filtered</span>
+            <h3 class="card-title" data-i18n="pages.connections.topCountries">Top Countries</h3>
+            <span id="connFilterLabel" style="font-family:var(--font-mono);font-size:.65rem;color:var(--accent-rx);display:none" data-i18n="pages.connections.filtered">● filtered</span>
           </div>
           <div class="card-body" style="padding:.5rem .75rem">
             <div id="connMapList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:.35rem"></div>
@@ -60,18 +60,18 @@
       <div class="conn-sankey-grid">
         <div class="card">
           <div class="card-header d-flex align-items-center justify-content-between">
-            <h3 class="card-title">Connection Flow</h3>
-            <span style="font-family:var(--font-mono);font-size:.65rem;color:var(--text-muted)">Sources → Destinations</span>
+            <h3 class="card-title" data-i18n="pages.connections.connectionFlow">Connection Flow</h3>
+            <span style="font-family:var(--font-mono);font-size:.65rem;color:var(--text-muted)" data-i18n="pages.connections.sourcesDestinations">Sources → Destinations</span>
           </div>
           <div class="card-body" style="padding:.6rem .75rem">
             <div class="sankey-wrap">
-              <div id="sankeyEmpty">Waiting for connection data…</div>
+              <div id="sankeyEmpty" data-i18n="pages.connections.waitingForConnectionData">Waiting for connection data…</div>
               <svg id="sankeySvg"></svg>
             </div>
           </div>
         </div>
         <div class="card">
-          <div class="card-header"><h3 class="card-title">Top Ports</h3></div>
+          <div class="card-header"><h3 class="card-title" data-i18n="pages.connections.topPorts">Top Ports</h3></div>
           <div class="card-body" style="padding:.35rem .6rem">
             <div id="connPortList"></div>
           </div>

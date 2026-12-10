@@ -35,8 +35,9 @@ import { initAppsUnnamed, type UnnamedPeriod } from './apps-unnamed';
 import {
   hourView, historyView, categoryRows, appRow, catRow, shareCell, badge, rates, call, catLabel, paintRing, ringSlices,
   toneColour, tilesThatFit, watchTiles, tableApps, UNNAMED_ID,
-  COLS, CAT_COLS, SPAN, EMPTY_HISTORY, type AppHistory, type AppsView, type AppsPeriod,
+  COLS, CAT_COLS, periodSpan, EMPTY_HISTORY, type AppHistory, type AppsView, type AppsPeriod,
 } from './apps';
+import { t, onLangChange } from '../i18n';
 
 /** The tones the ring and the tiles take, in turn, busiest client first:
  *  palette roles, no new colours. As the Apps Usage Clients view had them. */
@@ -55,18 +56,15 @@ export interface ClientView {
 export interface ClientsAnswer { clients: ClientView[]; recording: boolean; since: number }
 
 /** What "Estimated active time" means, and what it cannot say: its tooltip. */
-export const ACTIVE_TIP = 'Estimated active time: the minutes in which this device moved at least 8 KiB to the app ' +
-  '(download and upload together). A device\'s total counts each minute once, however many apps it used, and ' +
-  'unnamed traffic counts too. It is network activity, not screen time: background sync, auto-play and updates ' +
-  'count, an app idling below 8 KiB a minute does not, and connections the router keeps no byte counters for ' +
-  '(FastTrack) are not seen.';
+export const activeTip = (): string =>
+  t('pages.clients.activeTip');
 
 /** Minutes as the page writes a duration: "0 min", "18 min", "1 h 25 min", "3 h". Pure. */
 export function fmtActive(min: number): string {
   const m = Math.max(0, Math.round(min || 0));
-  if (m < 60) return m + ' min';
+  if (m < 60) return t('pages.clients.minutes', { m });
   const h = Math.floor(m / 60), r = m % 60;
-  return h + ' h' + (r ? ' ' + r + ' min' : '');
+  return r ? t('pages.clients.hoursMinutes', { h, m: r }) : t('pages.clients.hours', { h });
 }
 
 /** A client's label: its lease name, its hostname, its address, its MAC. Pure. */
@@ -76,20 +74,21 @@ export function clientLabel(c: Pick<ClientView, 'key' | 'name' | 'host' | 'ip' |
 
 /** The estimated active time, with the rule in its tooltip. */
 const activeHtml = (min: number): string =>
-  '<span class="mono au-active" title="' + esc(ACTIVE_TIP) + '">' + esc(fmtActive(min)) + '</span>';
+  '<span class="mono au-active" title="' + esc(activeTip()) + '">' + esc(fmtActive(min)) + '</span>';
 
 const LIST_COLS: SortCol[] = [
-  { key: 'label', label: 'Device' },
-  { key: 'ip', label: 'Address' },
+  { key: 'label', label: () => t('pages.clients.device') },
+  { key: 'ip', label: () => t('pages.clients.address') },
   { key: 'rxBytes', label: 'Rx', cls: 'text-end' },
   { key: 'txBytes', label: 'Tx', cls: 'text-end' },
-  { key: 'totalBytes', label: 'Total', cls: 'text-end' },
-  { key: 'share', label: 'Share' },
-  { key: 'activeMin', label: 'Est. active', cls: 'text-end' },
+  { key: 'totalBytes', label: () => t('pages.apps.total'), cls: 'text-end' },
+  { key: 'share', label: () => t('pages.apps.share') },
+  { key: 'activeMin', label: () => t('pages.clients.estActive'), cls: 'text-end' },
 ];
 
 /** A client's Applications table: its estimated active time beside the share. */
-const APP_COLS: SortCol[] = [...COLS, { key: 'active', label: 'Est. active', cls: 'text-end' }];
+const APP_COLS: SortCol[] = [...COLS,
+  { key: 'active', label: () => t('pages.clients.estActive'), cls: 'text-end' }];
 
 export function initClientsPage(socket: Socket, isVisible: (page: string) => boolean): void {
   let routerId = '';
@@ -119,7 +118,7 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
   let colours = new Map<string, string>();
   const setText = (id: string, v: string): void => { const n = el(id); if (n) n.textContent = v; };
   const period = (): AppsPeriod => tab as AppsPeriod;
-  const span = (): string => (tab === 'hour' ? 'in the last hour' : SPAN[period()]);
+  const span = (): string => (tab === 'hour' ? t('pages.apps.span.hour') : periodSpan(period()));
 
   /** The open client's breakdown as Apps Usage draws a view. */
   function current(): AppsView | null {
@@ -139,14 +138,14 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
 
   /** Why the list is empty. */
   function emptyText(): string {
-    if (listError) return 'The clients could not be read: ' + listError;
-    if (!routerId) return 'Select a router to see its clients.';
-    if (!clients) return 'Reading the clients.';
-    if (tab === 'hour') return 'No client traffic in the last hour yet.';
+    if (listError) return t('pages.clients.readError', { message: listError });
+    if (!routerId) return t('pages.clients.selectRouter');
+    if (!clients) return t('pages.clients.reading');
+    if (tab === 'hour') return t('pages.clients.noTrafficHour');
     if (!clients.recording && !clients.clients.length) {
-      return 'Per-client history is off for this router. Turn on Per-client app history in the router\'s settings on the Devices page.';
+      return t('pages.clients.historyOff');
     }
-    return 'No client usage recorded ' + SPAN[period()] + ' yet.';
+    return t('pages.clients.noneRecorded', { span: periodSpan(period()) });
   }
 
   /** The list's cards: the period's clients summed, the busiest, the most active. */
@@ -157,16 +156,16 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     const any = list.length > 0;
     setText('clientsListTotal', any ? fmtBytes(rx + tx) : '-');
     const r = el('clientsListRx'); if (r) r.innerHTML = '&darr; ' + esc(any ? fmtBytes(rx) : '-');
-    const t = el('clientsListTx'); if (t) t.innerHTML = '&uarr; ' + esc(any ? fmtBytes(tx) : '-');
+    const txEl = el('clientsListTx'); if (txEl) txEl.innerHTML = '&uarr; ' + esc(any ? fmtBytes(tx) : '-');
     setText('clientsListCount', clients ? String(list.length) : '-');
     setText('clientsListCountFoot', clients ? span() : ' ');
     const top = list.reduce<ClientView | null>((b, c) => (!b || c.totalBytes > b.totalBytes ? c : b), null);
     setText('clientsListTop', top ? clientLabel(top) : '-');
-    setText('clientsListTopFoot', top ? fmtBytes(top.totalBytes) + ', ' + top.share.toFixed(0) + '% of traffic' : ' ');
+    setText('clientsListTopFoot', top ? t('pages.apps.topShareTraffic', { bytes: fmtBytes(top.totalBytes), pct: top.share.toFixed(0) }) : ' ');
     const act = list.reduce<ClientView | null>((b, c) => (c.activeMin > 0 && (!b || c.activeMin > b.activeMin) ? c : b), null);
     setText('clientsListActive', act ? clientLabel(act) : '-');
     const af = el('clientsListActiveFoot');
-    if (af) af.innerHTML = act ? 'Est. active ' + activeHtml(act.activeMin) : '&nbsp;';
+    if (af) af.innerHTML = act ? esc(t('pages.clients.estActive')) + ' ' + activeHtml(act.activeMin) : '&nbsp;';
     renderListRing(list, rx + tx);
   }
 
@@ -177,7 +176,7 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     const busiest = [...list].sort((a, b) => b.totalBytes - a.totalBytes);
     colours = new Map(busiest.map((c, i) => [c.key, toneColour(CLIENT_TONES[i % CLIENT_TONES.length]!)]));
     setText('clientsRingValue', list.length ? fmtBytes(total) : '-');
-    setText('clientsRingLabel', list.length ? list.length + (list.length === 1 ? ' client' : ' clients') : 'all clients');
+    setText('clientsRingLabel', list.length ? t('pages.clients.clientCount', { count: list.length }) : t('pages.clients.allClients'));
     const svg = el('clientsRing') as unknown as SVGSVGElement | null;
     if (svg) paintRing(svg, arcs, ringSlices(busiest.map((c) => ({ id: c.key, color: colours.get(c.key)!, total: c.totalBytes })), 0), total);
     const wrap = el('clientsTiles');
@@ -188,7 +187,7 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
         '<span class="au-tile-who mono">' + esc(c.ip || c.mac || '') + '</span></span></span>' +
         '<span class="au-tile-rate">' + esc(fmtBytes(c.totalBytes)) + '</span>' +
         '<span class="au-tile-sub">' + rates(c.rxBytes, c.txBytes) + '</span>' +
-        '<span class="au-tile-who">Est. active ' + activeHtml(c.activeMin) + '</span>' +
+        '<span class="au-tile-who">' + esc(t('pages.clients.estActive')) + ' ' + activeHtml(c.activeMin) + '</span>' +
         (c.spark && c.spark.length > 1
           ? '<svg class="au-tile-spark" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true">' +
             '<polyline points="' + sparkPoints(c.spark, 120, 28, 2) + '"/></svg>' : '') +
@@ -206,14 +205,14 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     const rows = (clients ? clients.clients : []).map((c) => ({ ...c, label: clientLabel(c) }))
       .filter((c) => !q || [c.label, c.host, c.ip, c.mac].some((x) => (x || '').toLowerCase().includes(q)));
     if (!rows.length) {
-      body.innerHTML = '<tr><td colspan="7" class="empty-state">' + esc(q && clients?.clients.length ? 'No client matches' : emptyText()) + '</td></tr>';
+      body.innerHTML = '<tr><td colspan="7" class="empty-state">' + esc(q && clients?.clients.length ? t('pages.clients.noClientMatches') : emptyText()) + '</td></tr>';
       return;
     }
     body.innerHTML = sortRows(rows, listSort.col, listSort.dir).map((c) => {
       const sub = [c.host && c.host !== c.label ? c.host : '', c.mac].filter(Boolean).join(' · ');
       const colour = colours.get(c.key);
       return '<tr class="au-row" data-client="' + esc(c.key) + '"' + (colour ? ' style="--app:' + colour + '"' : '') +
-        ' title="Show this client\'s usage by app">' +
+        ' title="' + esc(t('pages.clients.showUsage')) + '">' +
         '<td>' + esc(c.label) + (sub ? '<div class="muted-note mono">' + esc(sub) + '</div>' : '') + '</td>' +
         '<td class="mono au-ip">' + esc(c.ip || '-') + '</td>' +
         '<td class="text-end mono au-rx">' + esc(fmtBytes(c.rxBytes)) + '</td>' +
@@ -231,11 +230,11 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     const c = clients?.clients.find((x) => x.key === client);
     const label = c ? clientLabel(c) : client.replace(/^(mac|ip):/, '');
     const sub = c ? [c.host && c.host !== label ? c.host : '', c.ip && c.ip !== label ? c.ip : '', c.mac].filter(Boolean).join(' · ') : '';
-    bar.innerHTML = '<button type="button" class="sbtn sbtn-outline is-sm" data-clientsback title="Back to every client">' +
-      '&larr; All clients</button>' +
+    bar.innerHTML = '<button type="button" class="sbtn sbtn-outline is-sm" data-clientsback title="' + esc(t('pages.clients.backToEvery')) + '">' +
+      '&larr; ' + esc(t('pages.clients.allClientsBack')) + '</button>' +
       '<span class="au-client-name">' + esc(label) + '</span>' +
       (sub ? '<span class="mono">' + esc(sub) + '</span>' : '') +
-      (v ? '<span class="au-client-active">Estimated active time ' + activeHtml(v.active) + ' ' + esc(v.span) + '</span>' : '');
+      (v ? '<span class="au-client-active">' + esc(t('pages.clients.estimatedActiveTime')) + ' ' + activeHtml(v.active) + ' ' + esc(v.span) + '</span>' : '');
   }
 
   function renderCards(v: AppsView | null): void {
@@ -243,7 +242,7 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     const rx = el('clientsTotalRx'); if (rx) rx.innerHTML = '&darr; ' + esc(v ? fmtBytes(v.rx) : '-');
     const tx = el('clientsTotalTx'); if (tx) tx.innerHTML = '&uarr; ' + esc(v ? fmtBytes(v.tx) : '-');
     setText('clientsApps', v ? String(v.apps.length) : '-');
-    setText('clientsAppsFoot', v ? (v.unnamed ? fmtBytes(v.unnamed) + ' unnamed' : v.span) : ' ');
+    setText('clientsAppsFoot', v ? (v.unnamed ? t('pages.clients.unnamedBytes', { bytes: fmtBytes(v.unnamed) }) : v.span) : ' ');
     const top = v?.apps[0];
     const topEl = el('clientsTop');
     if (topEl) topEl.innerHTML = top ? '<span class="au-top">' + badge(top, 'sm') + '<span>' + esc(top.name) + '</span></span>' : '-';
@@ -258,8 +257,8 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     const body = el('clientsAppsTable');
     const q = query.trim().toLowerCase();
     const waiting = (n: number): void => {
-      if (body) body.innerHTML = '<tr><td colspan="' + n + '" class="empty-state">' + esc(v ? (q ? 'Nothing matches'
-        : 'No app traffic ' + v.span + '.') : 'Reading this client\'s usage.') + '</td></tr>';
+      if (body) body.innerHTML = '<tr><td colspan="' + n + '" class="empty-state">' + esc(v ? (q ? t('pages.clients.nothingMatches')
+        : t('pages.clients.noAppTraffic', { span: v.span })) : t('pages.clients.readingClient')) + '</td></tr>';
     };
     if (view === 'categories') {
       renderSortHeader('clientsAppsThead', CAT_COLS, catSort, render);
@@ -288,11 +287,9 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     if (tab !== 'hour' && client && stored) {
       const since = stored.clientsSince || 0;
       if (!stored.clientsRecording && !stored.apps.length) {
-        parts.push('Per-client history is off for this router, so no client usage is being recorded. ' +
-          'Turn on Per-client app history in the router\'s settings on the Devices page.');
+        parts.push(t('pages.clients.historyOffNote'));
       } else if (since > stored.from) {
-        parts.push('Per-client usage is recorded since ' + fmtMonthDay(since) + ' ' + fmtTime(since, false) +
-          ', so this period\'s figures start there.');
+        parts.push(t('pages.clients.recordedSince', { at: fmtMonthDay(since) + ' ' + fmtTime(since, false) }));
       }
     }
     const text = parts.join(' ');
@@ -312,7 +309,7 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     });
     const s = el<HTMLInputElement>('clientsSearch');
     if (s) {
-      const ph = client ? (view === 'categories' ? 'Search categories' : 'Search apps') : 'Search clients';
+      const ph = client ? (view === 'categories' ? t('pages.clients.searchCategories') : t('pages.clients.searchApps')) : t('pages.clients.searchClients');
       s.placeholder = ph;
       s.setAttribute('aria-label', ph);
     }
@@ -362,7 +359,7 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
         stored = EMPTY_HISTORY;
         render();
         const n = el('clientsNote');
-        if (n) { n.textContent = 'This client\'s usage could not be read: ' + e.message; n.hidden = false; }
+        if (n) { n.textContent = t('pages.clients.clientReadError', { message: e.message }); n.hidden = false; }
       });
   }
 
@@ -486,4 +483,5 @@ export function initClientsPage(socket: Socket, isVisible: (page: string) => boo
     render();
     loadClient();
   });
+  onLangChange(render);
 }

@@ -2,97 +2,97 @@
     <div class="container-fluid px-0" style="width:100%">
 
       <div class="topo-stats" id="wmStats">
-        <div class="topo-stat"><span class="topo-stat-num" id="wmStatAps">-</span><span class="topo-stat-lbl">Placed APs</span></div>
-        <div class="topo-stat"><span class="topo-stat-num" id="wmStatClients">-</span><span class="topo-stat-lbl">Clients on the map</span></div>
-        <div class="topo-stat"><span class="topo-stat-num" id="wmStatUnplaced">-</span><span class="topo-stat-lbl">Unplaced</span></div>
-        <div class="topo-stat"><span class="topo-stat-num" id="wmStatScale">-</span><span class="topo-stat-lbl">Scale</span></div>
+        <div class="topo-stat"><span class="topo-stat-num" id="wmStatAps">-</span><span class="topo-stat-lbl" data-i18n="pages.wifiMap.placedAps">Placed APs</span></div>
+        <div class="topo-stat"><span class="topo-stat-num" id="wmStatClients">-</span><span class="topo-stat-lbl" data-i18n="pages.wifiMap.clientsOnTheMap">Clients on the map</span></div>
+        <div class="topo-stat"><span class="topo-stat-num" id="wmStatUnplaced">-</span><span class="topo-stat-lbl" data-i18n="pages.wifiMap.unplaced">Unplaced</span></div>
+        <div class="topo-stat"><span class="topo-stat-num" id="wmStatScale">-</span><span class="topo-stat-lbl" data-i18n="pages.wifiMap.scale">Scale</span></div>
       </div>
 
       <div class="card" id="wifiMapCard">
-        <div class="stale-overlay">&#9679; stale</div>
+        <div class="stale-overlay" data-i18n="common.stale">&#9679; stale</div>
         <div class="rt-toolbar">
-          <span class="rt-card-title" style="margin-bottom:0;flex-shrink:0">Wifi Map</span>
+          <span class="rt-card-title" style="margin-bottom:0;flex-shrink:0" data-i18n="pages.wifiMap.wifiMap">Wifi Map</span>
 
           <!-- Two modes, and the map is read-only in one of them. Drawing and
                watching want different pointer behaviour on the same canvas: in
                View a drag pans, in Edit a drag on an object moves it. -->
-          <span class="topo-tools" role="group" aria-label="Mode">
-            <button class="chip is-on" id="wmModeView" type="button">View</button>
-            <button class="chip" id="wmModeEdit" type="button">Edit</button>
+          <span class="topo-tools" role="group" aria-label="Mode" data-i18n-attr="aria-label:pages.wifiMap.mode">
+            <button class="chip is-on" id="wmModeView" type="button" data-i18n="pages.wifiMap.view">View</button>
+            <button class="chip" id="wmModeEdit" type="button" data-i18n="pages.wifiMap.edit">Edit</button>
           </span>
 
           <!-- Where a client is drawn. See the header of pages/wifi-map.ts for
                why neither of these is a position. -->
-          <span class="topo-tools" id="wmClientModes" role="group" aria-label="Client placement">
+          <span class="topo-tools" id="wmClientModes" role="group" aria-label="Client placement" data-i18n-attr="aria-label:pages.wifiMap.clientPlacement">
             <button class="chip is-on" id="wmClientOrbit" type="button"
-                    title="Clients ring their access point at a fixed radius">Orbit</button>
+                    title="Clients ring their access point at a fixed radius" data-i18n="pages.wifiMap.orbit" data-i18n-attr="title:pages.wifiMap.clientsRingTheirAccess">Orbit</button>
             <button class="chip" id="wmClientRing" type="button"
-                    title="Radius estimates the distance from the signal. Needs a scale.">Signal ring</button>
+                    title="Radius estimates the distance from the signal. Needs a scale." data-i18n="pages.wifiMap.signalRing" data-i18n-attr="title:pages.wifiMap.radiusEstimatesTheDistance">Signal ring</button>
           </span>
 
           <!-- What each client's label says. One line per field, and which ones
                are worth the ink depends on the site. -->
-          <span class="topo-tools" id="wmLabelFields" role="group" aria-label="Client labels">
+          <span class="topo-tools" id="wmLabelFields" role="group" aria-label="Client labels" data-i18n-attr="aria-label:pages.wifiMap.clientLabels">
             <button class="chip is-on" id="wmLblName" type="button"
-                    title="The DHCP host name, or reverse DNS where there is no lease">Name</button>
+                    title="The DHCP host name, or reverse DNS where there is no lease" data-i18n="common.name" data-i18n-attr="title:pages.wifiMap.theDhcpHostName">Name</button>
             <button class="chip" id="wmLblComment" type="button"
-                    title="The comment on the DHCP lease">Comment</button>
-            <button class="chip" id="wmLblIp" type="button" title="The address">IP</button>
-            <button class="chip" id="wmLblMac" type="button" title="The hardware address">MAC</button>
-            <button class="chip" id="wmLblSignal" type="button" title="The signal, in dBm">Signal</button>
+                    title="The comment on the DHCP lease" data-i18n="pages.wifiMap.comment" data-i18n-attr="title:pages.wifiMap.theCommentOnThe">Comment</button>
+            <button class="chip" id="wmLblIp" type="button" title="The address" data-i18n-attr="title:pages.wifiMap.theAddress">IP</button>
+            <button class="chip" id="wmLblMac" type="button" title="The hardware address" data-i18n-attr="title:pages.wifiMap.theHardwareAddress">MAC</button>
+            <button class="chip" id="wmLblSignal" type="button" title="The signal, in dBm" data-i18n="pages.wifiMap.signal" data-i18n-attr="title:pages.wifiMap.theSignalInDbm">Signal</button>
           </span>
 
           <!-- Zoomed out to fit a site, a 9px label is under two pixels tall.
                With this on, the names, the access points and the clients keep
                their size on screen while the plan zooms under them. -->
           <button class="chip is-on" id="wmFixedSize" type="button"
-                  title="Keep names, access points and clients the same size on screen at any zoom">Fixed size</button>
+                  title="Keep names, access points and clients the same size on screen at any zoom" data-i18n="pages.wifiMap.fixedSize" data-i18n-attr="title:pages.wifiMap.keepNamesAccessPoints">Fixed size</button>
 
           <!-- Finding a client, the coverage estimate and a picture of the view.
                View only: in Edit the clients are not drawn. -->
-          <span class="topo-tools" id="wmViewTools" role="group" aria-label="View tools">
+          <span class="topo-tools" id="wmViewTools" role="group" aria-label="View tools" data-i18n-attr="aria-label:pages.wifiMap.viewTools">
             <input class="sform-input sform-sm" id="wmSearch" type="search" style="width:150px;flex:0 0 auto"
                    placeholder="Find a client" autocomplete="off" aria-label="Find a client"
-                   title="Name, comment, IP or MAC. Enter goes to the next match.">
+                   title="Name, comment, IP or MAC. Enter goes to the next match." data-i18n-attr="title:pages.wifiMap.nameCommentIpOr;placeholder:pages.wifiMap.findAClient;aria-label:pages.wifiMap.findAClient">
             <button class="chip" id="wmSatellite" type="button" style="display:none"
-                    title="Satellite imagery instead of the street map, for you only">Satellite</button>
+                    title="Satellite imagery instead of the street map, for you only" data-i18n="pages.wifiMap.satellite" data-i18n-attr="title:pages.wifiMap.satelliteImageryInsteadOf">Satellite</button>
             <button class="chip" id="wmCoverage" type="button"
-                    title="Estimated reach of each access point, from a typical indoor model. Needs a scale.">Coverage</button>
-            <button class="sbtn sbtn-outline is-sm" id="wmExport" type="button" title="Save the view as a PNG">PNG</button>
+                    title="Estimated reach of each access point, from a typical indoor model. Needs a scale." data-i18n="pages.wifiMap.coverage" data-i18n-attr="title:pages.wifiMap.estimatedReachOfEach">Coverage</button>
+            <button class="sbtn sbtn-outline is-sm" id="wmExport" type="button" title="Save the view as a PNG" data-i18n="pages.wifiMap.png" data-i18n-attr="title:pages.wifiMap.saveTheViewAs">PNG</button>
           </span>
 
-          <select class="sform-input sform-sm" id="wmFloor" style="width:auto" aria-label="Floor" title="Which storey to draw">
-            <option value="0">All floors</option>
+          <select class="sform-input sform-sm" id="wmFloor" style="width:auto" aria-label="Floor" title="Which storey to draw" data-i18n-attr="title:pages.wifiMap.whichStoreyToDraw;aria-label:pages.wifiMap.floor">
+            <option value="0" data-i18n="pages.wifiMap.allFloors">All floors</option>
           </select>
 
-          <span class="topo-tools" id="wmEditTools" style="display:none" role="group" aria-label="Drawing tools">
-            <button class="sbtn sbtn-outline is-sm" id="wmAddBuilding" type="button" title="Add a rectangular building">+ Building</button>
+          <span class="topo-tools" id="wmEditTools" style="display:none" role="group" aria-label="Drawing tools" data-i18n-attr="aria-label:pages.wifiMap.drawingTools">
+            <button class="sbtn sbtn-outline is-sm" id="wmAddBuilding" type="button" title="Add a rectangular building" data-i18n="pages.wifiMap.building" data-i18n-attr="title:pages.wifiMap.addARectangularBuilding">+ Building</button>
             <button class="sbtn sbtn-outline is-sm" id="wmAddShape" type="button"
-                    title="A building of any shape: click its corners. Double-click or Enter to close it.">+ Shaped building</button>
+                    title="A building of any shape: click its corners. Double-click or Enter to close it." data-i18n="pages.wifiMap.shapedBuilding" data-i18n-attr="title:pages.wifiMap.aBuildingOfAny">+ Shaped building</button>
             <button class="sbtn sbtn-outline is-sm" id="wmAddArea" type="button"
-                    title="Draw an area by clicking its corners. Double-click or Enter to close it.">+ Area</button>
-            <button class="sbtn sbtn-outline is-sm" id="wmAddWall" type="button" title="Add a wall or fence">+ Wall</button>
-            <button class="sbtn sbtn-outline is-sm" id="wmAddLabel" type="button" title="Add a text label">+ Label</button>
+                    title="Draw an area by clicking its corners. Double-click or Enter to close it." data-i18n="pages.wifiMap.area" data-i18n-attr="title:pages.wifiMap.drawAnAreaBy">+ Area</button>
+            <button class="sbtn sbtn-outline is-sm" id="wmAddWall" type="button" title="Add a wall or fence" data-i18n="pages.wifiMap.wall" data-i18n-attr="title:pages.wifiMap.addAWallOr">+ Wall</button>
+            <button class="sbtn sbtn-outline is-sm" id="wmAddLabel" type="button" title="Add a text label" data-i18n="pages.wifiMap.label" data-i18n-attr="title:pages.wifiMap.addATextLabel">+ Label</button>
             <!-- The scale, measured rather than typed. Click the two ends of
                  something you know the length of and say what it is. -->
             <button class="sbtn sbtn-outline is-sm" id="wmMeasure" type="button"
-                    title="Set the scale by measuring a known distance">Measure</button>
+                    title="Set the scale by measuring a known distance" data-i18n="pages.wifiMap.measure" data-i18n-attr="title:pages.wifiMap.setTheScaleBy">Measure</button>
           </span>
 
           <span class="topo-tools">
-            <button class="sbtn sbtn-outline is-sm" id="wmZoomOut" type="button" title="Zoom out" aria-label="Zoom out">&minus;</button>
-            <button class="sbtn sbtn-outline is-sm" id="wmZoomIn" type="button" title="Zoom in" aria-label="Zoom in">+</button>
-            <button class="sbtn sbtn-outline is-sm" id="wmFit" type="button" title="Fit to view">Fit</button>
+            <button class="sbtn sbtn-outline is-sm" id="wmZoomOut" type="button" title="Zoom out" aria-label="Zoom out" data-i18n-attr="title:pages.wifiMap.zoomOut;aria-label:pages.wifiMap.zoomOut">&minus;</button>
+            <button class="sbtn sbtn-outline is-sm" id="wmZoomIn" type="button" title="Zoom in" aria-label="Zoom in" data-i18n-attr="title:pages.wifiMap.zoomIn;aria-label:pages.wifiMap.zoomIn">+</button>
+            <button class="sbtn sbtn-outline is-sm" id="wmFit" type="button" title="Fit to view" data-i18n="pages.wifiMap.fit" data-i18n-attr="title:pages.wifiMap.fitToView">Fit</button>
           </span>
 
-          <span class="topo-tools" id="wmSaveTools" style="display:none" role="group" aria-label="Save">
-            <button class="sbtn sbtn-outline is-sm" id="wmDiscard" type="button" title="Throw away every unsaved change">Discard</button>
-            <button class="sbtn sbtn-outline is-sm" id="wmSave" type="button" title="Save the plan for everyone">Save</button>
+          <span class="topo-tools" id="wmSaveTools" style="display:none" role="group" aria-label="Save" data-i18n-attr="aria-label:common.save">
+            <button class="sbtn sbtn-outline is-sm" id="wmDiscard" type="button" title="Throw away every unsaved change" data-i18n="pages.wifiMap.discard" data-i18n-attr="title:pages.wifiMap.throwAwayEveryUnsaved">Discard</button>
+            <button class="sbtn sbtn-outline is-sm" id="wmSave" type="button" title="Save the plan for everyone" data-i18n="common.save" data-i18n-attr="title:pages.wifiMap.saveThePlanFor">Save</button>
           </span>
         </div>
 
         <div class="topo-stage" id="wmStage">
-          <svg id="wmSvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wi-Fi site map">
+          <svg id="wmSvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wi-Fi site map" data-i18n-attr="aria-label:pages.wifiMap.wiFiSiteMap">
             <g id="wmViewport">
               <g id="wmBackdrop"></g>
               <g id="wmObjects"></g>

@@ -33,6 +33,7 @@ import type { Socket } from '../socket';
 // change nothing - "not asked" must never look like "this router has no IPv6".
 import type { FirewallRule, FirewallPayload } from '../gen/payloads';
 import { initFirewallStats, feedFirewallStats } from './firewall-stats';
+import { t, onLangChange } from '../i18n';
 
 type Fam = 'ip4' | 'ip6';
 
@@ -161,7 +162,7 @@ export function initFirewallPage(socket: Socket, isVisible: (page: string) => bo
       const tot = el(totalId), dis = el(disId);
       if (tot) tot.textContent = String(rules.length);
       const nDis = rules.filter((r) => r.disabled).length;
-      if (dis) dis.textContent = nDis > 0 ? (nDis + ' off') : '';
+      if (dis) dis.textContent = nDis > 0 ? t('pages.firewall.nOff', { count: nDis }) : '';
     };
     setCount('fwCntFilter', 'fwCntFilterDis', filter);
     setCount('fwCntNat', 'fwCntNatDis', nat);
@@ -190,7 +191,7 @@ export function initFirewallPage(socket: Socket, isVisible: (page: string) => bo
           '<span class="fw-action-count">' + e[1] + '</span>' +
         '</div>';
       }).join('') ||
-        '<div class="fw-action-row"><span class="fw-action-name" style="color:var(--text-muted)">No rules</span></div>';
+        '<div class="fw-action-row"><span class="fw-action-name" style="color:var(--text-muted)">' + esc(t('pages.firewall.noRules')) + '</span></div>';
     }
 
     updateChainCount(d);
@@ -209,7 +210,7 @@ export function initFirewallPage(socket: Socket, isVisible: (page: string) => bo
     const entries = Object.keys(counts).map((k) => [k, counts[k]] as [string, number])
       .sort((a, b) => b[1] - a[1]);
     if (!entries.length) {
-      e.innerHTML = '<span style="color:var(--text-muted);font-size:.7rem">No rules</span>';
+      e.innerHTML = '<span style="color:var(--text-muted);font-size:.7rem">' + esc(t('pages.firewall.noRules')) + '</span>';
       return;
     }
     const max = entries[0]![1];
@@ -301,7 +302,7 @@ export function initFirewallPage(socket: Socket, isVisible: (page: string) => bo
     }
     if (!rules.length) {
       firewallTable.innerHTML = '<tr><td colspan="9" class="empty-state">' +
-        (search ? 'No rules match search' : 'No rules') + '</td></tr>';
+        esc(search ? t('pages.firewall.noRulesMatch') : t('pages.firewall.noRules')) + '</td></tr>';
       pulse = null;
       return;
     }
@@ -312,13 +313,13 @@ export function initFirewallPage(socket: Socket, isVisible: (page: string) => bo
       // owns both flows, including the guard prompt a reorder can raise, and any
       // future ordered resource gets the same behaviour for free.
       const moveCell = canMove
-        ? '<button class="fw-move" data-res-move="up" title="Move up"' + (at === 0 ? ' disabled' : '') + '>&#9650;</button>' +
-          '<button class="fw-move" data-res-move="down" title="Move down"' + (at === last ? ' disabled' : '') + '>&#9660;</button>'
+        ? '<button class="fw-move" data-res-move="up" title="' + esc(t('pages.firewall.moveUp')) + '"' + (at === 0 ? ' disabled' : '') + '>&#9650;</button>' +
+          '<button class="fw-move" data-res-move="down" title="' + esc(t('pages.firewall.moveDown')) + '"' + (at === last ? ' disabled' : '') + '>&#9660;</button>'
         : '';
       // U+283F, the six-dot braille cell - the conventional grip, and a single
       // character rather than an SVG repeated down thirty rows.
       const dragCell = canMove
-        ? '<span class="fw-drag" data-res-drag title="Drag to reorder">&#10303;</span>' : '';
+        ? '<span class="fw-drag" data-res-drag title="' + esc(t('pages.firewall.dragToReorder')) + '">&#10303;</span>' : '';
       let sd = [r.srcAddress, r.dstAddress].filter(Boolean).join(' → ') || (r.inInterface || '');
       if (!sd && r.dstPort) sd = ':' + r.dstPort;
       if (r.protocol) sd += (sd ? ' ' : '') + '/ ' + r.protocol;
@@ -557,6 +558,8 @@ export function initFirewallPage(socket: Socket, isVisible: (page: string) => bo
     sendWantV6();
     if (data.filter) renderTab();
   });
+
+  onLangChange(() => { updateSummary(data); if (data.filter) renderTab(); });
 
   void isVisible;
 }

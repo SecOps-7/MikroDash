@@ -16,7 +16,7 @@
 // to Germany" - a question the payload cannot answer without the cross-matrix
 // nobody sends. So selecting one clears the other, in both directions.
 
-import { el, iso2Flag, lsGet, lsSet, renderSortHeader, sortRows, type SortState } from '../dom';
+import { el, esc, iso2Flag, lsGet, lsSet, renderSortHeader, sortRows, type SortState } from '../dom';
 import type { Socket } from '../socket';
 import { CC_NAMES } from './connections-map';
 import {
@@ -33,6 +33,7 @@ import {
 import type {
   ConnCountry, ConnCountryProto, ConnDestEntry, ConnListPayload, ConnPort, ConnsPayload, ConnsUpdate, Lease,
 } from '../gen/payloads';
+import { t, onLangChange } from '../i18n';
 
 // The last `conn:update`, with the per-country indexes that arrive on their own
 // event (`conn:country-data`) carried forward onto it. A view over two payloads,
@@ -143,7 +144,7 @@ export function initConnectionsPage(socket: Socket, isVisible: (page: string) =>
     }
 
     syncCountryList(target, list, sparks, selectedCC, ccRows);
-    if (list.length) setSub(list.length + ' countries active');
+    if (list.length) setSub(t('pages.connections.countriesActive', { n: list.length }));
   }
 
   function renderPorts(ports: ConnPort[]): void {
@@ -175,7 +176,7 @@ export function initConnectionsPage(socket: Socket, isVisible: (page: string) =>
       renderPorts(last.topPorts || []);
       sankey.setFiltered(false);
       sankey.update(srcs, (last.topDestinations || []).slice(0, 10));
-      setSub((last.topCountries || []).length + ' countries active');
+      setSub(t('pages.connections.countriesActive', { n: (last.topCountries || []).length }));
       return;
     }
 
@@ -190,8 +191,7 @@ export function initConnectionsPage(socket: Socket, isVisible: (page: string) =>
     renderPorts(ports);
     sankey.setFiltered(true);
     sankey.redrawWith(srcs, dests.slice(0, 10));
-    setSub(iso2Flag(cc) + ' ' + (CC_NAMES[cc] || cc) + ' - ' + dests.length +
-      ' destination' + (dests.length !== 1 ? 's' : ''));
+    setSub(iso2Flag(cc) + ' ' + (CC_NAMES[cc] || cc) + ' - ' + t('pages.connections.nDestinations', { count: dests.length }));
   }
 
   /** Select one client, or clear with an empty string. */
@@ -217,7 +217,7 @@ export function initConnectionsPage(socket: Socket, isVisible: (page: string) =>
       sankey.setFiltered(false);
       sankey.update((last.topSources || []).slice(0, 8),
         (last.topDestinations || []).slice(0, 10));
-      setSub((last.topCountries || []).length + ' countries active');
+      setSub(t('pages.connections.countriesActive', { n: (last.topCountries || []).length }));
       return;
     }
 
@@ -252,7 +252,7 @@ export function initConnectionsPage(socket: Socket, isVisible: (page: string) =>
     if (!sel || !last) return;
     const current = sel.value;
     const devices = clientOptions(last.topSources || [], leases);
-    sel.innerHTML = '<option value="">All Clients</option>';
+    sel.innerHTML = '<option value="">' + esc(t('pages.connections.allClients')) + '</option>';
     devices.forEach((d) => {
       const opt = document.createElement('option');
       opt.value = d.ip;
@@ -446,7 +446,7 @@ export function initConnectionsPage(socket: Socket, isVisible: (page: string) =>
     const body = el('connListBody');
     const status = el('connListStatus');
     if (!listed) {
-      if (status) status.textContent = 'Waiting for the connection table…';
+      if (status) status.textContent = t('pages.connections.waitingTable');
       return;
     }
     let rows = filterConns(listed.rows.map(sortable), query, filteredBySrc);
@@ -456,17 +456,18 @@ export function initConnectionsPage(socket: Socket, isVisible: (page: string) =>
     listPage = pg.page;
     if (body) {
       body.innerHTML = pg.rows.map(connRowHTML).join('') ||
-        '<tr><td colspan="' + CONN_COLS.length + '" class="tbl-empty">No connections match.</td></tr>';
+        '<tr><td colspan="' + CONN_COLS.length + '" class="tbl-empty">' + esc(t('pages.connections.noMatch')) + '</td></tr>';
     }
     const pager = pagerHTML(pg.rows.length, matched.length, pg.page, pg.pages);
     const pagerEl = el('connListPager');
     if (pagerEl) pagerEl.innerHTML = pager;
     if (status) {
       const filtered = matched.length !== listed.rows.length;
-      status.textContent = listed.total.toLocaleString() + ' connections' +
-        (filtered ? ', ' + matched.length.toLocaleString() + ' shown' : '') +
-        (listed.capped ? '. The router has more than MikroDash processes; the first ' +
-          listed.rows.length.toLocaleString() + ' are listed.' : '');
+      const vars = { total: listed.total.toLocaleString(), shown: matched.length.toLocaleString(),
+        n: listed.rows.length.toLocaleString() };
+      status.textContent = listed.capped
+        ? (filtered ? t('pages.connections.statusShownCapped', vars) : t('pages.connections.statusCapped', vars))
+        : (filtered ? t('pages.connections.statusShown', vars) : t('pages.connections.status', vars));
     }
   }
 
@@ -502,4 +503,8 @@ export function initConnectionsPage(socket: Socket, isVisible: (page: string) =>
     if ((e as CustomEvent).detail === 'connections') showTab(tab);
   });
   showTab(tab);
+  onLangChange(() => {
+    if (tab === 'list') drawList();
+    if (last) { redrawMap(); populateClients(); }
+  });
 }

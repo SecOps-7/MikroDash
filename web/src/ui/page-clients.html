@@ -3,22 +3,22 @@
       <div class="card">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Clients</h3>
-            <span id="clientsBadge" class="card-badge" title="Clients with traffic">0</span>
+            <h3 class="card-title mb-0" data-i18n="pages.clients.clients">Clients</h3>
+            <span id="clientsBadge" class="card-badge" title="Clients with traffic" data-i18n-attr="title:pages.clients.clientsWithTraffic">0</span>
             <span id="clientsTabs" class="stab-bar rttab-bar" role="tablist">
-              <button class="stab active" type="button" role="tab" aria-selected="true" data-clientstab="hour">Last hour</button>
-              <button class="stab" type="button" role="tab" aria-selected="false" data-clientstab="day">24 hours</button>
-              <button class="stab" type="button" role="tab" aria-selected="false" data-clientstab="week">7 days</button>
-              <button class="stab" type="button" role="tab" aria-selected="false" data-clientstab="month">30 days</button>
+              <button class="stab active" type="button" role="tab" aria-selected="true" data-clientstab="hour" data-i18n="pages.clients.lastHour">Last hour</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" data-clientstab="day" data-i18n="pages.clients.n24Hours">24 hours</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" data-clientstab="week" data-i18n="pages.clients.n7Days">7 days</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" data-clientstab="month" data-i18n="pages.clients.n30Days">30 days</button>
             </span>
           </div>
           <div class="hdr-actions au-hdr-actions d-flex align-items-center gap-2">
-            <span class="au-view" id="clientsView" role="group" aria-label="Breakdown by" hidden>
-              <button type="button" class="chip is-on" data-clientsview="apps" aria-pressed="true">Applications</button>
-              <button type="button" class="chip" data-clientsview="categories" aria-pressed="false">Categories</button>
+            <span class="au-view" id="clientsView" role="group" aria-label="Breakdown by" hidden data-i18n-attr="aria-label:pages.clients.breakdownBy">
+              <button type="button" class="chip is-on" data-clientsview="apps" aria-pressed="true" data-i18n="pages.clients.applications">Applications</button>
+              <button type="button" class="chip" data-clientsview="categories" aria-pressed="false" data-i18n="pages.clients.categories">Categories</button>
             </span>
             <input id="clientsSearch" class="sform-input sform-sm au-search" type="search" placeholder="Search clients"
-              aria-label="Search clients" autocomplete="off">
+              aria-label="Search clients" autocomplete="off" data-i18n-attr="placeholder:pages.clients.searchClients;aria-label:pages.clients.searchClients">
           </div>
         </div>
         <div class="card-body" id="clientsBody">
@@ -26,16 +26,16 @@
 
           <div id="clientsList">
             <div class="tool-cards au-cards">
-              <div class="tool-card"><div class="tool-card-label">Total</div>
+              <div class="tool-card"><div class="tool-card-label" data-i18n="pages.clients.total">Total</div>
                 <div class="tool-card-value" id="clientsListTotal">-</div>
                 <div class="tool-card-foot"><span class="au-rx" id="clientsListRx">-</span> <span class="au-tx" id="clientsListTx">-</span></div></div>
-              <div class="tool-card"><div class="tool-card-label">Clients</div>
+              <div class="tool-card"><div class="tool-card-label" data-i18n="pages.clients.clients">Clients</div>
                 <div class="tool-card-value" id="clientsListCount">-</div>
                 <div class="tool-card-foot" id="clientsListCountFoot">&nbsp;</div></div>
-              <div class="tool-card tool-card-text"><div class="tool-card-label">Top client</div>
+              <div class="tool-card tool-card-text"><div class="tool-card-label" data-i18n="pages.clients.topClient">Top client</div>
                 <div class="tool-card-value" id="clientsListTop">-</div>
                 <div class="tool-card-foot" id="clientsListTopFoot">&nbsp;</div></div>
-              <div class="tool-card tool-card-text"><div class="tool-card-label">Most active</div>
+              <div class="tool-card tool-card-text"><div class="tool-card-label" data-i18n="pages.clients.mostActive">Most active</div>
                 <div class="tool-card-value" id="clientsListActive">-</div>
                 <div class="tool-card-foot" id="clientsListActiveFoot">&nbsp;</div></div>
             </div>
@@ -45,7 +45,7 @@
                 <svg class="au-ring" id="clientsRing" viewBox="0 0 200 200" aria-hidden="true"></svg>
                 <div class="au-ring-centre">
                   <div class="au-ring-value" id="clientsRingValue">-</div>
-                  <div class="au-ring-label" id="clientsRingLabel">all clients</div>
+                  <div class="au-ring-label" id="clientsRingLabel" data-i18n="pages.clients.allClients">all clients</div>
                 </div>
               </div>
               <div class="au-tiles" id="clientsTiles"></div>
@@ -53,7 +53,7 @@
             <div class="data-scroll au-table-wrap">
               <table class="table table-vcenter mb-0">
                 <thead><tr id="clientsThead"></tr></thead>
-                <tbody id="clientsTable"><tr><td colspan="7" class="empty-state">Reading the clients.</td></tr></tbody>
+                <tbody id="clientsTable"><tr><td colspan="7" class="empty-state" data-i18n="pages.clients.readingTheClients">Reading the clients.</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -61,16 +61,16 @@
           <div id="clientsDetail" hidden>
             <div class="au-client-bar" id="clientsBar"></div>
             <div class="tool-cards au-cards">
-              <div class="tool-card"><div class="tool-card-label">Total</div>
+              <div class="tool-card"><div class="tool-card-label" data-i18n="pages.clients.total">Total</div>
                 <div class="tool-card-value" id="clientsTotal">-</div>
                 <div class="tool-card-foot"><span class="au-rx" id="clientsTotalRx">-</span> <span class="au-tx" id="clientsTotalTx">-</span></div></div>
-              <div class="tool-card"><div class="tool-card-label">Apps</div>
+              <div class="tool-card"><div class="tool-card-label" data-i18n="pages.clients.apps">Apps</div>
                 <div class="tool-card-value" id="clientsApps">-</div>
                 <div class="tool-card-foot" id="clientsAppsFoot">&nbsp;</div></div>
-              <div class="tool-card tool-card-text"><div class="tool-card-label">Top app</div>
+              <div class="tool-card tool-card-text"><div class="tool-card-label" data-i18n="pages.clients.topApp">Top app</div>
                 <div class="tool-card-value" id="clientsTop">-</div>
                 <div class="tool-card-foot" id="clientsTopFoot">&nbsp;</div></div>
-              <div class="tool-card"><div class="tool-card-label">Est. active</div>
+              <div class="tool-card"><div class="tool-card-label" data-i18n="pages.clients.estActive">Est. active</div>
                 <div class="tool-card-value" id="clientsActive">-</div>
                 <div class="tool-card-foot" id="clientsActiveFoot">&nbsp;</div></div>
             </div>
@@ -87,22 +87,22 @@
       <div class="rtr-modal-bg" id="clientsUnnamedModal">
         <div class="rtr-modal au-unnamed-modal">
           <div class="rtr-modal-hdr">
-            <span class="rtr-modal-title" id="clientsUnnamedTitle">Unnamed traffic</span>
-            <button class="rtr-modal-close" data-modal-close="clientsUnnamedModal" aria-label="Close">&#10005;</button>
+            <span class="rtr-modal-title" id="clientsUnnamedTitle" data-i18n="pages.clients.unnamedTraffic">Unnamed traffic</span>
+            <button class="rtr-modal-close" data-modal-close="clientsUnnamedModal" aria-label="Close" data-i18n-attr="aria-label:common.close">&#10005;</button>
           </div>
           <div class="rtr-modal-body">
             <div class="ff-inline au-unnamed-bar">
               <div class="ff">
-                <label class="sform-label" for="clientsUnnamedSearch">Search</label>
-                <input id="clientsUnnamedSearch" class="sform-input" type="search" placeholder="address, owner, port" autocomplete="off">
+                <label class="sform-label" for="clientsUnnamedSearch" data-i18n="pages.clients.search">Search</label>
+                <input id="clientsUnnamedSearch" class="sform-input" type="search" placeholder="address, owner, port" autocomplete="off" data-i18n-attr="placeholder:pages.clients.addressOwnerPort">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="clientsUnnamedGroup">Group by</label>
+                <label class="sform-label" for="clientsUnnamedGroup" data-i18n="pages.clients.groupBy">Group by</label>
                 <select id="clientsUnnamedGroup" class="sform-input">
-                  <option value="">destination</option>
-                  <option value="owner">network owner</option>
-                  <option value="port">port</option>
+                  <option value="" data-i18n="pages.clients.destination">destination</option>
+                  <option value="owner" data-i18n="pages.clients.networkOwner">network owner</option>
+                  <option value="port" data-i18n="pages.clients.port">port</option>
                 </select>
                 <div class="ff-help"></div>
               </div>

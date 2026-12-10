@@ -44,7 +44,7 @@ const UNTRANSLATED: ReadonlySet<string> = new Set([
   'VLAN', 'DNS', 'DHCP', 'NAT', 'IP', 'IPv4', 'IPv6', 'OSPF', 'BGP', 'CAPsMAN', 'SNMP', 'NTP', 'PPPoE', 'IPsec', 'OpenVPN',
   'DoH', 'ECMP', 'TCP', 'UDP', 'ICMP',
   // network and hardware abbreviations (a column or a label that is only the abbreviation)
-  'WAN', 'LAN', 'MAC', 'ROS', 'RAM', 'PoE', 'SFP', 'RX', 'TX', 'Rx', 'Tx',
+  'WAN', 'LAN', 'MAC', 'CAP', 'ROS', 'RAM', 'PoE', 'SFP', 'RX', 'TX', 'Rx', 'Tx',
 ]);
 
 /** A token that is an address or an id, by its shape and nothing looser: a URI
@@ -52,7 +52,7 @@ const UNTRANSLATED: ReadonlySet<string> = new Set([
  *  snake_case id, or a letters-then-digits id (ether1). A slash or a colon between
  *  two words (Enable/Disable, Yes/No, Name:Value) is prose and is NOT exempt, and
  *  neither is a full stop that ends a sentence. */
-const IDENTIFIER = /^[a-z][\w+.-]*:\/\/\S+$|^[^\s@]+@[^\s@]+\.[a-z]+$|^[a-z0-9-]+(\.[a-z0-9-]+)+$|^[a-z0-9]+(_[a-z0-9]+)+$|^[a-z]+\d+$|^(X+-)*X+$/i;
+const IDENTIFIER = /^[a-z][\w+.-]*:\/\/\S+$|^[^\s@]+@[^\s@]+\.[a-z]+$|^[a-z0-9-]+(\.[a-z0-9-]+)+$|^[a-z0-9]+(_[a-z0-9]+)+$|^[a-z]+\d+$|^(X+-)*X+$|^\*\.[a-z0-9-]+(\.[a-z0-9-]+)+$|^\d+\/(tcp|udp)$/i;
 
 /** Account names the app shows as examples and defaults. They are identifiers only
  *  where they are typed or quoted: in an input's placeholder or value, or inside
@@ -218,6 +218,9 @@ function tsEnglish(src: string): string[] {
     for (const m of s.body.matchAll(/>([^<>]*)/g)) {
       const before = s.body[m.index! - 1];
       if (!hasTag && before !== undefined && before !== '"' && before !== "'") continue;
+      // The text of a <code> or translate="no" element is literal, as in a template.
+      const opener = s.body.slice(s.body.lastIndexOf('<', m.index!), m.index! + 1);
+      if (/^<code\b|\btranslate=\\?"no/.test(opener)) continue;
       const text = m[1].replace(/\$\{[^}]*\}/g, ' ').trim();
       if (/^\p{L}{2}/u.test(text) && !isUntranslated(decode(text))) found.push(`>text: ${text.slice(0, 60)}`);
     }
@@ -243,42 +246,31 @@ const PENDING: readonly string[] = [
   // templates
   'ui/page-address-lists.html',
   'ui/page-ai-agent.html',
-  'ui/page-apps.html',
   'ui/page-arp.html',
   'ui/page-audit-trail.html',
   'ui/page-backups.html',
-  'ui/page-bandwidth.html',
   'ui/page-bridges.html',
-  'ui/page-capsman.html',
   'ui/page-certificates.html',
-  'ui/page-clients.html',
   'ui/page-clock.html',
   'ui/page-config-management.html',
-  'ui/page-connections.html',
   'ui/page-containers.html',
   'ui/page-dhcp-clients.html',
   'ui/page-dhcp-servers.html',
   'ui/page-dhcp.html',
   'ui/page-dns.html',
   'ui/page-files.html',
-  'ui/page-firewall.html',
   'ui/page-interface-lists.html',
-  'ui/page-interfaces.html',
   'ui/page-ip-addresses.html',
   'ui/page-ip-pools.html',
   'ui/page-ip-services.html',
   'ui/page-ipsec.html',
   'ui/page-logging.html',
-  'ui/page-logs.html',
-  'ui/page-netwatch.html',
-  'ui/page-network-topology.html',
   'ui/page-ntp-client.html',
   'ui/page-openvpn.html',
   'ui/page-ospf.html',
   'ui/page-packages.html',
   'ui/page-ppp.html',
   'ui/page-pppoe-clients.html',
-  'ui/page-queues.html',
   'ui/page-reports.html',
   'ui/page-routing-rules.html',
   'ui/page-routing-tables.html',
@@ -298,10 +290,6 @@ const PENDING: readonly string[] = [
   'ui/page-vlans.html',
   'ui/page-vpn.html',
   'ui/page-vrrp.html',
-  'ui/page-wan.html',
-  'ui/page-wifi-clients.html',
-  'ui/page-wifi-map.html',
-  'ui/page-wifi-networks.html',
   'ui/page-wireguard.html',
   // modules
   'account-2fa.ts',
@@ -309,16 +297,10 @@ const PENDING: readonly string[] = [
   'caps.ts',
   'pages/about.ts',
   'pages/ai-agent.ts',
-  'pages/apps-manage.ts',
-  'pages/apps-unnamed.ts',
-  'pages/apps.ts',
   'pages/area.ts',
   'pages/audit.ts',
   'pages/backups.ts',
-  'pages/bandwidth.ts',
   'pages/bridges.ts',
-  'pages/capsman.ts',
-  'pages/clients.ts',
   'pages/config-management-cards.ts',
   'pages/config-management-credentials.ts',
   'pages/config-management-deploy.ts',
@@ -326,9 +308,6 @@ const PENDING: readonly string[] = [
   'pages/config-management-history.ts',
   'pages/config-management-logins.ts',
   'pages/config-management.ts',
-  'pages/connections-lists.ts',
-  'pages/connections-table.ts',
-  'pages/connections.ts',
   'pages/containers-apps-cards.ts',
   'pages/containers-apps.ts',
   'pages/dbcleanup.ts',
@@ -340,17 +319,10 @@ const PENDING: readonly string[] = [
   'pages/dns-tools.ts',
   'pages/dns.ts',
   'pages/files-transfer.ts',
-  'pages/firewall-stats.ts',
-  'pages/firewall.ts',
-  'pages/interfaces-history.ts',
-  'pages/interfaces.ts',
-  'pages/logs.ts',
-  'pages/netwatch.ts',
   'pages/notifications.ts',
   'pages/packages.ts',
   'pages/ppp.ts',
   'pages/principal-forms.ts',
-  'pages/queues.ts',
   'pages/reports-alerts.ts',
   'pages/reports-ping.ts',
   'pages/reports-schedules.ts',
@@ -377,19 +349,10 @@ const PENDING: readonly string[] = [
   'pages/terminal.ts',
   'pages/tools-trace-map.ts',
   'pages/tools.ts',
-  'pages/topology-panel.ts',
-  'pages/topology-persist.ts',
-  'pages/topology.ts',
   'pages/upgrade.ts',
   'pages/vlans.ts',
   'pages/vpn.ts',
-  'pages/wan.ts',
-  'pages/wifi-clients-features.ts',
-  'pages/wifi-map.ts',
-  'pages/wifi.ts',
   'pages/wireguard-peers.ts',
-  'pages/wireless-fa.ts',
-  'pages/wireless.ts',
   'pages/ztp-views.ts',
   'pages/ztp.ts',
   'resource.ts',

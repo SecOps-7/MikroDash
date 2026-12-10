@@ -6,13 +6,13 @@
 
         <!-- Rule Counts -->
         <div class="fw-scard" style="display:flex;flex-direction:column">
-          <div class="fw-scard-title">Rule Counts</div>
+          <div class="fw-scard-title" data-i18n="pages.firewall.ruleCounts">Rule Counts</div>
           <div style="flex:1;display:flex;align-items:center;justify-content:center">
             <div style="display:flex;gap:1.2rem;align-items:center;justify-content:center">
               <div style="display:flex;flex-direction:column;align-items:center;gap:.15rem">
                 <span class="fw-rc-num" id="fwCntFilter">-</span>
                 <span class="fw-rc-dis" id="fwCntFilterDis"></span>
-                <span class="fw-rc-lbl">Filter</span>
+                <span class="fw-rc-lbl" data-i18n="pages.firewall.filter">Filter</span>
               </div>
               <div class="fw-rc-divider"></div>
               <div style="display:flex;flex-direction:column;align-items:center;gap:.15rem">
@@ -24,13 +24,13 @@
               <div style="display:flex;flex-direction:column;align-items:center;gap:.15rem">
                 <span class="fw-rc-num" id="fwCntMangle">-</span>
                 <span class="fw-rc-dis" id="fwCntMangleDis"></span>
-                <span class="fw-rc-lbl">Mangle</span>
+                <span class="fw-rc-lbl" data-i18n="pages.firewall.mangle">Mangle</span>
               </div>
               <div class="fw-rc-divider"></div>
               <div style="display:flex;flex-direction:column;align-items:center;gap:.15rem">
                 <span class="fw-rc-num" id="fwCntRaw">-</span>
                 <span class="fw-rc-dis" id="fwCntRawDis"></span>
-                <span class="fw-rc-lbl">Raw</span>
+                <span class="fw-rc-lbl" data-i18n="pages.firewall.raw">Raw</span>
               </div>
             </div>
           </div>
@@ -38,7 +38,7 @@
 
         <!-- Action Breakdown -->
         <div class="fw-scard">
-          <div class="fw-scard-title">Action Breakdown</div>
+          <div class="fw-scard-title" data-i18n="pages.firewall.actionBreakdown">Action Breakdown</div>
           <div class="fw-action-list" id="fwActionList">
             <div class="fw-action-row"><span class="fw-action-name" style="color:var(--text-muted)">-</span></div>
           </div>
@@ -46,7 +46,7 @@
 
         <!-- Chain Count -->
         <div class="fw-scard" style="display:flex;flex-direction:column">
-          <div class="fw-scard-title">Chain Count</div>
+          <div class="fw-scard-title" data-i18n="pages.firewall.chainCount">Chain Count</div>
           <div id="fwChainCount" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
         </div>
 
@@ -54,7 +54,7 @@
 
       <!-- Rules card -->
       <div class="card" id="firewallCard">
-        <div class="stale-overlay">&#9679; stale</div>
+        <div class="stale-overlay" data-i18n="common.stale">&#9679; stale</div>
         <div class="card-body p-0">
           <!-- The address-family switch, ABOVE the four table tabs, so the page
                reads "which firewall, then which table" rather than eight tabs in
@@ -67,17 +67,17 @@
                `hidden` until the router answers. `ipv6Disabled` has THREE states
                and this bar shows only on a definite false; nil means the probe
                has not run and the page must change nothing. -->
-          <div class="stab-bar fwfam-bar" id="fwFamBar" role="tablist" aria-label="Address family" hidden>
+          <div class="stab-bar fwfam-bar" id="fwFamBar" role="tablist" aria-label="Address family" hidden data-i18n-attr="aria-label:pages.firewall.addressFamily">
             <button type="button" class="stab active" data-fwfam="ip4" role="tab"
                     aria-selected="true" aria-controls="fwRulesPanel" id="fwFamBtn-ip4">IPv4</button>
             <button type="button" class="stab" data-fwfam="ip6" role="tab"
                     aria-selected="false" aria-controls="fwRulesPanel" id="fwFamBtn-ip6">IPv6</button>
           </div>
           <div class="fw-tabs">
-            <div class="fw-tab active" data-fw="filter">Filter</div>
+            <div class="fw-tab active" data-fw="filter" data-i18n="pages.firewall.filter">Filter</div>
             <div class="fw-tab" data-fw="nat">NAT</div>
-            <div class="fw-tab" data-fw="mangle">Mangle</div>
-            <div class="fw-tab" data-fw="raw">Raw</div>
+            <div class="fw-tab" data-fw="mangle" data-i18n="pages.firewall.mangle">Mangle</div>
+            <div class="fw-tab" data-fw="raw" data-i18n="pages.firewall.raw">Raw</div>
             <!-- Which resource this means follows the active tab: app.js rewrites
                  data-res-add and fires mikrodash:resmount. data-res-add-dynamic
                  declares the whole range it can become, so the mount is
@@ -87,21 +87,21 @@
                   data-res-add-dynamic="fwFilter,fwNat,fwMangle,fwRaw,fwFilter6,fwNat6,fwMangle6,fwRaw6"></span>
           </div>
           <div class="fw-search-wrap">
-            <input id="fwSearch" class="sform-input sform-sm" type="text" placeholder="Search chain, action, address, comment…" autocomplete="off" spellcheck="false">
+            <input id="fwSearch" class="sform-input sform-sm" type="text" placeholder="Search chain, action, address, comment…" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:pages.firewall.searchChainActionAddress">
             <!-- Off by default, and remembered per browser. Hidden alongside the
                  family bar: a checkbox offering to add data that does not exist
                  is a lie. A bare label+checkbox rather than .stoggle, which is a
                  space-between form row and would need overriding to sit in a
                  toolbar. -->
             <label class="fw-v6-toggle" id="fwShowV6Label" hidden
-                   title="Fold the IPv6 rules into Rule Counts, Action Breakdown and Chain Count">
-              <input type="checkbox" id="fwShowV6"> Show IPv6 in cards
+                   title="Fold the IPv6 rules into Rule Counts, Action Breakdown and Chain Count" data-i18n-attr="title:pages.firewall.foldTheIpv6Rules">
+              <input type="checkbox" id="fwShowV6"> <span data-i18n="pages.firewall.showIpv6InCards">Show IPv6 in cards</span>
             </label>
           </div>
           <div class="table-responsive" id="fwRulesPanel" role="tabpanel" aria-labelledby="fwFamBtn-ip4">
             <table class="table table-vcenter mb-0">
-              <thead><tr><th class="fw-dragcell"></th><th class="fw-movecell"></th><th class="fw-pos" title="Position in the chain - a rule below the final drop never runs">#</th><th>Chain</th><th>Action</th><th>Src &#8594; Dst</th><th>Comment</th><th class="text-end">Packets</th><th class="text-end">Bytes</th></tr></thead>
-              <tbody id="firewallTable" data-res-rows="fwFilter"><tr><td colspan="9" class="empty-state">Waiting&#8230;</td></tr></tbody>
+              <thead><tr><th class="fw-dragcell"></th><th class="fw-movecell"></th><th class="fw-pos" title="Position in the chain - a rule below the final drop never runs" data-i18n-attr="title:pages.firewall.positionInTheChain">#</th><th data-i18n="pages.firewall.chain">Chain</th><th data-i18n="pages.firewall.action">Action</th><th data-i18n="pages.firewall.srcDst">Src &#8594; Dst</th><th data-i18n="pages.firewall.comment">Comment</th><th class="text-end" data-i18n="pages.firewall.packets">Packets</th><th class="text-end" data-i18n="pages.firewall.bytes">Bytes</th></tr></thead>
+              <tbody id="firewallTable" data-res-rows="fwFilter"><tr><td colspan="9" class="empty-state" data-i18n="pages.firewall.waiting">Waiting&#8230;</td></tr></tbody>
             </table>
           </div>
         </div>

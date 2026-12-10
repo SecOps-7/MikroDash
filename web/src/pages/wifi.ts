@@ -33,6 +33,7 @@
 // in every view and a change to a cell lands in all four. Only the grouping and
 // the SSID aggregate are per-view.
 
+import { t, onLangChange } from '../i18n';
 import { esc, el, bandBadge, bandRank, ssidColours, installWifiGlobals,
   renderSortHeader, lsGet, lsSet, pill, type SortCol, type SortState } from '../dom';
 import type { PillTone } from '../palette';
@@ -88,7 +89,7 @@ function bySsid(nets: WifiNetwork[]): SsidRow[] {
   const out: SsidRow[] = [];
   const byName = new Map<string, SsidRow>();
   nets.forEach((n) => {
-    const name = n.ssid || '(no SSID)';
+    const name = n.ssid || t('pages.wifiNetworks.noSsid');
     let row = byName.get(name);
     if (!row) {
       row = { ssid: name, bands: [], ifaces: [], aps: [], security: n.security,
@@ -131,11 +132,11 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
   }
 
   function stateCell(n: WifiNetwork): string {
-    if (n.disabled) return pill('Disabled', 'muted');
-    if (n.running) return pill('Running', 'ok');
+    if (n.disabled) return pill(t('pages.wifiNetworks.disabled'), 'muted');
+    if (n.running) return pill(t('pages.wifiNetworks.running'), 'ok');
     // Enabled but not running is its own answer, and the interesting one: a
     // radio with no country set, or no supported channel, sits exactly here.
-    return pill('Not running', 'warn');
+    return pill(t('pages.wifiNetworks.notRunning'), 'warn');
   }
 
   function securityCell(n: WifiNetwork): string {
@@ -155,11 +156,11 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
         esc(radio.name) +
         (bits.length ? '<span class="muted-note" style="margin-left:.5rem;font-weight:400">' +
                        esc(bits.join(' · ')) + '</span>' : '') +
-        (radio.readOnlyReason === 'capsv1' ? badge('CAPsMAN v1', 'warn')
+        (radio.readOnlyReason === 'capsv1' ? badge(t('pages.wifiNetworks.capsmanV1'), 'warn')
           : radio.capsManaged ? badge('CAP', 'alt') : '') +
-        (radio.disabled ? badge('Disabled', 'muted') : '') +
+        (radio.disabled ? badge(t('pages.wifiNetworks.disabled'), 'muted') : '') +
         '<span class="muted-note" style="float:right;font-weight:400">' +
-          esc(String(count)) + (count === 1 ? ' network' : ' networks') + '</span>' +
+          esc(t('pages.wifiNetworks.nNetworks', { count })) + '</span>' +
       '</td></tr>';
   }
 
@@ -172,7 +173,7 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
    * hashes the name rather than counting down the list.
    */
   function ssidPill(n: WifiNetwork): string {
-    const name = n.ssid || '(no SSID)';
+    const name = n.ssid || t('pages.wifiNetworks.noSsid');
     const col = colours[n.ssid] || 'var(--text-main)';
     return '<span class="wn-ssid-pill" style="color:' + col + ';border-color:' + col + '">' +
            esc(name) + '</span>';
@@ -196,18 +197,18 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
       : '';
     return '<tr' + handle + '>' +
       '<td class="tbl-indent">' + ssidPill(n) +
-        (n.hidden ? badge('Hidden', 'muted') : '') +
-        (n.isVirtual ? badge('Virtual AP', 'rx') : '') +
+        (n.hidden ? badge(t('pages.wifiNetworks.hidden'), 'muted') : '') +
+        (n.isVirtual ? badge(t('pages.wifiNetworks.virtualAp'), 'rx') : '') +
         // Says WHY the row will not open, which is the difference between a
         // read-only table and a broken one.
         (n.readOnlyReason === 'caps' ? badge('CAP', 'alt')
-          : n.readOnlyReason === 'capsv1' ? badge('CAPsMAN v1', 'warn')
-            : n.readOnlyReason === 'provisioned' ? badge('Provisioned', 'alt') : '') +
+          : n.readOnlyReason === 'capsv1' ? badge(t('pages.wifiNetworks.capsmanV1'), 'warn')
+            : n.readOnlyReason === 'provisioned' ? badge(t('pages.wifiNetworks.provisioned'), 'alt') : '') +
         // Saying which profile a value comes from is what makes the override
         // prompt make sense when it appears.
         (n.inherits && n.inherits.ssid
-          ? '<div class="muted-note" style="font-size:.7rem;margin-top:.2rem">inherits from ' +
-            esc(n.inherits.ssid) + '</div>' : '') + '</td>' +
+          ? '<div class="muted-note" style="font-size:.7rem;margin-top:.2rem">' +
+            esc(t('pages.wifiNetworks.inheritsFrom', { ssid: n.inherits.ssid })) + '</div>' : '') + '</td>' +
       '<td>' + esc(n.name) + '</td>' +
       '<td>' + bandCell(n) + '</td>' +
       '<td>' + securityCell(n) + '</td>' +
@@ -225,7 +226,7 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
         (sub ? '<span class="muted-note" style="margin-left:.5rem;font-weight:400">' +
                esc(sub) + '</span>' : '') +
         '<span class="muted-note" style="float:right;font-weight:400">' +
-          esc(String(count)) + (count === 1 ? ' network' : ' networks') + '</span>' +
+          esc(t('pages.wifiNetworks.nNetworks', { count })) + '</span>' +
       '</td></tr>';
   }
 
@@ -233,8 +234,8 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
   function ssidRow(r: SsidRow): string {
     const col = colours[r.ssid] || 'var(--text-main)';
     const apNote = r.aps.length
-      ? r.aps.length + (r.aps.length === 1 ? ' AP' : ' APs')
-      : 'this router';
+      ? t('pages.wifiNetworks.nAps', { count: r.aps.length })
+      : t('pages.wifiNetworks.thisRouterLower');
     const secTone: PillTone = r.security === 'Open' ? 'err'
       : r.security === 'Mixed' ? 'warn' : 'rx';
     return '<tr>' +
@@ -246,12 +247,12 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
         '<div class="muted-note" style="font-size:.68rem">' +
           esc(r.ifaces.map((n) => n.name).join(', ')) + '</div></td>' +
       '<td>' + (r.bands.map(bandBadge).join(' ') || '<span class="muted-note">-</span>') + '</td>' +
-      '<td>' + pill(r.security || '\u2014', secTone) + '</td>' +
-      '<td>' + esc(r.vlanId || '\u2014') + '</td>' +
+      '<td>' + pill(r.security === 'Mixed' ? t('pages.wifiNetworks.mixed') : r.security || '\u2014', secTone) + '</td>' +
+      '<td>' + esc(r.vlanId === 'Mixed' ? t('pages.wifiNetworks.mixed') : r.vlanId || '\u2014') + '</td>' +
       '<td>' + esc(String(r.clients)) + '</td>' +
       '<td>' + (r.running
-        ? pill('Running', 'ok')
-        : pill('Not running', 'warn')) + '</td>' +
+        ? pill(t('pages.wifiNetworks.running'), 'ok')
+        : pill(t('pages.wifiNetworks.notRunning'), 'warn')) + '</td>' +
     '</tr>';
   }
 
@@ -293,23 +294,23 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
   }
 
   const COLS_ROW: SortCol[] = [
-    { key: 'ssid', label: 'SSID' },
-    { key: 'name', label: 'Interface' },
-    { key: 'band', label: 'Band' },
-    { key: 'security', label: 'Security' },
+    { key: 'ssid', label: () => t('pages.wifiNetworks.ssid') },
+    { key: 'name', label: () => t('pages.wifiNetworks.interface') },
+    { key: 'band', label: () => t('pages.wifiNetworks.band') },
+    { key: 'security', label: () => t('pages.wifiNetworks.security') },
     { key: 'vlanId', label: 'VLAN' },
-    { key: 'clients', label: 'Clients' },
-    { key: 'state', label: 'State' },
+    { key: 'clients', label: () => t('pages.wifiNetworks.clients') },
+    { key: 'state', label: () => t('pages.wifiNetworks.state') },
   ];
   // The same seven columns, two of them answering the aggregate's question.
   const COLS_SSID: SortCol[] = [
-    { key: 'ssid', label: 'SSID' },
-    { key: 'name', label: 'Interfaces' },
-    { key: 'band', label: 'Bands' },
-    { key: 'security', label: 'Security' },
+    { key: 'ssid', label: () => t('pages.wifiNetworks.ssid') },
+    { key: 'name', label: () => t('pages.wifiNetworks.interfaces') },
+    { key: 'band', label: () => t('pages.wifiNetworks.bands') },
+    { key: 'security', label: () => t('pages.wifiNetworks.security') },
     { key: 'vlanId', label: 'VLAN' },
-    { key: 'clients', label: 'Clients' },
-    { key: 'state', label: 'State' },
+    { key: 'clients', label: () => t('pages.wifiNetworks.clients') },
+    { key: 'state', label: () => t('pages.wifiNetworks.state') },
   ];
 
   /** Rows grouped by a key, in the order the sorted list first mentions each. */
@@ -353,8 +354,8 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
 
     if (!nets.length) {
       const why = st.stack === 'none'
-        ? 'This router has no wireless interfaces.'
-        : 'No wireless networks are configured.';
+        ? t('pages.wifiNetworks.noInterfaces')
+        : t('pages.wifiNetworks.noNetworks');
       tbody.innerHTML = '<tr><td colspan="7" class="empty-state">' + esc(why) + '</td></tr>';
       return;
     }
@@ -376,11 +377,11 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
       // absence: on a manager that also runs radios of its own, those networks
       // belong to the manager and saying so beats an empty heading.
       tbody.innerHTML = groupBy(rows, (n) => n.ap).map((g) => {
-        const label = g.key || 'This router';
+        const label = g.key || t('pages.wifiNetworks.thisRouterCap');
         const bands = [...new Set(g.rows.map((n) => n.band).filter(Boolean))]
           .sort((a, b) => bandRank(a) - bandRank(b));
-        const clients = g.rows.reduce((t, n) => t + n.clients, 0);
-        const sub = [bands.join(' \u00b7 '), clients + (clients === 1 ? ' client' : ' clients')]
+        const clients = g.rows.reduce((sum, n) => sum + n.clients, 0);
+        const sub = [bands.join(' \u00b7 '), t('pages.wifiNetworks.nClients', { count: clients })]
           .filter(Boolean).join(' \u00b7 ');
         return groupHeader(label, sub, g.rows.length) + g.rows.map(networkRow).join('');
       }).join('');
@@ -423,36 +424,36 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
       ? rows.map((p) =>
         '<tr data-id="' + esc(p.id) + '" data-identity="' + esc(p.name) + '"' +
           ' data-res="wlSecProfile">' +
-          '<td>' + esc(p.name) + (p.isDefault ? badge('default', 'muted') : '') + '</td>' +
+          '<td>' + esc(p.name) + (p.isDefault ? badge(t('pages.wifiNetworks.default'), 'muted') : '') + '</td>' +
           '<td>' + esc(p.mode || '-') + '</td>' +
           '<td>' + esc(p.authTypes || 'none') + '</td>' +
         '</tr>').join('')
-      : '<tr><td colspan="3" class="empty-state">No security profiles</td></tr>';
+      : '<tr><td colspan="3" class="empty-state">' + esc(t('pages.wifiNetworks.noSecProfiles')) + '</td></tr>';
   }
 
   function renderSummary(st: WifiPayload): void {
-    const t = st.totals;
+    const tot = st.totals;
     const set = (id: string, v: string) => { const e = el(id); if (e) e.textContent = v; };
-    set('wnRadioCount', t == null || t.radios == null ? '-' : String(t.radios));
-    set('wnNetCount', t == null || t.networks == null ? '-' : String(t.networks));
-    set('wnClientCount', t == null || t.clients == null ? '-' : String(t.clients));
+    set('wnRadioCount', tot == null || tot.radios == null ? '-' : String(tot.radios));
+    set('wnNetCount', tot == null || tot.networks == null ? '-' : String(tot.networks));
+    set('wnClientCount', tot == null || tot.clients == null ? '-' : String(tot.clients));
 
     // The stack note names where the radios came from, and on a router running a
     // legacy manager that is two places. Counted off the rows rather than from a
     // totals field: the payload already says which are v1 and a second count
     // would be a number to keep in step.
     const v1Radios = (st.radios || []).filter((r) => r.readOnlyReason === 'capsv1').length;
-    const local = st.stack === 'wifi' ? 'modern (/interface/wifi)'
-      : st.stack === 'wireless' ? 'legacy (/interface/wireless)' : '';
-    const viaV1 = v1Radios ? v1Radios + ' via CAPsMAN v1' : '';
+    const local = st.stack === 'wifi' ? t('pages.wifiNetworks.modern')
+      : st.stack === 'wireless' ? t('pages.wifiNetworks.legacy') : '';
+    const viaV1 = v1Radios ? t('pages.wifiNetworks.viaV1', { count: v1Radios }) : '';
     set('wnStackNote', [local, viaV1].filter(Boolean).join(' · '));
 
     const virtual = (st.networks || []).filter((n) => n.isVirtual).length;
-    set('wnVirtualNote', virtual ? virtual + (virtual === 1 ? ' virtual AP' : ' virtual APs') : '');
+    set('wnVirtualNote', virtual ? t('pages.wifiNetworks.nVirtualAps', { count: virtual }) : '');
 
-    const caps = (t && t.capsManaged) || 0;
+    const caps = (tot && tot.capsManaged) || 0;
     set('wnCapNote', caps
-      ? caps + (caps === 1 ? ' network is CAP-managed' : ' networks are CAP-managed')
+      ? t('pages.wifiNetworks.nCapManaged', { count: caps })
       : '');
   }
 
@@ -472,8 +473,8 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
     note.style.color = '';
     if (!nets.length || !ro) { note.textContent = ''; return; }
     note.textContent = ro === nets.length
-      ? 'Every network here is provisioned by CAPsMAN - edit them on the CAPsMAN page, not here.'
-      : ro + ' of these are provisioned by CAPsMAN and cannot be edited here.';
+      ? t('pages.wifiNetworks.allProvisioned')
+      : t('pages.wifiNetworks.someProvisioned', { count: ro });
   }
 
   function render(): void {
@@ -498,6 +499,8 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
   });
 
   syncViewBtns();
+
+  onLangChange(() => render());
 
   socket.on('wifi:update', (d) => {
     state = d || null;
