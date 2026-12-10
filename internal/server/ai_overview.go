@@ -150,13 +150,17 @@ func (cn *conn) agentRefresh(json.RawMessage) {
 //
 // ── A LANGUAGE CHANGE NEVER CAUSES A MODEL CALL ─────────────────────────────
 //
-// It neither forces the card nor wakes its loop, so the wait until the next
-// write (the interval, or a failure's retry) is never cut short. It only shows
-// a line in the new language that is already in the cache; with none, the
-// card keeps its line until the next tick that was already due, which writes
-// in the new language. The language is part of the cache key and the prompt,
-// and only aiLanguages codes are accepted, so a key holds at most one line per
-// language per interval: ten, however often the frame is sent.
+// It neither forces the card nor wakes its loop, so a language change alone
+// never asks the model and never cuts the wait until the next write (the
+// interval, or a failure's retry) short. It only shows a line in the new
+// language that is already in the cache; with none, the card keeps its line
+// until the next tick, which writes in the new language. That tick may come
+// sooner than the interval when something else wakes or restarts the loop (a
+// reconnect, the card focused again), so the bound is one line per viewer,
+// router and language per interval: with only aiLanguages codes accepted, at
+// most ten per viewer and router, however often the frame is sent. A change
+// that lands while a line is being written does not stop it: that line
+// arrives in the old language and stays until the next tick.
 func (cn *conn) agentSetLang(raw json.RawMessage) {
 	lang, ok := uiLangOf(raw)
 	if !ok {

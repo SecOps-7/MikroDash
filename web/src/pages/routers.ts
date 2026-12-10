@@ -358,8 +358,9 @@ export function rtrQuery(): string {
  * force (the summary cards' labels), both lower-cased and split into words,
  * since a translation can be a phrase ("sin conexión", "не в сети").
  *
- * LONGEST FIRST, so a phrase is taken whole before a shorter one inside it:
- * Russian offline, "не в сети", contains online, "в сети".
+ * LONGEST FIRST, so a keyword that is a word-prefix of another (none is, in
+ * today's catalogs) never shadows the longer one: matching is anchored at the
+ * current term, so only a prefix could.
  */
 function stateKeywords(): Array<{ words: string[]; is: (r: RouterStatsRow) => boolean }> {
   const states: Array<[string, string, (r: RouterStatsRow) => boolean]> = [

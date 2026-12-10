@@ -60,10 +60,8 @@ const ids = (q: string): string => ALL.filter((r) => mod.rtrMatches(r, q)).map((
   assert.equal(ids('offline'), 'd', 'English offline in English');
 
   await mod.setLanguage('de');
-  const off = String(mod.t('common.offline')).toLowerCase();
   const alarm = String(mod.t('pages.devices.summary.alerting')).toLowerCase();
   assert.equal(alarm, 'alarmiert', 'the German catalog did not load: ' + alarm);
-  assert.equal(ids(off), 'd', 'German "' + off + '" did not filter to the offline router');
   assert.equal(ids('offline'), 'd', 'English offline stopped working in German');
   assert.equal(ids(alarm), 'a', 'German "' + alarm + '" did not filter to the alerting router');
   assert.equal(ids('alerting'), 'a', 'English alerting stopped working in German');

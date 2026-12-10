@@ -15,9 +15,13 @@ package server
 //
 // ── WHAT IT COSTS ───────────────────────────────────────────────────────────
 //
-// Every line is a billable request. A share writes at most one line per link
-// and router per configured interval, cached under the link, so a link's
-// viewers share it. It runs only while the card is on a share's screen and the
+// Every line is a billable request. A share writes at most one line per link,
+// router and language per configured interval, cached under the link, so a
+// link's viewers in one language share it. With only aiLanguages codes
+// accepted (ten, English included) that is at most ten per link and router
+// per interval: a viewer who switches language and then reconnects, or makes
+// the card start again, is written a line in the new language at once. A
+// language change on its own never asks the model (setLang). It runs only while the card is on a share's screen and the
 // AI overview is switched on in Settings, and a share can never force a fresh
 // line (no `ai:overview:refresh` handler exists on the share socket). A
 // failure sends nothing: an endpoint's error text is not a share's to read.
@@ -59,10 +63,11 @@ func (sc *shareConn) agentLineLocked(on bool) {
 
 // setLang records the viewer's language (`ui:lang`) and, when it changed
 // while the line is running, shows the line already cached for the new one.
-// It never asks the model and never wakes the loop, so a link holder, who needs
-// no sign-in, cannot buy a fresh line or cut a retry short by switching
-// language: the new language is written at the tick already due. With only
-// aiLanguages codes accepted, a link holds at most ten lines per interval.
+// It never asks the model and never wakes the loop, so switching language
+// alone neither buys a fresh line nor cuts a retry short: the new language is
+// written at the tick already due, or when the loop next starts (a reconnect,
+// the card shown again). The bound is one line per link, router and language
+// per interval, so at most ten per link and router.
 func (sc *shareConn) setLang(lang string) {
 	sc.mu.Lock()
 	changed := sc.lang != lang
