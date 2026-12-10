@@ -1,0 +1,131 @@
+// The translation runtime: one i18next instance, English always present.
+//
+// ── WHAT THE OPTIONS ARE FOR ────────────────────────────────────────────────
+//
+// `escapeValue: false` because t() returns plain text; anything that reaches
+// innerHTML goes through esc() at the call site, as it always has. Escaping
+// here as well would show "&amp;" in a textContent. For the same reason router
+// data (names, comments, log text) must never be passed through t(): it is a
+// variable at most, and a variable stays literal.
+//
+// `returnEmptyString: false` makes a blank translation fall back to English
+// instead of rendering nothing; `returnNull: false` keeps the return a string.
+
+import i18next from '../vendor/i18next/i18next.js';
+import { KEYS } from './gen/appearance-tables.js';
+import { matchLanguage, type LangCode } from './i18n-langs.js';
+
+export type Catalog = Record<string, unknown>;
+
+/** Dotted paths of the English catalog: the only strings t() accepts. */
+type Paths<T> = {
+  [K in keyof T & string]: T[K] extends Record<string, unknown> ? `${K}.${Paths<T[K]>}` : K;
+}[keyof T & string];
+export type Key = Paths<typeof import('../locales/en.json')>;
+
+type Vars = Record<string, string | number>;
+type Base = '/locales/' | '/locales/public/';
+
+export const LANG_EVENT = 'mikrodash:langchange';
+
+const inst = i18next.createInstance();
+let ready = false;
+let active: LangCode = 'en';
+let base: Base = '/locales/';
+let stems: readonly string[] = [];
+
+/** Every read and write is guarded: Safari's private mode throws on both. */
+function lsGet(key: string): string | null {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function lsSet(key: string, value: string): void {
+  try { localStorage.setItem(key, value); } catch { /* nothing to do about it */ }
+}
+
+/** Every file of a language, or null if any of them fails: a half-translated
+ *  language would mix catalogs from different releases. */
+async function load(code: LangCode): Promise<Catalog[] | null> {
+  try {
+    return await Promise.all(stems.map(async (stem) => {
+      const res = await fetch(base + stem.replace('{lng}', code) + '.json');
+      if (!res.ok) throw new Error(`${res.status}`);
+      return await res.json() as Catalog;
+    }));
+  } catch {
+    return null;
+  }
+}
+
+/** Adds a language's files and makes it current. False leaves things as they were. */
+async function activate(code: LangCode): Promise<boolean> {
+  if (code !== 'en') {
+    const files = await load(code);
+    if (!files) return false;
+    for (const f of files) inst.addResourceBundle(code, 'translation', f, true, true);
+  }
+  await inst.changeLanguage(code);
+  active = code;
+  return true;
+}
+
+function markLang(): void {
+  document.documentElement.lang = active;
+}
+
+export async function initI18n(english: Catalog, root: Base, files: readonly string[]): Promise<LangCode> {
+  base = root;
+  stems = files;
+  active = 'en';
+  await inst.init({
+    lng: 'en',
+    fallbackLng: 'en',
+    returnEmptyString: false,
+    returnNull: false,
+    interpolation: { escapeValue: false },
+    resources: { en: { translation: english } },
+  });
+  ready = true;
+  const want = matchLanguage(lsGet(KEYS.lang), typeof navigator === 'undefined' ? [] : navigator.languages);
+  if (!(await activate(want))) console.warn(`i18n: could not load ${want}, staying in English`);
+  markLang();
+  return active;
+}
+
+export function t(key: Key, vars?: Vars): string {
+  return ready ? inst.t(key, vars ?? {}) : key;
+}
+
+/** A string whose English lives in the Go source: the catalog key may be
+ *  missing, in which case the English given is shown. */
+export function tGo(key: string, english: string, vars?: Vars): string {
+  return ready ? inst.t(key, { defaultValue: english, ...vars }) : english;
+}
+
+export function currentLanguage(): LangCode {
+  return active;
+}
+
+export async function setLanguage(code: LangCode): Promise<void> {
+  if (!(await activate(code))) {
+    console.warn(`i18n: could not load ${code}`);
+    return;
+  }
+  applyI18n(document);
+  markLang();
+  lsSet(KEYS.lang, code);
+  window.dispatchEvent(new CustomEvent(LANG_EVENT, { detail: code }));
+}
+
+/** `data-i18n="key"` sets the text; `data-i18n-attr="attr:key;attr:key"` sets
+ *  attributes. Keys are literals in markup, so they are looked up as given. */
+export function applyI18n(root: ParentNode): void {
+  for (const n of root.querySelectorAll('[data-i18n]')) {
+    n.textContent = inst.t(n.getAttribute('data-i18n') ?? '');
+  }
+  for (const n of root.querySelectorAll('[data-i18n-attr]')) {
+    for (const pair of (n.getAttribute('data-i18n-attr') ?? '').split(';')) {
+      const i = pair.indexOf(':');
+      if (i > 0) n.setAttribute(pair.slice(0, i).trim(), inst.t(pair.slice(i + 1).trim()));
+    }
+  }
+}

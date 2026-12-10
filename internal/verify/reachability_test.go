@@ -11,9 +11,10 @@ import (
 
 // modulesKnownUnreachable: TypeScript modules nothing imports, on purpose.
 var modulesKnownUnreachable = map[string]string{
-	// Task 2 of the i18n plan; the runtime (Task 3) imports it, and this entry
-	// must be deleted then (the ledger fails once it is reachable).
-	"i18n-langs.ts": "the language list, waiting for the i18n runtime to import it",
+	// Tasks 2 and 3 of the i18n plan. Both entries must be deleted once
+	// main.ts imports i18n.ts (the ledger fails once they are reachable).
+	"i18n-langs.ts": "the language list, imported only by i18n.ts, which is not yet reachable",
+	"i18n.ts":       "the translation runtime, wired into main.ts by the translation plan's Task 6",
 }
 
 var (
