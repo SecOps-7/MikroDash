@@ -108,7 +108,9 @@
     "moveUp": "Move up",
     "moveDown": "Move down",
     "edit": "Edit",
-    "delete": "Delete"
+    "delete": "Delete",
+    "yes": "yes",
+    "no": "no"
   },
   "shell": {
     "reconnecting": "⚡ Reconnecting…",
@@ -2717,7 +2719,9 @@
       "searchCompared": "Search the compared routers",
       "onlyThisRouter": "Only this router.",
       "alreadyOn": "Already on {{names}}.",
-      "otherValueOn": "With another value on {{names}}."
+      "otherValueOn": "With another value on {{names}}.",
+      "otherMatch": "{{type}} {{name}}",
+      "otherMatchDisabled": "disabled {{type}} {{name}}"
     },
     "dhcp": {
       "subnets": "Subnets",

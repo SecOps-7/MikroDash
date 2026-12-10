@@ -106,8 +106,9 @@ export function initDnsTools(socket: Socket): void {
     }).join('');
     const others = tr.matches.filter((_, i) => !tr.answering.includes(i));
     return steps + (others.length
-      ? kv(t('pages.dns.alsoMatching'), esc(others.map((m) => (m.disabled ? 'disabled ' : '') + m.type + ' ' +
-        (m.name || m.regexp)).join(', ')))
+      ? kv(t('pages.dns.alsoMatching'), esc(others.map((m) => (m.disabled
+        ? t('pages.dns.otherMatchDisabled', { type: m.type, name: m.name || m.regexp })
+        : t('pages.dns.otherMatch', { type: m.type, name: m.name || m.regexp }))).join(', ')))
       : '');
   }
 

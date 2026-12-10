@@ -221,8 +221,11 @@ const STATE_BAD = new Set(['error', 'down', 'expired', 'timeout', 'failed']);
  *  flag as true and false, and an enum that is mostly a flag (authoritative,
  *  add-default-route) as yes and no; either is the flag, and any other value
  *  of such an enum stays text. */
-const flag = (tone: PillTone) => (v: string): string => (v === 'true' || v === 'yes' ? pill('yes', tone)
-  : v === 'false' || v === 'no' ? pill('no', 'muted') : esc(v));
+const flag = (tone: PillTone) => (v: string): string => {
+  if (v === 'true' || v === 'yes') return pill(t('common.yes'), tone);
+  if (v === 'false' || v === 'no') return pill(t('common.no'), 'muted');
+  return esc(v);
+};
 
 const PILLS: Record<PillKind, (v: string) => string> = {
   state: (v) => {
@@ -643,8 +646,9 @@ export function relabelAreaNav(): void {
     const label = document.querySelector('.nav-item[data-page="' + area.key + '"] .nav-label');
     if (label && !label.hasAttribute('data-i18n')) label.textContent = areaNavTitle(area);
     paintTitle(area);
-    // The tab strip is code-built too: written again in the new language.
-    renderTabs(area);
+    // Everything the page draws itself (tab strip, headers, empty and group text, counts) is
+    // written again from the payload it already holds. A page not mounted returns early.
+    render(area);
   }
 }
 
