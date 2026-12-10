@@ -20,6 +20,7 @@
 // generated from the app this one replaced and cannot be extended.
 
 import { esc } from './dom';
+import { t } from './i18n';
 
 export interface WizardStep {
   /** Its name on the rail. */
@@ -48,11 +49,12 @@ export interface WizardSpec {
 
 /** The rail: done, current and still to come. Exported for the tests. */
 export function railHtml(steps: WizardStep[], at: number): string {
-  return '<ol class="wiz-rail" aria-label="Steps">' + steps.map((s, i) =>
+  return '<ol class="wiz-rail" aria-label="' + esc(t('wizard.steps')) + '">' + steps.map((s, i) =>
     '<li class="wiz-step' + (i < at ? ' is-done' : i === at ? ' is-current' : '') + '"' +
     (i === at ? ' aria-current="step"' : '') + '><span class="wiz-dot">' + (i < at ? '&#10003;' : String(i + 1)) +
     '</span><span class="wiz-step-name">' + esc(s.title) + '</span></li>').join('') + '</ol>' +
-    '<div class="wiz-rail-small">Step ' + (at + 1) + ' of ' + steps.length + ': ' + esc(steps[at]?.title ?? '') + '</div>';
+    '<div class="wiz-rail-small">' +
+    esc(t('wizard.stepOf', { n: at + 1, total: steps.length, title: steps[at]?.title ?? '' })) + '</div>';
 }
 
 /** Open a wizard. Returns a function that closes it. */
@@ -61,11 +63,11 @@ export function openWizard(spec: WizardSpec): () => void {
   bg.className = 'rtr-modal-bg open wiz-bg';
   bg.innerHTML = '<div class="rtr-modal wiz" role="dialog" aria-modal="true" aria-label="' + esc(spec.title) + '">' +
     '<div class="rtr-modal-hdr"><span class="rtr-modal-title">' + esc(spec.title) + '</span>' +
-    '<button class="rtr-modal-close" type="button" data-wiz-close aria-label="Close">&#10005;</button></div>' +
+    '<button class="rtr-modal-close" type="button" data-wiz-close aria-label="' + esc(t('common.close')) + '">&#10005;</button></div>' +
     '<div class="wiz-rail-wrap"></div><div class="rtr-modal-body wiz-body"></div>' +
-    '<div class="wiz-foot"><button class="sbtn sbtn-ghost" type="button" data-wiz-back>Back</button>' +
+    '<div class="wiz-foot"><button class="sbtn sbtn-ghost" type="button" data-wiz-back>' + esc(t('common.back')) + '</button>' +
     '<span class="wiz-why" aria-live="polite"></span>' +
-    '<button class="sbtn sbtn-primary" type="button" data-wiz-next>Next</button></div></div>';
+    '<button class="sbtn sbtn-primary" type="button" data-wiz-next>' + esc(t('common.next')) + '</button></div></div>';
   document.body.appendChild(bg);
 
   const q = <T extends HTMLElement>(sel: string): T => bg.querySelector(sel) as T;
@@ -75,12 +77,12 @@ export function openWizard(spec: WizardSpec): () => void {
 
   const step = (): WizardStep => spec.steps[at] as WizardStep;
   const recheck = (): void => {
-    const reason = busy ? 'Working…' : error || (step().check?.() ?? '');
+    const reason = busy ? t('common.working') : error || (step().check?.() ?? '');
     why.textContent = reason;
     why.classList.toggle('is-bad', !!error);
     next.disabled = busy || (!!reason && !error);
     back.hidden = at === 0 || !!step().noBack;
-    next.textContent = step().next ?? (at === spec.steps.length - 1 ? 'Done' : 'Next');
+    next.textContent = step().next ?? (at === spec.steps.length - 1 ? t('common.done') : t('common.next'));
   };
   const redraw = (): void => {
     rail.innerHTML = railHtml(spec.steps, at);
@@ -127,7 +129,7 @@ export function openWizard(spec: WizardSpec): () => void {
       advance();
     }, (e: unknown) => {
       busy = false;
-      error = 'The request failed: ' + String(e);
+      error = t('wizard.requestFailed', { error: String(e) });
       recheck();
     });
   });

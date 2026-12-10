@@ -1,7 +1,7 @@
-<div id="reconnectBanner">&#9889; Reconnecting&#8230;</div>
+<div id="reconnectBanner"><span data-i18n="shell.reconnecting">&#9889; Reconnecting&#8230;</span></div>
 <div id="rosBanner">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-  <span id="rosBannerText">RouterOS not connected</span>
+  <span id="rosBannerText"><span data-i18n="shell.routerosNotConnected">RouterOS not connected</span></span>
 </div>
 
 <button id="burgerBtn" aria-label="Open menu" data-i18n-attr="aria-label:nav.openMenu">
@@ -14,7 +14,7 @@
     <img src="/logo.png" alt="MikroDash" />
     <div id="navRouterWrap">
       <span class="rtr-status-dot" id="navRtrStatusDot"></span>
-      <select id="navRouterSelect" class="sform-input sform-sm" title="Switch router"></select>
+      <select id="navRouterSelect" class="sform-input sform-sm" title="Switch router" data-i18n-attr="title:common.switchRouter"></select>
     </div>
   </div>
   <div class="nav-items">
@@ -26,29 +26,29 @@
     <div class="nav-group" data-cat="network">
       <button class="nav-group-hdr" type="button" aria-expanded="false" aria-controls="navgrp-network">
         <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 14h16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z"/><path d="M7 14V9h10v5"/><path d="M12 9V3"/></svg></span>
-        <span class="nav-label">Network</span>
+        <span data-i18n="nav.group.network" class="nav-label">Network</span>
         <span class="nav-group-chev"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
       </button>
-      <div class="nav-group-body" id="navgrp-network" role="group" aria-label="Network">
+      <div class="nav-group-body" id="navgrp-network" role="group" aria-label="Network" data-i18n-attr="aria-label:nav.group.network">
         <a class="nav-item" data-page="wan" data-cat="network" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/></svg></span>
-          <span class="nav-label">WAN</span>
+          <span data-i18n="nav.wan" class="nav-label">WAN</span>
         </a>
         <a class="nav-item" data-page="interfaces" data-cat="network" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="6" height="5" rx="1"/><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="16" y="3" width="6" height="5" rx="1"/><rect x="5" y="16" width="6" height="5" rx="1"/><rect x="13" y="16" width="6" height="5" rx="1"/><line x1="5" y1="8" x2="5" y2="13"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="19" y1="8" x2="19" y2="13"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="13" x2="8" y2="16"/><line x1="16" y1="13" x2="16" y2="16"/></svg></span>
-          <span class="nav-label">Interfaces</span>
+          <span data-i18n="nav.interfaces" class="nav-label">Interfaces</span>
         </a>
         <a class="nav-item" data-page="vlans" data-cat="network" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><rect x="3" y="15" width="18" height="5" rx="1"/><path d="M7 9v6"/><path d="M17 9v6"/></svg></span>
-          <span class="nav-label">VLANs</span>
+          <span data-i18n="nav.vlans" class="nav-label">VLANs</span>
         </a>
         <a class="nav-item" data-page="bridges" data-cat="network" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 17V9"/><path d="M21 17V9"/><path d="M3 12h18"/><circle cx="8" cy="12" r="1.6"/><circle cx="16" cy="12" r="1.6"/></svg></span>
-          <span class="nav-label">Bridges</span>
+          <span data-i18n="nav.bridges" class="nav-label">Bridges</span>
         </a>
         <a class="nav-item" data-page="network-topology" data-cat="network" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.6"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><line x1="10.2" y1="10.4" x2="5.5" y2="6.4"/><line x1="13.8" y1="10.4" x2="18.5" y2="6.4"/><line x1="10.2" y1="13.6" x2="5.5" y2="17.6"/><line x1="13.8" y1="13.6" x2="18.5" y2="17.6"/></svg></span>
-          <span class="nav-label">Topology</span>
+          <span data-i18n="nav.networkTopology" class="nav-label">Topology</span>
         </a>
       </div>
     </div>
@@ -60,21 +60,21 @@
              ascending bars mean signal strength, which is what the page under it
              actually lists, one row per client. -->
         <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/></svg></span>
-        <span class="nav-label">Wireless</span>
+        <span data-i18n="nav.group.wireless" class="nav-label">Wireless</span>
         <span class="nav-group-chev"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
       </button>
-      <div class="nav-group-body" id="navgrp-wireless" role="group" aria-label="Wireless">
+      <div class="nav-group-body" id="navgrp-wireless" role="group" aria-label="Wireless" data-i18n-attr="aria-label:nav.group.wireless">
         <a class="nav-item" data-page="wifi-networks" data-cat="wireless" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/><circle cx="18.5" cy="6.5" r="3"/><path d="M18.5 4.9v3.2M16.9 6.5h3.2"/></svg></span>
-          <span class="nav-label">Wifi Networks</span>
+          <span data-i18n="nav.wifiNetworks" class="nav-label">Wifi Networks</span>
         </a>
         <a class="nav-item" data-page="wifi-clients" data-cat="wireless" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 20v-4"/><path d="M9 20v-8"/><path d="M14 20v-12"/><path d="M19 20v-16"/></svg></span>
-          <span class="nav-label">Wifi Clients</span>
+          <span data-i18n="nav.wifiClients" class="nav-label">Wifi Clients</span>
         </a>
         <a class="nav-item" data-page="wifi-map" data-cat="wireless" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></span>
-          <span class="nav-label">Wifi Map</span>
+          <span data-i18n="nav.wifiMap" class="nav-label">Wifi Map</span>
         </a>
         <a class="nav-item" data-page="capsman" data-cat="wireless" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="17" r="2"/><path d="M8.5 13.5a5 5 0 0 1 7 0"/><path d="M5.5 10.5a9 9 0 0 1 13 0"/><rect x="10" y="3" width="4" height="4" rx="1"/></svg></span>
@@ -86,10 +86,10 @@
     <div class="nav-group" data-cat="ipsvc">
       <button class="nav-group-hdr" type="button" aria-expanded="false" aria-controls="navgrp-ipsvc">
         <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M6.5 7h.01"/><path d="M6.5 17h.01"/></svg></span>
-        <span class="nav-label">IP Services</span>
+        <span data-i18n="nav.group.ipsvc" class="nav-label">IP Services</span>
         <span class="nav-group-chev"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
       </button>
-      <div class="nav-group-body" id="navgrp-ipsvc" role="group" aria-label="IP Services">
+      <div class="nav-group-body" id="navgrp-ipsvc" role="group" aria-label="IP Services" data-i18n-attr="aria-label:nav.group.ipsvc">
         <a class="nav-item" data-page="dhcp" data-cat="ipsvc" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
           <span class="nav-label">DHCP</span>
@@ -100,7 +100,7 @@
         </a>
         <a class="nav-item" data-page="routing" data-cat="ipsvc" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></span>
-          <span class="nav-label">Routing</span>
+          <span data-i18n="nav.routing" class="nav-label">Routing</span>
         </a>
       </div>
     </div>
@@ -108,17 +108,17 @@
     <div class="nav-group" data-cat="tunnels">
       <button class="nav-group-hdr" type="button" aria-expanded="false" aria-controls="navgrp-tunnels">
         <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 20v-7a9 9 0 0 1 18 0v7"/><path d="M9 20v-7a3 3 0 0 1 6 0v7"/></svg></span>
-        <span class="nav-label">Tunnels</span>
+        <span data-i18n="nav.group.tunnels" class="nav-label">Tunnels</span>
         <span class="nav-group-chev"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
       </button>
-      <div class="nav-group-body" id="navgrp-tunnels" role="group" aria-label="Tunnels">
+      <div class="nav-group-body" id="navgrp-tunnels" role="group" aria-label="Tunnels" data-i18n-attr="aria-label:nav.group.tunnels">
         <a class="nav-item" data-page="vpn" data-cat="tunnels" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h8"/><path d="M16 10v4"/><path d="M19 9v6"/></svg></span>
-          <span class="nav-label">VPN</span>
+          <span data-i18n="nav.vpn" class="nav-label">VPN</span>
         </a>
         <a class="nav-item" data-page="ppp" data-cat="tunnels" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 7h10a4 4 0 0 1 0 8H8"/><path d="M11 12l-3 3 3 3"/><circle cx="19" cy="7" r="2"/></svg></span>
-          <span class="nav-label">PPP</span>
+          <span data-i18n="nav.ppp" class="nav-label">PPP</span>
         </a>
       </div>
     </div>
@@ -126,29 +126,29 @@
     <div class="nav-group" data-cat="traffic">
       <button class="nav-group-hdr" type="button" aria-expanded="false" aria-controls="navgrp-traffic">
         <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-8 4 16 3-8h6"/></svg></span>
-        <span class="nav-label">Traffic</span>
+        <span data-i18n="nav.group.traffic" class="nav-label">Traffic</span>
         <span class="nav-group-chev"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
       </button>
-      <div class="nav-group-body" id="navgrp-traffic" role="group" aria-label="Traffic">
+      <div class="nav-group-body" id="navgrp-traffic" role="group" aria-label="Traffic" data-i18n-attr="aria-label:nav.group.traffic">
         <a class="nav-item" data-page="clients" data-cat="traffic" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8"/><path d="M10 19v-4"/><path d="M7 19h5"/><rect x="16" y="12" width="6" height="10" rx="2"/></svg></span>
-          <span class="nav-label">Clients</span>
+          <span data-i18n="nav.clients" class="nav-label">Clients</span>
         </a>
         <a class="nav-item" data-page="apps" data-cat="traffic" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></span>
-          <span class="nav-label">Apps Usage</span>
+          <span data-i18n="nav.apps" class="nav-label">Apps Usage</span>
         </a>
         <a class="nav-item" data-page="connections" data-cat="traffic" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
-          <span class="nav-label">Connections</span>
+          <span data-i18n="nav.connections" class="nav-label">Connections</span>
         </a>
         <a class="nav-item" data-page="bandwidth" data-cat="traffic" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
-          <span class="nav-label">Bandwidth</span>
+          <span data-i18n="nav.bandwidth" class="nav-label">Bandwidth</span>
         </a>
         <a class="nav-item" data-page="queues" data-cat="traffic" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M3 12h12"/><path d="M3 18h6"/><path d="M19 15l3 3-3 3"/></svg></span>
-          <span class="nav-label">Queues</span>
+          <span data-i18n="nav.queues" class="nav-label">Queues</span>
         </a>
       </div>
     </div>
@@ -156,21 +156,21 @@
     <div class="nav-group" data-cat="security">
       <button class="nav-group-hdr" type="button" aria-expanded="false" aria-controls="navgrp-security">
         <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8.6-8 9.6C7.4 20.6 4 17 4 12V6z"/><path d="M9.2 12.2l2 2 3.6-3.8"/></svg></span>
-        <span class="nav-label">Security</span>
+        <span data-i18n="nav.group.security" class="nav-label">Security</span>
         <span class="nav-group-chev"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
       </button>
-      <div class="nav-group-body" id="navgrp-security" role="group" aria-label="Security">
+      <div class="nav-group-body" id="navgrp-security" role="group" aria-label="Security" data-i18n-attr="aria-label:nav.group.security">
         <a class="nav-item" data-page="security-scan" data-cat="security" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
-          <span class="nav-label">Security Scan</span>
+          <span data-i18n="nav.securityScan" class="nav-label">Security Scan</span>
         </a>
         <a class="nav-item" data-page="firewall" data-cat="security" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
-          <span class="nav-label">Firewall</span>
+          <span data-i18n="nav.firewall" class="nav-label">Firewall</span>
         </a>
         <a class="nav-item" data-page="users" data-cat="security" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11l-3 3-1.5-1.5"/></svg></span>
-          <span class="nav-label">Users</span>
+          <span data-i18n="nav.users" class="nav-label">Users</span>
         </a>
       </div>
     </div>
@@ -178,17 +178,17 @@
     <div class="nav-group" data-cat="system">
       <button class="nav-group-hdr" type="button" aria-expanded="false" aria-controls="navgrp-system">
         <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.6 4.6l2.1 2.1M16.9 16.9l2.1 2.1M19.4 4.6L17.3 6.7M6.7 17.3l-2.1 2.1"/></svg></span>
-        <span class="nav-label">System</span>
+        <span data-i18n="nav.group.system" class="nav-label">System</span>
         <span class="nav-group-chev"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
       </button>
-      <div class="nav-group-body" id="navgrp-system" role="group" aria-label="System">
+      <div class="nav-group-body" id="navgrp-system" role="group" aria-label="System" data-i18n-attr="aria-label:nav.group.system">
         <a class="nav-item" data-page="logs" data-cat="system" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></span>
-          <span class="nav-label">Logs</span>
+          <span data-i18n="nav.logs" class="nav-label">Logs</span>
         </a>
         <a class="nav-item" data-page="packages" data-cat="system" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7.5 12 12.5l8.7-5"/><path d="M12 12.5V21"/></svg></span>
-          <span class="nav-label">Packages</span>
+          <span data-i18n="nav.packages" class="nav-label">Packages</span>
         </a>
       </div>
     </div>
@@ -199,76 +199,76 @@
              four diagnostics were tabs on one Tools page until 2026-09-27 and
              are a page each now. -->
         <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>
-        <span class="nav-label">Tools</span>
+        <span data-i18n="nav.group.tools" class="nav-label">Tools</span>
         <span class="nav-group-chev"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
       </button>
-      <div class="nav-group-body" id="navgrp-tools" role="group" aria-label="Tools">
+      <div class="nav-group-body" id="navgrp-tools" role="group" aria-label="Tools" data-i18n-attr="aria-label:nav.group.tools">
         <a class="nav-item" data-page="tools-ping" data-cat="tools" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M8.6 15.4a4.8 4.8 0 0 1 0-6.8"/><path d="M15.4 8.6a4.8 4.8 0 0 1 0 6.8"/><path d="M5.6 18.4a8.9 8.9 0 0 1 0-12.8"/><path d="M18.4 5.6a8.9 8.9 0 0 1 0 12.8"/></svg></span>
-          <span class="nav-label">Ping</span>
+          <span data-i18n="nav.toolsPing" class="nav-label">Ping</span>
         </a>
         <a class="nav-item" data-page="tools-traceroute" data-cat="tools" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><polyline points="3 20 9 20 9 12 15 12 15 4 21 4"/><circle cx="9" cy="20" r="1.5"/><circle cx="15" cy="12" r="1.5"/></svg></span>
-          <span class="nav-label">Traceroute</span>
+          <span data-i18n="nav.toolsTraceroute" class="nav-label">Traceroute</span>
         </a>
         <a class="nav-item" data-page="tools-torch" data-cat="tools" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="9" y="8" width="6" height="13" rx="1"/><path d="M8 8l2-5h4l2 5"/><line x1="10.5" y1="12" x2="13.5" y2="12"/></svg></span>
-          <span class="nav-label">Torch</span>
+          <span data-i18n="nav.toolsTorch" class="nav-label">Torch</span>
         </a>
         <a class="nav-item" data-page="tools-btest" data-cat="tools" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M7 20V9"/><path d="M4 12l3-3 3 3"/><path d="M17 4v11"/><path d="M14 12l3 3 3-3"/><line x1="3" y1="22" x2="21" y2="22"/></svg></span>
-          <span class="nav-label">Bandwidth Test</span>
+          <span data-i18n="nav.toolsBtest" class="nav-label">Bandwidth Test</span>
         </a>
         <a class="nav-item" data-page="tools-sniffer" data-cat="tools" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.2" y1="16.2" x2="21" y2="21"/><polyline points="7.5 11 9.5 11 10.5 8.5 12 13.5 13 11 14.5 11"/></svg></span>
-          <span class="nav-label">Packet Sniffer</span>
+          <span data-i18n="nav.toolsSniffer" class="nav-label">Packet Sniffer</span>
         </a>
         <a class="nav-item" data-page="netwatch" data-cat="tools" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
-          <span class="nav-label">NetWatch</span>
+          <span data-i18n="nav.netwatch" class="nav-label">NetWatch</span>
         </a>
       </div>
     </div>
     <div class="nav-group" data-cat="admin">
       <button class="nav-group-hdr" type="button" aria-expanded="false" aria-controls="navgrp-admin">
         <span class="nav-icon"><svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="17" r="2"/></svg></span>
-        <span class="nav-label">Admin</span>
+        <span data-i18n="nav.group.admin" class="nav-label">Admin</span>
         <span class="nav-group-chev"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
       </button>
-      <div class="nav-group-body" id="navgrp-admin" role="group" aria-label="Admin">
+      <div class="nav-group-body" id="navgrp-admin" role="group" aria-label="Admin" data-i18n-attr="aria-label:nav.group.admin">
         <a class="nav-item" data-page="reports" data-cat="admin" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
-          <span class="nav-label">Reports</span>
+          <span data-i18n="nav.reports" class="nav-label">Reports</span>
         </a>
         <a class="nav-item" data-page="audit-trail" data-cat="admin" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M9 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M8 12h5"/><path d="M8 16h8"/></svg></span>
-          <span class="nav-label">Audit</span>
+          <span data-i18n="nav.auditTrail" class="nav-label">Audit</span>
         </a>
         <a class="nav-item" data-page="backups" data-cat="admin" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg></span>
-          <span class="nav-label">Backups</span>
+          <span data-i18n="nav.backups" class="nav-label">Backups</span>
         </a>
       </div>
     </div>
     <a class="nav-item" data-page="devices" href="#" id="nav-devices">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="11" width="18" height="4" rx="1"/><rect x="3" y="18" width="18" height="4" rx="1"/><circle cx="19" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="20" r="1" fill="currentColor" stroke="none"/></svg></span>
-      <span class="nav-label">Devices</span>
+      <span data-i18n="nav.devices" class="nav-label">Devices</span>
     </a>
     <a class="nav-item" data-page="config-management" href="#">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="M3 12l9 4.5 3-1.5"/><path d="M3 16.5 12 21l3-1.5"/><path d="M19 13v8"/><path d="m16 18 3 3 3-3"/></svg></span>
-      <span class="nav-label">Config Management</span>
+      <span data-i18n="nav.configManagement" class="nav-label">Config Management</span>
     </a>
     <a class="nav-item" data-page="terminal" href="#">
       <span class="nav-icon"><svg viewBox="0 0 24 24"><polyline points="5 7 10 12 5 17"/><line x1="12" y1="17" x2="19" y2="17"/></svg></span>
-      <span class="nav-label">Terminal</span>
+      <span data-i18n="nav.terminal" class="nav-label">Terminal</span>
     </a>
     <a class="nav-item" data-page="ai-agent" href="#">
       <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M10 3c.6 3.9 3.1 6.4 7 7-3.9.6-6.4 3.1-7 7-.6-3.9-3.1-6.4-7-7 3.9-.6 6.4-3.1 7-7z"/><path d="M18.5 2.5c.25 1.4 1.1 2.25 2.5 2.5-1.4.25-2.25 1.1-2.5 2.5-.25-1.4-1.1-2.25-2.5-2.5 1.4-.25 2.25-1.1 2.5-2.5z"/><path d="M18.5 16.5c.2 1 .8 1.6 1.8 1.8-1 .2-1.6.8-1.8 1.8-.2-1-.8-1.6-1.8-1.8 1-.2 1.6-.8 1.8-1.8z"/></svg></span>
-      <span class="nav-label">AI Agent</span>
+      <span data-i18n="nav.aiAgent" class="nav-label">AI Agent</span>
     </a>
     <a class="nav-item" data-page="settings" href="#" id="settingsNavItem">
       <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
-      <span class="nav-label">Settings</span>
+      <span data-i18n="nav.settings" class="nav-label">Settings</span>
     </a>
     <div style="flex:1;min-height:8px"></div>
     <div style="margin:0 14px 4px;border-top:1px solid var(--border);opacity:.25"></div>
@@ -281,7 +281,7 @@
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
         <span class="nav-label" style="display:flex;align-items:center;justify-content:space-between;flex:1;min-width:0;gap:.4rem">
           <span id="authUsername" style="font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0"></span>
-          <button id="logoutBtn" class="icon-btn" title="Sign out">
+          <button id="logoutBtn" class="icon-btn" title="Sign out" data-i18n-attr="title:nav.signOut">
             <svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           </button>
         </span>
@@ -301,31 +301,31 @@
     <div class="topbar-sep"></div>
     <div id="pageTitleWrap">
       <span id="pageTitleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
-      <span id="pageTitle">Dashboard</span>
+      <span id="pageTitle"><span data-i18n="nav.dashboard">Dashboard</span></span>
     </div>
     <div class="topbar-right">
       <div class="notif-wrap">
-        <button id="notifToggleBtn" class="icon-btn" title="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+        <button id="notifToggleBtn" class="icon-btn" title="Notifications" data-i18n-attr="title:shell.notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
         <span class="notif-dot" id="notifDot"></span>
         <div class="notif-panel" id="notifPanel">
           <div class="notif-panel-hdr">
-            <span>Alerts</span>
-            <button class="notif-clear-btn" id="notifClearBtn">Clear all</button>
+            <span data-i18n="shell.alerts">Alerts</span>
+            <button class="notif-clear-btn" id="notifClearBtn"><span data-i18n="shell.clearAll">Clear all</span></button>
           </div>
           <div class="notif-list" id="notifList">
-            <div class="notif-empty">No alerts yet</div>
+            <div data-i18n="shell.noAlertsYet" class="notif-empty">No alerts yet</div>
           </div>
         </div>
       </div>
       <span id="tobarClock" class="topbar-mobile-hide" style="font-family:var(--font-mono);font-size:.67rem;color:var(--text-muted);white-space:nowrap"></span>
       <div id="routerSelectWrap" class="topbar-mobile-hide" style="position:relative">
         <span class="rtr-status-dot" id="rtrStatusDot"></span>
-        <button id="routerSelectBtn" type="button" title="Switch router" aria-haspopup="listbox" aria-expanded="false">
+        <button id="routerSelectBtn" type="button" title="Switch router" aria-haspopup="listbox" aria-expanded="false" data-i18n-attr="title:common.switchRouter">
           <span id="routerSelectLabel">-</span>
           <svg class="rtr-dd-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
-        <div id="routerDropdown" class="rtr-dd" role="listbox" aria-label="Switch router">
-          <div class="rtr-dd-search"><input id="routerDropdownSearch" class="sform-input sform-sm" type="text" placeholder="Search devices or sites…" autocomplete="off" spellcheck="false"/></div>
+        <div id="routerDropdown" class="rtr-dd" role="listbox" aria-label="Switch router" data-i18n-attr="aria-label:common.switchRouter">
+          <div class="rtr-dd-search"><input id="routerDropdownSearch" class="sform-input sform-sm" type="text" placeholder="Search devices or sites…" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:shell.searchDevicesOrSites"/></div>
           <!-- Site chips (#144). Empty and display:none until the fleet spans
                more than one site; router-dropdown.ts fills it on open. -->
           <div id="routerDropdownChips" class="rtr-dd-chips" style="display:none"></div>
@@ -334,22 +334,22 @@
       </div>
       <!-- Dashboard grid edit controls (visible in edit mode) -->
       <div id="dashEditControls">
-        <button class="sbtn sbtn-primary is-sm" id="dashSaveBtn" type="button">Save</button>
-        <button class="sbtn sbtn-outline is-sm" id="dashDiscardBtn" type="button">Discard</button>
+        <button class="sbtn sbtn-primary is-sm" id="dashSaveBtn" type="button"><span data-i18n="common.save">Save</span></button>
+        <button class="sbtn sbtn-outline is-sm" id="dashDiscardBtn" type="button"><span data-i18n="shell.discard">Discard</span></button>
         <div class="dash-add-wrap">
           <button class="sbtn sbtn-outline is-sm dash-ctrl-add" id="dashAddCardBtn" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Add Card
+            <span data-i18n="shell.addCard">Add Card</span>
           </button>
           <div id="dashAddPanel"></div>
         </div>
       </div>
       <!-- Edit Dashboard button (visible when on Dashboard page) -->
-      <button id="dashEditBtn" class="sbtn sbtn-outline is-sm" type="button" title="Customise dashboard layout">
+      <button id="dashEditBtn" class="sbtn sbtn-outline is-sm" type="button" title="Customise dashboard layout" data-i18n-attr="title:shell.customiseDashboardLayout">
         <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-        Edit
+        <span data-i18n="shell.edit">Edit</span>
       </button>
-      <button id="themeToggle" class="icon-btn" title="Toggle light / dark">
+      <button id="themeToggle" class="icon-btn" title="Toggle light / dark" data-i18n-attr="title:shell.toggleLightDark">
         <svg viewBox="0 0 24 24"><path id="themeIconPath" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
     </div>
@@ -388,10 +388,10 @@
 </div><!-- /main -->
 
 <div id="mapFsOverlay">
-  <button id="mapFsClose" class="icon-btn" title="Close fullscreen"><svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  <button id="mapFsClose" class="icon-btn" title="Close fullscreen" data-i18n-attr="title:shell.closeFullscreen"><svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
 </div>
 
-<div id="kbdHint"><kbd>1</kbd>&#8211;<kbd>9</kbd> pages &nbsp;&#183;&nbsp; <kbd>/</kbd> log search</div>
+<div id="kbdHint"><kbd>1</kbd>&#8211;<kbd>9</kbd> <span data-i18n="shell.pages">pages &nbsp;&#183;&nbsp;</span> <kbd>/</kbd> <span data-i18n="shell.logSearch">log search</span></div>
 
   <!-- ── Router Add/Edit Modal ────────────────────────────────────── -->
   <!-- ── Account modal ────────────────────────────────────────────────────────
@@ -405,71 +405,71 @@
   <div class="rtr-modal-bg" id="faModal">
     <div class="rtr-modal fa-modal">
       <div class="rtr-modal-hdr">
-        <span class="rtr-modal-title">Frequency Analyzer</span>
-        <button class="rtr-modal-close" data-modal-close="faModal" aria-label="Close">&#10005;</button>
+        <span data-i18n="dialog.freqAnalyzer.frequencyAnalyzer" class="rtr-modal-title">Frequency Analyzer</span>
+        <button class="rtr-modal-close" data-modal-close="faModal" aria-label="Close" data-i18n-attr="aria-label:common.close">&#10005;</button>
       </div>
       <div class="rtr-modal-body">
 
         <div class="fa-warn">
           <span class="fa-warn-icon">&#9888;</span>
           <span class="fa-warn-text" id="faWarnText">
-            Scanning takes the selected radio off the air.
+            <span data-i18n="dialog.freqAnalyzer.scanningTakesTheSelected">Scanning takes the selected radio off the air.</span>
           </span>
         </div>
 
         <div class="ff-grid">
           <div class="ff">
-            <label class="sform-label" for="faIface">Interface</label>
+            <label data-i18n="common.interface" class="sform-label" for="faIface">Interface</label>
             <select id="faIface" class="sform-input"></select>
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="faDuration">Duration</label>
+            <label data-i18n="dialog.freqAnalyzer.duration" class="sform-label" for="faDuration">Duration</label>
             <select id="faDuration" class="sform-input">
               <option value="30" selected>30 s</option>
-              <option value="60">1 min</option>
-              <option value="120">2 min</option>
+              <option data-i18n="dialog.freqAnalyzer.1Min" value="60">1 min</option>
+              <option data-i18n="dialog.freqAnalyzer.2Min" value="120">2 min</option>
             </select>
             <div class="ff-help"></div>
           </div>
         </div>
         <div class="fa-controls">
-          <button class="sbtn sbtn-primary" id="faScanBtn" type="button">Scan</button>
-          <button class="sbtn sbtn-outline" id="faStopBtn" type="button" style="display:none">Stop</button>
-          <span class="fa-spin" id="faSpin" role="status" aria-label="Scanning"></span>
-          <span class="fa-status" id="faStatus">Idle</span>
+          <button class="sbtn sbtn-primary" id="faScanBtn" type="button"><span data-i18n="dialog.freqAnalyzer.scan">Scan</span></button>
+          <button class="sbtn sbtn-outline" id="faStopBtn" type="button" style="display:none"><span data-i18n="dialog.freqAnalyzer.stop">Stop</span></button>
+          <span class="fa-spin" id="faSpin" role="status" aria-label="Scanning" data-i18n-attr="aria-label:dialog.freqAnalyzer.scanning"></span>
+          <span class="fa-status" id="faStatus"><span data-i18n="dialog.freqAnalyzer.idle">Idle</span></span>
         </div>
 
         <div class="fa-stat-row">
           <div class="fa-stat">
-            <div class="fa-stat-label">Current Channel</div>
+            <div data-i18n="dialog.freqAnalyzer.currentChannel" class="fa-stat-label">Current Channel</div>
             <div class="fa-stat-val" id="faCurChan">-<span class="fa-stat-unit">MHz</span></div>
           </div>
           <div class="fa-stat">
-            <div class="fa-stat-label">Networks</div>
+            <div data-i18n="dialog.freqAnalyzer.networks" class="fa-stat-label">Networks</div>
             <div class="fa-stat-val" id="faNetworks">-</div>
           </div>
           <div class="fa-stat">
-            <div class="fa-stat-label">Congestion</div>
+            <div data-i18n="dialog.freqAnalyzer.congestion" class="fa-stat-label">Congestion</div>
             <div class="fa-stat-val" id="faCongestion">-<span class="fa-stat-unit">%</span></div>
           </div>
           <div class="fa-stat">
-            <div class="fa-stat-label">Best Channel</div>
+            <div data-i18n="dialog.freqAnalyzer.bestChannel" class="fa-stat-label">Best Channel</div>
             <div class="fa-stat-val" id="faBestChan">-<span class="fa-stat-unit">MHz</span></div>
           </div>
           <div class="fa-stat">
-            <div class="fa-stat-label">Noise Floor</div>
+            <div data-i18n="dialog.freqAnalyzer.noiseFloor" class="fa-stat-label">Noise Floor</div>
             <div class="fa-stat-val" id="faNoise">-<span class="fa-stat-unit">dBm</span></div>
           </div>
         </div>
 
-        <div class="fa-section-title">Channel congestion</div>
+        <div data-i18n="dialog.freqAnalyzer.channelCongestion" class="fa-section-title">Channel congestion</div>
         <div class="fa-chan-grid" id="faChanGrid"></div>
 
-        <div class="fa-section-title">Spectrum</div>
+        <div data-i18n="dialog.freqAnalyzer.spectrum" class="fa-section-title">Spectrum</div>
         <div class="fa-chart-wrap"><canvas id="faSpectrum"></canvas></div>
 
-        <div class="fa-empty" id="faEmpty">Choose a radio and press Scan.</div>
+        <div class="fa-empty" id="faEmpty"><span data-i18n="dialog.freqAnalyzer.chooseARadioAnd">Choose a radio and press Scan.</span></div>
       </div>
     </div>
   </div>
@@ -477,20 +477,20 @@
   <div class="rtr-modal-bg" id="accountModal">
     <div class="rtr-modal acct-modal">
       <div class="rtr-modal-hdr">
-        <span class="rtr-modal-title">My Account</span>
-        <button class="rtr-modal-close" data-modal-close="accountModal" aria-label="Close">&#10005;</button>
+        <span data-i18n="dialog.account.myAccount" class="rtr-modal-title">My Account</span>
+        <button class="rtr-modal-close" data-modal-close="accountModal" aria-label="Close" data-i18n-attr="aria-label:common.close">&#10005;</button>
       </div>
       <div class="rtr-modal-body">
 
         <div class="scard">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <span class="scard-title">Account</span>
+            <span data-i18n="common.account" class="scard-title">Account</span>
           </div>
           <div class="scard-body">
-            <label class="sform-label">Signed in as</label>
+            <label data-i18n="dialog.account.signedInAs" class="sform-label">Signed in as</label>
             <div id="acct_username" style="font-size:.9rem;font-weight:600;padding:.25rem 0"></div>
-            <p style="font-size:.72rem;color:var(--text-muted);margin:.35rem 0 0">
+            <p data-i18n="dialog.account.yourUsernameIsManaged" style="font-size:.72rem;color:var(--text-muted);margin:.35rem 0 0">
               Your username is managed by an administrator.
             </p>
             <!-- The same preference as Settings → Appearance, mirrored here
@@ -501,7 +501,7 @@
             <hr style="border:none;border-top:1px solid var(--border);margin:.85rem 0">
             <div class="ff-grid ff-one">
               <div class="ff">
-                <label class="sform-label" for="acctNavGrouped">Group the sidebar into categories</label>
+                <label data-i18n="dialog.account.groupTheSidebarInto" class="sform-label" for="acctNavGrouped">Group the sidebar into categories</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="acctNavGrouped" class="nav-grouped-input"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
                 <div class="ff-help"></div>
               </div>
@@ -512,41 +512,41 @@
         <div class="scard">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <span class="scard-title">Change Password</span>
+            <span data-i18n="dialog.account.changePassword" class="scard-title">Change Password</span>
           </div>
           <div class="scard-body">
             <!-- Collapsed by default. Changing a password is a rare, deliberate
                  act, and three empty password boxes sitting open every time the
                  modal is opened read as something that needs doing. -->
             <div style="display:flex;align-items:center;gap:.7rem" id="acct_pwPrompt">
-              <button id="acct_pwToggleBtn" class="sbtn sbtn-ghost" type="button">Change Password</button>
-              <span style="font-size:.72rem;color:var(--text-muted)">You will need your current password.</span>
+              <button id="acct_pwToggleBtn" class="sbtn sbtn-ghost" type="button"><span data-i18n="dialog.account.changePassword">Change Password</span></button>
+              <span data-i18n="dialog.account.youWillNeedYour" style="font-size:.72rem;color:var(--text-muted)">You will need your current password.</span>
             </div>
 
             <div id="acct_pwForm" style="display:none">
               <div class="ff-grid">
                 <div class="ff ff-full">
-                  <label class="sform-label" for="acct_currentPassword">Current Password</label>
+                  <label data-i18n="dialog.account.currentPassword" class="sform-label" for="acct_currentPassword">Current Password</label>
                   <input type="password" id="acct_currentPassword" class="sform-input" autocomplete="current-password">
                   <div class="ff-help"></div>
                 </div>
                 <div class="ff">
-                  <label class="sform-label" for="acct_newPassword">New Password</label>
+                  <label data-i18n="dialog.account.newPassword" class="sform-label" for="acct_newPassword">New Password</label>
                   <input type="password" id="acct_newPassword" class="sform-input" autocomplete="new-password">
                   <div class="ff-help"></div>
                 </div>
                 <div class="ff">
-                  <label class="sform-label" for="acct_confirmPassword">Confirm New Password</label>
+                  <label data-i18n="dialog.account.confirmNewPassword" class="sform-label" for="acct_confirmPassword">Confirm New Password</label>
                   <input type="password" id="acct_confirmPassword" class="sform-input" autocomplete="new-password">
                   <div class="ff-help"></div>
                 </div>
               </div>
-              <p style="font-size:.72rem;color:var(--text-muted);margin:0 0 .6rem">
+              <p data-i18n="dialog.account.changingYourPasswordSigns" style="font-size:.72rem;color:var(--text-muted);margin:0 0 .6rem">
                 Changing your password signs you out everywhere else. This device stays signed in.
               </p>
               <div style="display:flex;align-items:center;gap:.7rem">
-                <button id="acct_pwSaveBtn" class="sbtn sbtn-primary" type="button">Update Password</button>
-                <button id="acct_pwCancelBtn" class="sbtn sbtn-ghost" type="button">Cancel</button>
+                <button id="acct_pwSaveBtn" class="sbtn sbtn-primary" type="button"><span data-i18n="dialog.account.updatePassword">Update Password</span></button>
+                <button id="acct_pwCancelBtn" class="sbtn sbtn-ghost" type="button"><span data-i18n="common.cancel">Cancel</span></button>
                 <span id="acct_pwResult" style="font-size:.75rem"></span>
               </div>
             </div>
@@ -557,74 +557,74 @@
         <div class="scard">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/><path d="M9.5 9.5l2 2 3.5-3.5"/></svg>
-            <span class="scard-title">Two-Factor Sign-In</span>
+            <span data-i18n="dialog.account.twoFactorSignIn" class="scard-title">Two-Factor Sign-In</span>
           </div>
           <div class="scard-body">
-            <div id="acct_tfStatus" style="font-size:.78rem;margin-bottom:.6rem">Loading…</div>
+            <div id="acct_tfStatus" style="font-size:.78rem;margin-bottom:.6rem"><span data-i18n="dialog.account.loading">Loading…</span></div>
             <div id="acct_tfActions" style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem">
-              <button id="acct_tfSetupBtn" class="sbtn sbtn-primary" type="button">Set Up Authenticator App</button>
-              <button id="acct_tfRecoveryBtn" class="sbtn sbtn-ghost" type="button" hidden>New Recovery Codes</button>
-              <button id="acct_tfRemoveBtn" class="sbtn sbtn-ghost" type="button" hidden>Remove Authenticator App</button>
+              <button id="acct_tfSetupBtn" class="sbtn sbtn-primary" type="button"><span data-i18n="dialog.account.setUpAuthenticatorApp">Set Up Authenticator App</span></button>
+              <button id="acct_tfRecoveryBtn" class="sbtn sbtn-ghost" type="button" hidden><span data-i18n="dialog.account.newRecoveryCodes">New Recovery Codes</span></button>
+              <button id="acct_tfRemoveBtn" class="sbtn sbtn-ghost" type="button" hidden><span data-i18n="dialog.account.removeAuthenticatorApp">Remove Authenticator App</span></button>
             </div>
 
             <!-- Passkeys (#175, phase 2): listed and added here. A passkey is
                  for one host name; the list says which. -->
             <div style="margin-top:.85rem">
-              <div class="sform-label">Passkeys</div>
+              <div data-i18n="dialog.account.passkeys" class="sform-label">Passkeys</div>
               <div id="acct_tfPkList" style="font-size:.76rem;margin:.3rem 0 .45rem"></div>
               <div id="acct_tfPkWhy" style="font-size:.72rem;color:var(--text-muted);margin-bottom:.45rem"></div>
-              <button id="acct_tfPkAddBtn" class="sbtn sbtn-ghost" type="button" hidden>Add a Passkey</button>
+              <button id="acct_tfPkAddBtn" class="sbtn sbtn-ghost" type="button" hidden><span data-i18n="dialog.account.addAPasskey">Add a Passkey</span></button>
             </div>
 
             <!-- Trusted devices (#175, phase 5): browsers that skip the code
                  for a while. Shown only when there are any. -->
             <div id="acct_tfTrustBlock" style="margin-top:.85rem;display:none">
-              <div class="sform-label">Trusted Devices</div>
+              <div data-i18n="dialog.account.trustedDevices" class="sform-label">Trusted Devices</div>
               <div id="acct_tfTrustList" style="font-size:.76rem;margin:.3rem 0 .45rem"></div>
-              <button id="acct_tfTrustAllBtn" class="sbtn sbtn-ghost" type="button">Revoke All</button>
+              <button id="acct_tfTrustAllBtn" class="sbtn sbtn-ghost" type="button"><span data-i18n="dialog.account.revokeAll">Revoke All</span></button>
             </div>
 
             <!-- One password prompt for whichever change was asked for. -->
             <div id="acct_tfPwRow" style="display:none;margin-top:.7rem">
               <div class="ff-grid ff-one">
                 <div class="ff" id="acct_tfPkNameRow" style="display:none">
-                  <label class="sform-label" for="acct_tfPkName">Passkey Name</label>
-                  <input type="text" id="acct_tfPkName" class="sform-input" maxlength="60" placeholder="e.g. Work laptop">
-                  <div class="ff-help">So you can tell your passkeys apart.</div>
+                  <label data-i18n="dialog.account.passkeyName" class="sform-label" for="acct_tfPkName">Passkey Name</label>
+                  <input type="text" id="acct_tfPkName" class="sform-input" maxlength="60" placeholder="e.g. Work laptop" data-i18n-attr="placeholder:dialog.account.eGWorkLaptop">
+                  <div data-i18n="dialog.account.soYouCanTell" class="ff-help">So you can tell your passkeys apart.</div>
                 </div>
                 <div class="ff" id="acct_tfPwField">
-                  <label class="sform-label" for="acct_tfPassword">Current Password</label>
+                  <label data-i18n="dialog.account.currentPassword" class="sform-label" for="acct_tfPassword">Current Password</label>
                   <input type="password" id="acct_tfPassword" class="sform-input" autocomplete="current-password">
-                  <div class="ff-help">Needed for any change to two-factor sign-in.</div>
+                  <div data-i18n="dialog.account.neededForAnyChange" class="ff-help">Needed for any change to two-factor sign-in.</div>
                 </div>
               </div>
               <div style="display:flex;align-items:center;gap:.7rem">
-                <button id="acct_tfPwGo" class="sbtn sbtn-primary" type="button">Continue</button>
-                <button id="acct_tfPwCancel" class="sbtn sbtn-ghost" type="button">Cancel</button>
+                <button id="acct_tfPwGo" class="sbtn sbtn-primary" type="button"><span data-i18n="dialog.account.continue">Continue</span></button>
+                <button id="acct_tfPwCancel" class="sbtn sbtn-ghost" type="button"><span data-i18n="common.cancel">Cancel</span></button>
               </div>
             </div>
 
             <!-- Scan, then prove it worked: nothing is saved until a code verifies. -->
             <div id="acct_tfSetup" style="display:none;margin-top:.7rem">
-              <p style="font-size:.74rem;color:var(--text-muted);margin:0 0 .5rem">
+              <p data-i18n="dialog.account.scanThisWithYour" style="font-size:.74rem;color:var(--text-muted);margin:0 0 .5rem">
                 Scan this with your authenticator app, or type the key into it by hand.
                 Then enter the 6-digit code it shows.</p>
               <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start">
                 <img id="acct_tfQr" alt="QR code for your authenticator app" width="180" height="180"
                   style="background:#fff;padding:6px;border-radius:6px">
                 <div style="flex:1;min-width:180px">
-                  <label class="sform-label">Key</label>
+                  <label data-i18n="dialog.account.key" class="sform-label">Key</label>
                   <code id="acct_tfKey" style="display:block;font-family:var(--font-mono);font-size:.82rem;word-break:break-all;margin-bottom:.6rem"></code>
                   <div class="ff-grid ff-one">
                     <div class="ff">
-                      <label class="sform-label" for="acct_tfCode">Code from the app</label>
+                      <label data-i18n="dialog.account.codeFromTheApp" class="sform-label" for="acct_tfCode">Code from the app</label>
                       <input type="text" id="acct_tfCode" class="sform-input" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456">
                       <div class="ff-help"></div>
                     </div>
                   </div>
                   <div style="display:flex;align-items:center;gap:.7rem">
-                    <button id="acct_tfConfirmBtn" class="sbtn sbtn-primary" type="button">Turn On</button>
-                    <button id="acct_tfSetupCancel" class="sbtn sbtn-ghost" type="button">Cancel</button>
+                    <button id="acct_tfConfirmBtn" class="sbtn sbtn-primary" type="button"><span data-i18n="dialog.account.turnOn">Turn On</span></button>
+                    <button id="acct_tfSetupCancel" class="sbtn sbtn-ghost" type="button"><span data-i18n="common.cancel">Cancel</span></button>
                   </div>
                 </div>
               </div>
@@ -632,22 +632,22 @@
 
             <!-- Recovery codes, shown once. -->
             <div id="acct_tfCodes" style="display:none;margin-top:.7rem">
-              <p style="font-size:.74rem;color:var(--text-muted);margin:0 0 .5rem">
+              <p data-i18n="dialog.account.saveTheseRecoveryCodes" style="font-size:.74rem;color:var(--text-muted);margin:0 0 .5rem">
                 Save these recovery codes somewhere safe. Each one signs you in once if you lose
                 your phone. They will not be shown again.</p>
               <pre id="acct_tfCodeList" style="font-family:var(--font-mono);font-size:.82rem;columns:2;margin:0 0 .6rem"></pre>
               <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:.6rem">
-                <button id="acct_tfCopyBtn" class="sbtn sbtn-ghost" type="button">Copy</button>
-                <button id="acct_tfDownloadBtn" class="sbtn sbtn-ghost" type="button">Download</button>
+                <button id="acct_tfCopyBtn" class="sbtn sbtn-ghost" type="button"><span data-i18n="common.copy">Copy</span></button>
+                <button id="acct_tfDownloadBtn" class="sbtn sbtn-ghost" type="button"><span data-i18n="dialog.account.download">Download</span></button>
               </div>
               <div class="ff-grid ff-one">
                 <div class="ff">
-                  <label class="sform-label" for="acct_tfSaved">I have saved these codes</label>
+                  <label data-i18n="dialog.account.iHaveSavedThese" class="sform-label" for="acct_tfSaved">I have saved these codes</label>
                   <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="acct_tfSaved"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-                  <div class="ff-help">Done stays off until this is on.</div>
+                  <div data-i18n="dialog.account.doneStaysOffUntil" class="ff-help">Done stays off until this is on.</div>
                 </div>
               </div>
-              <button id="acct_tfCodesDone" class="sbtn sbtn-primary" type="button" disabled>Done</button>
+              <button id="acct_tfCodesDone" class="sbtn sbtn-primary" type="button" disabled><span data-i18n="common.done">Done</span></button>
             </div>
             <span id="acct_tfResult" style="font-size:.75rem;display:block;margin-top:.5rem"></span>
           </div>
@@ -656,22 +656,22 @@
         <div class="scard">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span class="scard-title">My Access</span>
+            <span data-i18n="dialog.account.myAccess" class="scard-title">My Access</span>
           </div>
           <div class="scard-body" id="acct_accessBody">
-            <span style="color:var(--text-muted);font-size:.78rem">Loading…</span>
+            <span data-i18n="dialog.account.loading" style="color:var(--text-muted);font-size:.78rem">Loading…</span>
           </div>
         </div>
 
         <div class="scard">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
-            <span class="scard-title">Active Sessions</span>
+            <span data-i18n="dialog.account.activeSessions" class="scard-title">Active Sessions</span>
           </div>
           <div class="scard-body">
-            <div id="acct_sessionsBody"><span style="color:var(--text-muted);font-size:.78rem">Loading…</span></div>
+            <div id="acct_sessionsBody"><span data-i18n="dialog.account.loading" style="color:var(--text-muted);font-size:.78rem">Loading…</span></div>
             <div style="display:flex;align-items:center;gap:.7rem;margin-top:.7rem">
-              <button id="acct_signOutOthersBtn" class="sbtn sbtn-ghost" type="button">Sign Out Everywhere Else</button>
+              <button id="acct_signOutOthersBtn" class="sbtn sbtn-ghost" type="button"><span data-i18n="dialog.account.signOutEverywhereElse">Sign Out Everywhere Else</span></button>
               <span id="acct_sessionsResult" style="font-size:.75rem"></span>
             </div>
           </div>
@@ -688,15 +688,15 @@
         <div class="scard scard--wide">
           <div class="scard-body">
             <p style="font-size:.74rem;color:var(--text-muted);margin:0">
-              Your own notification destinations live in
-              <strong>Settings &rarr; Notifications</strong> now, alongside the
-              install's. Add a channel there and it is yours alone.</p>
+              <span data-i18n="dialog.account.yourOwnNotificationDestinations">Your own notification destinations live in</span>
+              <strong data-i18n="dialog.account.settingsNotifications">Settings &rarr; Notifications</strong> <span data-i18n="dialog.account.nowAlongsideTheInstall">now, alongside the
+              install's. Add a channel there and it is yours alone.</span></p>
           </div>
         </div>
       </div>
       <div class="rtr-modal-footer">
         <span id="acct_version" style="font-size:.72rem;color:var(--text-muted);margin-right:auto"></span>
-        <button id="acct_signOutBtn" class="sbtn sbtn-outline" type="button">Sign Out</button>
+        <button id="acct_signOutBtn" class="sbtn sbtn-outline" type="button"><span data-i18n="dialog.account.signOut">Sign Out</span></button>
       </div>
     </div>
   </div>
@@ -707,17 +707,17 @@
   <div class="rtr-modal-bg" id="devTypeBg" role="dialog" aria-modal="true" aria-labelledby="devTypeTitle">
     <div class="rtr-modal dtype-modal">
       <div class="rtr-modal-hdr">
-        <span class="rtr-modal-title" id="devTypeTitle">Add a device</span>
+        <span class="rtr-modal-title" id="devTypeTitle"><span data-i18n="dialog.addDevice.addADevice">Add a device</span></span>
         <button class="rtr-modal-close" id="devTypeCloseBtn" type="button">&#10005;</button>
       </div>
       <div class="rtr-modal-body">
         <button type="button" class="dtype-opt" data-devtype="routeros">
-          <span class="dtype-name">RouterOS router</span>
-          <span class="dtype-help">A router, CAP or CRS running RouterOS, read over its API.</span>
+          <span data-i18n="dialog.addDevice.routerosRouter" class="dtype-name">RouterOS router</span>
+          <span data-i18n="dialog.addDevice.aRouterCapOr" class="dtype-help">A router, CAP or CRS running RouterOS, read over its API.</span>
         </button>
         <button type="button" class="dtype-opt" data-devtype="swos">
-          <span class="dtype-name">SwOS switch <span class="pill pill-warn">Preview</span></span>
-          <span class="dtype-help">A switch running SwOS or SwOS Lite, read through its web page. Monitoring only.</span>
+          <span class="dtype-name"><span data-i18n="dialog.addDevice.swosSwitch">SwOS switch</span> <span data-i18n="common.preview" class="pill pill-warn">Preview</span></span>
+          <span data-i18n="dialog.addDevice.aSwitchRunningSwos" class="dtype-help">A switch running SwOS or SwOS Lite, read through its web page. Monitoring only.</span>
         </button>
       </div>
     </div>
@@ -727,64 +727,64 @@
   <div class="rtr-modal-bg" id="swModalBg" role="dialog" aria-modal="true" aria-labelledby="swModalTitle">
     <div class="rtr-modal sw-modal">
       <div class="rtr-modal-hdr">
-        <span class="rtr-modal-title" id="swModalTitle">Add SwOS switch</span>
+        <span class="rtr-modal-title" id="swModalTitle"><span data-i18n="dialog.switchDevice.addSwosSwitch">Add SwOS switch</span></span>
         <button class="rtr-modal-close" id="swModalCloseBtn" type="button">&#10005;</button>
       </div>
       <div class="rtr-modal-body">
         <input type="hidden" id="swModalId">
-        <div class="sw-preview"><span class="pill pill-warn">Preview</span> Monitoring only: MikroDash reads the switch's own web page and never changes anything on it. SwOS has one admin login, so that is what MikroDash stores, sealed the way a router's password is. Keep the switch's management on a trusted network or VLAN.</div>
-        <div class="rtr-sec">Switch</div>
+        <div class="sw-preview"><span data-i18n="common.preview" class="pill pill-warn">Preview</span> <span data-i18n="dialog.switchDevice.monitoringOnlyMikrodashReads">Monitoring only: MikroDash reads the switch's own web page and never changes anything on it. SwOS has one admin login, so that is what MikroDash stores, sealed the way a router's password is. Keep the switch's management on a trusted network or VLAN.</span></div>
+        <div data-i18n="common.switch" class="rtr-sec">Switch</div>
         <div class="ff-grid">
           <div class="ff ff-full">
-            <label class="sform-label" for="swModalLabel">Display Name</label>
-            <input class="sform-input" id="swModalLabel" type="text" placeholder="e.g. Core switch">
+            <label data-i18n="common.displayName" class="sform-label" for="swModalLabel">Display Name</label>
+            <input class="sform-input" id="swModalLabel" type="text" placeholder="e.g. Core switch" data-i18n-attr="placeholder:dialog.switchDevice.eGCoreSwitch">
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="swModalHost">Address</label>
+            <label data-i18n="dialog.switchDevice.address" class="sform-label" for="swModalHost">Address</label>
             <input class="sform-input" id="swModalHost" type="text" placeholder="192.168.88.1" autocomplete="off">
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="swModalScheme">Web page</label>
-            <select class="sform-input" id="swModalScheme"><option value="http">HTTP</option><option value="https">HTTPS</option></select>
+            <label data-i18n="dialog.switchDevice.webPage" class="sform-label" for="swModalScheme">Web page</label>
+            <select class="sform-input" id="swModalScheme"><option data-i18n="dialog.switchDevice.http" value="http">HTTP</option><option data-i18n="dialog.switchDevice.https" value="https">HTTPS</option></select>
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="swModalPort">Port</label>
+            <label data-i18n="common.port" class="sform-label" for="swModalPort">Port</label>
             <input class="sform-input" id="swModalPort" type="number" min="1" max="65535" placeholder="80">
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="swModalUser">Username</label>
+            <label data-i18n="common.username" class="sform-label" for="swModalUser">Username</label>
             <input class="sform-input" id="swModalUser" type="text" value="admin" autocomplete="off">
             <div class="ff-help"></div>
           </div>
           <div class="ff ff-full">
-            <label class="sform-label" for="swModalPass">Password</label>
+            <label data-i18n="common.password" class="sform-label" for="swModalPass">Password</label>
             <input class="sform-input" id="swModalPass" type="password" autocomplete="new-password">
             <div class="ff-help" id="swModalPassHelp"></div>
           </div>
         </div>
-        <div class="rtr-sec">Monitoring</div>
+        <div data-i18n="common.monitoring" class="rtr-sec">Monitoring</div>
         <div class="ff-grid ff-one">
           <div class="ff">
-            <label class="sform-label" for="swModalAlerts">Alert Monitoring</label>
+            <label data-i18n="common.alertMonitoring" class="sform-label" for="swModalAlerts">Alert Monitoring</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="swModalAlerts"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-            <div class="ff-help">Alert when the switch goes offline or a port goes down.</div>
+            <div data-i18n="dialog.switchDevice.alertWhenTheSwitch" class="ff-help">Alert when the switch goes offline or a port goes down.</div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="swModalReporting">Reporting</label>
+            <label data-i18n="common.reporting" class="sform-label" for="swModalReporting">Reporting</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="swModalReporting"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-            <div class="ff-help">Record each port's traffic and the switch's uptime so they appear in Reports.</div>
+            <div data-i18n="dialog.switchDevice.recordEachPortS" class="ff-help">Record each port's traffic and the switch's uptime so they appear in Reports.</div>
           </div>
         </div>
         <div class="sw-result" id="swModalResult" role="status"></div>
       </div>
       <div class="rtr-modal-footer">
-        <button class="sbtn sbtn-ghost" id="swModalTestBtn" type="button">Test Connection</button>
-        <button class="sbtn sbtn-ghost" id="swModalCancelBtn" type="button">Cancel</button>
-        <button class="sbtn sbtn-primary" id="swModalSaveBtn" type="button">Save</button>
+        <button class="sbtn sbtn-ghost" id="swModalTestBtn" type="button"><span data-i18n="common.testConnection">Test Connection</span></button>
+        <button class="sbtn sbtn-ghost" id="swModalCancelBtn" type="button"><span data-i18n="common.cancel">Cancel</span></button>
+        <button class="sbtn sbtn-primary" id="swModalSaveBtn" type="button"><span data-i18n="common.save">Save</span></button>
       </div>
     </div>
   </div>
@@ -792,7 +792,7 @@
   <div class="rtr-modal-bg" id="rtrModalBg">
     <div class="rtr-modal">
       <div class="rtr-modal-hdr">
-        <span class="rtr-modal-title" id="rtrModalTitle">Add Device</span>
+        <span class="rtr-modal-title" id="rtrModalTitle"><span data-i18n="dialog.router.addDevice">Add Device</span></span>
         <button class="rtr-modal-close" id="rtrModalCloseBtn">&#10005;</button>
       </div>
       <div class="rtr-modal-body">
@@ -800,11 +800,11 @@
         <input type="hidden" id="rtrModalMode" value="stream">
         <div class="rtr-modal-col">
 
-        <div class="rtr-sec">Device</div>
+        <div data-i18n="dialog.router.device" class="rtr-sec">Device</div>
         <div class="ff-grid">
           <div class="ff ff-full">
-            <label class="sform-label" for="rtrModalLabel">Display Name</label>
-            <input class="sform-input" id="rtrModalLabel" type="text" placeholder="e.g. Office Router">
+            <label data-i18n="common.displayName" class="sform-label" for="rtrModalLabel">Display Name</label>
+            <input class="sform-input" id="rtrModalLabel" type="text" placeholder="e.g. Office Router" data-i18n-attr="placeholder:dialog.router.eGOfficeRouter">
             <div class="ff-help"></div>
           </div>
         </div>
@@ -816,7 +816,7 @@
           <!-- The device's own name (System Identity), written to the device, not
                to MikroDash. Shown only when editing a device MikroDash can reach. -->
           <div class="ff" id="rtrModalIdentityWrap" style="display:none">
-            <label class="sform-label" for="rtrModalIdentity">Device identity</label>
+            <label data-i18n="dialog.router.deviceIdentity" class="sform-label" for="rtrModalIdentity">Device identity</label>
             <input class="sform-input" id="rtrModalIdentity" type="text" maxlength="255" placeholder="MikroTik" disabled>
             <div class="ff-help" id="rtrModalIdentityHint"></div>
           </div>
@@ -824,47 +824,47 @@
                own styling; it is a field now, label above, under the contract
                every dialog field follows (app.css, FORM FIELDS). -->
           <div class="ff" id="rtrModalPrimaryDeviceWrap">
-            <label class="sform-label" for="rtrModalPrimaryDevice">Primary</label>
+            <label data-i18n="dialog.router.primary" class="sform-label" for="rtrModalPrimaryDevice">Primary</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rtrModalPrimaryDevice"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
             <div class="ff-help"></div>
           </div>
         </div>
 
-        <div class="rtr-sec">Connection</div>
+        <div data-i18n="dialog.router.connection" class="rtr-sec">Connection</div>
         <div class="ff-grid">
           <div class="ff">
-            <label class="sform-label" for="rtrModalHost">Host / IP</label>
+            <label data-i18n="common.hostIp" class="sform-label" for="rtrModalHost">Host / IP</label>
             <input class="sform-input" id="rtrModalHost" type="text" placeholder="192.168.88.1">
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="rtrModalPort">API Port</label>
+            <label data-i18n="common.apiPort" class="sform-label" for="rtrModalPort">API Port</label>
             <input class="sform-input" id="rtrModalPort" type="number" min="1" max="65535" value="8729" placeholder="8729">
             <div class="ff-help"></div>
           </div>
         </div>
-        <p class="rtr-note" id="rtrModalLoginNote" hidden>Signs in as <strong>mikrodash</strong> with a login
-          profile. Change its password, or give it a login of its own, in Config Management &rarr; Credentials.</p>
+        <p class="rtr-note" id="rtrModalLoginNote" hidden><span data-i18n="dialog.router.signsInAs">Signs in as</span> <strong>mikrodash</strong> <span data-i18n="dialog.router.withALoginProfile">with a login
+          profile. Change its password, or give it a login of its own, in Config Management &rarr; Credentials.</span></p>
         <div class="ff-grid" id="rtrModalCredRow">
           <div class="ff">
-            <label class="sform-label" for="rtrModalUser">Username</label>
+            <label data-i18n="common.username" class="sform-label" for="rtrModalUser">Username</label>
             <input class="sform-input" id="rtrModalUser" type="text" placeholder="admin">
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="rtrModalPass">Password</label>
-            <input class="sform-input" id="rtrModalPass" type="password" placeholder="leave blank to keep current" autocomplete="new-password">
+            <label data-i18n="common.password" class="sform-label" for="rtrModalPass">Password</label>
+            <input class="sform-input" id="rtrModalPass" type="password" placeholder="leave blank to keep current" autocomplete="new-password" data-i18n-attr="placeholder:dialog.router.leaveBlankToKeep">
             <div class="ff-help"></div>
           </div>
         </div>
         <div class="ff-grid">
           <div class="ff" id="rtrStogTls">
-            <label class="sform-label" for="rtrModalTls">Use TLS</label>
+            <label data-i18n="common.useTls" class="sform-label" for="rtrModalTls">Use TLS</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rtrModalTls" checked><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-            <div class="ff-help">TLS uses port 8729 (recommended). Plain uses 8728, unencrypted.</div>
+            <div data-i18n="dialog.router.tlsUsesPort8729" class="ff-help">TLS uses port 8729 (recommended). Plain uses 8728, unencrypted.</div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="rtrModalTlsInsecure">Allow self-signed cert</label>
+            <label data-i18n="common.allowSelfSignedCert" class="sform-label" for="rtrModalTlsInsecure">Allow self-signed cert</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rtrModalTlsInsecure"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
             <div class="ff-help"></div>
           </div>
@@ -874,27 +874,27 @@
              only thing it can do for one that is, is generate two more keys.
              router-modal.ts sets the display. -->
         <div id="rtrApiSslWrap" style="display:none">
-          <button type="button" class="sbtn sbtn-outline" id="rtrApiSslBtn">Auto Switch to API-SSL</button>
+          <button type="button" class="sbtn sbtn-outline" id="rtrApiSslBtn"><span data-i18n="dialog.router.autoSwitchToApi">Auto Switch to API-SSL</span></button>
         </div>
 
         <!-- Collection (#105). Delivery only: every collector runs, gated by who is
              watching and by dormancy, so there is nothing per collector to switch
              off. Poll exists for small routers where persistent streams strain. -->
-        <div class="rtr-sec">Collection</div>
+        <div data-i18n="dialog.router.collection" class="rtr-sec">Collection</div>
         <div class="ff-grid ff-one">
           <div class="ff">
-            <label class="sform-label">Mode</label>
+            <label data-i18n="dialog.router.mode" class="sform-label">Mode</label>
             <div class="poll-profile-row ff-row" id="rtrModalModeWrap">
-              <button type="button" class="poll-profile-btn active" data-mode="stream">Stream</button>
-              <button type="button" class="poll-profile-btn" data-mode="poll">Poll</button>
+              <button data-i18n="dialog.router.stream" type="button" class="poll-profile-btn active" data-mode="stream">Stream</button>
+              <button data-i18n="dialog.router.poll" type="button" class="poll-profile-btn" data-mode="poll">Poll</button>
             </div>
-            <div class="ff-help">Poll suits smaller routers: periodic reads instead of open streams. Logs and the traffic graph always stream.</div>
+            <div data-i18n="dialog.router.pollSuitsSmallerRouters" class="ff-help">Poll suits smaller routers: periodic reads instead of open streams. Logs and the traffic graph always stream.</div>
           </div>
         </div>
 
         </div><div class="rtr-modal-col">
 
-        <div class="rtr-sec">Location</div>
+        <div data-i18n="dialog.router.location" class="rtr-sec">Location</div>
         <div class="ff-grid ff-one">
           <!-- MEMBERSHIP IS NOT EDITED HERE. Which sites a device belongs to is
                an authorization decision - it changes who can reach the device -
@@ -904,11 +904,11 @@
                coordinates of its own, so it offers exactly those and nothing
                else. Saving reorders that list; it never adds or removes. -->
           <div class="ff">
-            <label class="sform-label" for="rtrModalPrimarySite">Primary site</label>
-            <select class="sform-input" id="rtrModalPrimarySite" aria-label="Primary site, used for the map location">
-              <option value="">- No site -</option>
+            <label data-i18n="dialog.router.primarySite" class="sform-label" for="rtrModalPrimarySite">Primary site</label>
+            <select class="sform-input" id="rtrModalPrimarySite" aria-label="Primary site, used for the map location" data-i18n-attr="aria-label:dialog.router.primarySiteUsedFor">
+              <option data-i18n="dialog.router.noSite" value="">- No site -</option>
             </select>
-            <div class="ff-help">Places this device on the map when it has no location of its own. Sites are managed in Settings → Access Management.</div>
+            <div data-i18n="dialog.router.placesThisDeviceOn" class="ff-help">Places this device on the map when it has no location of its own. Sites are managed in Settings → Access Management.</div>
           </div>
           <!-- Location (issue #96). Deliberately a search, not two number boxes:
                coordinates are derived from the town, never typed. Left blank the
@@ -916,35 +916,35 @@
                currently resolves to. The suggestion list is absolutely placed, so
                it is not a grid row of the field. -->
           <div class="ff cpick" id="rtrModalGeoWrap">
-            <label class="sform-label" for="rtrModalGeo">Location</label>
+            <label data-i18n="dialog.router.location" class="sform-label" for="rtrModalGeo">Location</label>
             <div class="cpick-row">
               <input class="sform-input" id="rtrModalGeo" type="text" role="combobox"
                      aria-expanded="false" aria-autocomplete="list" aria-controls="rtrModalGeoList"
-                     placeholder="Search for a town or city…" autocomplete="off" maxlength="64">
+                     placeholder="Search for a town or city…" autocomplete="off" maxlength="64" data-i18n-attr="placeholder:dialog.router.searchForATown">
               <button type="button" class="cpick-clear" id="rtrModalGeoClear"
-                      title="Clear this override and use the automatic location">Use automatic</button>
+                      title="Clear this override and use the automatic location" data-i18n-attr="title:dialog.router.clearThisOverrideAnd"><span data-i18n="dialog.router.useAutomatic">Use automatic</span></button>
             </div>
             <div class="ff-help" id="rtrModalGeoHint"></div>
             <div class="cpick-list" id="rtrModalGeoList" role="listbox" hidden></div>
           </div>
         </div>
 
-        <div class="rtr-sec">Network</div>
+        <div data-i18n="nav.group.network" class="rtr-sec">Network</div>
         <div class="ff-grid">
           <div class="ff">
-            <label class="sform-label" for="rtrModalIf">Default WAN Interface</label>
+            <label data-i18n="common.defaultWanInterface" class="sform-label" for="rtrModalIf">Default WAN Interface</label>
             <input class="sform-input" id="rtrModalIf" type="text" placeholder="ether1">
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="rtrModalPing">Ping Target</label>
+            <label data-i18n="common.pingTarget" class="sform-label" for="rtrModalPing">Ping Target</label>
             <input class="sform-input" id="rtrModalPing" type="text" placeholder="1.1.1.1">
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="rtrModalBwDown">Download capacity</label>
+            <label data-i18n="dialog.router.downloadCapacity" class="sform-label" for="rtrModalBwDown">Download capacity</label>
             <div class="ff-row">
-              <input class="sform-input" id="rtrModalBwDown" type="number" min="1" step="1" value="1" aria-label="Download capacity, Mbps">
+              <input class="sform-input" id="rtrModalBwDown" type="number" min="1" step="1" value="1" aria-label="Download capacity, Mbps" data-i18n-attr="aria-label:dialog.router.downloadCapacityMbps">
               <input type="hidden" id="rtrModalBwDownUnit" value="gbps">
               <div class="bw-unit-toggle" data-unit-for="rtrModalBwDownUnit">
                 <button type="button" class="bw-unit-btn active" data-val="gbps">Gbps</button>
@@ -954,9 +954,9 @@
             <div class="ff-help"></div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="rtrModalBwUp">Upload capacity</label>
+            <label data-i18n="dialog.router.uploadCapacity" class="sform-label" for="rtrModalBwUp">Upload capacity</label>
             <div class="ff-row">
-              <input class="sform-input" id="rtrModalBwUp" type="number" min="1" step="1" value="1" aria-label="Upload capacity, Mbps">
+              <input class="sform-input" id="rtrModalBwUp" type="number" min="1" step="1" value="1" aria-label="Upload capacity, Mbps" data-i18n-attr="aria-label:dialog.router.uploadCapacityMbps">
               <input type="hidden" id="rtrModalBwUpUnit" value="gbps">
               <div class="bw-unit-toggle" data-unit-for="rtrModalBwUpUnit">
                 <button type="button" class="bw-unit-btn active" data-val="gbps">Gbps</button>
@@ -967,27 +967,27 @@
           </div>
         </div>
 
-        <div class="rtr-sec">Monitoring</div>
+        <div data-i18n="common.monitoring" class="rtr-sec">Monitoring</div>
         <div class="ff-grid ff-one">
           <div class="ff">
-            <label class="sform-label" for="rtrModalAlertsEnabled">Alert Monitoring</label>
+            <label data-i18n="common.alertMonitoring" class="sform-label" for="rtrModalAlertsEnabled">Alert Monitoring</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rtrModalAlertsEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-            <div class="ff-help">Stay connected for alerts even when this router is not being viewed.</div>
+            <div data-i18n="dialog.router.stayConnectedForAlerts" class="ff-help">Stay connected for alerts even when this router is not being viewed.</div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="rtrModalReportingEnabled">Reporting</label>
+            <label data-i18n="common.reporting" class="sform-label" for="rtrModalReportingEnabled">Reporting</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rtrModalReportingEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-            <div class="ff-help">Save traffic, ping, uptime and app usage history for Reports and Apps Usage. Off: nothing is saved, alerts still notify.</div>
+            <div data-i18n="dialog.router.saveTrafficPingUptime" class="ff-help">Save traffic, ping, uptime and app usage history for Reports and Apps Usage. Off: nothing is saved, alerts still notify.</div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="rtrModalAppClientsEnabled">Per-client app history</label>
+            <label data-i18n="dialog.router.perClientAppHistory" class="sform-label" for="rtrModalAppClientsEnabled">Per-client app history</label>
             <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rtrModalAppClientsEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-            <div class="ff-help">Also keep each device's app usage and active time for the Clients view. Stores device names, IPs and MACs. Needs Reporting.</div>
+            <div data-i18n="dialog.router.alsoKeepEachDevice" class="ff-help">Also keep each device's app usage and active time for the Clients view. Stores device names, IPs and MACs. Needs Reporting.</div>
           </div>
           <div class="ff">
-            <label class="sform-label" for="rtrModalDownThresh">Offline threshold, seconds</label>
+            <label data-i18n="dialog.router.offlineThresholdSeconds" class="sform-label" for="rtrModalDownThresh">Offline threshold, seconds</label>
             <input class="sform-input" id="rtrModalDownThresh" type="number" min="0" max="300" step="1" value="30">
-            <div class="ff-help">Wait this long before marking the router offline, or raising or clearing CPU and ping alerts. 0 reacts at once.</div>
+            <div data-i18n="dialog.router.waitThisLongBefore" class="ff-help">Wait this long before marking the router offline, or raising or clearing CPU and ping alerts. 0 reacts at once.</div>
           </div>
         </div>
 
@@ -995,9 +995,9 @@
       </div>
       <div class="rtr-modal-footer">
         <span id="rtrTestResult" class="rtr-test-result" style="display:none"></span>
-        <button class="sbtn sbtn-ghost" id="rtrModalTestBtn">Test Connection</button>
-        <button class="sbtn sbtn-ghost" id="rtrModalCancelBtn">Cancel</button>
-        <button class="sbtn sbtn-primary" id="rtrModalSaveBtn">Save</button>
+        <button class="sbtn sbtn-ghost" id="rtrModalTestBtn"><span data-i18n="common.testConnection">Test Connection</span></button>
+        <button class="sbtn sbtn-ghost" id="rtrModalCancelBtn"><span data-i18n="common.cancel">Cancel</span></button>
+        <button class="sbtn sbtn-primary" id="rtrModalSaveBtn"><span data-i18n="common.save">Save</span></button>
       </div>
     </div>
   </div>
@@ -1008,62 +1008,62 @@
       <div style="width:100%;max-width:520px;">
         <div style="text-align:center;margin-bottom:2rem;">
           <div style="font-size:2rem;font-weight:700;color:var(--text-main);letter-spacing:-.02em;margin-bottom:.4rem;">MikroDash</div>
-          <div style="font-size:.95rem;color:var(--text-muted);">Add your MikroTik router to get started</div>
+          <div data-i18n="dialog.setup.addYourMikrotikRouter" style="font-size:.95rem;color:var(--text-muted);">Add your MikroTik router to get started</div>
         </div>
         <div class="card" style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:1.5rem;">
           <div id="setupError" style="display:none;background:rgb(from var(--accent-err) r g b / .12);border:1px solid rgb(from var(--accent-err) r g b / .35);border-radius:6px;padding:.6rem .9rem;margin-bottom:1rem;font-size:.8rem;color:var(--accent-err);"></div>
           <!-- The same fields as the router dialog's Connection section, in the same shape. -->
           <div class="ff-grid setup-fields">
             <div class="ff ff-full">
-              <label class="sform-label" for="setupLabel">Display Name</label>
-              <input class="sform-input" id="setupLabel" type="text" placeholder="e.g. Home Router">
-              <div class="ff-help">Optional.</div>
+              <label data-i18n="common.displayName" class="sform-label" for="setupLabel">Display Name</label>
+              <input class="sform-input" id="setupLabel" type="text" placeholder="e.g. Home Router" data-i18n-attr="placeholder:dialog.setup.eGHomeRouter">
+              <div data-i18n="dialog.setup.optional" class="ff-help">Optional.</div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="setupHost">Host / IP <span class="ff-req">*</span></label>
+              <label class="sform-label" for="setupHost"><span data-i18n="common.hostIp">Host / IP</span> <span class="ff-req">*</span></label>
               <input class="sform-input" id="setupHost" type="text" placeholder="192.168.88.1" autocomplete="off">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="setupPort">API Port</label>
-              <input class="sform-input" id="setupPort" type="number" min="1" max="65535" value="8729" aria-label="RouterOS API port">
+              <label data-i18n="common.apiPort" class="sform-label" for="setupPort">API Port</label>
+              <input class="sform-input" id="setupPort" type="number" min="1" max="65535" value="8729" aria-label="RouterOS API port" data-i18n-attr="aria-label:dialog.setup.routerosApiPort">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="setupUser">Username</label>
-              <input class="sform-input" id="setupUser" type="text" value="admin" autocomplete="off" aria-label="RouterOS username">
+              <label data-i18n="common.username" class="sform-label" for="setupUser">Username</label>
+              <input class="sform-input" id="setupUser" type="text" value="admin" autocomplete="off" aria-label="RouterOS username" data-i18n-attr="aria-label:common.routerosUsername">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="setupPass">Password</label>
-              <input class="sform-input" id="setupPass" aria-label="RouterOS password" type="password" placeholder="" autocomplete="new-password">
+              <label data-i18n="common.password" class="sform-label" for="setupPass">Password</label>
+              <input class="sform-input" id="setupPass" aria-label="RouterOS password" type="password" placeholder="" autocomplete="new-password" data-i18n-attr="aria-label:dialog.setup.routerosPassword">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="setupIf">Default WAN Interface</label>
+              <label data-i18n="common.defaultWanInterface" class="sform-label" for="setupIf">Default WAN Interface</label>
               <input class="sform-input" id="setupIf" type="text" value="ether1" placeholder="ether1">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="setupPing">Ping Target</label>
+              <label data-i18n="common.pingTarget" class="sform-label" for="setupPing">Ping Target</label>
               <input class="sform-input" id="setupPing" type="text" value="1.1.1.1" placeholder="1.1.1.1">
               <div class="ff-help"></div>
             </div>
             <div class="ff" id="setupStogTls">
-              <label class="sform-label" for="setupTls">Use TLS</label>
+              <label data-i18n="common.useTls" class="sform-label" for="setupTls">Use TLS</label>
               <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="setupTls" checked><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-              <div class="ff-help">TLS uses port 8729 (recommended). Plain uses 8728, unencrypted.</div>
+              <div data-i18n="dialog.router.tlsUsesPort8729" class="ff-help">TLS uses port 8729 (recommended). Plain uses 8728, unencrypted.</div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="setupTlsInsecure">Allow self-signed cert</label>
+              <label data-i18n="common.allowSelfSignedCert" class="sform-label" for="setupTlsInsecure">Allow self-signed cert</label>
               <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="setupTlsInsecure"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
               <div class="ff-help"></div>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;">
             <span id="setupTestResult" style="flex:1;font-size:.78rem;min-width:0;"></span>
-            <button class="sbtn sbtn-ghost" id="setupTestBtn" type="button">Test Connection</button>
-            <button class="sbtn sbtn-primary" id="setupSaveBtn" type="button">Connect</button>
+            <button class="sbtn sbtn-ghost" id="setupTestBtn" type="button"><span data-i18n="common.testConnection">Test Connection</span></button>
+            <button class="sbtn sbtn-primary" id="setupSaveBtn" type="button"><span data-i18n="dialog.setup.connect">Connect</span></button>
           </div>
         </div>
       </div>
@@ -1096,21 +1096,21 @@
   <div class="rtr-modal-bg nchan-iface-modal" id="nchanIfaceModal">
    <div class="rtr-modal" style="max-width:22rem">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title">Interface types</span>
-      <button class="rtr-modal-close" data-modal-close="nchanIfaceModal" aria-label="Close">&#10005;</button>
+      <span data-i18n="dialog.nchanIface.interfaceTypes" class="rtr-modal-title">Interface types</span>
+      <button class="rtr-modal-close" data-modal-close="nchanIfaceModal" aria-label="Close" data-i18n-attr="aria-label:common.close">&#10005;</button>
     </div>
     <div class="rtr-modal-body">
       <div class="ff-grid ff-one">
         <div class="ff">
-          <label class="sform-label" for="nchanIfaceList">Interface types</label>
+          <label data-i18n="dialog.nchanIface.interfaceTypes" class="sform-label" for="nchanIfaceList">Interface types</label>
           <div id="nchanIfaceList" class="ff-multi"></div>
-          <div class="ff-help">Which kinds of interface this channel is told about when one goes up
+          <div data-i18n="dialog.nchanIface.whichKindsOfInterface" class="ff-help">Which kinds of interface this channel is told about when one goes up
             or down. Everything is covered until you choose.</div>
         </div>
       </div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-primary" data-modal-close="nchanIfaceModal">Done</button>
+      <button data-i18n="common.done" class="sbtn sbtn-primary" data-modal-close="nchanIfaceModal">Done</button>
     </div>
    </div>
   </div>
@@ -1118,18 +1118,18 @@
   <div class="rtr-modal-bg" id="notifChanModal">
    <div class="rtr-modal" style="max-width:38rem">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title" id="nchanTitle">Add notification channel</span>
-      <button class="rtr-modal-close" data-modal-close="notifChanModal" aria-label="Close">&#10005;</button>
+      <span class="rtr-modal-title" id="nchanTitle"><span data-i18n="dialog.notifChannel.addNotificationChannel">Add notification channel</span></span>
+      <button class="rtr-modal-close" data-modal-close="notifChanModal" aria-label="Close" data-i18n-attr="aria-label:common.close">&#10005;</button>
     </div>
     <div class="rtr-modal-body">
       <div class="modal-tabs">
         <div class="stab-bar" role="tablist">
-          <button type="button" class="stab active" role="tab" data-modaltab="channel">Channel</button>
-          <button type="button" class="stab" role="tab" data-modaltab="events">Events</button>
+          <button data-i18n="dialog.notifChannel.channel" type="button" class="stab active" role="tab" data-modaltab="channel">Channel</button>
+          <button data-i18n="dialog.notifChannel.events" type="button" class="stab" role="tab" data-modaltab="events">Events</button>
           <!-- DEVICES, not "Routers", because that is what this app calls them
                everywhere an operator reads: the Settings page's own first tab,
                the nav entry and the `devices` page key. -->
-          <button type="button" class="stab" role="tab" data-modaltab="devices">Devices</button>
+          <button data-i18n="nav.devices" type="button" class="stab" role="tab" data-modaltab="devices">Devices</button>
         </div>
         <!-- ── ONE SIZE FOR EVERY TAB ────────────────────────────────────
              The three panels share a single grid cell, so the box is as tall as
@@ -1145,15 +1145,15 @@
         <div class="modal-panel active" data-modalpanel="channel">
           <div class="ff-grid">
             <div class="ff">
-              <label class="sform-label" for="nchanName">Name <span class="ff-req">*</span></label>
-              <input class="sform-input" id="nchanName" placeholder="My notification channel">
+              <label class="sform-label" for="nchanName"><span data-i18n="common.name">Name</span> <span class="ff-req">*</span></label>
+              <input class="sform-input" id="nchanName" placeholder="My notification channel" data-i18n-attr="placeholder:dialog.notifChannel.myNotificationChannel">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="nchanKind">Type</label>
+              <label data-i18n="dialog.notifChannel.type" class="sform-label" for="nchanKind">Type</label>
               <select class="sform-input" id="nchanKind">
-                <option value="webhook">Webhooks</option>
-                <option value="smtp">SMTP (Email)</option>
+                <option data-i18n="dialog.notifChannel.webhooks" value="webhook">Webhooks</option>
+                <option data-i18n="dialog.notifChannel.smtpEmail" value="smtp">SMTP (Email)</option>
               </select>
               <div class="ff-help"></div>
             </div>
@@ -1163,14 +1163,14 @@
           <div id="nchanWebhookBody">
             <div class="ff-grid">
               <div class="ff ff-full">
-                <label class="sform-label" for="nchanUrls">Webhook URLs, one per line <span class="ff-req">*</span></label>
+                <label class="sform-label" for="nchanUrls"><span data-i18n="dialog.notifChannel.webhookUrlsOnePer">Webhook URLs, one per line</span> <span class="ff-req">*</span></label>
                 <textarea class="sform-input" id="nchanUrls" rows="6" spellcheck="false"
                   placeholder="tgram://bot_token/chat_id&#10;discord://webhook_id/webhook_token&#10;ntfys://ntfy.sh/my-topic&#10;gotify://host/app-token"></textarea>
                 <div class="ff-help" id="nchanSchemes"></div>
               </div>
             </div>
-            <p class="nchan-help">Need a provider that is not listed? Run an Apprise API server,
-              configure the provider there, and point a channel at it with
+            <p class="nchan-help"><span data-i18n="dialog.notifChannel.needAProviderThat">Need a provider that is not listed? Run an Apprise API server,
+              configure the provider there, and point a channel at it with</span>
               <code>apprise://host/key</code>.</p>
           </div>
 
@@ -1190,47 +1190,47 @@
                  before the choice existed. -->
             <div class="ff-grid">
               <div class="ff">
-                <label class="sform-label" for="nchanSmtpHost">SMTP host <span class="ff-req">*</span></label>
+                <label class="sform-label" for="nchanSmtpHost"><span data-i18n="dialog.notifChannel.smtpHost">SMTP host</span> <span class="ff-req">*</span></label>
                 <input class="sform-input" id="nchanSmtpHost" placeholder="smtp.example.com">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="nchanSmtpPort">Port</label>
+                <label data-i18n="common.port" class="sform-label" for="nchanSmtpPort">Port</label>
                 <input class="sform-input" id="nchanSmtpPort" placeholder="587">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="nchanSmtpSecure">Implicit TLS</label>
+                <label data-i18n="dialog.notifChannel.implicitTls" class="sform-label" for="nchanSmtpSecure">Implicit TLS</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="nchanSmtpSecure"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="nchanSmtpFrom">From address</label>
+                <label data-i18n="dialog.notifChannel.fromAddress" class="sform-label" for="nchanSmtpFrom">From address</label>
                 <input class="sform-input" id="nchanSmtpFrom" placeholder="alerts@example.com">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="nchanSmtpUser">Username</label>
+                <label data-i18n="common.username" class="sform-label" for="nchanSmtpUser">Username</label>
                 <input class="sform-input" id="nchanSmtpUser" autocomplete="off" placeholder="user@example.com">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="nchanSmtpPass">Password</label>
+                <label data-i18n="common.password" class="sform-label" for="nchanSmtpPass">Password</label>
                 <input class="sform-input" id="nchanSmtpPass" type="password" autocomplete="new-password">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="nchanSmtpTo">To</label>
+                <label data-i18n="dialog.notifChannel.to" class="sform-label" for="nchanSmtpTo">To</label>
                 <input class="sform-input" id="nchanSmtpTo" placeholder="ops@example.com">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="nchanSmtpCc">Cc</label>
+                <label data-i18n="dialog.notifChannel.cc" class="sform-label" for="nchanSmtpCc">Cc</label>
                 <input class="sform-input" id="nchanSmtpCc" placeholder="noc@example.com">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="nchanSmtpBcc">Bcc</label>
+                <label data-i18n="dialog.notifChannel.bcc" class="sform-label" for="nchanSmtpBcc">Bcc</label>
                 <input class="sform-input" id="nchanSmtpBcc" placeholder="archive@example.com">
                 <div class="ff-help"></div>
               </div>
@@ -1248,15 +1248,15 @@
                channel is in use. -->
           <div class="ff-grid">
             <div class="ff">
-              <label class="sform-label" for="nchanCooldown">Repeat no more than once every</label>
+              <label data-i18n="dialog.notifChannel.repeatNoMoreThan" class="sform-label" for="nchanCooldown">Repeat no more than once every</label>
               <div class="ff-row">
-                <input class="sform-input" type="range" id="nchanCooldown" min="10" max="600" step="10" aria-label="Cooldown, seconds">
+                <input class="sform-input" type="range" id="nchanCooldown" min="10" max="600" step="10" aria-label="Cooldown, seconds" data-i18n-attr="aria-label:dialog.notifChannel.cooldownSeconds">
                 <span id="nchanCooldownVal" style="font-family:var(--font-mono);font-size:.75rem;min-width:3.2rem;text-align:right;color:var(--text-main)">60 s</span>
               </div>
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="nchanEnabled">Enabled</label>
+              <label data-i18n="common.enabled" class="sform-label" for="nchanEnabled">Enabled</label>
               <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="nchanEnabled" checked><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
               <div class="ff-help"></div>
             </div>
@@ -1279,9 +1279,9 @@
           <!-- The picker is the field's control, as it is in the Site dialog. -->
           <div class="ff-grid">
             <div class="ff ff-full">
-              <label class="sform-label">Devices</label>
+              <label data-i18n="nav.devices" class="sform-label">Devices</label>
               <div id="nchanRouters" class="dp"></div>
-              <div class="ff-help">Which routers this channel is told about. No selection means every router, now and in future.</div>
+              <div data-i18n="dialog.notifChannel.whichRoutersThisChannel" class="ff-help">Which routers this channel is told about. No selection means every router, now and in future.</div>
             </div>
           </div>
         </div>
@@ -1291,9 +1291,9 @@
     </div>
     <div class="rtr-modal-footer">
       <span id="nchanTestResult" class="rtr-test-result" style="display:none"></span>
-      <button class="sbtn sbtn-ghost" id="nchanTestBtn">Test</button>
-      <button class="sbtn sbtn-ghost" data-modal-close="notifChanModal">Cancel</button>
-      <button class="sbtn sbtn-primary" id="nchanSaveBtn">Save</button>
+      <button class="sbtn sbtn-ghost" id="nchanTestBtn"><span data-i18n="dialog.notifChannel.test">Test</span></button>
+      <button data-i18n="common.cancel" class="sbtn sbtn-ghost" data-modal-close="notifChanModal">Cancel</button>
+      <button class="sbtn sbtn-primary" id="nchanSaveBtn"><span data-i18n="common.save">Save</span></button>
     </div>
    </div>
   </div>
@@ -1301,39 +1301,39 @@
   <div class="rtr-modal-bg" id="rptSchedModal">
    <div class="rtr-modal pmodal" style="max-width:30rem">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title" id="rptSchedTitle">Scheduled report</span>
-      <button class="rtr-modal-close" data-modal-close="rptSchedModal" aria-label="Close">&#10005;</button>
+      <span class="rtr-modal-title" id="rptSchedTitle"><span data-i18n="dialog.reportSchedule.scheduledReport">Scheduled report</span></span>
+      <button class="rtr-modal-close" data-modal-close="rptSchedModal" aria-label="Close" data-i18n-attr="aria-label:common.close">&#10005;</button>
     </div>
     <div class="rtr-modal-body">
       <div class="ff-grid">
         <div class="ff ff-full">
-          <label class="sform-label" for="rs_name">Name</label>
-          <input class="sform-input" id="rs_name" type="text" maxlength="80" placeholder="Monthly usage">
+          <label data-i18n="common.name" class="sform-label" for="rs_name">Name</label>
+          <input class="sform-input" id="rs_name" type="text" maxlength="80" placeholder="Monthly usage" data-i18n-attr="placeholder:dialog.reportSchedule.monthlyUsage">
           <div class="ff-help"></div>
         </div>
         <div class="ff">
-          <label class="sform-label" for="rs_frequency">Frequency</label>
+          <label data-i18n="dialog.reportSchedule.frequency" class="sform-label" for="rs_frequency">Frequency</label>
           <select class="sform-input" id="rs_frequency">
-            <option value="daily">Daily</option>
-            <option value="weekly">Weekly</option>
-            <option value="monthly">Monthly</option>
+            <option data-i18n="dialog.reportSchedule.daily" value="daily">Daily</option>
+            <option data-i18n="dialog.reportSchedule.weekly" value="weekly">Weekly</option>
+            <option data-i18n="dialog.reportSchedule.monthly" value="monthly">Monthly</option>
           </select>
           <div class="ff-help"></div>
         </div>
         <div class="ff">
-          <label class="sform-label" for="rs_hour">Send at</label>
+          <label data-i18n="dialog.reportSchedule.sendAt" class="sform-label" for="rs_hour">Send at</label>
           <select class="sform-input" id="rs_hour"></select>
           <div class="ff-help"></div>
         </div>
         <div class="ff ff-full">
-          <label class="sform-label" for="rs_sections">Sections</label>
+          <label data-i18n="dialog.reportSchedule.sections" class="sform-label" for="rs_sections">Sections</label>
           <div class="ff-multi" id="rs_sections"></div>
           <div class="ff-help"></div>
         </div>
         <div class="ff" id="rs_ifaceWrap" style="display:none">
-          <label class="sform-label" for="rs_iface">Interface</label>
+          <label data-i18n="common.interface" class="sform-label" for="rs_iface">Interface</label>
           <input class="sform-input" id="rs_iface" type="text" placeholder="ether1">
-          <div class="ff-help">Traffic and bandwidth reports cover one interface.</div>
+          <div data-i18n="dialog.reportSchedule.trafficAndBandwidthReports" class="ff-help">Traffic and bandwidth reports cover one interface.</div>
         </div>
         <!-- ── A CHANNEL, NOT A LIST OF ADDRESSES ───────────────────────────
              This was a textarea of recipients belonging to the schedule. Who
@@ -1344,12 +1344,12 @@
              routing one through a user's personal mail channel would hand them
              routers they were never granted. -->
         <div class="ff">
-          <label class="sform-label" for="rs_channel">Send through</label>
+          <label data-i18n="dialog.reportSchedule.sendThrough" class="sform-label" for="rs_channel">Send through</label>
           <select class="sform-input" id="rs_channel"></select>
           <div class="ff-help"></div>
         </div>
         <div class="ff">
-          <label class="sform-label" for="rs_enabled">Enabled</label>
+          <label data-i18n="common.enabled" class="sform-label" for="rs_enabled">Enabled</label>
           <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="rs_enabled" checked><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
           <div class="ff-help"></div>
         </div>
@@ -1357,8 +1357,8 @@
       <div class="login-error" id="rs_error" style="display:none;background:rgb(from var(--accent-err) r g b / .1);border:1px solid rgb(from var(--accent-err) r g b / .25);border-radius:6px;color:var(--accent-err);font-size:.78rem;padding:.45rem .65rem;margin-top:.6rem;text-align:center"></div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-outline" data-modal-close="rptSchedModal">Cancel</button>
-      <button class="sbtn sbtn-primary" id="rs_save">Save</button>
+      <button data-i18n="common.cancel" class="sbtn sbtn-outline" data-modal-close="rptSchedModal">Cancel</button>
+      <button class="sbtn sbtn-primary" id="rs_save"><span data-i18n="common.save">Save</span></button>
     </div>
    </div>
   </div>
@@ -1366,8 +1366,8 @@
   <div class="rtr-modal-bg" id="bkDiffModal">
    <div class="rtr-modal pmodal" style="max-width:1100px;width:96vw">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title" id="bkDiffTitle">Changes</span>
-      <button class="rtr-modal-close" data-modal-close="bkDiffModal" aria-label="Close">&#10005;</button>
+      <span class="rtr-modal-title" id="bkDiffTitle"><span data-i18n="dialog.backupDiff.changes">Changes</span></span>
+      <button class="rtr-modal-close" data-modal-close="bkDiffModal" aria-label="Close" data-i18n-attr="aria-label:common.close">&#10005;</button>
     </div>
     <div class="rtr-modal-body">
       <div id="bkDiffSummary" class="muted-note" style="margin-bottom:.5rem"></div>
@@ -1379,8 +1379,8 @@
   <div class="rtr-modal-bg" id="resModal">
    <div class="rtr-modal pmodal">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title" id="res_title">Add</span>
-      <button class="rtr-modal-close" data-modal-close="resModal" aria-label="Close">&#10005;</button>
+      <span class="rtr-modal-title" id="res_title"><span data-i18n="common.add">Add</span></span>
+      <button class="rtr-modal-close" data-modal-close="resModal" aria-label="Close" data-i18n-attr="aria-label:common.close">&#10005;</button>
     </div>
     <div class="rtr-modal-body">
       <div id="res_fields"></div>
@@ -1395,24 +1395,24 @@
       <!-- #97 asks for a preview before apply. Collapsed by default: it is
            reassurance for the cautious, not a step everyone must read. -->
       <div style="margin-top:.7rem">
-        <button class="sbtn sbtn-ghost is-sm" id="res_previewBtn" type="button">Show command</button>
+        <button class="sbtn sbtn-ghost is-sm" id="res_previewBtn" type="button"><span data-i18n="dialog.resource.showCommand">Show command</span></button>
         <pre id="res_preview" style="display:none;margin:.5rem 0 0;padding:.5rem .6rem;background:rgb(from var(--text-muted) r g b / .09);border-radius:6px;font-size:.7rem;white-space:pre-wrap;word-break:break-all;color:var(--text-muted)"></pre>
       </div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-danger" id="res_delete" style="margin-right:auto;display:none">Delete</button>
+      <button class="sbtn sbtn-danger" id="res_delete" style="margin-right:auto;display:none"><span data-i18n="dialog.resource.delete">Delete</span></button>
       <!-- Start a NEW row from the one on screen. It only refills the form:
            nothing is written until Add is pressed, which is what makes it safe
            to offer beside Delete. -->
       <button class="sbtn sbtn-outline" id="res_dup" style="display:none"
-              title="Fill a new entry from this one">Duplicate</button>
+              title="Fill a new entry from this one" data-i18n-attr="title:dialog.resource.fillANewEntry"><span data-i18n="dialog.resource.duplicate">Duplicate</span></button>
       <!-- Verbs a row still offers when it cannot be edited - "make static" on
            a dynamic DHCP lease is the case this exists for. Filled from the
            action list the server sends, which it re-checks against a fresh
            read before acting on any of them. -->
       <span id="res_actions"></span>
-      <button class="sbtn sbtn-outline" data-modal-close="resModal">Cancel</button>
-      <button class="sbtn sbtn-primary" id="res_save">Save</button>
+      <button data-i18n="common.cancel" class="sbtn sbtn-outline" data-modal-close="resModal">Cancel</button>
+      <button class="sbtn sbtn-primary" id="res_save"><span data-i18n="common.save">Save</span></button>
     </div>
    </div>
   </div>
@@ -1424,8 +1424,8 @@
   <div class="rtr-modal-bg" id="updModal">
    <div class="rtr-modal pmodal" style="max-width:26rem">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title">Update RouterOS</span>
-      <button class="rtr-modal-close" data-modal-close="updModal" aria-label="Close">&#10005;</button>
+      <span data-i18n="dialog.upgrade.updateRouteros" class="rtr-modal-title">Update RouterOS</span>
+      <button class="rtr-modal-close" data-modal-close="updModal" aria-label="Close" data-i18n-attr="aria-label:common.close">&#10005;</button>
     </div>
     <div class="rtr-modal-body">
       <div style="display:flex;align-items:center;justify-content:center;gap:.6rem;font-size:1.05rem;margin:.2rem 0 .1rem">
@@ -1439,15 +1439,15 @@
            warning is the consequence of that decision, not the input to it. -->
       <div class="upd-notes muted" id="upd_notes" aria-live="polite" tabindex="0"></div>
       <div style="background:rgb(from var(--accent-warn) r g b / .1);border:1px solid rgb(from var(--accent-warn) r g b / .3);border-radius:6px;font-size:.78rem;padding:.55rem .7rem;margin-bottom:.8rem;color:var(--text-main)">
-        The router downloads the packages and <strong>reboots immediately</strong>. Every connection through it drops for the duration.
+        <span data-i18n="dialog.upgrade.theRouterDownloadsThe">The router downloads the packages and</span> <strong data-i18n="dialog.upgrade.rebootsImmediately">reboots immediately</strong><span data-i18n="dialog.upgrade.everyConnectionThroughIt">. Every connection through it drops for the duration.</span>
       </div>
-      <div class="upd-router">Router: <strong id="upd_router">-</strong></div>
+      <div class="upd-router"><span data-i18n="dialog.upgrade.router">Router:</span> <strong id="upd_router">-</strong></div>
       <div id="upd_pending" style="display:none;text-align:center;font-size:.76rem;color:var(--text-muted);margin-top:.7rem;line-height:1.5"></div>
       <div class="login-error" id="upd_error" style="display:none;background:rgb(from var(--accent-err) r g b / .1);border:1px solid rgb(from var(--accent-err) r g b / .25);border-radius:6px;color:var(--accent-err);font-size:.78rem;padding:.45rem .65rem;margin-top:.6rem;text-align:center"></div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-outline" id="upd_cancel" data-modal-close="updModal">Cancel</button>
-      <button class="sbtn sbtn-primary" id="upd_go">Update &amp; Reboot</button>
+      <button class="sbtn sbtn-outline" id="upd_cancel" data-modal-close="updModal"><span data-i18n="common.cancel">Cancel</span></button>
+      <button class="sbtn sbtn-primary" id="upd_go"><span data-i18n="dialog.upgrade.updateReboot">Update &amp; Reboot</span></button>
     </div>
    </div>
   </div>
@@ -1469,7 +1469,7 @@
   <div class="rtr-modal-bg" id="cpModal">
    <div class="rtr-modal" style="max-width:32rem">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title" id="cpModalTitle">New credential profile</span>
+      <span class="rtr-modal-title" id="cpModalTitle"><span data-i18n="dialog.configPush.newCredentialProfile">New credential profile</span></span>
     </div>
     <div class="rtr-modal-body">
       <!-- sform-label / sform-input are the app's form classes, and they are not
@@ -1480,55 +1480,55 @@
            label/control/help shape of app.css's FORM FIELDS. -->
       <div class="ff-grid">
         <div class="ff">
-          <label class="sform-label" for="cpName">Name <span class="ff-req">*</span></label>
-          <input class="sform-input" id="cpName" type="text" placeholder="NOC read-only" autocomplete="off" maxlength="64">
+          <label class="sform-label" for="cpName"><span data-i18n="common.name">Name</span> <span class="ff-req">*</span></label>
+          <input class="sform-input" id="cpName" type="text" placeholder="NOC read-only" autocomplete="off" maxlength="64" data-i18n-attr="placeholder:dialog.configPush.nocReadOnly">
           <div class="ff-help"></div>
         </div>
         <div class="ff">
-          <label class="sform-label" for="cpUser">RouterOS username <span class="ff-req">*</span></label>
+          <label class="sform-label" for="cpUser"><span data-i18n="common.routerosUsername">RouterOS username</span> <span class="ff-req">*</span></label>
           <input class="sform-input" id="cpUser" type="text" placeholder="noc" autocomplete="off" maxlength="64" spellcheck="false">
-          <div class="ff-help" id="cpUserNote">The account created on every linked router.
-            It cannot be the account MikroDash signs in with.</div>
+          <div class="ff-help" id="cpUserNote"><span data-i18n="dialog.configPush.theAccountCreatedOn">The account created on every linked router.
+            It cannot be the account MikroDash signs in with.</span></div>
         </div>
         <div class="ff ff-full">
-          <label class="sform-label" for="cpDesc">Description</label>
-          <input class="sform-input" id="cpDesc" type="text" placeholder="What this account is for" autocomplete="off" maxlength="200">
+          <label data-i18n="dialog.configPush.description" class="sform-label" for="cpDesc">Description</label>
+          <input class="sform-input" id="cpDesc" type="text" placeholder="What this account is for" autocomplete="off" maxlength="200" data-i18n-attr="placeholder:dialog.configPush.whatThisAccountIs">
           <div class="ff-help"></div>
         </div>
         <div class="ff">
-          <label class="sform-label" for="cpPass">Password</label>
+          <label data-i18n="common.password" class="sform-label" for="cpPass">Password</label>
           <input class="sform-input" id="cpPass" type="password" autocomplete="new-password">
-          <div class="ff-help" id="cpPassNote">Required for a new profile. Leave blank when
-            editing to keep the current password.</div>
+          <div class="ff-help" id="cpPassNote"><span data-i18n="dialog.configPush.requiredForANew">Required for a new profile. Leave blank when
+            editing to keep the current password.</span></div>
         </div>
         <div class="ff">
-          <label class="sform-label" for="cpPerm">Start from</label>
+          <label data-i18n="dialog.configPush.startFrom" class="sform-label" for="cpPerm">Start from</label>
           <select class="sform-input" id="cpPerm">
-            <option value="read">Read-only - view the configuration</option>
-            <option value="write">Read-write - change it</option>
-            <option value="full">Full access - everything, including users</option>
-            <option value="">Nothing - choose each permission</option>
+            <option data-i18n="dialog.configPush.readOnlyViewThe" value="read">Read-only - view the configuration</option>
+            <option data-i18n="dialog.configPush.readWriteChangeIt" value="write">Read-write - change it</option>
+            <option data-i18n="dialog.configPush.fullAccessEverythingIncluding" value="full">Full access - everything, including users</option>
+            <option data-i18n="dialog.configPush.nothingChooseEachPermission" value="">Nothing - choose each permission</option>
           </select>
-          <div class="ff-help" id="cpPermNote">A starting point. Every permission is
+          <div class="ff-help" id="cpPermNote"><span data-i18n="dialog.configPush.aStartingPointEvery">A starting point. Every permission is
             yours to change, and the profile gets a RouterOS group of its own holding exactly what you tick - it
-            never joins one of the router's existing groups.</div>
+            never joins one of the router's existing groups.</span></div>
         </div>
       </div>
       <div id="cpCustom" class="ff-grid">
         <div class="ff">
-          <label class="sform-label" for="cpGroup">Group name <span class="ff-req">*</span></label>
+          <label class="sform-label" for="cpGroup"><span data-i18n="dialog.configPush.groupName">Group name</span> <span class="ff-req">*</span></label>
           <input class="sform-input" id="cpGroup" type="text" placeholder="noc-readonly" autocomplete="off" maxlength="64" spellcheck="false">
-          <div class="ff-help">Created on each linked router, and used by this profile
+          <div data-i18n="dialog.configPush.createdOnEachLinked" class="ff-help">Created on each linked router, and used by this profile
             alone. It cannot be renamed later: that would be a migration across every linked device, not an edit.</div>
         </div>
         <div class="ff">
-          <label class="sform-label" for="cpDefault">Use this profile by default</label>
+          <label data-i18n="dialog.configPush.useThisProfileBy" class="sform-label" for="cpDefault">Use this profile by default</label>
           <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="cpDefault"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-          <div class="ff-help">Offered first when a device is provisioned. Only one profile can be the
+          <div data-i18n="dialog.configPush.offeredFirstWhenA" class="ff-help">Offered first when a device is provisioned. Only one profile can be the
             default, so turning this on clears it from whichever profile holds it now.</div>
         </div>
         <div class="ff ff-full">
-          <label class="sform-label" for="cpPolicies">Policies</label>
+          <label data-i18n="dialog.configPush.policies" class="sform-label" for="cpPolicies">Policies</label>
           <div id="cpPolicies" class="ff-multi"></div>
           <div class="ff-help"></div>
         </div>
@@ -1536,8 +1536,8 @@
       <div id="cpError" class="rtr-note" style="display:none;color:var(--accent-err)"></div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-outline" id="cpCancel">Cancel</button>
-      <button class="sbtn sbtn-primary" id="cpSave">Save</button>
+      <button class="sbtn sbtn-outline" id="cpCancel"><span data-i18n="common.cancel">Cancel</span></button>
+      <button class="sbtn sbtn-primary" id="cpSave"><span data-i18n="common.save">Save</span></button>
     </div>
    </div>
   </div>
@@ -1551,10 +1551,10 @@
   <div class="rtr-modal-bg" id="cpLinksModal">
    <div class="rtr-modal" style="max-width:44rem">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title" id="cpLinksTitle">Where this profile applies</span>
+      <span class="rtr-modal-title" id="cpLinksTitle"><span data-i18n="dialog.cpLinks.whereThisProfileApplies">Where this profile applies</span></span>
     </div>
     <div class="rtr-modal-body">
-      <p class="rtr-note cp-note" style="margin-top:0">Pick routers, or a site: every router in a picked site gets
+      <p data-i18n="dialog.cpLinks.pickRoutersOrA" class="rtr-note cp-note" style="margin-top:0">Pick routers, or a site: every router in a picked site gets
         the account, now and as the site changes, and one that leaves the site has it taken off. Nothing changes
         until Apply.</p>
       <div id="cpLinksBody" class="dp"></div>
@@ -1563,8 +1563,8 @@
     <div class="rtr-modal-footer">
       <!-- CANCEL EXISTS BECAUSE APPLY COMMITS. With one button there would be
            no way out of the dialog that did not write to a router. -->
-      <button class="sbtn sbtn-outline" id="cpLinksClose">Cancel</button>
-      <button class="sbtn sbtn-primary" id="cpApply" disabled>Apply</button>
+      <button class="sbtn sbtn-outline" id="cpLinksClose"><span data-i18n="common.cancel">Cancel</span></button>
+      <button class="sbtn sbtn-primary" id="cpApply" disabled><span data-i18n="dialog.cpLinks.apply">Apply</span></button>
     </div>
    </div>
   </div>
@@ -1576,20 +1576,20 @@
   <div class="rtr-modal-bg" id="dimpModal">
    <div class="rtr-modal dimp-modal">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title">Import devices</span>
+      <span data-i18n="dialog.deviceImport.importDevices" class="rtr-modal-title">Import devices</span>
     </div>
     <div class="rtr-modal-body" style="display:block">
       <div id="dimpPick">
-        <p class="rtr-note cp-note" style="margin-top:0">One device per row. Only <strong>host</strong> is
+        <p class="rtr-note cp-note" style="margin-top:0"><span data-i18n="dialog.deviceImport.oneDevicePerRow">One device per row. Only</span> <strong data-i18n="dialog.deviceImport.host">host</strong> <span data-i18n="dialog.deviceImport.isRequiredPlusA">is
           required, plus a login: a username and password, or a credential profile. A profile with no password
           signs in with the profile's account, which must already exist on the router; that is not checked
           during the import, so a wrong one shows on the Devices page as a sign-in error. A profile with the
           router's username and password adds it on that login, then creates the account in the background
-          (Credential Profiles shows how it went). Several sites go in one cell separated by
-          <strong>|</strong>, and missing ones are created. Devices already in MikroDash are skipped.</p>
+          (Credential Profiles shows how it went). Several sites go in one cell separated by</span>
+          <strong>|</strong><span data-i18n="dialog.deviceImport.andMissingOnesAre">, and missing ones are created. Devices already in MikroDash are skipped.</span></p>
         <div class="dimp-actions">
-          <button class="sbtn sbtn-outline" id="dimpTemplate" type="button">Download template</button>
-          <label class="sbtn sbtn-primary dimp-file">Choose CSV file
+          <button class="sbtn sbtn-outline" id="dimpTemplate" type="button"><span data-i18n="dialog.deviceImport.downloadTemplate">Download template</span></button>
+          <label class="sbtn sbtn-primary dimp-file"><span data-i18n="dialog.deviceImport.chooseCsvFile">Choose CSV file</span>
             <input id="dimpFile" type="file" accept=".csv,text/csv"></label>
         </div>
       </div>
@@ -1598,8 +1598,8 @@
       <div id="dimpBody" class="dimp-body"></div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-outline" id="dimpClose">Close</button>
-      <button class="sbtn sbtn-primary" id="dimpGo" disabled>Import</button>
+      <button class="sbtn sbtn-outline" id="dimpClose"><span data-i18n="common.close">Close</span></button>
+      <button class="sbtn sbtn-primary" id="dimpGo" disabled><span data-i18n="dialog.deviceImport.import">Import</span></button>
     </div>
    </div>
   </div>
@@ -1607,29 +1607,29 @@
   <div class="rtr-modal-bg" id="lpModal">
    <div class="rtr-modal" style="max-width:30rem">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title" id="lpModalTitle">MikroDash login</span>
+      <span class="rtr-modal-title" id="lpModalTitle"><span data-i18n="dialog.loginProfiles.mikrodashLogin">MikroDash login</span></span>
     </div>
     <div class="rtr-modal-body" style="display:block">
-      <div class="lp-fixed"><span>Account</span><strong>mikrodash</strong><span>Group</span><strong>mikrodash</strong></div>
+      <div class="lp-fixed"><span data-i18n="common.account">Account</span><strong>mikrodash</strong><span data-i18n="dialog.loginProfiles.group">Group</span><strong>mikrodash</strong></div>
       <div class="ff-grid">
         <div class="ff">
-          <label class="sform-label" for="lpPass" id="lpPassLabel">Password</label>
+          <label class="sform-label" for="lpPass" id="lpPassLabel"><span data-i18n="common.password">Password</span></label>
           <input class="sform-input" id="lpPass" type="password" autocomplete="new-password">
           <div class="ff-help"></div>
         </div>
         <div class="ff">
-          <label class="sform-label" for="lpPass2">Repeat it</label>
+          <label data-i18n="dialog.loginProfiles.repeatIt" class="sform-label" for="lpPass2">Repeat it</label>
           <input class="sform-input" id="lpPass2" type="password" autocomplete="new-password">
           <div class="ff-help"></div>
         </div>
       </div>
-      <p class="rtr-note cp-note" id="lpPassNote">At least 12 characters. It signs in to every linked device with
-        every permission, so treat it like the devices' admin password.</p>
+      <p class="rtr-note cp-note" id="lpPassNote"><span data-i18n="dialog.loginProfiles.atLeast12Characters">At least 12 characters. It signs in to every linked device with
+        every permission, so treat it like the devices' admin password.</span></p>
       <div id="lpError" class="rtr-note" style="display:none;color:var(--accent-err)"></div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-outline" id="lpCancel">Cancel</button>
-      <button class="sbtn sbtn-primary" id="lpSave">Save</button>
+      <button class="sbtn sbtn-outline" id="lpCancel"><span data-i18n="common.cancel">Cancel</span></button>
+      <button class="sbtn sbtn-primary" id="lpSave"><span data-i18n="common.save">Save</span></button>
     </div>
    </div>
   </div>
@@ -1639,10 +1639,10 @@
   <div class="rtr-modal-bg" id="lpDevModal">
    <div class="rtr-modal" style="max-width:44rem">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title" id="lpDevTitle">Devices</span>
+      <span class="rtr-modal-title" id="lpDevTitle"><span data-i18n="nav.devices">Devices</span></span>
     </div>
     <div class="rtr-modal-body" style="display:block">
-      <p class="rtr-note cp-note" style="margin-top:0">Linking creates user mikrodash in group mikrodash on the
+      <p data-i18n="dialog.loginDevices.linkingCreatesUserMikrodash" class="rtr-note cp-note" style="margin-top:0">Linking creates user mikrodash in group mikrodash on the
         device, signs in with it to prove it works, and only then switches MikroDash over. If it does not work the
         device is put back as it was. Picking a site adds the devices in it now; one that joins it later is not
         added.</p>
@@ -1650,8 +1650,8 @@
       <div id="lpDevError" class="rtr-note" style="display:none;color:var(--accent-err)"></div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-outline" id="lpDevClose">Close</button>
-      <button class="sbtn sbtn-primary" id="lpDevApply" disabled>Link</button>
+      <button class="sbtn sbtn-outline" id="lpDevClose"><span data-i18n="common.close">Close</span></button>
+      <button class="sbtn sbtn-primary" id="lpDevApply" disabled><span data-i18n="dialog.loginDevices.link">Link</span></button>
     </div>
    </div>
   </div>
@@ -1660,19 +1660,19 @@
   <div class="rtr-modal-bg" id="lpOwnModal">
    <div class="rtr-modal" style="max-width:26rem">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title">Use its own login</span>
+      <span data-i18n="dialog.loginOwn.useItsOwnLogin" class="rtr-modal-title">Use its own login</span>
     </div>
     <div class="rtr-modal-body" style="display:block">
-      <p class="rtr-note" style="margin-top:0"><strong id="lpOwnDevice">This device</strong> will sign in with the
-        account below instead of the profile. The MikroDash account stays on the router.</p>
+      <p class="rtr-note" style="margin-top:0"><strong id="lpOwnDevice"><span data-i18n="dialog.loginOwn.thisDevice">This device</span></strong> <span data-i18n="dialog.loginOwn.willSignInWith">will sign in with the
+        account below instead of the profile. The MikroDash account stays on the router.</span></p>
       <div class="ff-grid">
         <div class="ff">
-          <label class="sform-label" for="lpOwnUser">Username</label>
+          <label data-i18n="common.username" class="sform-label" for="lpOwnUser">Username</label>
           <input class="sform-input" id="lpOwnUser" type="text" autocomplete="off" spellcheck="false">
           <div class="ff-help"></div>
         </div>
         <div class="ff">
-          <label class="sform-label" for="lpOwnPass">Password</label>
+          <label data-i18n="common.password" class="sform-label" for="lpOwnPass">Password</label>
           <input class="sform-input" id="lpOwnPass" type="password" autocomplete="new-password">
           <div class="ff-help"></div>
         </div>
@@ -1680,8 +1680,8 @@
       <div id="lpOwnError" class="rtr-note" style="display:none;color:var(--accent-err)"></div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-outline" id="lpOwnCancel">Cancel</button>
-      <button class="sbtn sbtn-primary" id="lpOwnSave">Switch</button>
+      <button class="sbtn sbtn-outline" id="lpOwnCancel"><span data-i18n="common.cancel">Cancel</span></button>
+      <button class="sbtn sbtn-primary" id="lpOwnSave"><span data-i18n="common.switch">Switch</span></button>
     </div>
    </div>
   </div>
@@ -1689,14 +1689,14 @@
   <div class="rtr-modal-bg apissl-modal" id="apiSslModal">
    <div class="rtr-modal" style="max-width:26rem">
     <div class="rtr-modal-hdr">
-      <span class="rtr-modal-title">Switch to API-SSL</span>
+      <span data-i18n="dialog.apiSsl.switchToApiSsl" class="rtr-modal-title">Switch to API-SSL</span>
     </div>
     <div class="rtr-modal-body">
       <p class="rtr-note" id="apiSslWhat" style="margin-top:0">
-        On <strong id="apiSslDevice">this device</strong> this creates a certificate authority and a
-        server certificate, then enables API-SSL on port 8729 and moves MikroDash onto it.
+        <span data-i18n="dialog.apiSsl.on">On</span> <strong id="apiSslDevice"><span data-i18n="dialog.apiSsl.thisDevice">this device</span></strong> <span data-i18n="dialog.apiSsl.thisCreatesACertificate">this creates a certificate authority and a
+        server certificate, then enables API-SSL on port 8729 and moves MikroDash onto it.</span>
       </p>
-      <p class="rtr-note">
+      <p data-i18n="dialog.apiSsl.generatingTwoKeysCan" class="rtr-note">
         Generating two keys can take a minute or two on small hardware. The plain API is left
         enabled as a way back in, and MikroDash moves only after the device answers on 8729.
       </p>
@@ -1704,13 +1704,13 @@
            which step is running rather than a bare "please wait". -->
       <div id="apiSslBusy" style="display:none;align-items:center;gap:.6rem;margin-top:.9rem">
         <div class="rtr-switching-spinner apissl-spinner"></div>
-        <span class="rtr-note" id="apiSslBusyText" style="margin:0">Working&#8230;</span>
+        <span class="rtr-note" id="apiSslBusyText" style="margin:0"><span data-i18n="common.working">Working&#8230;</span></span>
       </div>
       <div id="apiSslResult" style="display:none;margin-top:.9rem;font-size:.78rem;line-height:1.5"></div>
     </div>
     <div class="rtr-modal-footer">
-      <button class="sbtn sbtn-outline" id="apiSslCancel">Cancel</button>
-      <button class="sbtn sbtn-primary" id="apiSslGo">Switch to API-SSL</button>
+      <button class="sbtn sbtn-outline" id="apiSslCancel"><span data-i18n="common.cancel">Cancel</span></button>
+      <button class="sbtn sbtn-primary" id="apiSslGo"><span data-i18n="dialog.apiSsl.switchToApiSsl">Switch to API-SSL</span></button>
     </div>
    </div>
   </div>
@@ -1718,5 +1718,5 @@
   <!-- ── Router Switching Overlay ──────────────────────────────────── -->
   <div class="rtr-switching-overlay" id="rtrSwitchingOverlay">
     <div class="rtr-switching-spinner"></div>
-    <div class="rtr-switching-label" id="rtrSwitchingLabel">Switching router…</div>
+    <div class="rtr-switching-label" id="rtrSwitchingLabel"><span data-i18n="shell.switchingRouter">Switching router…</span></div>
   </div>

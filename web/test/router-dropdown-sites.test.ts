@@ -30,7 +30,8 @@ const ENTRY = path.join(ROOT, 'testdata', '.rtr-dd-sites-entry.ts');
 fs.writeFileSync(ENTRY,
   "export { siteChips, routersInSite, groupRoutersBySite, flattenGroups, dropdownHtml, chipsHtml,\n"
   + "  filterRouters, DD_SEARCH_MIN } from '../web/src/router-dropdown.js';\n"
-  + "export { SITE_UNASSIGNED } from '../web/src/dom.js';\n");
+  + "export { SITE_UNASSIGNED } from '../web/src/dom.js';\n"
+  + "export { initI18n } from '../web/src/i18n.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.rtr-dd-sites.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
   [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
@@ -38,6 +39,8 @@ execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
 fs.rmSync(ENTRY, { force: true });
 const mod = require(OUT);
 fs.rmSync(OUT, { force: true });
+// English, as the app starts it: "No site" and "All" come from the catalog.
+mod.initI18n(JSON.parse(fs.readFileSync(path.join(ROOT, 'web', 'locales', 'en.json'), 'utf8')), '/locales/', ['{lng}']);
 
 interface R { id: string; label?: string; host?: string; disabled?: boolean; siteIds?: string[] }
 interface Chip { id: string; name: string; count: number }

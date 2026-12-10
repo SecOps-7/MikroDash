@@ -39,6 +39,7 @@
 // kind, or naming one Go does not have, fails tsc.
 
 import type { PillTone } from '../palette';
+import { tGo } from '../i18n';
 import { el, esc, resRow, renderSortHeader, sortRows, addressKey, debounce, pill, type SortCol, type SortState } from '../dom';
 import { mountAdds, mountRows } from '../resource';
 import { AREAS, type Area, type AreaPanel, type PillKind } from '../gen/areas';
@@ -537,8 +538,22 @@ export function mountAreaNav(): void {
     // and that is safe only because it is a build-time constant: nothing a
     // router sends ever reaches it. The title is data-shaped, so it is escaped.
     a.innerHTML = '<span class="nav-icon"><svg viewBox="0 0 24 24">' + area.icon +
-      '</svg></span><span class="nav-label">' + esc(area.title) + '</span>';
+      '</svg></span><span class="nav-label">' + esc(areaNavTitle(area)) + '</span>';
     group.appendChild(a);
+  }
+}
+
+/** The nav's name for a generated page. `page.<key>.title` is generated beside the
+ *  page list; until a language has it, the English the page declares shows. */
+function areaNavTitle(area: Area): string {
+  return tGo('page.' + area.key + '.title', area.title);
+}
+
+/** The generated pages' nav labels, written again after a language change. */
+export function relabelAreaNav(): void {
+  for (const area of AREAS) {
+    const label = document.querySelector('.nav-item[data-page="' + area.key + '"] .nav-label');
+    if (label && !label.hasAttribute('data-i18n')) label.textContent = areaNavTitle(area);
   }
 }
 

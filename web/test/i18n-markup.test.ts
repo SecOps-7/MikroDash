@@ -35,8 +35,9 @@ import { lex, read, srcHtml, srcTs, type Str } from './i18n-scan.ts';
 // app never translates. Anything else with a letter in it is English.
 const UNTRANSLATED: ReadonlySet<string> = new Set([
   // brands and products
-  // ("Dash" is the logo's second half, set in the accent colour on its own.)
-  'MikroDash', 'Dash', 'MikroTik', 'RouterOS', 'SwOS', 'WinBox', 'WireGuard', 'CHR',
+  // ("Mikro" and "Dash" are the logo's two halves, set apart so the second takes the accent colour.)
+  // ("mikrodash", "admin" and "noc" are account names shown as examples and defaults, not words.)
+  'MikroDash', 'Mikro', 'Dash', 'mikrodash', 'admin', 'noc', 'readonly', 'MikroTik', 'RouterOS', 'SwOS', 'WinBox', 'WireGuard', 'CHR',
   // units
   'bps', 'Kbps', 'Mbps', 'Gbps', 'kbps', 'pps', 'ms', 'B', 'KB', 'MB', 'GB', 'TB', 'KiB', 'MiB', 'GiB',
   'dBm', 'dB', 'Hz', 'kHz', 'MHz', 'GHz', 'V', 'W', 'mA', 'RPM',
@@ -45,15 +46,20 @@ const UNTRANSLATED: ReadonlySet<string> = new Set([
   'DoH', 'ECMP', 'TCP', 'UDP', 'ICMP',
 ]);
 
+/** A token that is an address, a URI, a host or an id (smtp.example.com, a@b.c,
+ *  tgram://x, bot_token, ether1) rather than a word. A full stop between two
+ *  characters counts, one at the end of a sentence does not. */
+const IDENTIFIER = /[@_]|\w[:/.]\w|^[a-z]+\d+$/i;
+
 /** True when the text has no word that is English: only symbols, numbers,
  *  single letters and listed names. */
 function isUntranslated(text: string): boolean {
   if (!/\p{L}/u.test(text)) return true;
-  return text.split(/[\s/,:;|()[\]{}<>"'`+=*&#@!?\\-]+/).every((w) => {
+  return text.split(/\s+/).every((token) => IDENTIFIER.test(token) || token.split(/[/,:;|()[\]{}<>"'`+=*&#@!?\\-]+/).every((w) => {
     const word = w.replace(/^[.\d]+|[.\d]+$/g, '');
     // One letter is a symbol, not a word ("x", "A", a column letter).
     return (word.match(/\p{L}/gu) ?? []).length < 2 || UNTRANSLATED.has(word);
-  });
+  }));
 }
 
 // ── Templates ────────────────────────────────────────────────────────────────
@@ -286,17 +292,12 @@ const PENDING: readonly string[] = [
   'ui/page-wifi-networks.html',
   'ui/page-wireguard.html',
   'ui/share.html',
-  'ui/shell.html',
   // modules
   'account-2fa.ts',
   'account.ts',
-  'banners.ts',
   'caps.ts',
-  'confirm.ts',
-  'device-picker.ts',
   'entry/login.ts',
   'entry/share.ts',
-  'main.ts',
   'pages/about.ts',
   'pages/ai-agent.ts',
   'pages/apps-manage.ts',
@@ -402,9 +403,6 @@ const PENDING: readonly string[] = [
   'pages/ztp-views.ts',
   'pages/ztp.ts',
   'resource.ts',
-  'router-dropdown.ts',
-  'stale.ts',
-  'wizard.ts',
 ];
 
 const FILES = [...srcHtml(), ...srcTs()];
@@ -442,6 +440,9 @@ test('rawEnglish finds English in a template', () => {
   assert.strictEqual(rawEnglish('<button title="Delete">x</button>', true).length, 1);
   assert.strictEqual(rawEnglish('<a aria-label="Close dialog"></a>', true).length, 1);
   assert.strictEqual(rawEnglish('<p>Waiting&hellip;</p>', true).length, 1);
+  // a full stop that ends a sentence does not make a word an address
+  assert.strictEqual(rawEnglish('<span>Optional.</span>', true).length, 1);
+  assert.strictEqual(rawEnglish('<span>See smtp.example.com first</span>', true).length, 1);
 });
 
 test('rawEnglish leaves marked and non-English text alone in a template', () => {
@@ -455,6 +456,9 @@ test('rawEnglish leaves marked and non-English text alone in a template', () => 
     '<span>MikroDash</span><span>RouterOS 7.24</span><span>Mbps</span><span>12 ms</span><span>VLAN / DNS</span>',
     '<span>&#9679;</span><span>&times;</span><span>1,234</span><span>%</span><span>&nbsp;</span>',
     '<img src="/logo.png" alt="Logo" /><br/><select><option value="Hello"></option></select>',
+    // addresses, URIs and ids are not words; a logo's halves and an account name are not either
+    '<input placeholder="smtp.example.com"><input placeholder="alerts@example.com"><input placeholder="tgram://bot_token/chat_id"><input placeholder="ether1">',
+    '<h1>Mikro<span>Dash</span></h1><code>mikrodash</code>',
   ];
   for (const c of clean) assert.deepStrictEqual(rawEnglish(c, true), [], c);
 });

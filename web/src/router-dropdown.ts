@@ -24,6 +24,7 @@
 // on touch.
 
 import { esc, el, lsGet, lsSet, SITE_UNASSIGNED } from './dom';
+import { t } from './i18n';
 
 export interface DropdownRouter {
   id: string;
@@ -175,7 +176,7 @@ export function siteChips(
   out.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
   // LAST, always. A device in no site is the one a site-shaped control is most
   // likely to lose, so its chip is never conditional on anything but existing.
-  if (loose) out.push({ id: SITE_UNASSIGNED, name: 'No site', count: loose });
+  if (loose) out.push({ id: SITE_UNASSIGNED, name: t('shell.noSite'), count: loose });
   return out;
 }
 
@@ -275,7 +276,7 @@ export function dropdownHtml(
   status: Record<string, boolean | undefined>, hl: number,
 ): string {
   if (!groups.length || !flattenGroups(groups).length) {
-    return '<div class="rtr-dd-empty">No routers match</div>';
+    return '<div class="rtr-dd-empty">' + esc(t('shell.noRoutersMatch')) + '</div>';
   }
   // HEADINGS ONLY WHEN THERE IS SOMETHING TO SEPARATE. One group is either a
   // single-site install or a chip already narrowing to one site, and in both
@@ -290,7 +291,7 @@ export function dropdownHtml(
   for (const g of groups) {
     if (heads) {
       html += '<div class="rtr-dd-head">'
-        + '<span>' + esc(g.site ? g.site.name : 'No site') + '</span>'
+        + '<span>' + esc(g.site ? g.site.name : t('shell.noSite')) + '</span>'
         + '<span class="rtr-dd-head-n">' + g.rows.length + '</span>'
         + '</div>';
     }
@@ -321,7 +322,7 @@ export function dropdownHtml(
 export function chipsHtml(chips: readonly SiteChip[], selected: string): string {
   if (chips.length < 2) return '';
   let html = '<button type="button" class="chip' + (selected ? '' : ' is-on')
-    + '" data-site="">All</button>';
+    + '" data-site="">' + esc(t('common.all')) + '</button>';
   for (const c of chips) {
     html += '<button type="button" class="chip' + (c.id === selected ? ' is-on' : '')
       + '" data-site="' + esc(c.id) + '">' + esc(c.name)

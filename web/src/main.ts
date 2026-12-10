@@ -1,6 +1,8 @@
 // Boot: the socket, the navigation, the chrome, and every page module.
 
 import { el } from './dom';
+import { applyI18n, initI18n, LANG_EVENT, t, tGo } from './i18n';
+import enCatalog from '../locales/en.json';
 import { installFetchGuard, verifySessionAfterFailure } from './fetch-guard';
 import { overlayOnStatus, overlayOnSwitch, routersOnly, selectOptionsHtml, wireRouterDropdown } from './router-dropdown';
 import { initUpgrade } from './pages/upgrade';
@@ -12,7 +14,7 @@ import { initKeyboard } from './keyboard';
 import { initCaps, applyPageVisibility, settingsAllowed, refreshCaps, mayManagePrincipals } from './caps';
 import { wireAccount } from './account';
 import {
-  setRosBanner, onSocketConnect, onSocketDisconnect, initClock, initDiagramVisibility,
+  setRosBanner, onSocketConnect, onSocketDisconnect, initClock, initDiagramVisibility, initBannerLanguage,
 } from './banners';
 import { wireModals } from './modals';
 import {
@@ -40,7 +42,7 @@ import { initFirewallPage } from './pages/firewall';
 import { initWifiPage } from './pages/wifi';
 import { initCapsmanPage } from './pages/capsman';
 import { initInterfacesPage, resetInterfacesPage } from './pages/interfaces';
-import { initAreaPages, mountAreaNav, resetAreaPages } from './pages/area';
+import { initAreaPages, mountAreaNav, relabelAreaNav, resetAreaPages } from './pages/area';
 import { initContainersApps } from './pages/containers-apps';
 import { initWireguardPeers } from './pages/wireguard-peers';
 import { initFilesTransfer } from './pages/files-transfer';
@@ -114,6 +116,13 @@ function refocusOnReturn(socket: Socket): void {
   });
 }
 
+/** The header's page name, in the language in force. `page.<key>.title` is generated from
+ *  the page list; the English it carries is the fallback until a language file has it. */
+function paintPageTitle(): void {
+  const title = el('pageTitle');
+  if (title && currentPage) title.textContent = tGo('page.' + currentPage + '.title', pageTitle(currentPage));
+}
+
 function showPage(socket: Socket, name: string, mode: NavMode = 'push'): void {
   // Hiding the nav link was never a block - showPage('settings') from the
   // console opened the whole admin page for anyone. The server refused every
@@ -138,8 +147,7 @@ function showPage(socket: Socket, name: string, mode: NavMode = 'push'): void {
     navAutoExpand(navGrp.dataset.cat);
   }
 
-  const title = el('pageTitle');
-  if (title) title.textContent = pageTitle(name);
+  paintPageTitle();
   const icon = el('pageTitleIcon');
   if (icon) {
     icon.innerHTML = '';
@@ -306,6 +314,7 @@ function wireBanners(socket: Socket): void {
   // to be a trigger of its own or an outage that ended while hidden leaves the
   // SVG paused for good. See banners.ts.
   initDiagramVisibility();
+  initBannerLanguage();
   socket.on('connect', onSocketConnect);
   socket.on('disconnect', onSocketDisconnect);
   // A REFUSED HANDSHAKE, which is a different event from a dropped connection:
@@ -318,7 +327,7 @@ function wireBanners(socket: Socket): void {
   // Not a RouterOS outage, but it uses the same banner to say so: there is
   // nothing to show and the reason is worth stating rather than leaving blank.
   socket.on('access:none', () => {
-    setRosBanner(false, 'No router is readable by this account');
+    setRosBanner(false, () => t('shell.noRouterReadable'));
   });
 }
 
@@ -416,6 +425,20 @@ async function main(): Promise<void> {
   // open, a dead session then leaves the page sitting there with no login
   // screen. See fetch-guard.ts.
   installFetchGuard(() => { void refreshCaps(); });
+
+  // ── THE LANGUAGE, BEFORE ANYTHING PAINTS ────────────────────────────────
+  //
+  // Fetched here, after the fetch guard (the catalogs are served to a signed-in
+  // session only) and before the fade-in below and `initAppearance`, so the first
+  // thing on screen is already in the chosen language and no English flashes.
+  // A language whose files cannot be fetched leaves the app in English.
+  // Task 8 adds `../locales/en-go.json` to the English catalog here.
+  await initI18n(enCatalog, '/locales/', ['{lng}', '{lng}-go']);
+  applyI18n(document);
+  // Text this file and the page modules build in code is not covered by
+  // applyI18n, so it is written again on a language change, as a page change
+  // writes it again on `mikrodash:pagechange`.
+  window.addEventListener(LANG_EVENT, () => { paintPageTitle(); relabelAreaNav(); });
 
   // ── THE PAGE IS INVISIBLE UNTIL THIS RUNS ───────────────────────────────
   //
@@ -960,7 +983,7 @@ async function main(): Promise<void> {
       // show a stale selection.
       overlay = overlayOnSwitch();
       const r = routers.find((x) => x.id === id);
-      paintOverlay(r ? (r.label || r.name || r.id) : 'router');
+      paintOverlay(r ? (r.label || r.name || r.id) : t('shell.routerNoun'));
       switchRouter(socket, id);
       socket.emit('page:focus', currentPage);
       dropdown.refresh();
@@ -981,7 +1004,7 @@ async function main(): Promise<void> {
   function paintOverlay(label: string): void {
     const ovl = el('rtrSwitchingOverlay');
     const lbl = el('rtrSwitchingLabel');
-    if (lbl && label) lbl.textContent = 'Switching to ' + label + '…';
+    if (lbl && label) lbl.textContent = t('shell.switchingTo', { name: label });
     if (ovl) ovl.classList.toggle('open', overlay.open);
   }
 

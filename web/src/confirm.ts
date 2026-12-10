@@ -14,6 +14,7 @@
 // answer synchronously awaits it instead, or continues in `.then`.
 
 import { copyText, esc } from './dom';
+import { t } from './i18n';
 
 export interface ConfirmOpts {
   title: string;
@@ -49,7 +50,7 @@ function show(title: string, body: string, buttons: string, focus: string,
   bg.innerHTML =
     '<div class="rtr-modal pmodal" role="alertdialog" aria-modal="true" aria-label="' + esc(title) + '">' +
       '<div class="rtr-modal-hdr"><span class="rtr-modal-title">' + esc(title) + '</span>' +
-        '<button class="rtr-modal-close" type="button" data-answer="no" aria-label="Close">&#10005;</button></div>' +
+        '<button class="rtr-modal-close" type="button" data-answer="no" aria-label="' + esc(t('common.close')) + '">&#10005;</button></div>' +
       '<div class="rtr-modal-body">' + body + '</div>' +
       '<div class="rtr-modal-footer">' + buttons + '</div>' +
     '</div>';
@@ -77,7 +78,10 @@ function show(title: string, body: string, buttons: string, focus: string,
   return bg;
 }
 
-const cancelBtn = '<button type="button" class="sbtn sbtn-outline" data-answer="no">Cancel</button>';
+// A function, not a constant: the label is read when a dialog opens, in the
+// language chosen by then, not when this module loads.
+const cancelBtn = (): string =>
+  '<button type="button" class="sbtn sbtn-outline" data-answer="no">' + esc(t('common.cancel')) + '</button>';
 const mainBtn = (label: string, danger?: boolean): string =>
   '<button type="button" class="sbtn ' + (danger ? 'sbtn-danger' : 'sbtn-primary') + '" data-answer="yes">' +
   esc(label) + '</button>';
@@ -88,7 +92,7 @@ export function confirmAction(o: ConfirmOpts): Promise<boolean> {
     show(o.title,
       '<p class="confirm-msg">' + esc(o.message) + '</p>' +
         (o.subject ? '<p class="confirm-subject">' + esc(o.subject) + '</p>' : ''),
-      cancelBtn + mainBtn(o.confirmLabel, o.danger), '[data-answer="yes"]',
+      cancelBtn() + mainBtn(o.confirmLabel, o.danger), '[data-answer="yes"]',
       (yes) => resolve(yes));
   });
 }
@@ -104,7 +108,7 @@ export function askText(o: AskOpts): Promise<string | null> {
             esc(o.value || '') + '" placeholder="' + esc(o.placeholder || '') + '">' +
           '<div class="ff-help"></div>' +
         '</div></div>',
-      cancelBtn + mainBtn(o.confirmLabel || 'OK'), '#confirmAskValue',
+      cancelBtn() + mainBtn(o.confirmLabel || t('common.ok')), '#confirmAskValue',
       (yes, bg) => resolve(yes ? ((bg.querySelector('#confirmAskValue') as HTMLInputElement | null)?.value ?? '') : null));
   });
 }
@@ -116,13 +120,13 @@ export function showCopyable(title: string, message: string, value: string): Pro
     const bg = show(title,
       '<p class="confirm-msg">' + esc(message) + '</p>' +
         '<div class="share-url"><code class="confirm-copy-value">' + esc(value) + '</code>' +
-          '<button class="sbtn sbtn-outline is-sm" type="button" data-copy>Copy</button></div>',
-      mainBtn('Done'), '[data-copy]', () => resolve());
+          '<button class="sbtn sbtn-outline is-sm" type="button" data-copy>' + esc(t('common.copy')) + '</button></div>',
+      mainBtn(t('common.done')), '[data-copy]', () => resolve());
     const btn = bg.querySelector('[data-copy]') as HTMLButtonElement | null;
     btn?.addEventListener('click', () => {
       copyText(value, (ok) => {
-        btn.textContent = ok ? 'Copied' : 'Select and copy';
-        window.setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+        btn.textContent = ok ? t('common.copied') : t('common.selectAndCopy');
+        window.setTimeout(() => { btn.textContent = t('common.copy'); }, 2000);
       });
     });
   });
@@ -131,7 +135,7 @@ export function showCopyable(title: string, message: string, value: string): Pro
 /** Tells, with one OK button. Resolves when it is closed, however. */
 export function notice(title: string, message: string): Promise<void> {
   return new Promise((resolve) => {
-    show(title, '<p class="confirm-msg">' + esc(message) + '</p>', mainBtn('OK'), '[data-answer="yes"]',
+    show(title, '<p class="confirm-msg">' + esc(message) + '</p>', mainBtn(t('common.ok')), '[data-answer="yes"]',
       () => resolve());
   });
 }

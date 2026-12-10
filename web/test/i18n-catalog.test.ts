@@ -18,6 +18,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import { LANGS } from '../src/i18n-langs.ts';
+import { languageOptions } from '../src/appearance.ts';
 import { LOCALES, PLURAL, flatten, lex, read, srcHtml, srcTs, walk } from './i18n-scan.ts';
 
 const json = (p: string) => JSON.parse(fs.readFileSync(p, 'utf8')) as unknown;
@@ -205,8 +206,8 @@ test('plural forms fit the language', () => {
 });
 
 // ── The list and the files ───────────────────────────────────────────────────
-// (The picker's half of "the list, the files and the picker agree" arrives with
-// the picker, in Task 6.)
+// The picker's half of "the list, the files and the picker agree" is the next
+// test: the box in Settings has no options of its own, so LANGS is the only list.
 //
 // Languages in LANGS whose three files do not exist yet. Tasks 15 and 16 write
 // them and shrink this list; it fails both ways, so a file landing without the
@@ -238,6 +239,28 @@ test('the language list and the files agree', () => {
   // it is optional until then and checked when present (by the gates above).
   for (const f of ['en.json', 'public/en.json']) if (!have.has(f)) problems.push(`${f} is missing`);
   assert.deepStrictEqual(problems, []);
+});
+
+test('the picker offers exactly the languages in the list', () => {
+  const html = read('ui/page-settings.html');
+  const m = /<select\b[^>]*\bid="appearanceLanguage"[^>]*>([\s\S]*?)<\/select>/.exec(html);
+  assert.ok(m, 'page-settings.html has no #appearanceLanguage select');
+  // An <option> written in the template would be a second list, free to drift.
+  assert.ok(!/<option\b/.test(m[1]!), '#appearanceLanguage holds options in the template: appearance.ts fills it from LANGS');
+  assert.deepStrictEqual(
+    languageOptions(),
+    LANGS.map((l) => ({ value: l.code, label: l.native + (l.beta ? ' (beta)' : '') })),
+  );
+  assert.strictEqual(languageOptions().length, LANGS.length);
+});
+
+test('the lexer reads code inside a template hole', () => {
+  const src = 'const a = `x ${esc(t(\'a.b\'))} y ${n > 1 ? \'many\' : \'one\'} z`;\nconst re = /t\\(\'no\'/; // t(\'c.d\')';
+  const { code, strings } = lex(src);
+  assert.ok(/\bt\(/.test(code), 'the call inside ${...} is visible as code');
+  assert.deepStrictEqual(strings.filter((x) => x.quote !== '`').map((x) => x.body), ['a.b', 'many', 'one']);
+  assert.ok(!code.includes('c.d'), 'a comment stays blanked');
+  assert.strictEqual(strings.find((x) => x.quote === '`')!.body.startsWith('x ${esc('), true, 'the template keeps its whole body');
 });
 
 // ── The gates themselves ─────────────────────────────────────────────────────

@@ -38,8 +38,11 @@
 
 import { fmtTime } from './timefmt';
 import { el } from './dom.js';
+import { LANG_EVENT, t } from './i18n.js';
 
 let rosDisconnected = false;
+/** What the amber banner says, kept as a function so a language change can say it again. */
+let rosReason: (() => string) | null = null;
 let socketDown = false;
 // Whether the Dashboard is the page on screen. True until the first page change
 // says otherwise, which `main.ts` sends for the first page too.
@@ -145,7 +148,13 @@ export function isRosDisconnected(): boolean {
   return rosDisconnected;
 }
 
-export function setRosBanner(connected: boolean, reason?: string | null): void {
+/** What the amber banner says: the reason it was given, or the default sentence. */
+function rosText(): string {
+  return rosReason ? rosReason() : t('shell.rosRetrying');
+}
+
+/** `reason` is the server's sentence, or a function that words one in the current language. */
+export function setRosBanner(connected: boolean, reason?: string | (() => string) | null): void {
   const ros = el('rosBanner');
   if (!ros) return;
   rosDisconnected = !connected;
@@ -155,14 +164,24 @@ export function setRosBanner(connected: boolean, reason?: string | null): void {
     document.body.classList.remove('is-ros-disconnected');
     resumeDiagram();
   } else {
+    rosReason = typeof reason === 'function' ? reason : reason ? () => reason : null;
     const text = el('rosBannerText');
-    if (text) text.textContent = reason || 'RouterOS not connected - retrying…';
+    if (text) text.textContent = rosText();
     // Suppressed while the red banner is up; see the header.
     if (!reconnect || !reconnect.classList.contains('show')) ros.classList.add('show');
     document.body.classList.add('is-ros-disconnected');
     pauseDiagram();
     blankRates();
   }
+}
+
+/** The amber banner's words are set when it shows, and applyI18n rewrites only
+ *  its placeholder, so a language change says the current reason again. */
+export function initBannerLanguage(): void {
+  window.addEventListener(LANG_EVENT, () => {
+    const text = el('rosBannerText');
+    if (text && rosDisconnected) text.textContent = rosText();
+  });
 }
 
 export function onSocketDisconnect(): void {

@@ -12,6 +12,8 @@ import i18next from '../vendor/i18next/i18next.js';
 import { matchLanguage, LANGS } from '../src/i18n-langs.ts';
 import { KEYS } from '../src/gen/appearance-tables.ts';
 import { initI18n, t, tGo, setLanguage, currentLanguage, applyI18n, LANG_EVENT } from '../src/i18n.ts';
+import { wireAppearance, syncAppearanceControls, languageOptions } from '../src/appearance.ts';
+import enCatalog from '../locales/en.json';
 
 test('vendored i18next translates and falls back', async () => {
   const i = i18next.createInstance();
@@ -216,4 +218,71 @@ test('overlapping language switches: the last request wins, whatever order the f
   assert.strictEqual(store[KEYS.lang], 'es');
   assert.strictEqual(t('common.save' as never), 'Guardar');
   assert.deepStrictEqual(seen, ['es']);
+});
+
+// ── The picker in Settings > Appearance ──────────────────────────────────────
+
+/** The Appearance panel's language box and one shell label, as far as the
+ *  picker touches them: the select fills itself from LANGS and answers `change`. */
+function pickerPage(): { select: Record<string, any>; options: { value: string; textContent: string }[]; label: FakeNode } {
+  const options: { value: string; textContent: string }[] = [];
+  const listeners: Record<string, () => void> = {};
+  const select: Record<string, any> = {
+    value: '',
+    appendChild: (o: { value: string; textContent: string }) => { options.push(o); },
+    addEventListener: (ev: string, fn: () => void) => { listeners[ev] = fn; },
+    fire: (ev: string) => listeners[ev]?.(),
+  };
+  const label = node({ 'data-i18n': 'nav.dashboard' });
+  label.textContent = 'Dashboard';
+  const marked = rootOf([label]);
+  // syncAppearanceControls reads the theme attributes of <html>.
+  Object.assign(docEl, { getAttribute: () => null, setAttribute: () => {}, style: { setProperty: () => {}, removeProperty: () => {} } });
+  g.document = {
+    documentElement: docEl,
+    getElementById: (id: string) => (id === 'appearanceLanguage' ? select : null),
+    querySelectorAll: (sel: string) => (sel.startsWith('[') ? marked.querySelectorAll(sel) : []),
+    createElement: () => ({ value: '', textContent: '' }),
+    addEventListener: () => {},
+  };
+  return { select, options, label };
+}
+const settle = () => new Promise((r) => setTimeout(r, 0));
+
+test('the picker lists every language and switches live', async () => {
+  setup(['en']);
+  served['/locales/de.json'] = { nav: { dashboard: 'Übersicht' } };
+  await initI18n(enCatalog as Cat, '/locales/', ['{lng}']);
+  const { select, options, label } = pickerPage();
+  wireAppearance();
+
+  assert.strictEqual(options.length, 10);
+  assert.deepStrictEqual(options.map((o) => o.value), LANGS.map((l) => l.code));
+  const labels = options.map((o) => o.textContent);
+  assert.ok(labels.includes('Deutsch (beta)'));
+  assert.ok(labels.includes('English'), 'English carries no suffix');
+  assert.deepStrictEqual(labels, languageOptions().map((o) => o.label));
+
+  syncAppearanceControls();
+  assert.strictEqual(select.value, 'en', 'the box shows the language in force');
+
+  select.value = 'de';
+  select.fire('change');
+  await settle();
+  assert.strictEqual(store[KEYS.lang], 'de');
+  assert.strictEqual(label.textContent, 'Übersicht', 'a shell label is German');
+  assert.strictEqual(select.value, 'de');
+});
+
+test('a language that cannot be fetched puts the picker back', async () => {
+  setup(['en']);
+  await initI18n(enCatalog as Cat, '/locales/', ['{lng}']);
+  const { select } = pickerPage();
+  wireAppearance();
+  select.value = 'es';
+  select.fire('change');
+  await settle();
+  assert.strictEqual(currentLanguage(), 'en');
+  assert.strictEqual(select.value, 'en');
+  assert.strictEqual(store[KEYS.lang], undefined);
 });

@@ -69,81 +69,114 @@ export function lex(src: string): Lexed {
     for (let k = from; k < to; k++) if (code[k] !== '\n') code[k] = ch;
   };
 
-  // Skips a quoted string or template starting at i; returns the offset after it.
-  const skipString = (i: number): number => {
+  // Skips a ' or " string starting at i; returns the offset after it.
+  const skipQuoted = (i: number): number => {
     const q = src[i];
     let j = i + 1;
     while (j < n) {
       const c = src[j];
       if (c === '\\') { j += 2; continue; }
-      if (q === '`' && c === '$' && src[j + 1] === '{') {
-        j += 2;
-        let depth = 1;
-        while (j < n && depth > 0) {
-          const d = src[j];
-          if (d === '\'' || d === '"' || d === '`') { j = skipString(j); continue; }
-          if (d === '{') depth++;
-          else if (d === '}') depth--;
-          j++;
-        }
-        continue;
-      }
       if (c === q) return j + 1;
       // A ' or " string never spans a line: a quote that does is not a string
       // (a regex character class, an apostrophe in a stray comment).
-      if (c === '\n' && q !== '`') return j;
+      if (c === '\n') return j;
       j++;
     }
     return n;
   };
 
-  let i = 0;
-  while (i < n) {
-    const c = src[i];
-    if (c === '/' && src[i + 1] === '/') {
-      let j = i;
-      while (j < n && src[j] !== '\n') j++;
-      blank(i, j, ' ');
-      i = j;
-      continue;
-    }
-    if (c === '/' && src[i + 1] === '*') {
-      const end = src.indexOf('*/', i + 2);
-      const j = end < 0 ? n : end + 2;
-      blank(i, j, ' ');
-      i = j;
-      continue;
-    }
-    if (c === '\'' || c === '"' || c === '`') {
-      const j = skipString(i);
-      const closed = src[j - 1] === c && j - 1 > i;
-      const bodyEnd = closed ? j - 1 : j;
-      strings.push({ at: i, quote: c, body: src.slice(i + 1, bodyEnd) });
-      blank(i + 1, bodyEnd, '\u0001');
-      i = j;
-      prev = c;
-      continue;
-    }
-    if (c === '/' && (prev === '' || OPENS_REGEX.has(prev))) {
-      // A regex literal: skip to the closing slash, honouring escapes and [...].
-      let j = i + 1;
-      let cls = false;
-      while (j < n && src[j] !== '\n') {
-        const d = src[j];
-        if (d === '\\') { j += 2; continue; }
-        if (d === '[') cls = true;
-        else if (d === ']') cls = false;
-        else if (d === '/' && !cls) break;
-        j++;
+  // A template literal: its text is blanked like any string, but a ${...} hole
+  // is CODE and is lexed as such, so `${esc(t('a.b'))}` is a call the gates can
+  // see. Its own strings are recorded too; the template's Str keeps the whole
+  // body, holes included, as the callers that read tag text expect.
+  const template = (i: number): number => {
+    let j = i + 1;
+    while (j < n) {
+      const c = src[j];
+      if (c === '\\') { blank(j, Math.min(j + 2, n), '\u0001'); j += 2; continue; }
+      if (c === '$' && src[j + 1] === '{') {
+        blank(j, j + 2, '\u0001');
+        j = run(j + 2, true);
+        if (j < n) { blank(j, j + 1, '\u0001'); j++; }
+        continue;
       }
-      blank(i + 1, j, '\u0001');
-      i = j + 1;
-      prev = '/';
-      continue;
+      if (c === '`') {
+        strings.push({ at: i, quote: '`', body: src.slice(i + 1, j) });
+        return j + 1;
+      }
+      blank(j, j + 1, '\u0001');
+      j++;
     }
-    if (!/\s/.test(c)) prev = c;
-    i++;
-  }
+    strings.push({ at: i, quote: '`', body: src.slice(i + 1, n) });
+    return n;
+  };
+
+  // The main pass. `inHole` stops at the } that closes a template's ${ and
+  // returns its offset; the top level runs to the end of the source.
+  const run = (from: number, inHole: boolean): number => {
+    let i = from;
+    let depth = 0;
+    if (inHole) prev = '('; // an expression opens a fresh one, where a / starts a regex
+    while (i < n) {
+      const c = src[i];
+      if (c === '/' && src[i + 1] === '/') {
+        let j = i;
+        while (j < n && src[j] !== '\n') j++;
+        blank(i, j, ' ');
+        i = j;
+        continue;
+      }
+      if (c === '/' && src[i + 1] === '*') {
+        const end = src.indexOf('*/', i + 2);
+        const j = end < 0 ? n : end + 2;
+        blank(i, j, ' ');
+        i = j;
+        continue;
+      }
+      if (c === '\'' || c === '"') {
+        const j = skipQuoted(i);
+        const closed = src[j - 1] === c && j - 1 > i;
+        const bodyEnd = closed ? j - 1 : j;
+        strings.push({ at: i, quote: c, body: src.slice(i + 1, bodyEnd) });
+        blank(i + 1, bodyEnd, '\u0001');
+        i = j;
+        prev = c;
+        continue;
+      }
+      if (c === '`') {
+        i = template(i);
+        prev = c;
+        continue;
+      }
+      if (c === '/' && (prev === '' || OPENS_REGEX.has(prev))) {
+        // A regex literal: skip to the closing slash, honouring escapes and [...].
+        let j = i + 1;
+        let cls = false;
+        while (j < n && src[j] !== '\n') {
+          const d = src[j];
+          if (d === '\\') { j += 2; continue; }
+          if (d === '[') cls = true;
+          else if (d === ']') cls = false;
+          else if (d === '/' && !cls) break;
+          j++;
+        }
+        blank(i + 1, j, '\u0001');
+        i = j + 1;
+        prev = '/';
+        continue;
+      }
+      if (inHole) {
+        if (c === '{') depth++;
+        else if (c === '}') { if (depth === 0) return i; depth--; }
+      }
+      if (!/\s/.test(c)) prev = c;
+      i++;
+    }
+    return i;
+  };
+
+  run(0, false);
+  strings.sort((a, b) => a.at - b.at);
   return { code: code.join(''), strings };
 }
 

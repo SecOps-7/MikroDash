@@ -21,12 +21,17 @@ import { installDialogs } from './dialog-shim';
 
 const say = console.log.bind(console);
 const ROOT = process.env.MIKRODASH_ROOT || path.join(__dirname, '..', '..');
+const ENTRY = path.join(ROOT, 'testdata', '.dp-entry.ts');
+fs.writeFileSync(ENTRY,
+  "export * from '../web/src/device-picker.js';\nexport { initI18n } from '../web/src/i18n.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.dp.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
-  [path.join(ROOT, 'web', 'src', 'device-picker.ts'),
-   '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+  [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
+fs.rmSync(ENTRY, { force: true });
 const P = require(OUT);
+// English, as the app starts it: the words the picker draws come from the catalog.
+P.initI18n(JSON.parse(fs.readFileSync(path.join(ROOT, 'web', 'locales', 'en.json'), 'utf8')), '/locales/', ['{lng}']);
 
 const fleet = Array.from({ length: 120 }, (_, i) => ({
   id: 'r' + i, label: 'Edge-' + i, host: '198.51.100.' + i, model: i % 2 ? 'hAP ax3' : 'RB5009',

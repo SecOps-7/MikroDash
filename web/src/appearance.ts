@@ -30,6 +30,8 @@
 // make the port disagree with the live app on a value someone can actually set.
 
 import { el } from './dom.js';
+import { currentLanguage, setLanguage } from './i18n.js';
+import { LANGS, type LangCode } from './i18n-langs.js';
 import {
   APPEAR_DEFAULT, KEYS, FONTS, FONT_SIZES,
   CONTRAST_FACTORS, TEXT_BRIGHT_FACTORS, BG_BRIGHT_FACTORS, PALETTE_COLORS,
@@ -267,6 +269,13 @@ export function initAppearance(): void {
   reapplyBgVars();
 }
 
+/** The picker's options: the language's own name, and "(beta)" until a native
+ *  speaker has read it. Native names are never translated, so a reader who has
+ *  landed in a language they cannot read can still find their own. */
+export function languageOptions(): { value: LangCode; label: string }[] {
+  return LANGS.map((l) => ({ value: l.code, label: l.native + (l.beta ? ' (beta)' : '') }));
+}
+
 /**
  * The controls, wired once.
  *
@@ -317,6 +326,21 @@ export function wireAppearance(): void {
   if (fontSel) fontSel.addEventListener('change', () => applyFont(fontSel.value));
   if (sizeSel) sizeSel.addEventListener('change', () => applyFontSize(sizeSel.value));
 
+  const langSel = el<HTMLSelectElement>('appearanceLanguage');
+  if (langSel) {
+    for (const o of languageOptions()) {
+      const opt = document.createElement('option');
+      opt.value = o.value;
+      opt.textContent = o.label;
+      langSel.appendChild(opt);
+    }
+    // Put the box back on the language actually in force afterwards: a language
+    // whose files could not be fetched leaves the app where it was.
+    langSel.addEventListener('change', () => {
+      void setLanguage(langSel.value as LangCode).then(() => { langSel.value = currentLanguage(); });
+    });
+  }
+
   document.addEventListener('mikrodash:pagechange', (e) => {
     if ((e as CustomEvent).detail !== 'settings') return;
     syncAppearanceControls();
@@ -337,4 +361,6 @@ export function syncAppearanceControls(): void {
   if (fontSel) fontSel.value = lsGet(KEYS.font) || DEFAULT_FONT;
   const sizeSel = el<HTMLSelectElement>('appearanceFontSize');
   if (sizeSel) sizeSel.value = lsGet(KEYS.fontSize) || 'normal';
+  const langSel = el<HTMLSelectElement>('appearanceLanguage');
+  if (langSel) langSel.value = currentLanguage();
 }

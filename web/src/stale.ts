@@ -39,6 +39,7 @@
 // later re-render.
 
 import { el } from './dom.js';
+import { LANG_EVENT, t } from './i18n.js';
 import {
   STALE_GRACE, STALE_CARDS, COLLECTOR_CARDS, DASH_CARD_TABLES,
 } from './gen/stale-tables.js';
@@ -142,9 +143,9 @@ export function applyCollectionConfig(enabled: Record<string, unknown> | undefin
       if (isOff) {
         timers[cardId] = 0;
         card.classList.remove('is-stale');
-        if (ov) ov.textContent = '● collection disabled';
+        if (ov) ov.textContent = t('common.collectionDisabled');
       } else {
-        if (ov) ov.textContent = '● stale';
+        if (ov) ov.textContent = t('common.stale');
         if (timers[cardId] === 0) timers[cardId] = Date.now();
       }
     }
@@ -162,10 +163,10 @@ export function sweepStale(now: number): void {
       timers[c.cardId] = 0;
       const ov = card.querySelector('.stale-overlay');
       // Only when it does not already say so - rewriting an unchanged string
-      // every three seconds is work for nothing.
-      if (ov && (ov.textContent || '').indexOf('disabled') === -1) {
-        ov.textContent = '● collection disabled';
-      }
+      // every three seconds is work for nothing. Compared against the sentence
+      // itself, not a word of it: the word is English only in English.
+      const off = t('common.collectionDisabled');
+      if (ov && ov.textContent !== off) ov.textContent = off;
       continue;
     }
     if (card.classList.contains('is-collector-off')) card.classList.remove('is-collector-off');
@@ -190,4 +191,13 @@ export function cardsForEvent(event: string): string[] {
 
 export function startStaleSweep(): void {
   setInterval(() => sweepStale(Date.now()), 3000);
+  // The template's own overlays are translated by applyI18n, which writes
+  // "stale" over every one of them, including a card whose collector is off.
+  // Say "collection disabled" again straight away instead of at the next sweep.
+  window.addEventListener(LANG_EVENT, () => {
+    for (const cardId of Object.keys(collectionOff)) {
+      const ov = mark(cardId)?.querySelector('.stale-overlay');
+      if (ov) ov.textContent = t('common.collectionDisabled');
+    }
+  });
 }

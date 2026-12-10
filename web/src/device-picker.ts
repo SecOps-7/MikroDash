@@ -24,6 +24,7 @@
 
 import { confirmAction } from './confirm';
 import { esc } from './dom';
+import { LANG_EVENT, t } from './i18n';
 
 export interface PickItem {
   id: string;
@@ -158,9 +159,9 @@ function pillHtml(cfg: PickerConfig, p: { kind: 'site' | 'item'; id: string }, a
   if (p.kind === 'site') {
     const n = cfg.items().filter((it) => (it.siteIds ?? []).includes(p.id)).length;
     const name = siteNames[p.id] ?? p.id;
-    return `<span class="chip is-on chip-alt" title="${esc('Every device in ' + name + ', now and as the site changes')}">`
-      + `<span class="dp-kind">Site</span>${esc(name)}<span class="chip-n">${n}</span>`
-      + `<button type="button" class="chip-x" data-dp-rmsite="${esc(p.id)}" aria-label="${esc('Remove site ' + name)}">&times;</button></span>`;
+    return `<span class="chip is-on chip-alt" title="${esc(t('picker.siteChipTitle', { name }))}">`
+      + `<span class="dp-kind">${esc(t('picker.site'))}</span>${esc(name)}<span class="chip-n">${n}</span>`
+      + `<button type="button" class="chip-x" data-dp-rmsite="${esc(p.id)}" aria-label="${esc(t('picker.removeSite', { name }))}">&times;</button></span>`;
   }
   const it = byId.get(p.id);
   const name = it ? it.label : p.id;
@@ -168,14 +169,14 @@ function pillHtml(cfg: PickerConfig, p: { kind: 'site' | 'item'; id: string }, a
   const viaSite = covered.has(p.id) && !cfg.fixed?.().includes(p.id);
   const locked = inf.locked || viaSite || !!cfg.fixed?.().includes(p.id);
   const order = cfg.ordered
-    ? (at === 0 ? '<span class="dp-kind dp-canary">Canary</span>' : `<span class="chip-n">#${at + 1}</span>`)
+    ? (at === 0 ? `<span class="dp-kind dp-canary">${esc(t('picker.canary'))}</span>` : `<span class="chip-n">#${at + 1}</span>`)
     : '';
-  const title = [it?.host, inf.title, viaSite ? 'In scope through a site' : ''].filter(Boolean).join(' - ');
+  const title = [it?.host, inf.title, viaSite ? t('picker.inScopeThroughSite') : ''].filter(Boolean).join(' - ');
   return `<span class="chip is-on${inf.kind && DP_TONE[inf.kind] ? ' ' + DP_TONE[inf.kind] : ''}"${title ? ` title="${esc(title)}"` : ''}>`
     + order + esc(name)
     + (inf.text ? `<span class="dp-state">${esc(inf.text)}</span>` : '')
     + (inf.action ?? '')
-    + (locked ? '' : `<button type="button" class="chip-x" data-dp-rm="${esc(p.id)}" aria-label="${esc('Remove ' + name)}">&times;</button>`)
+    + (locked ? '' : `<button type="button" class="chip-x" data-dp-rm="${esc(p.id)}" aria-label="${esc(t('picker.remove', { name }))}">&times;</button>`)
     + '</span>';
 }
 
@@ -189,8 +190,8 @@ export function resultsHtml(cfg: PickerConfig, st: PickerState): string {
   for (const s of r.sites) {
     const n = cfg.items().filter((it) => (it.siteIds ?? []).includes(s.id)).length;
     rows.push(`<div class="dp-opt${i === st.active ? ' is-active' : ''}" role="option" aria-selected="${i === st.active}" data-dp-addsite="${esc(s.id)}">`
-      + `<span class="dp-kind">Site</span><span class="dp-opt-name">${esc(s.name)}</span>`
-      + `<span class="dp-opt-meta">${n} device${n === 1 ? '' : 's'}${cfg.siteMode === 'shortcut' ? ', added now' : ''}</span></div>`);
+      + `<span class="dp-kind">${esc(t('picker.site'))}</span><span class="dp-opt-name">${esc(s.name)}</span>`
+      + `<span class="dp-opt-meta">${esc(cfg.siteMode === 'shortcut' ? t('picker.siteMetaAdded', { count: n }) : t('picker.siteMeta', { count: n }))}</span></div>`);
     i++;
   }
   for (const it of r.items) {
@@ -203,9 +204,9 @@ export function resultsHtml(cfg: PickerConfig, st: PickerState): string {
       + '</div>');
     i++;
   }
-  if (!rows.length) return '<div class="dp-results" role="listbox"><div class="dp-none">No devices match.</div></div>';
-  const more = r.total > r.items.length ? `<div class="dp-none">Showing ${r.items.length} of ${r.total}. Type more to narrow it.</div>` : '';
-  const all = r.total > 1 ? `<button type="button" class="dp-all" data-dp-all="1">Add all ${r.total} matching devices</button>` : '';
+  if (!rows.length) return '<div class="dp-results" role="listbox"><div class="dp-none">' + esc(t('picker.noDevicesMatch')) + '</div></div>';
+  const more = r.total > r.items.length ? `<div class="dp-none">${esc(t('picker.showing', { shown: r.items.length, total: r.total }))}</div>` : '';
+  const all = r.total > 1 ? `<button type="button" class="dp-all" data-dp-all="1">${esc(t('picker.addAll', { count: r.total }))}</button>` : '';
   return `<div class="dp-results" role="listbox">${rows.join('')}${more}${all}</div>`;
 }
 
@@ -215,22 +216,22 @@ export function pickedHtml(cfg: PickerConfig, st: PickerState): string {
   const byId = new Map(cfg.items().map((it) => [it.id, it]));
   const names = siteNameMap(cfg);
   const covered = coveredBySites(cfg, st);
-  if (!list.length) return `<div class="dp-empty">${esc(cfg.emptyText ?? 'Nothing picked yet. Search above to add devices.')}</div>`;
+  if (!list.length) return `<div class="dp-empty">${esc(cfg.emptyText ?? t('picker.emptyText'))}</div>`;
   const shown = st.expanded ? list : list.slice(0, PILL_CAP);
   let itemAt = 0;
   const html = shown.map((p) => pillHtml(cfg, p, p.kind === 'item' ? itemAt++ : 0, byId, names, covered)).join('');
   const rest = list.length - shown.length;
   const toggle = list.length > PILL_CAP
-    ? `<button type="button" class="dp-more" data-dp-more="1">${rest > 0 ? '+' + rest + ' more' : 'Show fewer'}</button>` : '';
+    ? `<button type="button" class="dp-more" data-dp-more="1">${esc(rest > 0 ? t('picker.moreCount', { n: rest }) : t('picker.showFewer'))}</button>` : '';
   const count = st.items.length + st.sites.length;
-  const clear = count > 1 ? '<button type="button" class="dp-clear" data-dp-clear="1">Clear</button>' : '';
+  const clear = count > 1 ? '<button type="button" class="dp-clear" data-dp-clear="1">' + esc(t('common.clear')) + '</button>' : '';
   return `<div class="dp-pills">${html}${toggle}${clear}</div>`;
 }
 
 export function pickerHtml(cfg: PickerConfig, st: PickerState): string {
   return '<div class="dp-box">'
     + `<input class="sform-input dp-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="${st.open}"`
-    + ` data-dp-q="1" autocomplete="off" spellcheck="false" placeholder="${esc(cfg.placeholder ?? 'Search devices by name, address, model or site')}"`
+    + ` data-dp-q="1" autocomplete="off" spellcheck="false" placeholder="${esc(cfg.placeholder ?? t('picker.placeholder'))}"`
     + ` value="${esc(st.q)}">`
     + `<div class="dp-res-host">${resultsHtml(cfg, st)}</div></div>`
     + `<div class="dp-picked-host">${pickedHtml(cfg, st)}</div>`;
@@ -281,16 +282,16 @@ export function mountPicker(host: HTMLElement, cfg: PickerConfig): Picker {
     const ids = siteMembers(cfg, st, id);
     const name = (cfg.sites?.() ?? []).find((s) => s.id === id)?.name ?? id;
     if (ids.length <= limit) { addItems(ids); return; }
-    void confirmAction({ title: 'Add a whole site?', message: `Add the ${ids.length} devices in this site?`,
-      subject: name, confirmLabel: 'Add' }).then((yes) => { if (yes) addItems(ids); });
+    void confirmAction({ title: t('picker.addSiteTitle'), message: t('picker.addSiteMessage', { count: ids.length }),
+      subject: name, confirmLabel: t('common.add') }).then((yes) => { if (yes) addItems(ids); });
   }
   function addAll(): void {
     const names = siteNameMap(cfg);
     const taken = new Set([...st.items, ...(cfg.fixed?.() ?? []), ...coveredBySites(cfg, st)]);
     const ids = cfg.items().filter((it) => !taken.has(it.id) && matches(it, st.q, names)).map((it) => it.id);
     if (ids.length <= limit) { addItems(ids); return; }
-    void confirmAction({ title: 'Add every match?', message: `Add all ${ids.length} matching devices?`,
-      confirmLabel: 'Add' }).then((yes) => { if (yes) addItems(ids); });
+    void confirmAction({ title: t('picker.addEveryMatchTitle'), message: t('picker.addEveryMatchMessage', { count: ids.length }),
+      confirmLabel: t('common.add') }).then((yes) => { if (yes) addItems(ids); });
   }
   function pickActive(): void {
     const r = results(cfg, st);
@@ -352,6 +353,15 @@ export function mountPicker(host: HTMLElement, cfg: PickerConfig): Picker {
   });
 
   draw();
+  // The words are built here, so a language change redraws them. A host the page
+  // has since thrown away takes its listener with it, so they do not pile up.
+  // `=== false`: a host that does not say (a test's stand-in) is left alone.
+  const onLang = (): void => {
+    if ((host as { isConnected?: boolean }).isConnected === false) { window.removeEventListener(LANG_EVENT, onLang); return; }
+    drawResults();
+    drawPicked();
+  };
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener(LANG_EVENT, onLang);
   return {
     get: () => ({ items: [...st.items], sites: [...st.sites] }),
     set: (sel) => {

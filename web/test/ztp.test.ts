@@ -19,7 +19,7 @@ import { execFileSync } from 'node:child_process';
 
 const ROOT = process.env.MIKRODASH_ROOT || path.join(__dirname, '..', '..');
 const ENTRY = path.join(ROOT, 'testdata', '.ztp-entry.ts');
-fs.writeFileSync(ENTRY, "export * from '../web/src/pages/ztp-views.js';\nexport { railHtml } from '../web/src/wizard.js';\n");
+fs.writeFileSync(ENTRY, "export * from '../web/src/pages/ztp-views.js';\nexport { railHtml } from '../web/src/wizard.js';\nexport { initI18n } from '../web/src/i18n.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.ztp.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
   [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
@@ -27,6 +27,8 @@ execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
 fs.rmSync(ENTRY, { force: true });
 const V = require(OUT);
 fs.rmSync(OUT, { force: true });
+// English, as the app starts it: the rail's words come from the catalog.
+V.initI18n(JSON.parse(fs.readFileSync(path.join(ROOT, 'web', 'locales', 'en.json'), 'utf8')), '/locales/', ['{lng}']);
 
 const NOW = Date.UTC(2026, 8, 22, 12);
 const dev = (o: Record<string, unknown>) => ({

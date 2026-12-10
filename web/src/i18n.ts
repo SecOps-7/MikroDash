@@ -21,7 +21,10 @@ export type Catalog = Record<string, unknown>;
 type Paths<T> = {
   [K in keyof T & string]: T[K] extends Record<string, unknown> ? `${K}.${Paths<T[K]>}` : K;
 }[keyof T & string];
-export type Key = Paths<typeof import('../locales/en.json')>;
+/** A plural key is written once in a call (`t('a.b', { count })`) and stored as
+ *  `a.b_one`, `a.b_other`: the call names the base, so the base is a key too. */
+type PluralBase<K extends string> = K extends `${infer B}_${'zero' | 'one' | 'two' | 'few' | 'many' | 'other'}` ? B : never;
+export type Key = Paths<typeof import('../locales/en.json')> | PluralBase<Paths<typeof import('../locales/en.json')>>;
 
 type Vars = Record<string, string | number>;
 type Base = '/locales/' | '/locales/public/';
@@ -73,7 +76,7 @@ async function activate(code: LangCode, token: number): Promise<boolean> {
 }
 
 function markLang(): void {
-  document.documentElement.lang = active;
+  if (typeof document !== 'undefined' && document.documentElement) document.documentElement.lang = active;
 }
 
 export async function initI18n(english: Catalog, root: Base, files: readonly string[]): Promise<LangCode> {
@@ -81,7 +84,10 @@ export async function initI18n(english: Catalog, root: Base, files: readonly str
   stems = files;
   active = 'en';
   const token = ++request;
-  await inst.init({
+  // With the catalog inline i18next sets itself up synchronously, so English works
+  // from here on; the await only lets its promise settle. A test that does not
+  // await initI18n can still read English straight away.
+  const setup = inst.init({
     lng: 'en',
     fallbackLng: 'en',
     returnEmptyString: false,
@@ -90,6 +96,7 @@ export async function initI18n(english: Catalog, root: Base, files: readonly str
     resources: { en: { translation: english } },
   });
   ready = true;
+  await setup;
   const want = matchLanguage(lsGet(KEYS.lang), typeof navigator === 'undefined' ? [] : navigator.languages);
   if (!(await activate(want, token)) && token === request) console.warn(`i18n: could not load ${want}, staying in English`);
   markLang();
