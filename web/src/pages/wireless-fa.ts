@@ -187,7 +187,7 @@ export function warningHTML(ifaces: FaIface[], selected: string): string {
  * clue which radio is idle and which carries the network.
  */
 export function ifaceOptionsHTML(ifaces: FaIface[]): string {
-  if (!ifaces.length) return '<option disabled selected>' + esc(t('pages.wifiClients.fa.noScannable')) + '</option>';
+  if (!ifaces.length) return '<option value="" disabled selected>' + esc(t('pages.wifiClients.fa.noScannable')) + '</option>';
   return ifaces.map((i) => {
     const n = i.clients || 0;
     return `<option value="${esc(i.name)}">${esc(i.name)}` +

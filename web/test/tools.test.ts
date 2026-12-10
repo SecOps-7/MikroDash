@@ -30,7 +30,8 @@ import { makeDoc } from './dom-shim.js';
 const say = console.log.bind(console);
 const ROOT = process.env.MIKRODASH_ROOT || path.join(__dirname, '..', '..');
 const ENTRY = path.join(ROOT, 'testdata', '.tools-entry.ts');
-fs.writeFileSync(ENTRY, "export { initToolsPage, filenameOf, readWithProgress } from '../web/src/pages/tools.js';\n");
+fs.writeFileSync(ENTRY, "export { initToolsPage, filenameOf, readWithProgress } from '../web/src/pages/tools.js';\n" +
+  "export { setLanguage } from '../web/src/i18n.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.tools.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
   [ENTRY, '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
@@ -595,5 +596,78 @@ assert.strictEqual(n.snifferClear.disabled, false, 'Clear stayed off after the c
 handlers['tools:caps']({ mayTorch: true, mayBtest: true, maySniff: false, snifferAllowed: true, interfaces: ['ether1'] });
 assert.strictEqual(n.snifferClear.disabled, true, 'Clear was offered to a viewer who may not capture');
 
-fs.rmSync(OUT, { force: true });
-say('tools: ok');
+// ── THE BANDWIDTH TEST IN GERMAN SENDS THE ROUTEROS DIRECTION ────────────────
+//
+// An <option> with no value submits its text, and the text is translated: the
+// direction went out as "beide" and the server refused every German run. The
+// shim's select holds whatever value a test assigns, so here the two selects
+// are rebuilt from the real template with the browser's rule (value attribute,
+// else text), the real German catalog is applied by setLanguage, and the run
+// the form sends is read.
+const TEMPLATE = fs.readFileSync(path.join(ROOT, 'web', 'src', 'ui', 'page-tools-btest.html'), 'utf8');
+const ROUTEROS = (name) => {
+  const go = fs.readFileSync(path.join(ROOT, 'internal', 'diag', 'btest.go'), 'utf8');
+  return [...go.match(new RegExp(name + '\\s*=\\s*\\[\\]string\\{([^}]*)\\}'))[1].matchAll(/"([^"]*)"/g)].map((m) => m[1]);
+};
+function selectFrom(id, html) {
+  const body = html.match(new RegExp('<select[^>]*id="' + id + '"[^>]*>([\\s\\S]*?)</select>'))[1];
+  const options = [...body.matchAll(/<option\b([^>]*)>([^<]*)<\/option>/g)].map((m) => {
+    const attrs = new Map([...m[1].matchAll(/([\w-]+)(?:="([^"]*)")?/g)].map((a) => [a[1], a[2] ?? '']));
+    return { attrs, textContent: m[2], getAttribute: (k) => attrs.get(k) ?? null };
+  });
+  // The browser's rule: an option's value is its value attribute, else its text.
+  const valueOf = (o) => (o.attrs.has('value') ? o.attrs.get('value') : o.textContent.trim());
+  let selected = Math.max(0, options.findIndex((o) => o.attrs.has('selected')));
+  return {
+    id, options,
+    get value() { return valueOf(options[selected]); },
+    set value(v) { const i = options.findIndex((o) => valueOf(o) === v); if (i >= 0) selected = i; },
+    pick(i) { selected = i; },
+  };
+}
+
+(async () => {
+  const direction = selectFrom('btestDirection', TEMPLATE);
+  const protocol = selectFrom('btestProtocol', TEMPLATE);
+  n.btestDirection = direction;
+  n.btestProtocol = protocol;
+  doc.queryNodes['[data-i18n]'] = [...direction.options, ...protocol.options].filter((o) => o.attrs.has('data-i18n'));
+  doc.queryNodes['[data-i18n-attr]'] = [];
+  global.window.dispatchEvent = () => true;
+  const de = JSON.parse(fs.readFileSync(path.join(ROOT, 'web', 'locales', 'de.json'), 'utf8'));
+  global.fetch = async (url) => (url === '/locales/de.json'
+    ? { ok: true, status: 200, json: async () => de }
+    : { ok: false, status: 404, json: async () => ({}) });
+  await mod.setLanguage('de');
+  assert.strictEqual(direction.options[0].textContent, de.pages.tools.both,
+    'the German catalog was not applied to the direction options, so this check proves nothing');
+  assert.notStrictEqual(de.pages.tools.both, 'both', 'German no longer translates "both": pick a language that does');
+
+  const directions = ROUTEROS('BtestDirections');
+  const protocols = ROUTEROS('BtestProtocols');
+  for (let i = 0; i < direction.options.length; i++) {
+    direction.pick(i);
+    for (let j = 0; j < protocol.options.length; j++) {
+      protocol.pick(j);
+      sent.length = 0;
+      n.btestAddress.value = '198.51.100.53';
+      n.btestForm.fire('submit', { preventDefault: () => {} });
+      handlers['tools:btest']({ done: true, code: 'failed', message: 'settled', result: null });
+      const req = sent.find(([ev]) => ev === 'tools:btest');
+      assert.ok(req, 'the German form sent no run');
+      assert.ok(directions.includes(req[1].direction),
+        'the German form sent direction "' + req[1].direction + '", which the server refuses (it takes ' + directions.join(', ') + ')');
+      assert.ok(protocols.includes(req[1].protocol),
+        'the German form sent protocol "' + req[1].protocol + '", which the server refuses (it takes ' + protocols.join(', ') + ')');
+    }
+  }
+
+  // THE CONTROL: the same option without its value attribute submits the
+  // German word, so the assertions above can fail.
+  const bare = selectFrom('btestDirection', TEMPLATE.replace(/ value="both"/, ''));
+  bare.options[0].textContent = de.pages.tools.both;
+  assert.strictEqual(bare.value, de.pages.tools.both, 'the select model does not follow the browser rule');
+
+  fs.rmSync(OUT, { force: true });
+  say('tools: ok');
+})().catch((e) => { console.error(e); process.exitCode = 1; });

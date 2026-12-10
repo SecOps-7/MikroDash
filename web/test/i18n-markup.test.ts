@@ -262,6 +262,47 @@ test('the slash rule fails a stray slash and passes a closing one', () => {
   assert.strictEqual(slashAttributes('<input a="x" data-i18n-attr="placeholder:k" />').length, 0);
 });
 
+/** Options whose submitted value would be their translated text.
+ *
+ * An <option> with no value attribute submits its text. Once that text is
+ * translated, the select sends "beide" where the server expects "both": the
+ * Bandwidth Test was refused in five languages this way. In a template, an
+ * <option> carrying data-i18n must carry an explicit value. In a module, an
+ * option tag with no value whose text is a t()/tGo() call is the same bug. */
+export function translatedOptionsWithoutValue(src: string, html = false): string[] {
+  const bad: string[] = [];
+  if (html) {
+    for (const m of src.matchAll(HTML_TOKEN)) {
+      if (m[3]?.toLowerCase() !== 'option' || m[2]) continue;
+      const attrs = attrsOf(m[4]);
+      if (attrs.has('data-i18n') && !attrs.has('value')) bad.push(`<option ${m[4].trim().slice(0, 60)}>`);
+    }
+    return bad;
+  }
+  for (const m of src.matchAll(/<option\b(?![^>]*\bvalue=)[^>]*>(?:['"`]\s*\+\s*|\$\{)\s*(?:esc\(\s*)?(?:t|tGo)\(/g)) {
+    bad.push(m[0].slice(0, 60));
+  }
+  return bad;
+}
+
+test('no translated <option> submits its translated text', () => {
+  const bad: string[] = [];
+  for (const f of FILES) bad.push(...translatedOptionsWithoutValue(read(f), f.endsWith('.html')).map((b) => `${f}: ${b}`));
+  assert.deepStrictEqual(bad, [], 'give the option an explicit value="<the value the code sends>"');
+});
+
+test('the option rule fails a translated option with no value and passes one with a value', () => {
+  assert.strictEqual(translatedOptionsWithoutValue('<select><option selected data-i18n="a.b">both</option></select>', true).length, 1);
+  assert.strictEqual(translatedOptionsWithoutValue('<option data-i18n="a.b">x</option><option data-i18n="a.c">y</option>', true).length, 2);
+  assert.strictEqual(translatedOptionsWithoutValue('<option value="both" selected data-i18n="a.b">both</option>', true).length, 0);
+  assert.strictEqual(translatedOptionsWithoutValue('<option value="" data-i18n="a.b">Any</option>', true).length, 0);
+  assert.strictEqual(translatedOptionsWithoutValue('<option>5</option><option value="tcp" translate="no">tcp</option>', true).length, 0);
+  assert.strictEqual(translatedOptionsWithoutValue(`return '<option disabled selected>' + esc(t('a.b')) + '</option>';`).length, 1);
+  assert.strictEqual(translatedOptionsWithoutValue('return `<option>${t(\'a.b\')}</option>`;').length, 1);
+  assert.strictEqual(translatedOptionsWithoutValue(`return '<option value="" disabled selected>' + esc(t('a.b')) + '</option>';`).length, 0);
+  assert.strictEqual(translatedOptionsWithoutValue(`names.map((n) => '<option>' + esc(n) + '</option>')`).length, 0);
+});
+
 test('translate="no" exempts its own text and attributes, and nothing outside it', () => {
   assert.strictEqual(rawEnglish('<code translate="no">Europe Berlin zone</code>', true).length, 0);
   assert.strictEqual(rawEnglish('<input translate="no" placeholder="Search here">', true).length, 0);
