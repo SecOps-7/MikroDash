@@ -152,6 +152,20 @@ export function currentLanguage(): LangCode {
   return active;
 }
 
+const regionNames = new Map<string, Intl.DisplayNames | null>();
+
+/** A country's name in the language in force. English keeps the app's own table
+ *  (short names such as "DR Congo" that the browser would spell out); any other
+ *  language asks the browser, and falls back to the table where it has no name. */
+export function countryName(cc: string, english: Record<string, string>): string {
+  const own = english[cc];
+  if (active === 'en') return own || cc;
+  if (!regionNames.has(active)) {
+    try { regionNames.set(active, new Intl.DisplayNames([active], { type: 'region' })); } catch { regionNames.set(active, null); }
+  }
+  try { return regionNames.get(active)?.of(cc) || own || cc; } catch { return own || cc; }
+}
+
 /** Runs `fn` after every language change: for a module that builds words in
  *  code, to draw again what it drew. A no-op where there is no window (a test
  *  driving a module on its own). */

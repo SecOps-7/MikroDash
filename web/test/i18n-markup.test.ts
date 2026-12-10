@@ -1,17 +1,10 @@
 /**
- * NO NEW ENGLISH GOES UNMARKED, AND THE UNCONVERTED ARE A LEDGER.
+ * NO NEW ENGLISH GOES UNMARKED.
  *
- * Converting every page to t() and data-i18n is a long migration. These gates
- * keep it honest while it runs:
- *
- *   - a template or module NOT in PENDING has no raw English, so a converted
- *     file cannot regress;
- *   - PENDING is exact, in both directions: an unconverted file that is not
- *     listed fails, and a listed file that is already clean fails, so the list
- *     is always the work that is left and never a list of excuses.
- *
- * Each conversion task deletes its own entries. When PENDING is empty the
- * migration is done, and the list is removed.
+ * Every template and module under web/src is read for raw English: a visible
+ * word in markup, or a literal that reaches the DOM through a recognisable sink,
+ * that is not marked (data-i18n, t(), translate="no"). The conversion that
+ * kept a ledger of unconverted files is finished, and the ledger is gone with it.
  *
  * `rawEnglish` is the one definition of "raw English". It reads web/src only:
  * this file quotes English on purpose and must not scan itself (see i18n-scan.ts).
@@ -42,7 +35,7 @@ const UNTRANSLATED: ReadonlySet<string> = new Set([
   'dBm', 'dB', 'Hz', 'kHz', 'MHz', 'GHz', 'V', 'W', 'mA', 'RPM',
   // RouterOS acronyms and protocol names
   'VLAN', 'DNS', 'DHCP', 'NAT', 'IP', 'IPv4', 'IPv6', 'OSPF', 'BGP', 'CAPsMAN', 'SNMP', 'NTP', 'PPPoE', 'IPsec', 'OpenVPN',
-  'DoH', 'ECMP', 'TCP', 'UDP', 'ICMP',
+  'DoH', 'ECMP', 'TCP', 'UDP', 'ICMP', 'TLS', 'ZTP',
   // network and hardware abbreviations (a column or a label that is only the abbreviation)
   'WAN', 'LAN', 'MAC', 'CAP', 'ROS', 'RAM', 'PoE', 'SFP', 'RX', 'TX', 'Rx', 'Tx',
 ]);
@@ -123,13 +116,16 @@ function htmlEnglish(src: string): string[] {
     }
     const attrs = attrsOf(m[4]);
     const byAttr = new Set((attrs.get('data-i18n-attr') ?? '').split(';').map((p) => p.split(':')[0].trim()));
-    if (!stack.some((s) => s.marked)) {
+    // translate="no" is the template saying "this is an identifier, not a word": its own
+    // attributes and everything inside it are exempt, so the marker is visible in the markup.
+    const untranslated = attrs.get('translate') === 'no';
+    if (!stack.some((s) => s.marked) && !untranslated) {
       for (const a of ATTRS_OF_TEXT) {
         const v = attrs.get(a);
         if (v !== undefined && !byAttr.has(a) && !isUntranslated(decode(v), a === 'placeholder')) found.push(`${a}="${decode(v).trim()}"`);
       }
     }
-    if (!m[5] && !VOID.has(tag)) stack.push({ tag, marked: attrs.has('data-i18n'), literal: tag === 'code' || attrs.get('translate') === 'no' });
+    if (!m[5] && !VOID.has(tag)) stack.push({ tag, marked: attrs.has('data-i18n') || untranslated, literal: tag === 'code' || attrs.get('translate') === 'no' });
   }
   text(src.slice(last));
   return found;
@@ -239,59 +235,29 @@ export function rawEnglish(src: string, html = false): string[] {
   return html ? htmlEnglish(src) : tsEnglish(src);
 }
 
-// ── The ledger ───────────────────────────────────────────────────────────────
-// Files that still hold raw English. Paths are relative to web/src. Each
-// conversion task deletes its own entries; nothing is added.
-const PENDING: readonly string[] = [
-  // templates
-  'ui/page-settings.html',
-  // modules
-  'account-2fa.ts',
-  'account.ts',
-  'caps.ts',
-  'pages/about.ts',
-  'pages/notifications.ts',
-  'pages/principal-forms.ts',
-  'pages/router-form.ts',
-  'pages/router-modal.ts',
-  'pages/settings-2fa.ts',
-  'pages/settings-notif-test.ts',
-  'pages/settings-notify-channels.ts',
-  'pages/settings-poll.ts',
-  'pages/settings-principals.ts',
-  'pages/settings-routers.ts',
-  'pages/settings-save.ts',
-  'pages/settings-shares.ts',
-  'pages/settings-sites.ts',
-  'pages/settings-sso.ts',
-  'pages/settings.ts',
-  'pages/setup-overlay-wire.ts',
-  'pages/switch-form.ts',
-];
-
 const FILES = [...srcHtml(), ...srcTs()];
 
-test('no raw English outside the pending list', () => {
+test('no template has an attribute after a self-closing slash', () => {
+  // `<input a="b" /  data-i18n-attr="...">` parses, but the browser reads the
+  // slash as a stray character and the attribute as a second, unmarked one.
+  const bad: string[] = [];
+  for (const f of srcHtml()) {
+    for (const m of read(f).matchAll(HTML_TOKEN)) {
+      if (!m[3] || m[2]) continue;
+      const bare = m[4].replace(/"[^"]*"|'[^']*'/g, '');
+      if (/\/\s+[\w:-]+(\s*=|\s|$)/.test(bare)) bad.push(`${f}: <${m[3]} ${m[4].trim().slice(0, 50)}`);
+    }
+  }
+  assert.deepStrictEqual(bad, []);
+});
+
+test('no file holds raw English', () => {
   const bad: string[] = [];
   for (const f of FILES) {
-    if (PENDING.includes(f)) continue;
     const found = rawEnglish(read(f), f.endsWith('.html'));
     if (found.length) bad.push(`${f}: ${found.slice(0, 3).join(' | ')}${found.length > 3 ? ` (+${found.length - 3})` : ''}`);
   }
-  assert.deepStrictEqual(bad, [], 'raw English in a file not listed in PENDING: mark it (data-i18n, t()) or list it');
-});
-
-test('PENDING is exact', () => {
-  const all = new Set(FILES);
-  const problems: string[] = [];
-  const seen = new Set<string>();
-  for (const f of PENDING) {
-    if (seen.has(f)) problems.push(`${f}: listed twice`);
-    seen.add(f);
-    if (!all.has(f)) { problems.push(`${f}: no such file`); continue; }
-    if (!rawEnglish(read(f), f.endsWith('.html')).length) problems.push(`${f}: listed but already clean: remove it`);
-  }
-  assert.deepStrictEqual(problems, []);
+  assert.deepStrictEqual(bad, [], 'raw English: mark it (data-i18n, t(), translate="no") or, if it is not words, say why in the gate');
 });
 
 // ── The detector itself ──────────────────────────────────────────────────────

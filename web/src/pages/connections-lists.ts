@@ -11,7 +11,7 @@ import { CC_NAMES, PORT_NAMES } from './connections-map';
 import type {
   ConnCountry, ConnCountryProto, ConnDestEntry, ConnPort, ConnSource, Lease,
 } from '../gen/payloads';
-import { t } from '../i18n';
+import { t, countryName } from '../i18n';
 
 /** How many readings a country's sparkline keeps. */
 export const SPARK_LEN = 20;
@@ -72,7 +72,7 @@ export function countryRowHTML(e: ConnCountry, spark: string, selected: boolean)
     '<span class="conn-map-flag">' + iso2Flag(e.cc) + '</span>' +
     '<div class="conn-map-body">' +
       '<div class="conn-map-head">' +
-        '<div class="conn-map-label">' + esc(CC_NAMES[e.cc] || e.cc) +
+        '<div class="conn-map-label">' + esc(countryName(e.cc, CC_NAMES)) +
           (e.city ? ' <span class="conn-map-label-sub">' + esc(e.city) + '</span>' : '') + '</div>' +
         (spark ? '<div style="flex-shrink:0">' + spark + '</div>' : '') +
       '</div>' +
@@ -151,7 +151,7 @@ export function syncCountryRow(
   const fl = q('.conn-map-flag');
   if (fl && fl.textContent !== flag) fl.textContent = flag;
 
-  const labelHtml = esc(CC_NAMES[e.cc] || e.cc) +
+  const labelHtml = esc(countryName(e.cc, CC_NAMES)) +
     (e.city ? ' <span class="conn-map-label-sub">' + esc(e.city) + '</span>' : '');
   const lab = q('.conn-map-label');
   if (lab && lab.innerHTML !== labelHtml) lab.innerHTML = labelHtml;

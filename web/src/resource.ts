@@ -185,6 +185,8 @@ function localField(resKey: string, f: SchemaField): SchemaField {
 /** A form tab's name for display. The raw tab string stays the tab's identity
  *  (which fields it holds, its count); only the words shown are translated. */
 function tabLabel(resKey: string, tab: string): string {
+  // A tab an extra adds is not in the generated catalogue: its name is a hand-written key.
+  if (tab === 'Statistics') return t('resourceForm.tab.statistics');
   return tGo('res.' + resKey + '.tab.' + keySlug(tab), tab);
 }
 
@@ -817,8 +819,8 @@ function show(schema: Schema, values: Record<string, unknown> | null,
 function histButton(kind: 'undo' | 'redo', key: string, on: boolean, label: string): string {
   const glyph = kind === 'undo' ? '↶' : '↷';
   const title = on
-    ? (kind === 'undo' ? 'Undo ' : 'Redo ') + label
-    : 'Nothing to ' + kind;
+    ? (kind === 'undo' ? t('resourceForm.undoTitle', { label }) : t('resourceForm.redoTitle', { label }))
+    : (kind === 'undo' ? t('resourceForm.nothingToUndo') : t('resourceForm.nothingToRedo'));
   return '<button class="sbtn ' + (on ? 'sbtn-primary' : 'sbtn-ghost') + ' is-sm res-hist"' +
     ' data-res-hist="' + kind + '" data-res-histkey="' + esc(key) + '"' +
     (on ? '' : ' disabled') +
@@ -1366,20 +1368,20 @@ function wire(socket: Socket): void {
       return;
     }
     const codes: Record<string, string> = {
-      denied: 'You may not change this.',
-      unavailable: 'The router is not reachable.',
-      'stale-row': 'That row changed on the router. Close and reopen it.',
-      'read-only-row': 'This entry cannot be edited here.',
-      'not-creatable': 'This cannot be added here.',
-      'not-editable': 'This can be viewed and deleted here, not edited.',
-      'not-removable': 'This entry cannot be removed here.',
-      'router-denied': 'The router refused the change: the API user lacks permission.',
-      'write-failed': 'The router refused the change.',
-      'bad-request': 'That request was incomplete.',
-      'guard-not-ported': 'This change needs a safety check that is not available yet, so it was refused.',
+      denied: t('resourceForm.error.denied'),
+      unavailable: t('resourceForm.error.unavailable'),
+      'stale-row': t('resourceForm.error.staleRow'),
+      'read-only-row': t('resourceForm.error.readOnlyRow'),
+      'not-creatable': t('resourceForm.error.notCreatable'),
+      'not-editable': t('resourceForm.error.notEditable'),
+      'not-removable': t('resourceForm.error.notRemovable'),
+      'router-denied': t('resourceForm.error.routerDenied'),
+      'write-failed': t('resourceForm.error.writeFailed'),
+      'bad-request': t('resourceForm.error.badRequest'),
+      'guard-not-ported': t('resourceForm.error.guardNotPorted'),
       'guard-refused': guardRefusedText(d && d.rule),
-      'rate-limited': 'Too many changes to this router in the last minute. Wait a moment and try again.',
-      'outcome-unknown': 'The router accepted the change, but it could not be confirmed. The table has been refreshed; check it before trying again.',
+      'rate-limited': t('resourceForm.error.rateLimited'),
+      'outcome-unknown': t('resourceForm.error.outcomeUnknown'),
     };
     if (d && d.code === 'invalid' && Array.isArray(d.errors)) {
       setError(d.errors.map((e) => e.message).join('; '));
@@ -1393,8 +1395,8 @@ function wire(socket: Socket): void {
     const said = (d && d.message) || '';
     const mapped = (d && codes[d.code]) || '';
     setError(mapped
-      ? mapped + (routerSaid[d.code] && said && said !== mapped ? ' Router: ' + said : '')
-      : said || 'The change was refused.');
+      ? (routerSaid[d.code] && said && said !== mapped ? t('resourceForm.error.routerSaid', { mapped, said }) : mapped)
+      : said || t('resourceForm.error.refused'));
   });
 
   // ── the preview ───────────────────────────────────────────────────────────

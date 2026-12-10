@@ -14,6 +14,7 @@
  */
 
 import { el } from '../dom';
+import { t } from '../i18n';
 import { FONTS } from '../gen/appearance-tables.js';
 import { applyBranding, normaliseBranding, renderWordmark, type Branding } from '../branding';
 
@@ -38,16 +39,16 @@ export function wordmarkFontOptions(labels: Map<string, string>): { id: string; 
 }
 
 export function iconFileProblem(file: { size: number; type: string }): string {
-  if (file.type !== 'image/png' && file.type !== 'image/jpeg') return 'The icon must be a PNG or JPEG image.';
-  if (file.size > ICON_MAX_BYTES) return 'The icon is larger than 512 KB.';
+  if (file.type !== 'image/png' && file.type !== 'image/jpeg') return t('pages.settings.branding.iconType');
+  if (file.size > ICON_MAX_BYTES) return t('pages.settings.branding.iconTooBig');
   return '';
 }
 
 /** Why an image's dimensions cannot be an icon, or '' when they are fine. */
 export function iconSizeProblem(width: number, height: number): string {
-  if (width !== height) return 'The icon must be square; this one is ' + width + ' × ' + height + ' px.';
+  if (width !== height) return t('pages.settings.branding.iconNotSquare', { width, height });
   if (width < ICON_MIN_PX || width > ICON_MAX_PX) {
-    return 'The icon must be ' + ICON_MIN_PX + ' to ' + ICON_MAX_PX + ' px; this one is ' + width + ' px.';
+    return t('pages.settings.branding.iconRange', { min: ICON_MIN_PX, max: ICON_MAX_PX, width });
   }
   return '';
 }
@@ -101,7 +102,7 @@ export function initBrandingSettings(): void {
   };
   const settle = (r: Response): Promise<Branding> =>
     r.json().catch(() => null).then((j: unknown) => {
-      if (!r.ok) throw new Error(errorOf(j, 'The change could not be saved.'));
+      if (!r.ok) throw new Error(errorOf(j, t('pages.settings.branding.saveFailed')));
       const b = normaliseBranding(j);
       show(b);
       applyBranding(b);
@@ -122,7 +123,7 @@ export function initBrandingSettings(): void {
   saveBtn.addEventListener('click', () => {
     const name = nameIn.value.trim();
     if (Array.from(name).length > NAME_MAX) {
-      say('The name is longer than ' + NAME_MAX + ' characters.', 'error');
+      say(t('pages.settings.branding.nameTooLong', { max: NAME_MAX }), 'error');
       return;
     }
     saveBtn.disabled = true;
@@ -132,7 +133,7 @@ export function initBrandingSettings(): void {
       body: JSON.stringify({ name, font: fontSel.value }),
     })
       .then(settle)
-      .then(() => say('Saved.', 'ok'))
+      .then(() => say(t('pages.settings.branding.saved'), 'ok'))
       .catch((e: Error) => say(e.message, 'error'))
       .finally(() => { saveBtn.disabled = false; });
   });
@@ -159,19 +160,19 @@ export function initBrandingSettings(): void {
         fileIn.value = '';
         return;
       }
-      say('Uploading…');
+      say(t('pages.settings.branding.uploading'));
       void fetch('/api/branding/icon', {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': file.type }, body: file,
       })
         .then(settle)
-        .then(() => say('Icon saved.', 'ok'))
+        .then(() => say(t('pages.settings.branding.iconSaved'), 'ok'))
         .catch((e: Error) => say(e.message, 'error'))
         .finally(() => { fileIn.value = ''; });
     };
     probe.onerror = () => {
       URL.revokeObjectURL(url);
-      say('The file could not be read as an image.', 'error');
+      say(t('pages.settings.branding.unreadable'), 'error');
       fileIn.value = '';
     };
     probe.src = url;
@@ -181,7 +182,7 @@ export function initBrandingSettings(): void {
     resetBtn.disabled = true;
     void fetch('/api/branding/icon', { method: 'DELETE', credentials: 'same-origin' })
       .then(settle)
-      .then(() => say('Using the default icon.', 'ok'))
+      .then(() => say(t('pages.settings.branding.iconDefault'), 'ok'))
       .catch((e: Error) => {
         say(e.message, 'error');
         resetBtn.disabled = false;

@@ -31,7 +31,7 @@
 
 import { el } from '../dom';
 import { esc } from '../dom';
-import { t } from '../i18n';
+import { t, countryName } from '../i18n';
 import { mapArcD, applyMapHighlights, mapMaxCount } from './dashboard-map-geometry';
 import { DC_CC_NAMES } from '../gen/dccards-tables';
 import type { ConnCountry } from '../gen/payloads';
@@ -193,7 +193,7 @@ export function createConnMap(rng: () => number = Math.random): ConnMap {
         const cc = tgt.dataset.cc, n = counts[cc] || 0;
         // `esc`, not `dcEsc` - this is the page's escaper and the original uses
         // it here, which is right: the value is interpolated into markup.
-        tip.innerHTML = esc(DC_CC_NAMES[cc] || cc) +
+        tip.innerHTML = esc(countryName(cc, DC_CC_NAMES)) +
           (n ? ' &nbsp;<span style="color:var(--accent-rx)">' + esc(t('pages.dashboard.map.conns', { n })) + '</span>' : '');
         tip.style.display = 'block';
         const rect = (svg.parentElement as HTMLElement).getBoundingClientRect();
