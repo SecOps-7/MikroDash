@@ -51,7 +51,7 @@ import { initFirewallPage } from '../pages/firewall';
 import { initWifiPage } from '../pages/wifi';
 import { initCapsmanPage } from '../pages/capsman';
 import { initInterfacesPage } from '../pages/interfaces';
-import { initAreaPages } from '../pages/area';
+import { initAreaPages, paintAreaTitles } from '../pages/area';
 import { initWireguardPeers } from '../pages/wireguard-peers';
 import { initLogsPage } from '../pages/logs';
 import { initTopologyPage } from '../pages/topology';
@@ -207,6 +207,10 @@ function boot(): void {
   mount('wireguard', () => initWireguardPeers(socket));
   // The generated pages: initAreaPages finds its own markup per area.
   try { initAreaPages(socket, pageVisible); } catch (e) { console.error('[share] mounting the generated pages', e); }
+  // Their headings are Go text painted in the language in force; the app does it
+  // from mountAreaNav, which a shared view does not run.
+  paintAreaTitles();
+  onLangChange(paintAreaTitles);
   mount('logs', () => initLogsPage(socket, pageVisible));
   mount('network-topology', () => initTopologyPage(socket, pageVisible));
   mount('wifi-clients', () => initWirelessPage(socket, pageVisible));

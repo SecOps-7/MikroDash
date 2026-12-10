@@ -654,6 +654,12 @@ function paintTitle(area: Area): void {
   if (h) h.textContent = areaNavTitle(area);
 }
 
+/** Every generated page's heading, for a page that mounts the areas without the
+ *  nav (the shared view, entry/share.ts): mountAreaNav paints them in the app. */
+export function paintAreaTitles(): void {
+  for (const area of AREAS) paintTitle(area);
+}
+
 /** The nav's name for a generated page. `page.<key>.title` is generated beside the
  *  page list; until a language has it, the English the page declares shows. */
 function areaNavTitle(area: Area): string {
@@ -676,9 +682,6 @@ export function relabelAreaNav(): void {
 export function initAreaPages(socket: Socket, isVisible: (page: string) => boolean): void {
   if (AREAS.length === 0) return;
   sock = socket;
-  // The headings here as well as in mountAreaNav: a shared page mounts the areas
-  // without the nav, and its heading would otherwise stay empty.
-  for (const area of AREAS) paintTitle(area);
   mountAdds(socket);
   mountRows(socket);
 
