@@ -138,6 +138,22 @@ const cfg = (extra) => Object.assign({ items: () => fleet, sites: () => sites },
   assert.strictEqual(asked.length, 0, 'adding exactly ten asked');
   assert.strictEqual(ten.get().items.length, 10);
   say('ok  Add all asks above 10, honours a no, and does not ask for 10 or fewer');
+  // A placeholder given as a function follows a language switch: the input's own attribute is rewritten.
+  {
+    let word = 'Search';
+    const attrs = {};
+    const w = new EventTarget();
+    globalThis.window = w;
+    const lhost = { innerHTML: '', addEventListener() {}, querySelector: (sel) => (sel === '[data-dp-q]'
+      ? { setAttribute: (k, v) => { attrs[k] = v; } } : null) };
+    P.mountPicker(lhost, cfg({ placeholder: () => word }));
+    assert.match(lhost.innerHTML, /placeholder="Search"/, 'the function was not read at the first draw');
+    word = 'Suchen';
+    w.dispatchEvent(new Event('mikrodash:langchange'));
+    assert.strictEqual(attrs.placeholder, 'Suchen', 'the placeholder did not follow the language switch');
+    delete globalThis.window;
+    say('ok  a placeholder function follows a language switch');
+  }
   fs.rmSync(OUT, { force: true });
   say('device-picker: all checks passed');
 })().catch((e) => { console.error(e); process.exit(1); });

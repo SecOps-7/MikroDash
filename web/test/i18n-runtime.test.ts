@@ -11,7 +11,7 @@ import assert from 'node:assert';
 import i18next from '../vendor/i18next/i18next.js';
 import { matchLanguage, LANGS } from '../src/i18n-langs.ts';
 import { KEYS } from '../src/gen/appearance-tables.ts';
-import { initI18n, t, tGo, setLanguage, currentLanguage, applyI18n, LANG_EVENT } from '../src/i18n.ts';
+import { initI18n, t, tGo, setLanguage, currentLanguage, applyI18n, LANG_EVENT, countryName } from '../src/i18n.ts';
 import { wireAppearance, syncAppearanceControls, languageOptions } from '../src/appearance.ts';
 import enCatalog from '../locales/en.json';
 
@@ -298,4 +298,16 @@ test('a fetch that never answers leaves English within the timeout', async () =>
   assert.strictEqual(currentLanguage(), 'en');
   assert.strictEqual(t('common.save' as never), 'Save');
   assert.strictEqual(warns, 1);
+});
+
+test('countryName: English keeps the table, another language asks the browser, a code it lacks uses the table', async () => {
+  setup(['de']);
+  served['/locales/de.json'] = {};
+  await initI18n(EN, '/locales/', ['{lng}']);
+  assert.strictEqual(countryName('DE', { DE: 'Germany' }), 'Deutschland');
+  assert.strictEqual(countryName('QQ', { QQ: 'Nowhere' }), 'Nowhere', 'a code DisplayNames lacks must fall to the table');
+  assert.strictEqual(countryName('QQ', {}), 'QQ');
+  setup(['en']);
+  await initI18n(EN, '/locales/', ['{lng}']);
+  assert.strictEqual(countryName('DE', { DE: 'Germany' }), 'Germany');
 });

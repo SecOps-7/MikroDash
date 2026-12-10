@@ -297,8 +297,8 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
       fleetPicker = mountPicker(host, {
         items: () => fleet.map((r) => ({ id: String(r.id), label: named(String(r.id)).label,
           host: String(r.host || ''), siteIds: (r as { siteIds?: string[] }).siteIds ?? [] })),
-        placeholder: t('pages.dns.searchToCompare'),
-        emptyText: t('pages.dns.noRoutersPicked'),
+        placeholder: () => t('pages.dns.searchToCompare'),
+        emptyText: () => t('pages.dns.noRoutersPicked'),
         onChange: () => {
           picked = fleetPicker!.get().items;
           lsSet(PICK_KEY, picked);
@@ -533,8 +533,8 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
       if (!host) return;
       const also = mountPicker(host, {
         items: () => others(),
-        placeholder: t('pages.dns.searchCompared'),
-        emptyText: t('pages.dns.onlyThisRouter'),
+        placeholder: () => t('pages.dns.searchCompared'),
+        emptyText: () => t('pages.dns.onlyThisRouter'),
         onChange: () => { alsoIDs = also.get().items; },
       });
     },

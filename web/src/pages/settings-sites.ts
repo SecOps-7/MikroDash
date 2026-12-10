@@ -159,8 +159,8 @@ function showForm(site: SiteRecord | null): void {
   if (!memberPicker) {
     memberPicker = mountPicker(box, {
       items: () => siteMemberItems(fleetOf(), editingSite, sitesById),
-      placeholder: t('pages.settings.principals.siteSearchDevices'),
-      emptyText: t('pages.settings.principals.siteNoDevices'),
+      placeholder: () => t('pages.settings.principals.siteSearchDevices'),
+      emptyText: () => t('pages.settings.principals.siteNoDevices'),
     });
   }
   memberPicker.set({ items: siteMembersOf(fleetOf(), site) });

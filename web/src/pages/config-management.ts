@@ -637,8 +637,8 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
           ? `<button class="dp-act" type="button" data-cp-retry="${esc(id)}">${esc(t('pages.config.retry'))}</button>` : '';
         return { kind: stateKind(l.state), text: stateWord(l.state), title: l.error || '', action: retry };
       },
-      emptyText: t('pages.config.notOnAnyRouter'),
-      placeholder: t('pages.config.searchRoutersOrSites'),
+      emptyText: () => t('pages.config.notOnAnyRouter'),
+      placeholder: () => t('pages.config.searchRoutersOrSites'),
       onChange: () => {
         const sel = cpPicker!.get();
         cpWantSites = new Set(sel.sites);
@@ -1040,8 +1040,8 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       sites: () => cpAllSites,
       siteMode: 'shortcut',
       ordered: true,
-      placeholder: t('pages.config.searchRoutersSites'),
-      emptyText: t('pages.config.noRoutersPickedThe'),
+      placeholder: () => t('pages.config.searchRoutersSites'),
+      emptyText: () => t('pages.config.noRoutersPickedThe'),
       onChange: () => {
         dep.picked = depPicker!.get().items;
         invalidate();

@@ -237,18 +237,37 @@ export function rawEnglish(src: string, html = false): string[] {
 
 const FILES = [...srcHtml(), ...srcTs()];
 
-test('no template has an attribute after a self-closing slash', () => {
-  // `<input a="b" /  data-i18n-attr="...">` parses, but the browser reads the
-  // slash as a stray character and the attribute as a second, unmarked one.
+/** Tags in a template with an attribute after a stray slash: `<input a="b" /  data-x="y">`. */
+export function slashAttributes(html: string): string[] {
+  // The browser reads the slash as a stray character and the attribute as a second, unmarked one.
   const bad: string[] = [];
-  for (const f of srcHtml()) {
-    for (const m of read(f).matchAll(HTML_TOKEN)) {
-      if (!m[3] || m[2]) continue;
-      const bare = m[4].replace(/"[^"]*"|'[^']*'/g, '');
-      if (/\/\s+[\w:-]+(\s*=|\s|$)/.test(bare)) bad.push(`${f}: <${m[3]} ${m[4].trim().slice(0, 50)}`);
-    }
+  for (const m of html.matchAll(HTML_TOKEN)) {
+    if (!m[3] || m[2]) continue;
+    const bare = m[4].replace(/"[^"]*"|'[^']*'/g, '');
+    if (/\/\s*[\w:-]+(\s*=|\s|$)/.test(bare)) bad.push(`<${m[3]} ${m[4].trim().slice(0, 50)}`);
   }
+  return bad;
+}
+
+test('no template has an attribute after a self-closing slash', () => {
+  const bad: string[] = [];
+  for (const f of srcHtml()) bad.push(...slashAttributes(read(f)).map((b) => `${f}: ${b}`));
   assert.deepStrictEqual(bad, []);
+});
+
+test('the slash rule fails a stray slash and passes a closing one', () => {
+  assert.strictEqual(slashAttributes('<input a="x"/ data-i18n-attr="placeholder:k">').length, 1);
+  assert.strictEqual(slashAttributes('<input a="x" /  data-i18n-attr="placeholder:k">').length, 1);
+  assert.strictEqual(slashAttributes('<input a="x" data-i18n-attr="placeholder:k"/>').length, 0);
+  assert.strictEqual(slashAttributes('<input a="x" data-i18n-attr="placeholder:k" />').length, 0);
+});
+
+test('translate="no" exempts its own text and attributes, and nothing outside it', () => {
+  assert.strictEqual(rawEnglish('<code translate="no">Europe Berlin zone</code>', true).length, 0);
+  assert.strictEqual(rawEnglish('<input translate="no" placeholder="Search here">', true).length, 0);
+  assert.strictEqual(rawEnglish('<code>Europe Berlin zone</code>', true).length, 1);
+  assert.strictEqual(rawEnglish('<input placeholder="Search here">', true).length, 1);
+  assert.strictEqual(rawEnglish('<p><code translate="no">Zone name</code> and more words</p>', true).length, 1);
 });
 
 test('no file holds raw English', () => {

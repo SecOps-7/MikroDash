@@ -472,8 +472,8 @@ function fillModal(c: ChannelView | null): void {
       items: () => routers,
       sites: () => siteList,
       siteMode: 'shortcut',
-      placeholder: t('pages.settings.notifications.searchRoutersOrSites'),
-      emptyText: t('pages.settings.notifications.noRoutersPicked'),
+      placeholder: () => t('pages.settings.notifications.searchRoutersOrSites'),
+      emptyText: () => t('pages.settings.notifications.noRoutersPicked'),
     });
   }
   scopePicker?.set({ items: c ? c.routers : [] });

@@ -247,8 +247,8 @@ export function mountLoginProfiles(redraw: (row: string) => void): { load: () =>
         if (d && d.loginProfileId) return { kind: 'wait', text: t('pages.config.otherLogin'), title: t('pages.config.otherLoginTitle') };
         return undefined;
       },
-      placeholder: t('pages.config.searchDevicesOrSites'),
-      emptyText: t('pages.config.noDevicesSignIn'),
+      placeholder: () => t('pages.config.searchDevicesOrSites'),
+      emptyText: () => t('pages.config.noDevicesSignIn'),
       onChange: drawDevices,
     });
     return picker;

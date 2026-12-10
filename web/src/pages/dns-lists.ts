@@ -154,7 +154,7 @@ export function initDnsLists(): void {
     const host = f.querySelector<HTMLElement>('[data-dnslist-routers]');
     picker = host ? mountPicker(host, {
       items: () => routers.map((r) => ({ id: String(r.id), label: r.label || r.host || r.id, host: r.host })),
-      placeholder: t('pages.dns.searchRouters'), emptyText: t('pages.dns.noRouterPicked'),
+      placeholder: () => t('pages.dns.searchRouters'), emptyText: t('pages.dns.noRouterPicked'),
     }) : null;
     picker?.set({ items: l ? l.routerIds : [] });
     el('dnsListSave')?.addEventListener('click', save);

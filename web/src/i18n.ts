@@ -161,7 +161,7 @@ export function countryName(cc: string, english: Record<string, string>): string
   const own = english[cc];
   if (active === 'en') return own || cc;
   if (!regionNames.has(active)) {
-    try { regionNames.set(active, new Intl.DisplayNames([active], { type: 'region' })); } catch { regionNames.set(active, null); }
+    try { regionNames.set(active, new Intl.DisplayNames([active], { type: 'region', fallback: 'none' })); } catch { regionNames.set(active, null); }
   }
   try { return regionNames.get(active)?.of(cc) || own || cc; } catch { return own || cc; }
 }
