@@ -19,7 +19,7 @@
 // to MikroDash lends this page nothing of that account.
 
 import { Socket } from '../socket';
-import { applyI18n, initI18n, t } from '../i18n';
+import { applyI18n, currentLanguage, initI18n, onLangChange, t } from '../i18n';
 import { shareCatalogs } from '../share-i18n';
 import publicEn from '../../locales/public/en.json';
 import appEn from '../../locales/en.json';
@@ -156,6 +156,14 @@ function boot(): void {
 
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
   const socket = new Socket(proto + '//' + location.host + '/share/ws', () => ['mikrodash-share', ticket]);
+
+  // The language the pages are shown in, for the Agent Overview line the
+  // server writes: told FIRST on every connect, so it arrives before any card
+  // focus and the first line is already in this language, and again on every
+  // change.
+  const tellLanguage = (): void => socket.emit('ui:lang', { lang: currentLanguage() });
+  socket.on('connect', tellLanguage);
+  onLangChange(tellLanguage);
 
   let current = '';
   const pageVisible = (name: string): boolean => current === name && !document.hidden;

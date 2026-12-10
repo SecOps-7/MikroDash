@@ -144,6 +144,10 @@ type conn struct {
 	// agentForce makes the next overview tick skip the cached line: the
 	// operator pressed refresh. Read and cleared by that tick.
 	agentForce atomic.Bool
+	// agentLang is the language this browser shows its pages in, from
+	// `ui:lang`: a key of aiLanguages, or "" for English. Under agentMu. The
+	// overview line is written in it (ai_lang.go).
+	agentLang string
 	// proposals are the assistant's unanswered write proposals, PER SOCKET and
 	// deliberately so: a proposal is a question put to the person looking at
 	// this page, and a token minted for them must not be answerable from
@@ -587,6 +591,10 @@ func (cn *conn) dispatch(in inbound) {
 	// The Agent Overview card's refresh icon: a fresh line now, skipping the cache.
 	case "ai:overview:refresh":
 		cn.agentRefresh(in.Data)
+	// The language this browser shows its pages in, sent on connect and on
+	// every change: the Agent Overview line is written in it.
+	case "ui:lang":
+		cn.agentSetLang(in.Data)
 	case "ai:history":
 		cn.aiHistoryLoad(in.Data)
 	case "ai:clear":

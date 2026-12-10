@@ -1,7 +1,7 @@
 // Boot: the socket, the navigation, the chrome, and every page module.
 
 import { el } from './dom';
-import { applyI18n, initI18n, LANG_EVENT, t, tGo } from './i18n';
+import { applyI18n, currentLanguage, initI18n, LANG_EVENT, onLangChange, t, tGo } from './i18n';
 import enCatalog from '../locales/en.json';
 import enGoCatalog from '../locales/en-go.json';
 import { installFetchGuard, verifySessionAfterFailure } from './fetch-guard';
@@ -469,6 +469,14 @@ async function main(): Promise<void> {
 
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
   const socket = new Socket(proto + '//' + location.host + '/ws');
+
+  // The language the pages are shown in, for the Agent Overview line the
+  // server writes: told FIRST on every connect, so it arrives before any card
+  // focus and the first line is already in this language, and again on every
+  // change.
+  const tellLanguage = (): void => socket.emit('ui:lang', { lang: currentLanguage() });
+  socket.on('connect', tellLanguage);
+  onLangChange(tellLanguage);
 
   // FIRST, and before anything that paints: the palette, contrast and font are
   // read from localStorage and applied to <html>. Everything after this renders

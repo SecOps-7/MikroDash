@@ -145,6 +145,35 @@ func (cn *conn) agentRefresh(json.RawMessage) {
 	}
 }
 
+// agentSetLang is the handler behind `ui:lang`: the language this browser
+// shows its pages in, which the overview line is written in.
+//
+// ── A CHANGE WAKES THE CARD, AND DOES NOT FORCE IT ──────────────────────────
+//
+// The language is part of the cached line's key and of its prompt, so waking
+// the loop is enough for the card to show the new language: a fresh line in
+// that language is replayed for free, and otherwise one is written. Forcing
+// would skip that cache and the `aiLimit` that refresh is held to, so a page
+// switching language back and forth would pay for a line every time.
+func (cn *conn) agentSetLang(raw json.RawMessage) {
+	lang, ok := uiLangOf(raw)
+	if !ok {
+		return
+	}
+	cn.agentMu.Lock()
+	changed := cn.agentLang != lang
+	cn.agentLang = lang
+	kick := cn.agentKick
+	cn.agentMu.Unlock()
+	if !changed || kick == nil {
+		return
+	}
+	select {
+	case kick <- struct{}{}:
+	default: // a wake is already pending; it will read the new language
+	}
+}
+
 // overviewLoop writes a line now, then again whenever one falls due.
 //
 // ── A TIMER RE-ARMED EACH TIME, NOT A TICKER ────────────────────────────────
@@ -223,10 +252,13 @@ func (cn *conn) overviewTick() time.Duration {
 	if key != "" {
 		key += "|" + sc.routerID
 	}
+	cn.agentMu.Lock()
+	lang := cn.agentLang
+	cn.agentMu.Unlock()
 	// Swapped before the write, after the returns above, which are all reasons
 	// no request could be made anyway.
 	forced := cn.agentForce.Swap(false)
-	return cn.srv.overviewWrite(settings, interval, key, forced, sc.rs,
+	return cn.srv.overviewWrite(settings, interval, key, lang, forced, sc.rs,
 		func(page string) bool { return cn.canPageIn(sc, page, "read") },
 		func(p map[string]any) { EvAIOverview.Send(cn.srv.hub, cn.c, p) },
 		cn.overviewFail)
@@ -234,7 +266,8 @@ func (cn *conn) overviewTick() time.Duration {
 
 // overviewWrite sends one line, asking the model only when none is fresh in
 // the cache under key ("" caches nothing), and returns how long until the
-// next is due. may decides which pages' observations the model is given: a
+// next is due. lang is the viewer's language (ai_lang.go), "" for English:
+// it is part of the prompt and of the cache key. may decides which pages' observations the model is given: a
 // signed-in viewer's grants, or a share link's shared pages
 // (share_agent.go). fail is told why a line could not be written.
 //
@@ -244,9 +277,10 @@ func (cn *conn) overviewTick() time.Duration {
 // router because it describes one device; and on the server because the
 // socket is not the thing that lasts. Reloading the page is a new socket, and
 // a cache on the connection would pay for a fresh line on every reload.
-func (s *Server) overviewWrite(settings store.Settings, interval time.Duration, key string, forced bool,
+func (s *Server) overviewWrite(settings store.Settings, interval time.Duration, key, lang string, forced bool,
 	rs *session.Session, may func(page string) bool, send func(map[string]any), fail func(string)) time.Duration {
-	prompt := overviewPrompt(settings)
+	prompt := overviewPromptIn(overviewPrompt(settings), lang)
+	key = overviewKeyIn(key, lang)
 	cfg := aiConfigFor(nil, settings)
 	if key != "" {
 		if e, ok := s.overviewCached(key); ok && !forced && e.prompt == prompt && e.model == cfg.Model {

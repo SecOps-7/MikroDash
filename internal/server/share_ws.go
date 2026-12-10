@@ -18,7 +18,8 @@ package server
 // Read-only by construction: the only inbound events handled are Dashboard-
 // card focus for shareable cards, `share:slide` and `share:warm` (indexes
 // into the server's own slide list), `secscan:get` (the last report, on the
-// Security Scan page) and keepalive. Every other event is ignored; no write
+// Security Scan page), `ui:lang` (the viewer's language, for the Agent
+// Overview line) and keepalive. Every other event is ignored; no write
 // handler exists here at all.
 //
 // ── RE-CHECKED WHILE IT LIVES ───────────────────────────────────────────────
@@ -75,6 +76,8 @@ type shareConn struct {
 	warm      string        // the room joined ahead of the next slide, if any
 	devStop   chan struct{} // the Devices page's stats timer, while it is shown
 	agentStop chan struct{} // the Agent Overview line, while its card is shown (share_agent.go)
+	agentKick chan struct{} // wakes that line early: its viewer changed language
+	lang      string        // the viewer's language, from ui:lang; "" is English
 	closed    bool
 	once      sync.Once
 
@@ -446,6 +449,10 @@ func (sc *shareConn) read(ctx context.Context) {
 			var i int
 			if json.Unmarshal(in.Data, &i) == nil {
 				sc.warmSlide(i)
+			}
+		case "ui:lang":
+			if lang, ok := uiLangOf(in.Data); ok {
+				sc.setLang(lang)
 			}
 		default:
 			// page:focus for the link's own page (already shown), keepalive,

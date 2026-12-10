@@ -35,15 +35,15 @@ func (sc *shareConn) agentLineLocked(on bool) {
 	if !on {
 		if sc.agentStop != nil {
 			close(sc.agentStop)
-			sc.agentStop = nil
+			sc.agentStop, sc.agentKick = nil, nil
 		}
 		return
 	}
 	if sc.agentStop != nil {
 		return
 	}
-	stop := make(chan struct{})
-	sc.agentStop = stop
+	stop, kick := make(chan struct{}), make(chan struct{}, 1)
+	sc.agentStop, sc.agentKick = stop, kick
 	go func() {
 		for {
 			t := time.NewTimer(sc.agentTick())
@@ -51,16 +51,38 @@ func (sc *shareConn) agentLineLocked(on bool) {
 			case <-stop:
 				t.Stop()
 				return
+			case <-kick:
+				t.Stop()
 			case <-t.C:
 			}
 		}
 	}()
 }
 
+// setLang records the viewer's language (`ui:lang`) and, when it changed
+// while the line is running, wakes the line so it is shown in the new one:
+// replayed from the cache if a line in that language is fresh, written
+// otherwise. Never forced, for the reason the signed-in card is not
+// (agentSetLang), and a share cannot force a line at all.
+func (sc *shareConn) setLang(lang string) {
+	sc.mu.Lock()
+	changed := sc.lang != lang
+	sc.lang = lang
+	kick := sc.agentKick
+	sc.mu.Unlock()
+	if !changed || kick == nil {
+		return
+	}
+	select {
+	case kick <- struct{}{}:
+	default: // a wake is already pending; it will read the new language
+	}
+}
+
 // agentTick writes or replays one line, and returns when the next is due.
 func (sc *shareConn) agentTick() time.Duration {
 	sc.mu.Lock()
-	rs, rid, linkID := sc.rs, sc.routerID, sc.linkID
+	rs, rid, linkID, lang := sc.rs, sc.routerID, sc.linkID, sc.lang
 	sc.mu.Unlock()
 	s := sc.srv
 	if s.store == nil || rs == nil || rid == "" {
@@ -80,6 +102,6 @@ func (sc *shareConn) agentTick() time.Duration {
 		delete(p, "model")
 		EvAIOverview.Send(s.hub, sc.inner.c, p)
 	}
-	return s.overviewWrite(settings, interval, "share|"+linkID+"|"+rid, false, rs,
+	return s.overviewWrite(settings, interval, "share|"+linkID+"|"+rid, lang, false, rs,
 		pages.IsShareable, send, func(string) {})
 }
