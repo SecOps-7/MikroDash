@@ -1093,7 +1093,7 @@
         "byColumn": "Ordinato per colonna"
       },
       "searchPlaceholder": "Cerca dispositivi…",
-      "searchTip": "Cerca in nome, host, modello, versione RouterOS e sito. Comprende anche online, offline e alerting.",
+      "searchTip": "Cerca in nome, host, modello, versione RouterOS e sito. Comprende anche «{{online}}», «{{offline}}» e «{{alerting}}».",
       "viewTip": "Vista - Compatta mostra più schede per riga; Elenco aggiunge colonne ordinabili",
       "view": {
         "comfortable": "Comoda",

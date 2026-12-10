@@ -1074,7 +1074,7 @@
         "byColumn": "Sorted by a column"
       },
       "searchPlaceholder": "Search devices…",
-      "searchTip": "Matches name, host, model, RouterOS version and site. Also understands online, offline and alerting.",
+      "searchTip": "Matches name, host, model, RouterOS version and site. Also understands {{online}}, {{offline}} and {{alerting}}.",
       "viewTip": "View - Compact fits more cards per row; List adds sortable columns",
       "view": {
         "comfortable": "Comfortable",

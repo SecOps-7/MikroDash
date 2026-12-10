@@ -1112,7 +1112,7 @@
         "byColumn": "Sortowanie według kolumny"
       },
       "searchPlaceholder": "Szukaj urządzeń…",
-      "searchTip": "Dopasowuje nazwę, host, model, wersję RouterOS i lokalizację. Rozumie też online, offline i alerting.",
+      "searchTip": "Dopasowuje nazwę, host, model, wersję RouterOS i lokalizację. Rozumie też „{{online}}”, „{{offline}}” i „{{alerting}}”.",
       "viewTip": "Widok - Kompaktowy mieści więcej kart w wierszu; Lista dodaje sortowalne kolumny",
       "view": {
         "comfortable": "Wygodny",

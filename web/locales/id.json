@@ -1055,7 +1055,7 @@
         "byColumn": "Diurutkan menurut kolom"
       },
       "searchPlaceholder": "Cari perangkat…",
-      "searchTip": "Mencocokkan nama, host, model, versi RouterOS, dan situs. Juga memahami online, offline, dan alerting.",
+      "searchTip": "Mencocokkan nama, host, model, versi RouterOS, dan situs. Juga memahami \"{{online}}\", \"{{offline}}\", dan \"{{alerting}}\".",
       "viewTip": "Tampilan - Ringkas memuat lebih banyak kartu per baris; Daftar menambah kolom yang dapat diurutkan",
       "view": {
         "comfortable": "Lega",

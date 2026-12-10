@@ -1074,7 +1074,7 @@
         "byColumn": "Nach einer Spalte sortiert"
       },
       "searchPlaceholder": "Geräte suchen…",
-      "searchTip": "Durchsucht Name, Host, Modell, RouterOS-Version und Standort. Versteht auch online, offline und alerting.",
+      "searchTip": "Durchsucht Name, Host, Modell, RouterOS-Version und Standort. Versteht auch „{{online}}“, „{{offline}}“ und „{{alerting}}“.",
       "viewTip": "Ansicht - Kompakt zeigt mehr Karten pro Zeile; Liste fügt sortierbare Spalten hinzu",
       "view": {
         "comfortable": "Komfortabel",

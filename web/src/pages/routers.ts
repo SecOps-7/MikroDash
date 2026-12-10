@@ -353,23 +353,66 @@ export function rtrQuery(): string {
 }
 
 /**
+ * The state keywords: each state's English word, which always works and is
+ * what the docs name, and the word the page shows for it in the language in
+ * force (the summary cards' labels), both lower-cased and split into words,
+ * since a translation can be a phrase ("sin conexión", "не в сети").
+ *
+ * LONGEST FIRST, so a phrase is taken whole before a shorter one inside it:
+ * Russian offline, "не в сети", contains online, "в сети".
+ */
+function stateKeywords(): Array<{ words: string[]; is: (r: RouterStatsRow) => boolean }> {
+  const states: Array<[string, string, (r: RouterStatsRow) => boolean]> = [
+    ['online', t('common.online'), (r) => !!r.online],
+    // Unknown is not offline: searching `offline` must not list every router
+    // the first sweep has yet to reach.
+    ['offline', t('common.offline'), (r) => r.known && !r.online],
+    ['alerting', t('pages.devices.summary.alerting'), (r) => r.openAlerts > 0],
+  ];
+  const out: Array<{ words: string[]; is: (r: RouterStatsRow) => boolean }> = [];
+  for (const [english, shown, is] of states) {
+    for (const w of new Set([english, shown.trim().toLowerCase()])) {
+      if (w) out.push({ words: w.split(/\s+/), is });
+    }
+  }
+  return out.sort((a, b) => b.words.length - a.words.length);
+}
+
+/**
  * Does a row match the query?
  *
- * EVERY TERM MUST MATCH, and three of them are keywords rather than text:
- * `online`, `offline` and `alerting` filter on state, so "offline mikrotik"
- * means both. The haystack is label, host, board and version - deliberately not
- * the serial, which the live version also omits.
+ * EVERY TERM MUST MATCH, and the state words are keywords rather than text:
+ * `online`, `offline` and `alerting`, or the page's own word for each state
+ * (stateKeywords), filter on state, so "offline mikrotik" means both. The
+ * haystack is label, host, board and version - deliberately not the serial,
+ * which the live version also omits.
  */
 export function rtrMatches(r: RouterStatsRow, q: string): boolean {
   if (!q) return true;
   const hay = [r.label, r.host, r.boardName, r.version].join(' ').toLowerCase();
-  return q.split(/\s+/).every((term) => {
-    if (term === 'online') return !!r.online;
-    // Unknown is not offline: searching `offline` must not list every router
-    // the first sweep has yet to reach.
-    if (term === 'offline') return r.known && !r.online;
-    if (term === 'alerting') return r.openAlerts > 0;
-    return hay.indexOf(term) !== -1;
+  const terms = q.split(/\s+/);
+  const keywords = stateKeywords();
+  for (let i = 0; i < terms.length;) {
+    const k = keywords.find((kw) => kw.words.every((w, j) => terms[i + j] === w));
+    if (k) {
+      if (!k.is(r)) return false;
+      i += k.words.length;
+      continue;
+    }
+    if (hay.indexOf(terms[i] ?? '') === -1) return false;
+    i++;
+  }
+  return true;
+}
+
+/** The search box's hint names the state keywords in the page's language. */
+function searchTip(): void {
+  const box = el<HTMLInputElement>('routersSearch');
+  if (!box) return;
+  box.title = t('pages.devices.searchTip', {
+    online: t('common.online').toLowerCase(),
+    offline: t('common.offline').toLowerCase(),
+    alerting: t('pages.devices.summary.alerting').toLowerCase(),
   });
 }
 
@@ -860,6 +903,8 @@ export function mountRouters(socket: Socket): void {
 
   const search = el<HTMLInputElement>('routersSearch');
   if (search) search.addEventListener('input', () => renderRoutersStats(null));
+  searchTip();
+  onLangChange(searchTip);
 
   // The site filter re-renders exactly as the search box does. It had no
   // listener at all, which is half of why selecting a site did nothing.

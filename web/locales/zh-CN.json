@@ -1055,7 +1055,7 @@
         "byColumn": "按列排序"
       },
       "searchPlaceholder": "搜索设备…",
-      "searchTip": "匹配名称、主机、型号、RouterOS 版本和站点。也识别 online、offline 和 alerting。",
+      "searchTip": "匹配名称、主机、型号、RouterOS 版本和站点。也识别 “{{online}}”、“{{offline}}”和“{{alerting}}”。",
       "viewTip": "视图：紧凑模式每行可容纳更多卡片；列表模式增加可排序的列",
       "view": {
         "comfortable": "宽松",

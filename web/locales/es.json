@@ -1093,7 +1093,7 @@
         "byColumn": "Ordenado por una columna"
       },
       "searchPlaceholder": "Buscar dispositivos…",
-      "searchTip": "Coincide con nombre, host, modelo, versión de RouterOS y sitio. También entiende online, offline y alerting.",
+      "searchTip": "Coincide con nombre, host, modelo, versión de RouterOS y sitio. También entiende «{{online}}», «{{offline}}» y «{{alerting}}».",
       "viewTip": "Vista - Compacta cabe más tarjetas por fila; Lista añade columnas ordenables",
       "view": {
         "comfortable": "Cómoda",

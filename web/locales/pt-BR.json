@@ -1093,7 +1093,7 @@
         "byColumn": "Ordenado por uma coluna"
       },
       "searchPlaceholder": "Pesquisar dispositivos…",
-      "searchTip": "Corresponde a nome, host, modelo, versão do RouterOS e site. Também entende \"online\", \"offline\" e \"alerting\".",
+      "searchTip": "Corresponde a nome, host, modelo, versão do RouterOS e site. Também entende \"{{online}}\", \"{{offline}}\" e \"{{alerting}}\".",
       "viewTip": "Visualização - Compacta cabe mais cartões por linha; Lista adiciona colunas ordenáveis",
       "view": {
         "comfortable": "Confortável",
