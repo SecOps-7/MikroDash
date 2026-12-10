@@ -148,13 +148,15 @@ func (cn *conn) agentRefresh(json.RawMessage) {
 // agentSetLang is the handler behind `ui:lang`: the language this browser
 // shows its pages in, which the overview line is written in.
 //
-// ── A CHANGE WAKES THE CARD, AND DOES NOT FORCE IT ──────────────────────────
+// ── A LANGUAGE CHANGE NEVER CAUSES A MODEL CALL ─────────────────────────────
 //
-// The language is part of the cached line's key and of its prompt, so waking
-// the loop is enough for the card to show the new language: a fresh line in
-// that language is replayed for free, and otherwise one is written. Forcing
-// would skip that cache and the `aiLimit` that refresh is held to, so a page
-// switching language back and forth would pay for a line every time.
+// It neither forces the card nor wakes its loop, so the wait until the next
+// write (the interval, or a failure's retry) is never cut short. It only shows
+// a line in the new language that is already in the cache; with none, the
+// card keeps its line until the next tick that was already due, which writes
+// in the new language. The language is part of the cache key and the prompt,
+// and only aiLanguages codes are accepted, so a key holds at most one line per
+// language per interval: ten, however often the frame is sent.
 func (cn *conn) agentSetLang(raw json.RawMessage) {
 	lang, ok := uiLangOf(raw)
 	if !ok {
@@ -163,15 +165,17 @@ func (cn *conn) agentSetLang(raw json.RawMessage) {
 	cn.agentMu.Lock()
 	changed := cn.agentLang != lang
 	cn.agentLang = lang
-	kick := cn.agentKick
+	running := cn.agentStop != nil
 	cn.agentMu.Unlock()
-	if !changed || kick == nil {
+	if !changed || !running {
 		return
 	}
-	select {
-	case kick <- struct{}{}:
-	default: // a wake is already pending; it will read the new language
+	_, settings, interval, key, ok := cn.overviewReady()
+	if !ok {
+		return
 	}
+	cn.srv.overviewReplay(settings, interval, key, lang,
+		func(p map[string]any) { EvAIOverview.Send(cn.srv.hub, cn.c, p) })
 }
 
 // overviewLoop writes a line now, then again whenever one falls due.
@@ -220,37 +224,9 @@ type overviewEntry struct {
 // card off or changing the interval is obeyed at the next tick, not the next
 // restart.
 func (cn *conn) overviewTick() time.Duration {
-	// A SNAPSHOT, TAKEN ONCE: this runs on the card's own goroutine, not the
-	// connection's loop, so it reads the router and session as they were when
-	// the tick began (see conn).
-	sc := cn.scope()
-	if cn.srv.store == nil || sc.rs == nil || sc.routerID == "" {
-		return overviewDefaultInterval
-	}
-	settings, err := cn.srv.mergedSettings()
-	if err != nil {
-		return overviewDefaultInterval
-	}
-	interval := overviewIntervalOf(settings)
-	if enabled, _ := settings["aiOverviewEnabled"].(bool); !enabled {
+	sc, settings, interval, key, ok := cn.overviewReady()
+	if !ok {
 		return interval
-	}
-	if !store.AIReady(settings) {
-		cn.overviewFail("The AI Agent is not configured.")
-		return interval
-	}
-	// AND THE PERMISSION, AGAIN. `dashCardFocus` checked it when the card was
-	// added; a role can be edited while somebody is watching, and `perms:changed`
-	// does not reach into a running loop. The cache is checked after this, so a
-	// revoked viewer is not shown a line they were allowed to see earlier.
-	if !cn.canPageIn(sc, "ai-agent", "read") {
-		cn.agentBlur()
-		return interval
-	}
-
-	key := cn.aiHistoryUserFor(sc.sess)
-	if key != "" {
-		key += "|" + sc.routerID
 	}
 	cn.agentMu.Lock()
 	lang := cn.agentLang
@@ -262,6 +238,47 @@ func (cn *conn) overviewTick() time.Duration {
 		func(page string) bool { return cn.canPageIn(sc, page, "read") },
 		func(p map[string]any) { EvAIOverview.Send(cn.srv.hub, cn.c, p) },
 		cn.overviewFail)
+}
+
+// overviewReady is everything a line needs before one may be shown: the
+// scope it was decided for (one snapshot, so the key and the router agree),
+// the settings, the interval and this viewer's cache key, or ok false, with the
+// interval to wait, when the card is off, not configured or no longer
+// permitted (and then the card is told so, or stopped).
+func (cn *conn) overviewReady() (sc connScope, settings store.Settings, interval time.Duration, key string, ok bool) {
+	// A SNAPSHOT, TAKEN ONCE: this runs on the card's own goroutine, not the
+	// connection's loop, so it reads the router and session as they were when
+	// the tick began (see conn).
+	sc = cn.scope()
+	if cn.srv.store == nil || sc.rs == nil || sc.routerID == "" {
+		return sc, nil, overviewDefaultInterval, "", false
+	}
+	settings, err := cn.srv.mergedSettings()
+	if err != nil {
+		return sc, nil, overviewDefaultInterval, "", false
+	}
+	interval = overviewIntervalOf(settings)
+	if enabled, _ := settings["aiOverviewEnabled"].(bool); !enabled {
+		return sc, nil, interval, "", false
+	}
+	if !store.AIReady(settings) {
+		cn.overviewFail("The AI Agent is not configured.")
+		return sc, nil, interval, "", false
+	}
+	// AND THE PERMISSION, AGAIN. `dashCardFocus` checked it when the card was
+	// added; a role can be edited while somebody is watching, and `perms:changed`
+	// does not reach into a running loop. The cache is checked after this, so a
+	// revoked viewer is not shown a line they were allowed to see earlier.
+	if !cn.canPageIn(sc, "ai-agent", "read") {
+		cn.agentBlur()
+		return sc, nil, interval, "", false
+	}
+
+	key = cn.aiHistoryUserFor(sc.sess)
+	if key != "" {
+		key += "|" + sc.routerID
+	}
+	return sc, settings, interval, key, true
 }
 
 // overviewWrite sends one line, asking the model only when none is fresh in
@@ -279,25 +296,14 @@ func (cn *conn) overviewTick() time.Duration {
 // a cache on the connection would pay for a fresh line on every reload.
 func (s *Server) overviewWrite(settings store.Settings, interval time.Duration, key, lang string, forced bool,
 	rs *session.Session, may func(page string) bool, send func(map[string]any), fail func(string)) time.Duration {
+	if !forced {
+		if wait, ok := s.overviewReplay(settings, interval, key, lang, send); ok {
+			return wait
+		}
+	}
 	prompt := overviewPromptIn(overviewPrompt(settings), lang)
 	key = overviewKeyIn(key, lang)
 	cfg := aiConfigFor(nil, settings)
-	if key != "" {
-		if e, ok := s.overviewCached(key); ok && !forced && e.prompt == prompt && e.model == cfg.Model {
-			if age := time.Since(e.at); age < interval {
-				// A COPY WITH TODAY'S COLOUR. The colour is not part of what the
-				// model wrote, so a change in Settings shows on the next visit
-				// rather than after the cached line expires.
-				out := make(map[string]any, len(e.payload)+1)
-				for k, v := range e.payload {
-					out[k] = v
-				}
-				out["color"] = overviewColorOf(settings)
-				send(out)
-				return interval - age
-			}
-		}
-	}
 
 	items := aicontext.Build(snapshotOf(rs), time.Now().UnixMilli(), may)
 	msgs := []aiprovider.ChatMessage{
@@ -341,6 +347,35 @@ func (s *Server) overviewWrite(settings store.Settings, interval time.Duration, 
 	sent["color"] = overviewColorOf(settings)
 	send(sent)
 	return interval
+}
+
+// overviewReplay sends the cached line for key in lang, if one is fresh and
+// was written with today's prompt and model, and returns how long until it is
+// due again. It never asks the model: a language change uses it alone.
+func (s *Server) overviewReplay(settings store.Settings, interval time.Duration, key, lang string,
+	send func(map[string]any)) (time.Duration, bool) {
+	key = overviewKeyIn(key, lang)
+	if key == "" {
+		return 0, false
+	}
+	e, ok := s.overviewCached(key)
+	if !ok || e.prompt != overviewPromptIn(overviewPrompt(settings), lang) || e.model != aiConfigFor(nil, settings).Model {
+		return 0, false
+	}
+	age := time.Since(e.at)
+	if age >= interval {
+		return 0, false
+	}
+	// A COPY WITH TODAY'S COLOUR. The colour is not part of what the model
+	// wrote, so a change in Settings shows on the next visit rather than after
+	// the cached line expires.
+	out := make(map[string]any, len(e.payload)+1)
+	for k, v := range e.payload {
+		out[k] = v
+	}
+	out["color"] = overviewColorOf(settings)
+	send(out)
+	return interval - age, true
 }
 
 // overviewReply is the card's line from one answer, or why there is none.

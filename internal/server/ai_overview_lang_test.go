@@ -88,3 +88,43 @@ func TestTwoLanguagesKeepTwoCachedLines(t *testing.T) {
 		t.Errorf("%d cached lines, want 2", n)
 	}
 }
+
+// A LANGUAGE CHANGE NEVER CAUSES A MODEL CALL (security review, 2026-12-10).
+// A share link holder needs no sign-in, so flipping `ui:lang` must not force a
+// fresh line, wake the loop early (which would cut the interval or a failure's
+// retry short) or write on a cache miss.
+func TestALanguageChangeNeitherForcesNorWakesTheCard(t *testing.T) {
+	cn := &conn{srv: &Server{}}
+	stop, kick := make(chan struct{}), make(chan struct{}, 1)
+	cn.agentStop, cn.agentKick = stop, kick
+	for _, lang := range []string{"de", "es", "de", "", "de"} {
+		cn.agentSetLang(json.RawMessage(`{"lang":"` + lang + `"}`))
+		if cn.agentForce.Load() {
+			t.Fatalf("switching to %q set the forced flag", lang)
+		}
+		select {
+		case <-kick:
+			t.Fatalf("switching to %q woke the loop, cutting its wait short", lang)
+		default:
+		}
+	}
+	if cn.agentLang != "de" {
+		t.Errorf("the language is %q, want de", cn.agentLang)
+	}
+
+	sc := &shareConn{srv: &Server{}, agentStop: stop}
+	sc.setLang("de")
+	if sc.lang != "de" {
+		t.Errorf("the share's language is %q, want de", sc.lang)
+	}
+}
+
+// The language change's only effect on the card is a replay: on a miss it
+// sends nothing and asks nothing.
+func TestAReplayNeverWrites(t *testing.T) {
+	s := &Server{}
+	if _, ok := s.overviewReplay(store.Settings{}, time.Hour, "u|r", "de",
+		func(map[string]any) { t.Error("a cache miss sent a line") }); ok {
+		t.Error("a cache miss reported a line")
+	}
+}

@@ -76,7 +76,6 @@ type shareConn struct {
 	warm      string        // the room joined ahead of the next slide, if any
 	devStop   chan struct{} // the Devices page's stats timer, while it is shown
 	agentStop chan struct{} // the Agent Overview line, while its card is shown (share_agent.go)
-	agentKick chan struct{} // wakes that line early: its viewer changed language
 	lang      string        // the viewer's language, from ui:lang; "" is English
 	closed    bool
 	once      sync.Once
