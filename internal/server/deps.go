@@ -148,6 +148,8 @@ var directModules = map[string]bool{
 var webLibraries = []Dependency{
 	{Name: "Chart.js", Version: "4.6.1", Licence: "MIT",
 		URL: "https://github.com/chartjs/Chart.js", Kind: KindWeb},
+	{Name: "i18next", Version: "27.2.11", Licence: "MIT",
+		URL: "https://github.com/i18next/i18next", Kind: KindWeb},
 	{Name: "Tabler", Version: "2.47.0", Licence: "MIT",
 		URL: "https://github.com/tabler/tabler-icons", Kind: KindWeb},
 	{Name: "world-atlas", Version: "2.0.2", Licence: "ISC",
