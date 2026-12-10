@@ -25,7 +25,8 @@ export const KEYS = {
   "bgBright": "mikrodash_bg_bright",
   "font": "mikrodash_font",
   "fontSize": "mikrodash_font_size",
-  "fontDefault": "mikrodash_font_default"
+  "fontDefault": "mikrodash_font_default",
+  "lang": "mikrodash_lang"
 } as const;
 
 /** Order is load-bearing: the `<select>` renders the labels in this order and

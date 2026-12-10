@@ -23,3 +23,32 @@ test('vendored i18next translates and falls back', async () => {
   assert.strictEqual(i.t('a', { n: 1 }), 'Ä 1');
   assert.strictEqual(i.t('b'), 'B');
 });
+
+import { matchLanguage, LANGS } from '../src/i18n-langs.ts';
+import { KEYS } from '../src/gen/appearance-tables.ts';
+
+test('matchLanguage picks the stored, then the browser, then English', () => {
+  const cases: Array<[string | null, string[], string]> = [
+    [null, ['de-AT', 'en'], 'de'],
+    [null, ['pt-PT'], 'pt-BR'],
+    [null, ['pt'], 'pt-BR'],
+    [null, ['zh-TW'], 'en'],
+    [null, ['zh-Hant-HK', 'ru'], 'ru'],
+    [null, ['zh', 'en'], 'zh-CN'],
+    [null, ['zh-SG'], 'zh-CN'],
+    [null, ['zh-Hans-HK'], 'zh-CN'],
+    [null, [], 'en'],
+    ['uk', ['de'], 'uk'],
+    ['fr', ['de'], 'de'],
+    [null, ['EN-us'], 'en'],
+  ];
+  for (const [stored, browser, want] of cases) {
+    assert.strictEqual(matchLanguage(stored, browser), want, JSON.stringify([stored, browser]));
+  }
+});
+
+test('the language list and its storage key', () => {
+  assert.strictEqual(LANGS[0].code, 'en');
+  assert.strictEqual(LANGS.length, 10);
+  assert.strictEqual(KEYS.lang, 'mikrodash_lang');
+});

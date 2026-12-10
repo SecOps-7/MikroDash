@@ -10,7 +10,11 @@ import (
 )
 
 // modulesKnownUnreachable: TypeScript modules nothing imports, on purpose.
-var modulesKnownUnreachable = map[string]string{}
+var modulesKnownUnreachable = map[string]string{
+	// Task 2 of the i18n plan; the runtime (Task 3) imports it, and this entry
+	// must be deleted then (the ledger fails once it is reachable).
+	"i18n-langs.ts": "the language list, waiting for the i18n runtime to import it",
+}
 
 var (
 	importFrom   = regexp.MustCompile(`(?m)^\s*(?:import|export)\b[^;]*?from\s*'([^']+)'`)
