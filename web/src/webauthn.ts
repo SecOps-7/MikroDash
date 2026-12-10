@@ -89,10 +89,23 @@ export function assertionJSON(c: PublicKeyCredential): Json {
   };
 }
 
-/** What to say when the browser's passkey prompt fails. */
-export function passkeyError(e: unknown): string {
+/**
+ * Why the browser's passkey prompt failed, as a kind and a detail rather than a
+ * sentence: the sign-in page (public catalog) and the account page (full
+ * catalog) each say it in their own catalog.
+ */
+export function passkeyFailure(e: unknown): { kind: 'cancelled' | 'exists' | 'other'; detail: string } {
   const name = (e as { name?: string })?.name;
-  if (name === 'NotAllowedError') return 'The passkey prompt was cancelled or timed out.';
-  if (name === 'InvalidStateError') return 'That passkey is already on your account.';
-  return 'The passkey could not be used: ' + String((e as Error)?.message || e);
+  if (name === 'NotAllowedError') return { kind: 'cancelled', detail: '' };
+  if (name === 'InvalidStateError') return { kind: 'exists', detail: '' };
+  return { kind: 'other', detail: String((e as Error)?.message || e) };
+}
+
+/** What to say when the browser's passkey prompt fails (English; the account
+ *  page's own text until it is converted - the sign-in page uses passkeyFailure). */
+export function passkeyError(e: unknown): string {
+  const f = passkeyFailure(e);
+  if (f.kind === 'cancelled') return 'The passkey prompt was cancelled or timed out.';
+  if (f.kind === 'exists') return 'That passkey is already on your account.';
+  return 'The passkey could not be used: ' + f.detail;
 }

@@ -3,6 +3,7 @@
 // and what the transition costs. web/src/entry/share.ts does the drawing.
 
 import { fmtDate } from './timefmt';
+import { t } from './i18n';
 
 /** One slide as the server hands it to the shell (shareSlideView in Go). */
 export interface ShareSlide {
@@ -117,7 +118,7 @@ export function onByDefault(v: boolean | undefined): boolean {
 /** ", until <date>", or "" for a link that never expires. */
 export function expiryNote(expiresAt: number | null): string {
   if (!expiresAt) return '';
-  return ', until ' + fmtDate(expiresAt);
+  return t('share.until', { date: fmtDate(expiresAt) });
 }
 
 /** When to renew a ticket: a minute before it lapses, and never sooner than 5s. */

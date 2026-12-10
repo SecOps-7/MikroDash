@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MikroDash - Sign In</title>
+  <title data-i18n="login.title">MikroDash - Sign In</title>
   <link rel="icon" href="/logo.png" type="image/png">
   <link rel="stylesheet" href="/vendor/tabler.min.css">
   <link rel="stylesheet" href="/vendor/fonts/fonts.css">
@@ -225,6 +225,13 @@
       margin-right: .4rem;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* FIRST PAINT. The page stays hidden until login.js has applied the stored
+       language, so English is never shown and then swapped. The animation is
+       the upper bound if the script never runs: past it the page shows as the
+       markup drew it, in English. login.js sets .i18n-ready, which ends both. */
+    html:not(.i18n-ready) body { visibility: hidden; animation: i18n-reveal 0s 6s forwards; }
+    @keyframes i18n-reveal { to { visibility: visible; } }
   </style>
 </head>
 <body>
@@ -233,30 +240,30 @@
       <img src="/logo.png" alt="MikroDash">
       <span class="login-brand-name">MikroDash</span>
     </div>
-    <div class="login-brand-sub">Open-source command center for RouterOS</div>
+    <div class="login-brand-sub" data-i18n="login.tagline">Open-source command center for RouterOS</div>
 
     <div class="login-card">
 
       <!-- Loading state -->
       <div id="loadingView">
-        <span class="spinner"></span> Loading…
+        <span class="spinner"></span> <span data-i18n="login.loading">Loading…</span>
       </div>
 
       <!-- Normal login form -->
       <div id="loginView" style="display:none">
-        <h2>Sign In</h2>
+        <h2 data-i18n="login.signIn">Sign In</h2>
         <div class="form-group">
-          <label class="login-label" for="loginUser">Username</label>
-          <input class="form-input" id="loginUser" type="text" autocomplete="username" placeholder="Username" autofocus>
+          <label class="login-label" for="loginUser" data-i18n="login.username">Username</label>
+          <input class="form-input" id="loginUser" type="text" autocomplete="username" placeholder="Username" data-i18n-attr="placeholder:login.username" autofocus>
         </div>
         <div class="form-group">
-          <label class="login-label" for="loginPass">Password</label>
-          <input class="form-input" id="loginPass" type="password" autocomplete="current-password" placeholder="Password">
+          <label class="login-label" for="loginPass" data-i18n="login.password">Password</label>
+          <input class="form-input" id="loginPass" type="password" autocomplete="current-password" placeholder="Password" data-i18n-attr="placeholder:login.password">
         </div>
-        <button class="btn-primary" id="loginBtn" type="button">Sign In</button>
+        <button class="btn-primary" id="loginBtn" type="button" data-i18n="login.signIn">Sign In</button>
         <!-- Passwordless (#175): shown by login.ts only where this browser, on
              this address, can use a passkey. -->
-        <button class="btn-sso" id="pkLoginBtn" type="button" style="display:none">Sign In with a Passkey</button>
+        <button class="btn-sso" id="pkLoginBtn" type="button" style="display:none" data-i18n="login.passkeySignIn">Sign In with a Passkey</button>
         <div class="login-error" id="loginError"></div>
         <!-- Filled by login.ts from /api/auth/sso/providers. EMPTY unless a
              provider is enabled, so an install that never configures one sees
@@ -267,89 +274,89 @@
       <!-- The second step of signing in (#175): shown by login.ts after a
            correct password, for an account with a second factor. -->
       <div id="secondView" style="display:none">
-        <h2>Two-Factor Sign-In</h2>
-        <p class="login-note" id="tfPrompt" style="margin-top:0;margin-bottom:1rem">
+        <h2 data-i18n="login.twoFactorTitle">Two-Factor Sign-In</h2>
+        <p class="login-note" id="tfPrompt" style="margin-top:0;margin-bottom:1rem" data-i18n="login.promptTotp">
           Enter the 6-digit code from your authenticator app.
         </p>
         <div class="form-group">
-          <label class="login-label" for="tfCode">Code</label>
+          <label class="login-label" for="tfCode" data-i18n="login.code">Code</label>
           <input class="form-input" id="tfCode" type="text" inputmode="numeric"
             autocomplete="one-time-code" spellcheck="false" maxlength="11" placeholder="123456">
         </div>
         <!-- Shown when the install allows trusted devices (#175, phase 5). -->
         <label class="login-note" id="tfTrustRow" style="display:none;gap:.5rem;align-items:center;justify-content:center;margin:0 0 .75rem">
-          <input type="checkbox" id="tfTrust"> <span id="tfTrustText">Trust this device</span>
+          <input type="checkbox" id="tfTrust"> <span id="tfTrustText" data-i18n="login.trustDevice">Trust this device</span>
         </label>
-        <button class="btn-primary" id="tfBtn" type="button">Verify</button>
+        <button class="btn-primary" id="tfBtn" type="button" data-i18n="login.verify">Verify</button>
         <!-- Shown by login.ts only when the account has a passkey and this
              browser, on this address, can use one. -->
-        <button class="btn-sso" id="tfPasskeyBtn" type="button" style="display:none">Use a Passkey</button>
+        <button class="btn-sso" id="tfPasskeyBtn" type="button" style="display:none" data-i18n="login.usePasskey">Use a Passkey</button>
         <div class="login-error" id="tfError"></div>
         <p class="login-note">
-          Lost your phone? Type one of your recovery codes instead.<br>
-          <a href="#" id="tfBack">Back to sign in</a>
+          <span data-i18n="login.lostPhone">Lost your phone? Type one of your recovery codes instead.</span><br>
+          <a href="#" id="tfBack" data-i18n="login.backToSignIn">Back to sign in</a>
         </p>
       </div>
 
       <!-- Two-factor set-up a requirement forces at sign-in (#175). The sign-in
            is held on the server until a code from the new app verifies. -->
       <div id="setupTfView" style="display:none">
-        <h2>Set Up Two-Factor Sign-In</h2>
+        <h2 data-i18n="login.setupTfTitle">Set Up Two-Factor Sign-In</h2>
         <div id="stfForm">
-          <p class="login-note" style="margin-top:0;margin-bottom:1rem">
+          <p class="login-note" style="margin-top:0;margin-bottom:1rem" data-i18n="login.setupTfIntro">
             Your administrator requires a second step for every account. Scan this
             code with an authenticator app, such as Google Authenticator, Aegis or
             1Password, then type the 6-digit code it shows.
           </p>
-          <img id="stfQr" alt="QR code for your authenticator app" width="180" height="180"
+          <img id="stfQr" alt="QR code for your authenticator app" data-i18n-attr="alt:login.qrAlt" width="180" height="180"
             style="display:block;margin:0 auto .75rem;background:#fff;padding:6px;border-radius:6px">
-          <p class="login-note" style="margin-top:0">Or type this key: <code id="stfKey"></code></p>
+          <p class="login-note" style="margin-top:0"><span data-i18n="login.orTypeKey">Or type this key:</span> <code id="stfKey"></code></p>
           <div class="form-group">
-            <label class="login-label" for="stfCode">Code</label>
+            <label class="login-label" for="stfCode" data-i18n="login.code">Code</label>
             <input class="form-input" id="stfCode" type="text" inputmode="numeric"
               autocomplete="one-time-code" spellcheck="false" maxlength="6" placeholder="123456">
           </div>
-          <button class="btn-primary" id="stfBtn" type="button">Turn On and Sign In</button>
+          <button class="btn-primary" id="stfBtn" type="button" data-i18n="login.turnOn">Turn On and Sign In</button>
         </div>
         <div id="stfCodes" style="display:none">
-          <p class="login-note" style="margin-top:0">
+          <p class="login-note" style="margin-top:0" data-i18n="login.recoveryIntro">
             Save these recovery codes somewhere safe. Each one signs you in once if
             you lose your phone, and they are not shown again.
           </p>
           <pre id="stfCodeList" style="user-select:all;text-align:center;font-size:.95rem;line-height:1.6"></pre>
           <label class="login-note" style="display:flex;gap:.5rem;align-items:center;justify-content:center">
-            <input type="checkbox" id="stfSaved"> I have saved these codes
+            <input type="checkbox" id="stfSaved"> <span data-i18n="login.savedCodes">I have saved these codes</span>
           </label>
-          <button class="btn-primary" id="stfContinue" type="button" disabled>Continue</button>
+          <button class="btn-primary" id="stfContinue" type="button" data-i18n="login.continue" disabled>Continue</button>
         </div>
         <div class="login-error" id="stfError"></div>
-        <p class="login-note"><a href="#" id="stfBack">Back to sign in</a></p>
+        <p class="login-note"><a href="#" id="stfBack" data-i18n="login.backToSignIn">Back to sign in</a></p>
       </div>
 
       <!-- First-run: create admin account -->
       <div id="firstRunView" style="display:none">
-        <h2>Create Admin Account</h2>
+        <h2 data-i18n="login.createAdminTitle">Create Admin Account</h2>
         <p class="login-note" style="margin-top:0;margin-bottom:1rem">
-          No users exist yet. Create the first admin account to get started.
-          The setup code is in MikroDash's log, e.g. <code>docker compose logs mikrodash</code>.
+          <span data-i18n="login.firstRunIntro">No users exist yet. Create the first admin account to get started.
+          The setup code is in MikroDash's log, e.g.</span> <code>docker compose logs mikrodash</code>.
         </p>
         <div class="form-group">
-          <label class="login-label" for="setupCode">Setup Code</label>
+          <label class="login-label" for="setupCode" data-i18n="login.setupCode">Setup Code</label>
           <input class="form-input" id="setupCode" type="text" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX">
         </div>
         <div class="form-group">
-          <label class="login-label" for="setupUser">Username</label>
-          <input class="form-input" id="setupUser" type="text" autocomplete="username" placeholder="admin">
+          <label class="login-label" for="setupUser" data-i18n="login.username">Username</label>
+          <input class="form-input" id="setupUser" type="text" autocomplete="username" placeholder="admin" data-i18n-attr="placeholder:login.adminPlaceholder">
         </div>
         <div class="form-group">
-          <label class="login-label" for="setupPass">Password</label>
-          <input class="form-input" id="setupPass" type="password" autocomplete="new-password" placeholder="Choose a password">
+          <label class="login-label" for="setupPass" data-i18n="login.password">Password</label>
+          <input class="form-input" id="setupPass" type="password" autocomplete="new-password" placeholder="Choose a password" data-i18n-attr="placeholder:login.choosePassword">
         </div>
         <div class="form-group">
-          <label class="login-label" for="setupPass2">Confirm Password</label>
-          <input class="form-input" id="setupPass2" type="password" autocomplete="new-password" placeholder="Confirm password">
+          <label class="login-label" for="setupPass2" data-i18n="login.confirmPasswordLabel">Confirm Password</label>
+          <input class="form-input" id="setupPass2" type="password" autocomplete="new-password" placeholder="Confirm password" data-i18n-attr="placeholder:login.confirmPasswordPlaceholder">
         </div>
-        <button class="btn-primary" id="setupBtn" type="button">Create Account</button>
+        <button class="btn-primary" id="setupBtn" type="button" data-i18n="login.createAccount">Create Account</button>
         <div class="login-error" id="setupError"></div>
       </div>
 

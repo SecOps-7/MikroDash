@@ -61,6 +61,7 @@ function makeDoc(ids: string[]) {
     getElementById: (id: string) => els[id] || null,
     createElement: () => makeEl(''),
     body: { style: {} },
+    documentElement: { lang: '', classList: { add() {} } },
     title: '',
     querySelector: () => null,
     querySelectorAll: () => [],
@@ -96,7 +97,7 @@ function passkeyBrowser(can: boolean) {
   });
   Object.defineProperty(globalThis, 'navigator', {
     configurable: true,
-    value: { credentials: {
+    value: { languages: ['en'], credentials: {
       get: (o: any) => { asked.push('get:' + new Uint8Array(o.publicKey.challenge).length); return Promise.resolve(cred('get')); },
       create: (o: any) => { asked.push('create:' + new Uint8Array(o.publicKey.user.id).length); return Promise.resolve(cred('create')); },
     } },

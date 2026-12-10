@@ -3,6 +3,8 @@
 // 2026-11-20: a share view never uses a signed-in session in the same
 // browser).
 //
+import { t } from './i18n';
+
 // - Every request goes out WITHOUT credentials, so a browser that is also
 //   signed in to MikroDash lends this page nothing of that account.
 // - Nothing but GET leaves the page, apart from the ticket renewal.
@@ -15,7 +17,7 @@
 type Fetch = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
 function refused(): Promise<Response> {
-  return Promise.resolve(new Response(JSON.stringify({ ok: false, error: 'not available in a shared view' }),
+  return Promise.resolve(new Response(JSON.stringify({ ok: false, error: t('share.notAvailable') }),
     { status: 403, headers: { 'Content-Type': 'application/json' } }));
 }
 

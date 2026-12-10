@@ -24,7 +24,11 @@ type Paths<T> = {
 /** A plural key is written once in a call (`t('a.b', { count })`) and stored as
  *  `a.b_one`, `a.b_other`: the call names the base, so the base is a key too. */
 type PluralBase<K extends string> = K extends `${infer B}_${'zero' | 'one' | 'two' | 'few' | 'many' | 'other'}` ? B : never;
-export type Key = Paths<typeof import('../locales/en.json')> | PluralBase<Paths<typeof import('../locales/en.json')>>;
+type AppPaths = Paths<typeof import('../locales/en.json')>;
+type PublicPaths = Paths<typeof import('../locales/public/en.json')>;
+/** The app's keys and the sign-in and share pages' (the public catalog): which
+ *  catalog a bundle actually holds is the gate's business, not the type's. */
+export type Key = AppPaths | PluralBase<AppPaths> | PublicPaths | PluralBase<PublicPaths>;
 
 type Vars = Record<string, string | number>;
 type Base = '/locales/' | '/locales/public/';

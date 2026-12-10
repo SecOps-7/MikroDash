@@ -50,13 +50,18 @@ const UNTRANSLATED: ReadonlySet<string> = new Set([
  *  snake_case id, or a letters-then-digits id (ether1). A slash or a colon between
  *  two words (Enable/Disable, Yes/No, Name:Value) is prose and is NOT exempt, and
  *  neither is a full stop that ends a sentence. */
-const IDENTIFIER = /^[a-z][\w+.-]*:\/\/\S+$|^[^\s@]+@[^\s@]+\.[a-z]+$|^[a-z0-9-]+(\.[a-z0-9-]+)+$|^[a-z0-9]+(_[a-z0-9]+)+$|^[a-z]+\d+$/i;
+const IDENTIFIER = /^[a-z][\w+.-]*:\/\/\S+$|^[^\s@]+@[^\s@]+\.[a-z]+$|^[a-z0-9-]+(\.[a-z0-9-]+)+$|^[a-z0-9]+(_[a-z0-9]+)+$|^[a-z]+\d+$|^(X+-)*X+$/i;
 
 /** Account names the app shows as examples and defaults. They are identifiers only
  *  where they are typed or quoted: in an input's placeholder or value, or inside
  *  <code> or an element marked translate="no". In running text "admin" is a word like any other, so this set is NOT
  *  part of UNTRANSLATED. */
 const ACCOUNT_NAMES: ReadonlySet<string> = new Set(['mikrodash', 'admin', 'noc', 'readonly']);
+
+/** The words of a shell command shown for copying (`docker compose logs mikrodash`).
+ *  Like ACCOUNT_NAMES they are literal only inside <code> or translate="no": in
+ *  running text "logs" is a word like any other. */
+const COMMAND_WORDS: ReadonlySet<string> = new Set(['docker', 'compose', 'logs']);
 
 /** True when the text has no word that is English: only symbols, numbers,
  *  single letters and listed names. `literal` is true for a placeholder, a value
@@ -66,7 +71,7 @@ function isUntranslated(text: string, literal = false): boolean {
   return text.split(/\s+/).every((token) => IDENTIFIER.test(token) || token.split(/[/,:;|()[\]{}<>"'`+=*&#@!?\\-]+/).every((w) => {
     const word = w.replace(/^[.\d]+|[.\d]+$/g, '');
     // One letter is a symbol, not a word ("x", "A", a column letter).
-    return (word.match(/\p{L}/gu) ?? []).length < 2 || UNTRANSLATED.has(word) || (literal && ACCOUNT_NAMES.has(word));
+    return (word.match(/\p{L}/gu) ?? []).length < 2 || UNTRANSLATED.has(word) || (literal && (ACCOUNT_NAMES.has(word) || COMMAND_WORDS.has(word)));
   }));
 }
 
@@ -234,7 +239,6 @@ export function rawEnglish(src: string, html = false): string[] {
 // conversion task deletes its own entries; nothing is added.
 const PENDING: readonly string[] = [
   // templates
-  'ui/login.html',
   'ui/page-address-lists.html',
   'ui/page-ai-agent.html',
   'ui/page-apps.html',
@@ -299,13 +303,10 @@ const PENDING: readonly string[] = [
   'ui/page-wifi-map.html',
   'ui/page-wifi-networks.html',
   'ui/page-wireguard.html',
-  'ui/share.html',
   // modules
   'account-2fa.ts',
   'account.ts',
   'caps.ts',
-  'entry/login.ts',
-  'entry/share.ts',
   'pages/about.ts',
   'pages/ai-agent.ts',
   'pages/apps-manage.ts',

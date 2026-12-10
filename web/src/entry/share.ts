@@ -19,6 +19,8 @@
 // to MikroDash lends this page nothing of that account.
 
 import { Socket } from '../socket';
+import { applyI18n, initI18n, t } from '../i18n';
+import publicEn from '../../locales/public/en.json';
 import { shareFetch } from '../share-fetch';
 import { el } from '../dom';
 import { pageTitle } from '../gen/pages';
@@ -58,8 +60,6 @@ import { initAppsPage } from '../pages/apps';
 import { initSecurityScanPage } from '../pages/security-scan';
 import { applyView, mountRouters } from '../pages/routers';
 import { initRoutersMap } from '../pages/routers-map';
-
-const INVALID = 'This shared link is no longer valid. Ask whoever shared it for a new one.';
 
 function readConfig(): ShareConfig | null {
   const node = document.getElementById('share-config');
@@ -105,7 +105,7 @@ function layoutOf(raw: unknown): GridCard[] | null {
 function boot(): void {
   const cfg = readConfig();
   if (!cfg) {
-    notice(INVALID);
+    notice(t('share.invalid'));
     return;
   }
   let ticket = cfg.ticket;
@@ -128,7 +128,7 @@ function boot(): void {
   if (expiry) expiry.textContent = expiryNote(cfg.expiresAt);
 
   if (cfg.full) {
-    notice('This shared view has as many viewers as it allows. Try again later.');
+    notice(t('share.full'));
     return;
   }
 
@@ -236,7 +236,7 @@ function boot(): void {
 
   socket.on('share:end', () => {
     socket.close();
-    notice(INVALID);
+    notice(t('share.invalid'));
   });
   socket.on('share:reload', () => { location.reload(); });
 
@@ -307,7 +307,7 @@ function boot(): void {
   const go = (i: number): void => {
     if (i < 0) {
       if (skipped().size >= slides.length) {
-        notice(skip.size >= slides.length ? INVALID : 'No routers in this slideshow are reachable.');
+        notice(skip.size >= slides.length ? t('share.invalid') : t('share.noRouters'));
         window.setTimeout(() => { offlineUntil.clear(); go(nextSlide(-1, slides, skip)); }, 30_000);
         return;
       }
@@ -344,7 +344,9 @@ function boot(): void {
   socket.on('router:status', (st) => {
     if (idx < 0 || st.connected || st.online) return;
     if (o.offline === 'notice') {
-      notice((slides[idx]?.router || 'This router') + ' is offline');
+      // The router's name is data: a variable of the sentence, never a key.
+      const name = slides[idx]?.router;
+      notice(name ? t('share.routerOffline', { router: name }) : t('share.thisRouterOffline'));
       schedule(10_000);
     } else {
       offlineUntil.set(idx, Date.now() + 30_000);
@@ -399,4 +401,20 @@ function boot(): void {
   });
 }
 
-boot();
+// First paint: share.html keeps the page hidden (html:not(.i18n-ready)) until the
+// stored language is applied. The wait is bounded by initI18n's 5 second
+// fetch limit, and the stylesheet reveals the page by itself a second later if
+// this script never gets that far. The public catalog only: the app's has no
+// business in a document served to somebody with no session.
+//
+// The page modules mounted by boot() are the app's own; a string of theirs
+// reads from this catalog until they are converted, so a page module that
+// calls t() with an app key needs its text in the public catalog or must not
+// run here.
+void initI18n(publicEn, '/locales/public/', ['{lng}'])
+  .catch(() => 'en')
+  .then(() => {
+    applyI18n(document);
+    document.documentElement.classList.add('i18n-ready');
+    boot();
+  });

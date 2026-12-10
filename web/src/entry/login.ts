@@ -27,7 +27,9 @@
  */
 
 import { loadBranding } from '../branding';
-import { assertionJSON, passkeyError, passkeysPossible, requestOptions } from '../webauthn';
+import { applyI18n, initI18n, t } from '../i18n';
+import publicEn from '../../locales/public/en.json';
+import { assertionJSON, passkeyFailure, passkeysPossible, requestOptions } from '../webauthn';
 
 const byId = (id: string): HTMLElement | null => document.getElementById(id);
 
@@ -45,6 +47,14 @@ function clearError(elId: string): void {
   if (!el) return;
   el.textContent = '';
   el.classList.remove('visible');
+}
+
+/** The sentence for a failed passkey prompt, in the page's language. */
+function passkeyText(e: unknown): string {
+  const f = passkeyFailure(e);
+  if (f.kind === 'cancelled') return t('login.passkeyCancelled');
+  if (f.kind === 'exists') return t('login.passkeyExists');
+  return t('login.passkeyFailed', { detail: f.detail });
 }
 
 /**
@@ -139,7 +149,7 @@ function renderSSO(): void {
       const list = Array.isArray(d.providers) ? d.providers : [];
       if (!list.length) return;
       const next = new URLSearchParams(window.location.search).get('next') || '';
-      host.innerHTML = '<div class="sso-sep">or</div>';
+      host.innerHTML = '<div class="sso-sep">' + t('login.or') + '</div>';
       list.forEach((p) => {
         if (!p || typeof p.id !== 'string' || typeof p.name !== 'string') return;
         const btn = document.createElement('button');
@@ -154,7 +164,7 @@ function renderSSO(): void {
         // textContent, never innerHTML: the name is operator-supplied and this
         // page renders it before anybody has signed in.
         const label = document.createElement('span');
-        label.textContent = 'Sign in with ' + p.name;
+        label.textContent = t('login.ssoSignIn', { name: p.name });
         btn.appendChild(label);
         btn.addEventListener('click', () => {
           window.location.href = '/api/auth/sso/' + encodeURIComponent(p.id)
@@ -182,15 +192,15 @@ function showSSOError(): void {
   const code = q.get('err');
   if (!code) return;
   const said: Record<string, string> = {
-    denied: 'Your identity provider did not let you in, or you have no role here.',
-    expired: 'That sign-in took too long, or was already used. Please try again.',
-    config: 'This provider is not configured in a way that can work yet.',
-    provider: 'The identity provider could not be reached.',
-    token: 'The identity provider\'s answer could not be trusted.',
+    denied: t('login.ssoDenied'),
+    expired: t('login.ssoExpired'),
+    config: t('login.ssoConfig'),
+    provider: t('login.ssoProvider'),
+    token: t('login.ssoToken'),
   };
   const ref = q.get('ref');
-  showError('loginError', (said[code] || 'Sign in failed.')
-    + (ref ? ' (reference ' + ref + ')' : ''));
+  showError('loginError', (said[code] || t('login.signInFailed'))
+    + (ref ? t('login.ssoRef', { ref }) : ''));
 }
 
 // ── THE SECOND STEP (#175) ──────────────────────────────────────────────────
@@ -207,7 +217,7 @@ function showTrust(days: number): void {
   const box = byId('tfTrust') as HTMLInputElement | null;
   if (box) box.checked = false;
   const text = byId('tfTrustText');
-  if (text) text.textContent = 'Trust this device for ' + days + ' days';
+  if (text) text.textContent = t('login.trustDeviceDays', { days });
 }
 
 function trustAsked(): boolean {
@@ -231,9 +241,9 @@ function showSecond(methods: string[], trustDays = 0): void {
   const prompt = byId('tfPrompt');
   if (prompt) {
     prompt.textContent = methods.includes('totp')
-      ? 'Enter the 6-digit code from your authenticator app.'
-      : passkey ? 'Use your passkey, or type one of your recovery codes.'
-        : 'Type one of your recovery codes. Your passkeys work only on the address you added them on.';
+      ? t('login.promptTotp')
+      : passkey ? t('login.promptPasskey')
+        : t('login.promptRecovery');
   }
   const code = byId('tfCode') as HTMLInputElement | null;
   if (code) {
@@ -259,18 +269,18 @@ function verifySecond(): void {
   const input = byId('tfCode') as HTMLInputElement | null;
   const code = input?.value.trim() || '';
   if (!code) {
-    showError('tfError', 'Enter the code from your authenticator app.');
+    showError('tfError', t('login.enterAppCode'));
     return;
   }
   const btn = byId('tfBtn') as HTMLButtonElement | null;
   if (btn) {
     btn.disabled = true;
-    btn.textContent = 'Verifying…';
+    btn.textContent = t('login.verifying');
   }
   const done = (): void => {
     if (btn) {
       btn.disabled = false;
-      btn.textContent = 'Verify';
+      btn.textContent = t('login.verify');
     }
   };
   void fetch('/api/auth/2fa/verify', {
@@ -286,16 +296,16 @@ function verifySecond(): void {
         return;
       }
       if (d.restart) {
-        backToPassword(d.error || 'Please sign in again.');
+        backToPassword(d.error || t('login.pleaseSignInAgain'));
         return;
       }
       if (input) input.value = '';
-      showError('tfError', d.error || 'That code is not right.');
+      showError('tfError', d.error || t('login.wrongCode'));
       input?.focus();
     })
     .catch(() => {
       done();
-      showError('tfError', 'Network error. Please try again.');
+      showError('tfError', t('login.networkError'));
     });
 }
 
@@ -312,8 +322,8 @@ function usePasskey(): void {
     .then((d) => {
       if (!d.ok || !d.publicKey) {
         done();
-        if (d.restart) backToPassword(d.error || 'Please sign in again.');
-        else showError('tfError', d.error || 'Passkey sign-in could not start.');
+        if (d.restart) backToPassword(d.error || t('login.pleaseSignInAgain'));
+        else showError('tfError', d.error || t('login.passkeyStartFailed'));
         return undefined;
       }
       return navigator.credentials.get({ publicKey: requestOptions(d.publicKey) })
@@ -325,16 +335,16 @@ function usePasskey(): void {
             enterApp();
             return;
           }
-          if (f.restart) backToPassword(f.error || 'Please sign in again.');
-          else showError('tfError', f.error || 'That passkey was not accepted.');
+          if (f.restart) backToPassword(f.error || t('login.pleaseSignInAgain'));
+          else showError('tfError', f.error || t('login.passkeyRefused'));
         }, (e) => {
           done();
-          showError('tfError', passkeyError(e));
+          showError('tfError', passkeyText(e));
         });
     })
     .catch(() => {
       done();
-      showError('tfError', 'Network error. Please try again.');
+      showError('tfError', t('login.networkError'));
     });
 }
 
@@ -368,8 +378,8 @@ function showSetup(): void {
   void postAnswer('/api/auth/2fa/setup/begin')
     .then((d) => {
       if (!d.ok) {
-        if (d.restart) backToPassword(d.error || 'Please sign in again.');
-        else showError('stfError', d.error || 'Set-up could not start.');
+        if (d.restart) backToPassword(d.error || t('login.pleaseSignInAgain'));
+        else showError('stfError', d.error || t('login.setupTfStartFailed'));
         return;
       }
       setupEnrolId = d.enrolId || '';
@@ -379,7 +389,7 @@ function showSetup(): void {
       if (key) key.textContent = d.key || '';
       byId('stfCode')?.focus();
     })
-    .catch(() => showError('stfError', 'Network error. Please try again.'));
+    .catch(() => showError('stfError', t('login.networkError')));
 }
 
 function confirmSetup(): void {
@@ -387,7 +397,7 @@ function confirmSetup(): void {
   const input = byId('stfCode') as HTMLInputElement | null;
   const code = input?.value.trim() || '';
   if (!code) {
-    showError('stfError', 'Enter the code your app shows.');
+    showError('stfError', t('login.enterAppShows'));
     return;
   }
   const btn = byId('stfBtn') as HTMLButtonElement | null;
@@ -411,16 +421,16 @@ function confirmSetup(): void {
         return;
       }
       if (d.restart) {
-        backToPassword(d.error || 'Please sign in again.');
+        backToPassword(d.error || t('login.pleaseSignInAgain'));
         return;
       }
       if (input) input.value = '';
-      showError('stfError', d.error || 'That code is not right.');
+      showError('stfError', d.error || t('login.wrongCode'));
       input?.focus();
     })
     .catch(() => {
       if (btn) btn.disabled = false;
-      showError('stfError', 'Network error. Please try again.');
+      showError('stfError', t('login.networkError'));
     });
 }
 
@@ -454,13 +464,13 @@ function resumeSecondStep(): void {
     .then((r) => r.json())
     .then((d: { pending?: boolean; setup?: boolean; methods?: string[]; trustDays?: number }) => {
       if (!d.pending) {
-        showError('loginError', 'Your sign-in expired. Please sign in again.');
+        showError('loginError', t('login.signInExpired'));
         return;
       }
       if (d.setup) showSetup();
       else showSecond(d.methods || [], d.trustDays || 0);
     })
-    .catch(() => showError('loginError', 'Network error. Please try again.'));
+    .catch(() => showError('loginError', t('login.networkError')));
 }
 
 // ── SIGNING IN WITH A PASSKEY ALONE ─────────────────────────────────────────
@@ -480,7 +490,7 @@ function passwordlessSignIn(): void {
       const ceremony = (d as { ceremony?: string }).ceremony || '';
       if (!d.ok || !pk) {
         done();
-        showError('loginError', d.error || 'Passkey sign-in could not start.');
+        showError('loginError', d.error || t('login.passkeyStartFailed'));
         return undefined;
       }
       return navigator.credentials.get({ publicKey: requestOptions(pk) })
@@ -492,15 +502,15 @@ function passwordlessSignIn(): void {
             enterApp();
             return;
           }
-          showError('loginError', f.error || 'That passkey was not accepted.');
+          showError('loginError', f.error || t('login.passkeyRefused'));
         }, (e) => {
           done();
-          showError('loginError', passkeyError(e));
+          showError('loginError', passkeyText(e));
         });
     })
     .catch(() => {
       done();
-      showError('loginError', 'Network error. Please try again.');
+      showError('loginError', t('login.networkError'));
     });
 }
 
@@ -520,7 +530,7 @@ function wireSecondStep(): void {
 
 function main(): void {
   // The install's own name and icon, before anybody signs in (issue #131).
-  void loadBranding(' - Sign In');
+  void loadBranding(t('login.titleSuffix'));
   const loginView = byId('loginView');
   const firstRunView = byId('firstRunView');
   const loadingView = byId('loadingView');
@@ -569,13 +579,13 @@ function main(): void {
     const username = (byId('loginUser') as HTMLInputElement | null)?.value.trim() || '';
     const password = (byId('loginPass') as HTMLInputElement | null)?.value || '';
     if (!username || !password) {
-      showError('loginError', 'Please enter username and password.');
+      showError('loginError', t('login.enterBoth'));
       return;
     }
     const btn = byId('loginBtn') as HTMLButtonElement | null;
     if (btn) {
       btn.disabled = true;
-      btn.textContent = 'Signing in…';
+      btn.textContent = t('login.signingIn');
     }
     void fetch('/api/auth/login', {
       method: 'POST',
@@ -590,7 +600,7 @@ function main(): void {
         }
         if (btn) {
           btn.disabled = false;
-          btn.textContent = 'Sign In';
+          btn.textContent = t('login.signIn');
         }
         if (d.second) {
           // The password was right and the account has a second factor.
@@ -602,14 +612,14 @@ function main(): void {
           else showSecond(d.methods || [], d.trustDays || 0);
           return;
         }
-        showError('loginError', d.error || 'Sign in failed.');
+        showError('loginError', d.error || t('login.signInFailed'));
       })
       .catch(() => {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = 'Sign In';
+          btn.textContent = t('login.signIn');
         }
-        showError('loginError', 'Network error. Please try again.');
+        showError('loginError', t('login.networkError'));
       });
   }
 
@@ -638,20 +648,20 @@ function main(): void {
     const username = (byId('setupUser') as HTMLInputElement | null)?.value.trim() || '';
     const password = (byId('setupPass') as HTMLInputElement | null)?.value || '';
     const confirm = (byId('setupPass2') as HTMLInputElement | null)?.value || '';
-    if (!setupCode) { showError('setupError', 'Enter the setup code from MikroDash\'s log.'); return; }
-    if (!username) { showError('setupError', 'Username is required.'); return; }
+    if (!setupCode) { showError('setupError', t('login.enterSetupCode')); return; }
+    if (!username) { showError('setupError', t('login.usernameRequired')); return; }
     // FOUR, not eight. Reproduced rather than improved: the server enforces its
     // own rule and this is only the early message, so raising it here would
     // reject a password the install would have accepted.
     if (password.length < 4) {
-      showError('setupError', 'Password must be at least 4 characters.');
+      showError('setupError', t('login.passwordShort'));
       return;
     }
-    if (password !== confirm) { showError('setupError', 'Passwords do not match.'); return; }
+    if (password !== confirm) { showError('setupError', t('login.passwordMismatch')); return; }
     const btn = byId('setupBtn') as HTMLButtonElement | null;
     if (btn) {
       btn.disabled = true;
-      btn.textContent = 'Creating account…';
+      btn.textContent = t('login.creatingAccount');
     }
     void fetch('/api/users/setup', {
       method: 'POST',
@@ -673,17 +683,17 @@ function main(): void {
         } else {
           if (btn) {
             btn.disabled = false;
-            btn.textContent = 'Create Account';
+            btn.textContent = t('login.createAccount');
           }
-          showError('setupError', d.error || 'Setup failed.');
+          showError('setupError', d.error || t('login.setupFailed'));
         }
       })
       .catch(() => {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = 'Create Account';
+          btn.textContent = t('login.createAccount');
         }
-        showError('setupError', 'Network error. Please try again.');
+        showError('setupError', t('login.networkError'));
       });
   }
 
@@ -693,4 +703,18 @@ function main(): void {
   });
 }
 
-main();
+// ── FIRST PAINT ─────────────────────────────────────────────────────────────
+//
+// login.html keeps the page hidden (html:not(.i18n-ready)) until the stored
+// language is applied, so English is never shown and then swapped. The wait is
+// bounded: initI18n gives up on a language fetch after 5 seconds and the page
+// stays in English, and the stylesheet reveals it on its own a second later if
+// this script never gets that far. The public catalog only: the app's is
+// served to signed-in sessions and has no business in this bundle.
+void initI18n(publicEn, '/locales/public/', ['{lng}'])
+  .catch(() => 'en')
+  .then(() => {
+    applyI18n(document);
+    document.documentElement.classList.add('i18n-ready');
+    main();
+  });

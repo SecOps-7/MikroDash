@@ -53,6 +53,12 @@ func TestToggledClassesAreAnswered(t *testing.T) {
 			}
 		}
 	}
+	// The inline <style> of login.html and share.html as well: the first-paint
+	// rule that hides a page until its language is applied (.i18n-ready) lives
+	// there, because those two pages cannot wait for a stylesheet to be told.
+	for _, m := range regexp.MustCompile(`(?s)<style>(.*?)</style>`).FindAllStringSubmatch(markup, -1) {
+		css += "\n" + m[1]
+	}
 	if len(css) < 20000 {
 		t.Fatalf("only %d bytes of CSS read - the stylesheets moved, and this test would accuse "+
 			"every styled class of hooking into nothing", len(css))

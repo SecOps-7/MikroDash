@@ -3,21 +3,28 @@
      PAGES marker is, and nothing else of the app: no nav, no router
      selector, no account chip. The server inlines the link's config where the
      SHARE-CONFIG marker is. web/src/entry/share.ts drives it. -->
+<!-- FIRST PAINT: hidden until share.js has applied the stored language, so
+     English is not shown and then swapped. The animation is the upper bound if
+     the script never gets that far; share.js sets .i18n-ready, which ends both. -->
+<style>
+  html:not(.i18n-ready) .share-root { visibility: hidden; animation: i18n-reveal 0s 6s forwards; }
+  @keyframes i18n-reveal { to { visibility: visible; } }
+</style>
 <div class="share-root" id="shareRoot">
   <header class="share-strip" id="shareStrip">
     <span class="share-strip-title" id="shareTitle">MikroDash</span>
     <span class="share-strip-router" id="shareRouter"></span>
     <span class="share-strip-spacer"></span>
-    <span class="pill pill-warn" id="sharePaused" hidden>Paused</span>
+    <span class="pill pill-warn" id="sharePaused" data-i18n="share.paused" hidden>Paused</span>
     <span class="share-strip-count" id="shareCount" hidden></span>
-    <span class="share-strip-note">Shared view, read-only<span id="shareExpiry"></span></span>
+    <span class="share-strip-note"><span data-i18n="share.readOnly">Shared view, read-only</span><span id="shareExpiry"></span></span>
   </header>
   <div class="share-progress" id="shareProgress" hidden><div class="share-progress-bar" id="shareProgressBar"></div></div>
   <main class="share-stage" id="shareStage">
 <!--PAGES-->
   </main>
-  <button type="button" class="share-ctl share-ctl-prev" id="sharePrev" aria-label="Previous slide" hidden>&#8249;</button>
-  <button type="button" class="share-ctl share-ctl-next" id="shareNext" aria-label="Next slide" hidden>&#8250;</button>
+  <button type="button" class="share-ctl share-ctl-prev" id="sharePrev" aria-label="Previous slide" data-i18n-attr="aria-label:share.prevSlide" hidden>&#8249;</button>
+  <button type="button" class="share-ctl share-ctl-next" id="shareNext" aria-label="Next slide" data-i18n-attr="aria-label:share.nextSlide" hidden>&#8250;</button>
   <div class="share-notice" id="shareNotice" hidden><p id="shareNoticeText"></p></div>
 </div>
 <script id="share-config" type="application/json"><!--SHARE-CONFIG--></script>
