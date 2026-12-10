@@ -124,9 +124,9 @@ function busiestBody(rows: MenuRate[]): string {
 function paintBusiest(): void {
   if (!el('dc-diagBusyHead')) return;
   renderSortHeader('dc-diagBusyHead', [
-    { key: 'menu', label: t('pages.dashboard.diagnostics.menu') },
-    { key: 'source', label: t('pages.dashboard.diagnostics.source') },
-    { key: 'perMin', label: t('pages.dashboard.diagnostics.perMinColumn'), cls: 'diag-num' },
+    { key: 'menu', label: () => t('pages.dashboard.diagnostics.menu') },
+    { key: 'source', label: () => t('pages.dashboard.diagnostics.source') },
+    { key: 'perMin', label: () => t('pages.dashboard.diagnostics.perMinColumn'), cls: 'diag-num' },
   ], busySort, () => {
     const body = el('dc-diagBusyBody');
     if (body) body.innerHTML = busiestBody(lastBusy);

@@ -298,7 +298,7 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
     { key: 'name', label: () => t('pages.wifiNetworks.interface') },
     { key: 'band', label: () => t('pages.wifiNetworks.band') },
     { key: 'security', label: () => t('pages.wifiNetworks.security') },
-    { key: 'vlanId', label: 'VLAN' },
+    { key: 'vlanId', label: () => 'VLAN' },
     { key: 'clients', label: () => t('pages.wifiNetworks.clients') },
     { key: 'state', label: () => t('pages.wifiNetworks.state') },
   ];
@@ -308,7 +308,7 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
     { key: 'name', label: () => t('pages.wifiNetworks.interfaces') },
     { key: 'band', label: () => t('pages.wifiNetworks.bands') },
     { key: 'security', label: () => t('pages.wifiNetworks.security') },
-    { key: 'vlanId', label: 'VLAN' },
+    { key: 'vlanId', label: () => 'VLAN' },
     { key: 'clients', label: () => t('pages.wifiNetworks.clients') },
     { key: 'state', label: () => t('pages.wifiNetworks.state') },
   ];

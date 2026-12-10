@@ -79,7 +79,7 @@ export function initSecurityScanPage(socket: Socket, isVisible: (page: string) =
       { key: 'title', label: () => t('pages.securityScan.finding') },
       { key: 'category', label: () => t('pages.securityScan.category') },
       { label: () => t('pages.securityScan.fix') },
-      { label: '' },
+      { label: () => '' },
     ], sort, drawFindings);
     const keyed = rows.map((f) => ({ f, severity: sortValue(f, 'severity'), title: sortValue(f, 'title'),
       category: sortValue(f, 'category') }));

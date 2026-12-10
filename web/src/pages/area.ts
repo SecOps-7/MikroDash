@@ -445,7 +445,7 @@ function drawRows(area: Area, at: number, list: AreaPayload['tables'][number]['r
   const sort = sortFor(area, at);
   const sorted = !declared.ordered && sort.col !== '';
   const cols: SortCol[] = [
-    ...(arrows ? [{ label: '', style: 'width:1%' }] : []),
+    ...(arrows ? [{ label: () => '', style: 'width:1%' }] : []),
     ...declared.columns.map((c) => declared.ordered
       ? { label: () => columnText(declared.resource, c) }
       : { key: c, label: () => columnText(declared.resource, c) }),

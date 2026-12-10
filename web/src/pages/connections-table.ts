@@ -6,7 +6,7 @@ import { esc, fmtBytes, fmtMbps, iso2Flag, pill, protoPill, type SortCol } from 
 import type { PillTone } from '../palette';
 import type { ConnRow } from '../gen/payloads';
 import { CC_NAMES, PORT_NAMES } from './connections-map';
-import { t } from '../i18n';
+import { t, countryName } from '../i18n';
 
 /** Rows a page of the table holds. */
 export const PAGE_SIZE = 100;
@@ -17,8 +17,8 @@ export const CONN_COLS: SortCol[] = [
   { key: 'svc', label: () => t('pages.connections.service') },
   { key: 'proto', label: () => t('pages.connections.protocol') },
   { key: 'state', label: () => t('common.state') },
-  { key: 'txr', label: '↑ TX', cls: 'conn-num' },
-  { key: 'rxr', label: '↓ RX', cls: 'conn-num' },
+  { key: 'txr', label: () => '↑ TX', cls: 'conn-num' },
+  { key: 'rxr', label: () => '↓ RX', cls: 'conn-num' },
 ];
 
 /** A row with the fields its sortable columns read. A missing rate sorts
@@ -47,7 +47,7 @@ export function filterConns<T extends ConnRow>(rows: T[], query: string, client:
     if (client && r.src !== client) return false;
     if (!words.length) return true;
     const hay = [r.client, r.src, r.dst + ':' + r.dstPort, serviceOf(r.dstPort), r.proto,
-      r.state, r.org, r.country, CC_NAMES[r.country] ?? ''].join(' ').toLowerCase();
+      r.state, r.org, r.country, countryName(r.country, CC_NAMES)].join(' ').toLowerCase();
     return words.every((w) => hay.includes(w));
   });
 }
@@ -82,9 +82,9 @@ export function connRowHTML(r: ConnRow): string {
     ? '<div class="conn-who">' + esc(r.client) + '</div><div class="conn-sub">' + addr(r.src, '') + '</div>'
     : '<div class="conn-who">' + addr(r.src, '') + '</div>' +
       (r.local ? '' : '<div class="conn-sub">' + esc(t('pages.connections.fromOutside')) + '</div>');
-  const flag = r.country ? '<span class="conn-flag" title="' + esc(CC_NAMES[r.country] ?? r.country) + '">' +
+  const flag = r.country ? '<span class="conn-flag" title="' + esc(countryName(r.country, CC_NAMES)) + '">' +
     iso2Flag(r.country) + '</span>' : '';
-  const where = r.dstLocal ? 'LAN' : r.org || (r.country ? CC_NAMES[r.country] ?? r.country : '');
+  const where = r.dstLocal ? 'LAN' : r.org || (r.country ? countryName(r.country, CC_NAMES) : '');
   const svc = serviceOf(r.dstPort);
   return '<tr>' +
     '<td>' + who + '</td>' +

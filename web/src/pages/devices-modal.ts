@@ -60,12 +60,12 @@ type Tab = 'clients' | 'alerts';
 let tab: Tab = 'clients';
 const clientSort: SortState = { col: 'ipSort', dir: 'asc' };
 /** The clients table's columns. A function so the hostname is read in the language in force. */
-function clientCols(): { key: string; label: string; style: string }[] {
+function clientCols(): { key: string; label: () => string; style: string }[] {
   return [
-    { key: 'hostName', label: t('pages.devices.modal.hostname'), style: '' },
-    { key: 'ipSort', label: 'IP', style: '' },
-    { key: 'mac', label: 'MAC', style: '' },
-    { key: 'vlanId', label: 'VLAN', style: '' },
+    { key: 'hostName', label: () => t('pages.devices.modal.hostname'), style: '' },
+    { key: 'ipSort', label: () => 'IP', style: '' },
+    { key: 'mac', label: () => 'MAC', style: '' },
+    { key: 'vlanId', label: () => 'VLAN', style: '' },
   ];
 }
 

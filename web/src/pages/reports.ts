@@ -275,9 +275,13 @@ interface Envelope<T> {
   summary?: IfaceSummary;
 }
 
-// True once the page has loaded a report, so a language change draws it again
-// (the stat labels, empty states and chart legends are words from code).
-let loaded = false;
+// What the last load drew, so a language change draws it again (the stat labels, empty
+// states and chart legends are words from code) without asking the server.
+const held: { redraw: Array<() => void> } = { redraw: [] };
+function draw(key: number, fn: () => void): void {
+  held.redraw[key] = fn;
+  fn();
+}
 
 function getJSON<T>(url: string): Promise<Envelope<T>> {
   return fetch(url, { credentials: 'same-origin' }).then((r) => r.json() as Promise<Envelope<T>>);
@@ -387,7 +391,6 @@ export function loadReports(): void {
   const toInput = el<HTMLInputElement>('rptTo');
   if (toInput && !toIsManual) toInput.value = dtVal(new Date());
 
-  loaded = true;
   const routerId = routerSel.value;
   const fromInput = el<HTMLInputElement>('rptFrom');
   const from = dateToTs(fromInput ? fromInput.value : '', false);
@@ -409,20 +412,20 @@ export function loadReports(): void {
     getJSON<AlertRow>(API + 'alerts?' + q),
     getJSON<ConnRow>(API + 'connectivity?' + q),
   ]).then((res) => {
-    renderPing(res[0]?.rows || []);
+    { const r = res[0]?.rows || []; draw(0, () => renderPing(r)); }
     setExportLinks('rptPingCsvLink', 'rptPingPdfLink', 'ping', routerId, from, to, '');
 
     const iface = fillIfaceSelect('rptTrafficIface', res[1]?.interfaces || []);
     if (iface) {
       getJSON<TrafficRow>(API + 'traffic?' + q + '&interface=' + encodeURIComponent(iface))
         .then((d) => {
-          renderTraffic(d.rows || [], d.summary || null, agg);
+          draw(1, () => renderTraffic(d.rows || [], d.summary || null, agg));
           setExportLinks('rptTrafficCsvLink', 'rptTrafficPdfLink', 'traffic', routerId, from, to,
             ifaceExtra('rptTrafficIface'));
         })
         .catch(() => { /* one tab failing must not blank the others */ });
     } else {
-      renderTraffic([], null, agg);
+      draw(1, () => renderTraffic([], null, agg));
       setExportLinks('rptTrafficCsvLink', 'rptTrafficPdfLink', 'traffic', routerId, from, to, '');
     }
 
@@ -430,19 +433,19 @@ export function loadReports(): void {
     if (bwIface) {
       getJSON<BandwidthRow>(API + 'bandwidth?' + q + '&interface=' + encodeURIComponent(bwIface))
         .then((d) => {
-          renderBandwidth(d.rows || [], d.summary || null, agg);
+          draw(2, () => renderBandwidth(d.rows || [], d.summary || null, agg));
           setExportLinks('rptBwCsvLink', 'rptBwPdfLink', 'bandwidth', routerId, from, to,
             ifaceExtra('rptBwIface'));
         })
         .catch(() => { /* as above */ });
     } else {
-      renderBandwidth([], null, agg);
+      draw(2, () => renderBandwidth([], null, agg));
       setExportLinks('rptBwCsvLink', 'rptBwPdfLink', 'bandwidth', routerId, from, to, '');
     }
 
-    renderAlerts(res[3]?.rows || []);
+    { const r = res[3]?.rows || []; draw(3, () => renderAlerts(r)); }
     setExportLinks('rptAlertCsvLink', 'rptAlertPdfLink', 'alerts', routerId, from, to, '');
-    renderConn(res[4]?.rows || [], agg);
+    { const r = res[4]?.rows || []; draw(4, () => renderConn(r, agg)); }
     setExportLinks('rptConnCsvLink', 'rptConnPdfLink', 'connectivity', routerId, from, to, '');
   }).catch((e) => {
     console.warn('[reports]', e);
@@ -470,11 +473,11 @@ function reloadIface(kind: 'traffic' | 'bandwidth'): void {
     '&interface=' + encodeURIComponent(sel.value);
   if (kind === 'traffic') {
     getJSON<TrafficRow>(API + 'traffic?' + q)
-      .then((d) => renderTraffic(d.rows || [], d.summary || null, agg))
+      .then((d) => draw(1, () => renderTraffic(d.rows || [], d.summary || null, agg)))
       .catch(() => { /* leave the previous view in place */ });
   } else {
     getJSON<BandwidthRow>(API + 'bandwidth?' + q)
-      .then((d) => renderBandwidth(d.rows || [], d.summary || null, agg))
+      .then((d) => draw(2, () => renderBandwidth(d.rows || [], d.summary || null, agg)))
       .catch(() => { /* as above */ });
   }
 }
@@ -554,5 +557,5 @@ export function mountReports(routers: ReportRouter[] = []): void {
   // auto-loads when Reports becomes active; doing it here means the first visit
   // shows data rather than five empty tables and a Load button.
   if (el<HTMLSelectElement>('rptRouter')?.value) loadReports();
-  onLangChange(() => { if (loaded) loadReports(); relabelSchedules(); });
+  onLangChange(() => { for (const fn of held.redraw) fn?.(); relabelSchedules(); });
 }

@@ -36,10 +36,10 @@ const fixedNote = (): string =>
 
 const COLS_W: SortCol[] = [
   { key: 'label', label: () => t('pages.wifiClients.label2') },
-  { key: 'mac', label: 'MAC' },
+  { key: 'mac', label: () => 'MAC' },
   { key: 'state', label: () => t('pages.wifiClients.now') },
   { key: 'graceMinutes', label: () => t('pages.wifiClients.grace') },
-  { label: '' },
+  { label: () => '' },
 ];
 
 function call<T>(url: string, init?: RequestInit): Promise<T> {

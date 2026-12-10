@@ -62,7 +62,7 @@ export function ago(ms: number): string {
  *  many issues. */
 export function scoreLabel(r: Report): string {
   const issues = r.findings.filter((f) => f.status === 'fail' && f.severity !== 'info').length;
-  return gradeWord(scoreGrade(r.score)) + ' · ' + t('pages.dashboard.secscore.issues', { count: issues });
+  return gradeWord(scoreGrade(r.score)) + ' · ' + t('pages.securityScan.issueCount', { count: issues });
 }
 
 /** A severity as a pill, by tone: critical red, high and medium amber (high a
@@ -85,7 +85,7 @@ export function categoryRow(c: CategoryScore): string {
     '<div class="sec-cat-head"><span class="sec-cat-name">' + esc(categoryName(c.name)) + '</span>' +
     '<span class="sec-cat-score grade-' + g + '">' + c.score + '</span></div>' +
     '<div class="sec-bar"><div class="sec-bar-fill grade-' + g + '" style="width:' + c.score + '%"></div></div>' +
-    '<div class="sec-cat-counts">' + esc(t('pages.dashboard.secscore.issues', { count: c.fail })) + ' · ' + esc(t('pages.securityScan.okCount', { count: c.pass })) +
+    '<div class="sec-cat-counts">' + esc(t('pages.securityScan.issueCount', { count: c.fail })) + ' · ' + esc(t('pages.securityScan.okCount', { count: c.pass })) +
     (c.unknown ? ' · ' + esc(t('pages.securityScan.unknownCount', { count: c.unknown })) : '') + '</div></div>';
 }
 
@@ -165,7 +165,7 @@ export function accountsCard(r: Report): string {
   return fact(t('pages.securityScan.accountsEnabled'), String(f.users)) +
     fact(t('pages.securityScan.withFullRights'), String(f.fullUsers), f.fullUsers > 2) +
     fact(t('pages.securityScan.minimumPasswordLength'), len, f.minPasswordLen !== '' && n < 8) +
-    fact(t('pages.securityScan.defaultAdmin'), f.adminEnabled ? t('pages.securityScan.enabledLower') : t('pages.securityScan.svcDisabled'), f.adminEnabled);
+    fact(t('pages.securityScan.defaultAdmin'), f.adminEnabled ? t('pages.securityScan.enabledLower') : t('pages.securityScan.adminDisabled'), f.adminEnabled);
 }
 
 export function updatesCard(r: Report): string {

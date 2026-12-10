@@ -51,13 +51,13 @@ import { t, onLangChange } from '../i18n';
 // Making them sortable is not the fix. A simple queue is first-match-wins, so
 // position IS semantics, and a sorted view would misrepresent which rule wins.
 const SIMPLE_COLS: SortCol[] = [
-  { key: '', label: '#' }, { key: '', label: () => t('common.name') }, { key: '', label: () => t('pages.queues.target') },
-  { key: '', label: () => t('pages.queues.limits') }, { key: '', label: () => t('pages.queues.rate') }, { key: '', label: '' },
+  { key: '', label: () => '#' }, { key: '', label: () => t('common.name') }, { key: '', label: () => t('pages.queues.target') },
+  { key: '', label: () => t('pages.queues.limits') }, { key: '', label: () => t('pages.queues.rate') }, { key: '', label: () => '' },
 ];
 const TREE_COLS: SortCol[] = [
   { key: '', label: () => t('common.name') }, { key: '', label: () => t('pages.queues.parent') },
   { key: '', label: () => t('pages.queues.packetMark') },
-  { key: '', label: () => t('pages.queues.maxLimit') }, { key: '', label: () => t('pages.queues.rate') }, { key: '', label: '' },
+  { key: '', label: () => t('pages.queues.maxLimit') }, { key: '', label: () => t('pages.queues.rate') }, { key: '', label: () => '' },
 ];
 
 const HIST_MAX = 40;

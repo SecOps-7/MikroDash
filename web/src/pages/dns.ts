@@ -108,7 +108,7 @@ export function initDnsPage(socket: Socket, isVisible: (page: string) => boolean
     const picking = bulk.on();
     const order = sorted(list, sortS);
     bulk.setRows(order);
-    renderSortHeader('dnsStaticThead', picking ? [{ label: bulk.headCell() }, ...COLS_S] : COLS_S,
+    renderSortHeader('dnsStaticThead', picking ? [{ label: () => '', html: bulk.headCell() }, ...COLS_S] : COLS_S,
       sortS, () => render());
     const cols = el('dnsStaticCols');
     if (cols) {

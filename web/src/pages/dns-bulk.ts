@@ -204,6 +204,8 @@ export function initDnsBulk(activeRouter: () => string, rerender: () => void): D
       .then(() => { busy = false; syncBar(); rerender(); });
   }
 
+  // The job label is sent to the server and kept there with the job record and the audit trail; the page
+  // never shows it. It stays English for the same reason a server message does.
   function patch(values: Record<string, unknown>, rows: DNSStaticEntry[], what: string): void {
     if (!rows.length) { note(t('pages.dns.noneTakeThat')); return; }
     submit({ label: what + ' on ' + rows.length + ' entries', set: [{ ids: rows.map((e) => e.id), patch: values }] });

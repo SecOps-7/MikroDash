@@ -96,7 +96,7 @@ const mbpsOrDash = (v: number | null | undefined): string => (v == null ? '-' : 
  * would have had, which is a minute.
  */
 export function peakNoun(resolution: string | undefined): string {
-  return resolution === 'hour' ? t('pages.reports.hour') : t('pages.reports.peakMinute');
+  return resolution === 'hour' ? t('pages.reports.peakHour') : t('pages.reports.peakMinute');
 }
 
 /** The same noun in the middle of a sentence (a chart legend). */
@@ -109,8 +109,8 @@ export function peakNounLower(resolution: string | undefined): string {
 const TRAFFIC_COLS: SortCol[] = [
   { key: 'ts', label: () => t('pages.reports.time'), style: '' },
   { key: 'interface', label: () => t('common.interface'), style: '' },
-  { key: 'rx_mbps', label: 'RX (Mbps)', style: 'text-align:right' },
-  { key: 'tx_mbps', label: 'TX (Mbps)', style: 'text-align:right' },
+  { key: 'rx_mbps', label: () => 'RX (Mbps)', style: 'text-align:right' },
+  { key: 'tx_mbps', label: () => 'TX (Mbps)', style: 'text-align:right' },
 ];
 
 let trafficRaw: TrafficRow[] = [];

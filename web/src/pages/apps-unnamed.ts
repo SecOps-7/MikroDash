@@ -127,7 +127,7 @@ type Shown = UnnamedRow & { clientLabel: string; ownerLabel: string; portNum: nu
 /** The columns for a grouping, with a pick column and an interval column
  *  when they apply. Pure. */
 export function unnamedColumns(group: UnnamedGroup, stored: boolean, pick: boolean): SortCol[] {
-  const cols: SortCol[] = pick ? [{ label: '' }] : [];
+  const cols: SortCol[] = pick ? [{ label: () => '' }] : [];
   if (group === '') cols.push({ key: 'clientLabel', label: () => t('pages.connections.client') });
   if (group === '' || group === 'dest') cols.push({ key: 'dst', label: () => t('pages.connections.destination') });
   if (group !== 'owner') cols.push({ key: 'portNum', label: () => t('common.port'), cls: 'text-end' });
@@ -136,7 +136,7 @@ export function unnamedColumns(group: UnnamedGroup, stored: boolean, pick: boole
   if (group === 'owner' || group === 'port') cols.push({ key: 'dests', label: () => t('pages.apps.unnamedModal.destinations'), cls: 'text-end' });
   if (group !== '') cols.push({ key: 'clients', label: () => t('pages.apps.devices'), cls: 'text-end' });
   if (stored) cols.push({ key: 'from', label: () => t('pages.apps.unnamedModal.interval') });
-  cols.push({ key: 'rxBytes', label: 'Rx', cls: 'text-end' }, { key: 'txBytes', label: 'Tx', cls: 'text-end' },
+  cols.push({ key: 'rxBytes', label: () => 'Rx', cls: 'text-end' }, { key: 'txBytes', label: () => 'Tx', cls: 'text-end' },
     { key: 'total', label: () => t('pages.apps.total'), cls: 'text-end' });
   return cols;
 }

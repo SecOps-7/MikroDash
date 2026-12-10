@@ -79,8 +79,8 @@ const activeHtml = (min: number): string =>
 const LIST_COLS: SortCol[] = [
   { key: 'label', label: () => t('pages.clients.device') },
   { key: 'ip', label: () => t('pages.clients.address') },
-  { key: 'rxBytes', label: 'Rx', cls: 'text-end' },
-  { key: 'txBytes', label: 'Tx', cls: 'text-end' },
+  { key: 'rxBytes', label: () => 'Rx', cls: 'text-end' },
+  { key: 'txBytes', label: () => 'Tx', cls: 'text-end' },
   { key: 'totalBytes', label: () => t('pages.apps.total'), cls: 'text-end' },
   { key: 'share', label: () => t('pages.apps.share') },
   { key: 'activeMin', label: () => t('pages.clients.estActive'), cls: 'text-end' },

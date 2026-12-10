@@ -38,7 +38,7 @@ const COLS: SortCol[] = [
   { key: '', label: () => t('pages.wan.uplink') }, { key: '', label: () => t('pages.wan.address') },
   { key: '', label: () => t('pages.wan.gateway') }, { key: '', label: () => t('pages.wan.route') },
   { key: '', label: () => t('pages.wan.lease') }, { key: '', label: () => t('pages.wan.rate') },
-  { key: '', label: '' },
+  { key: '', label: () => '' },
 ];
 
 

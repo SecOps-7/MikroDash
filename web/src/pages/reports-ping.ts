@@ -39,7 +39,7 @@ const PING_PAGE_SIZE = 100;
 const PING_COLS: SortCol[] = [
   { key: 'ts', label: () => t('pages.reports.time'), style: '' },
   { key: 'target', label: () => t('pages.reports.target'), style: '' },
-  { key: 'rtt_ms', label: 'RTT (ms)', style: 'text-align:right' },
+  { key: 'rtt_ms', label: () => 'RTT (ms)', style: 'text-align:right' },
   { key: 'loss_pct', label: () => t('pages.reports.loss'), style: 'text-align:right' },
 ];
 

@@ -189,7 +189,7 @@ const TOOLS: Tool[] = [
 // do nothing. It is not an ORDERED table in the Queues sense - no rule here
 // decides anything by being first - so it sorts like every other table.
 const SNIFF_COLS: SortCol[] = [
-  { key: 'num', label: '#' },
+  { key: 'num', label: () => '#' },
   { key: 'time', label: () => t('pages.tools.time') },
   { key: 'interface', label: () => t('common.interface') },
   { key: 'direction', label: () => t('pages.tools.dir') },

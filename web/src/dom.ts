@@ -67,9 +67,11 @@ export function debounce(fn: () => void, ms: number): () => void {
 
 export interface SortCol {
   key?: string;
-  /** A function returns plain words (a `t()` call) and is escaped here; a string
-   *  is trusted markup, kept for the headers not yet converted. */
-  label: string | (() => string);
+  /** Plain words (a `t()` call), read at each draw so the header is in the language
+   *  in force, and escaped here. */
+  label: () => string;
+  /** Trusted markup that replaces the label (a select-all checkbox). Never text. */
+  html?: string;
   cls?: string;
   style?: string;
 }
@@ -229,7 +231,7 @@ export function renderSortHeader(
     const allCls = [c.cls || '', c.key ? 'th-sort' : '', sortCls].filter(Boolean).join(' ');
     const cls = allCls ? ` class="${allCls}"` : '';
     const sty = c.style ? ` style="${c.style}"` : '';
-    return `<th${sty}${cls}>${typeof c.label === 'function' ? esc(c.label()) : c.label}</th>`;
+    return `<th${sty}${cls}>${c.html ?? esc(c.label())}</th>`;
   }).join('');
 
   tr.querySelectorAll('th').forEach((th, i) => {

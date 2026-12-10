@@ -400,8 +400,8 @@ export function historyBars(h: AppHistory, period: AppsPeriod): string {
 export const CAT_COLS: SortCol[] = [
   { key: 'label', label: () => t('pages.apps.category') },
   { key: 'count', label: () => t('pages.apps.apps'), cls: 'text-end' },
-  { key: 'rx', label: 'Rx', cls: 'text-end' },
-  { key: 'tx', label: 'Tx', cls: 'text-end' },
+  { key: 'rx', label: () => 'Rx', cls: 'text-end' },
+  { key: 'tx', label: () => 'Tx', cls: 'text-end' },
   { key: 'total', label: () => t('pages.apps.total'), cls: 'text-end' },
   { key: 'share', label: () => t('pages.apps.share') },
 ];
@@ -410,8 +410,8 @@ export const COLS: SortCol[] = [
   { key: 'name', label: () => t('pages.apps.app') },
   { key: 'category', label: () => t('pages.apps.category') },
   { key: 'devices', label: () => t('pages.apps.devices'), cls: 'text-end' },
-  { key: 'rx', label: 'Rx', cls: 'text-end' },
-  { key: 'tx', label: 'Tx', cls: 'text-end' },
+  { key: 'rx', label: () => 'Rx', cls: 'text-end' },
+  { key: 'tx', label: () => 'Tx', cls: 'text-end' },
   { key: 'total', label: () => t('pages.apps.total'), cls: 'text-end' },
   { key: 'share', label: () => t('pages.apps.share') },
 ];

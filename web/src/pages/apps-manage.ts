@@ -125,7 +125,7 @@ const COLS: SortCol[] = [
   { key: 'kind', label: () => t('pages.apps.manage.kind') },
   { key: 'category', label: () => t('pages.apps.category') },
   { key: 'rules', label: () => t('pages.apps.manage.yourRules') },
-  { label: '' },
+  { label: () => '' },
 ];
 
 function send<T>(url: string, method: string, body?: unknown): Promise<T> {
