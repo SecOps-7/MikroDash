@@ -36,8 +36,7 @@ import { lex, read, srcHtml, srcTs, type Str } from './i18n-scan.ts';
 const UNTRANSLATED: ReadonlySet<string> = new Set([
   // brands and products
   // ("Mikro" and "Dash" are the logo's two halves, set apart so the second takes the accent colour.)
-  // ("mikrodash", "admin" and "noc" are account names shown as examples and defaults, not words.)
-  'MikroDash', 'Mikro', 'Dash', 'mikrodash', 'admin', 'noc', 'readonly', 'MikroTik', 'RouterOS', 'SwOS', 'WinBox', 'WireGuard', 'CHR',
+  'MikroDash', 'Mikro', 'Dash', 'MikroTik', 'RouterOS', 'SwOS', 'WinBox', 'WireGuard', 'CHR',
   // units
   'bps', 'Kbps', 'Mbps', 'Gbps', 'kbps', 'pps', 'ms', 'B', 'KB', 'MB', 'GB', 'TB', 'KiB', 'MiB', 'GiB',
   'dBm', 'dB', 'Hz', 'kHz', 'MHz', 'GHz', 'V', 'W', 'mA', 'RPM',
@@ -46,19 +45,28 @@ const UNTRANSLATED: ReadonlySet<string> = new Set([
   'DoH', 'ECMP', 'TCP', 'UDP', 'ICMP',
 ]);
 
-/** A token that is an address, a URI, a host or an id (smtp.example.com, a@b.c,
- *  tgram://x, bot_token, ether1) rather than a word. A full stop between two
- *  characters counts, one at the end of a sentence does not. */
-const IDENTIFIER = /[@_]|\w[:/.]\w|^[a-z]+\d+$/i;
+/** A token that is an address or an id, by its shape and nothing looser: a URI
+ *  (tgram://x/y), an e-mail address, a lower-case host name (smtp.example.com), a
+ *  snake_case id, or a letters-then-digits id (ether1). A slash or a colon between
+ *  two words (Enable/Disable, Yes/No, Name:Value) is prose and is NOT exempt, and
+ *  neither is a full stop that ends a sentence. */
+const IDENTIFIER = /^[a-z][\w+.-]*:\/\/\S+$|^[^\s@]+@[^\s@]+\.[a-z]+$|^[a-z0-9-]+(\.[a-z0-9-]+)+$|^[a-z0-9]+(_[a-z0-9]+)+$|^[a-z]+\d+$/i;
+
+/** Account names the app shows as examples and defaults. They are identifiers only
+ *  where they are typed or quoted: in an input's placeholder or value, or inside
+ *  <code> or an element marked translate="no". In running text "admin" is a word like any other, so this set is NOT
+ *  part of UNTRANSLATED. */
+const ACCOUNT_NAMES: ReadonlySet<string> = new Set(['mikrodash', 'admin', 'noc', 'readonly']);
 
 /** True when the text has no word that is English: only symbols, numbers,
- *  single letters and listed names. */
-function isUntranslated(text: string): boolean {
+ *  single letters and listed names. `literal` is true for a placeholder, a value
+ *  or <code>/translate="no" content, where ACCOUNT_NAMES are identifiers too. */
+function isUntranslated(text: string, literal = false): boolean {
   if (!/\p{L}/u.test(text)) return true;
   return text.split(/\s+/).every((token) => IDENTIFIER.test(token) || token.split(/[/,:;|()[\]{}<>"'`+=*&#@!?\\-]+/).every((w) => {
     const word = w.replace(/^[.\d]+|[.\d]+$/g, '');
     // One letter is a symbol, not a word ("x", "A", a column letter).
-    return (word.match(/\p{L}/gu) ?? []).length < 2 || UNTRANSLATED.has(word);
+    return (word.match(/\p{L}/gu) ?? []).length < 2 || UNTRANSLATED.has(word) || (literal && ACCOUNT_NAMES.has(word));
   }));
 }
 
@@ -89,11 +97,11 @@ function attrsOf(raw: string): Map<string, string> {
  *  title, placeholder and aria-label values not named by the tag's data-i18n-attr. */
 function htmlEnglish(src: string): string[] {
   const found: string[] = [];
-  const stack: { tag: string; marked: boolean }[] = [];
+  const stack: { tag: string; marked: boolean; literal: boolean }[] = [];
   const text = (raw: string) => {
     if (stack.some((s) => s.marked)) return;
     const t = decode(raw).replace(/\s+/g, ' ').trim();
-    if (!isUntranslated(t)) found.push(t);
+    if (!isUntranslated(t, stack.some((s) => s.literal))) found.push(t);
   };
   let last = 0;
   for (const m of src.matchAll(HTML_TOKEN)) {
@@ -111,10 +119,10 @@ function htmlEnglish(src: string): string[] {
     if (!stack.some((s) => s.marked)) {
       for (const a of ATTRS_OF_TEXT) {
         const v = attrs.get(a);
-        if (v !== undefined && !byAttr.has(a) && !isUntranslated(decode(v))) found.push(`${a}="${decode(v).trim()}"`);
+        if (v !== undefined && !byAttr.has(a) && !isUntranslated(decode(v), a === 'placeholder')) found.push(`${a}="${decode(v).trim()}"`);
       }
     }
-    if (!m[5] && !VOID.has(tag)) stack.push({ tag, marked: attrs.has('data-i18n') });
+    if (!m[5] && !VOID.has(tag)) stack.push({ tag, marked: attrs.has('data-i18n'), literal: tag === 'code' || attrs.get('translate') === 'no' });
   }
   text(src.slice(last));
   return found;
@@ -208,7 +216,7 @@ function tsEnglish(src: string): string[] {
     }
     for (const a of ATTRS_OF_TEXT) {
       for (const m of s.body.matchAll(new RegExp(`\\b${a}=\\\\?"([^"\\\\$]*)`, 'g'))) {
-        if (/\p{L}{2}/u.test(m[1]) && !isUntranslated(decode(m[1]))) found.push(`${a}="…": ${m[1].slice(0, 60)}`);
+        if (/\p{L}{2}/u.test(m[1]) && !isUntranslated(decode(m[1]), a === 'placeholder')) found.push(`${a}="…": ${m[1].slice(0, 60)}`);
       }
     }
   }
@@ -443,6 +451,14 @@ test('rawEnglish finds English in a template', () => {
   // a full stop that ends a sentence does not make a word an address
   assert.strictEqual(rawEnglish('<span>Optional.</span>', true).length, 1);
   assert.strictEqual(rawEnglish('<span>See smtp.example.com first</span>', true).length, 1);
+  // a slash or a colon between words is prose, not an identifier
+  for (const t of ['Enable/Disable', 'Yes/No', 'Add/Remove', 'Name:Value']) {
+    assert.strictEqual(rawEnglish(`<span>${t}</span>`, true).length, 1, t);
+  }
+  // an account name is a word in running text and in a title
+  assert.strictEqual(rawEnglish('<span>Sign in as admin</span>', true).length, 1);
+  assert.strictEqual(rawEnglish('<span>admin</span>', true).length, 1);
+  assert.strictEqual(rawEnglish('<button title="admin">x</button>', true).length, 1);
 });
 
 test('rawEnglish leaves marked and non-English text alone in a template', () => {
@@ -458,7 +474,7 @@ test('rawEnglish leaves marked and non-English text alone in a template', () => 
     '<img src="/logo.png" alt="Logo" /><br/><select><option value="Hello"></option></select>',
     // addresses, URIs and ids are not words; a logo's halves and an account name are not either
     '<input placeholder="smtp.example.com"><input placeholder="alerts@example.com"><input placeholder="tgram://bot_token/chat_id"><input placeholder="ether1">',
-    '<h1>Mikro<span>Dash</span></h1><code>mikrodash</code>',
+    '<h1>Mikro<span>Dash</span></h1><code>mikrodash</code><code>admin</code><input placeholder="noc-readonly">',
   ];
   for (const c of clean) assert.deepStrictEqual(rawEnglish(c, true), [], c);
 });

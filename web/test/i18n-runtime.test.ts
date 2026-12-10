@@ -286,3 +286,16 @@ test('a language that cannot be fetched puts the picker back', async () => {
   assert.strictEqual(select.value, 'en');
   assert.strictEqual(store[KEYS.lang], undefined);
 });
+
+test('a fetch that never answers leaves English within the timeout', async () => {
+  setup(['de']);
+  // Never resolves and ignores its signal: the race, not the abort, must end it.
+  g.fetch = () => new Promise(() => {});
+  const t0 = Date.now();
+  const got = await initI18n(EN, '/locales/', ['{lng}'], 30);
+  assert.strictEqual(got, 'en');
+  assert.ok(Date.now() - t0 < 2000);
+  assert.strictEqual(currentLanguage(), 'en');
+  assert.strictEqual(t('common.save' as never), 'Save');
+  assert.strictEqual(warns, 1);
+});

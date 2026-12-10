@@ -36,6 +36,7 @@ let ready = false;
 let active: LangCode = 'en';
 let base: Base = '/locales/';
 let stems: readonly string[] = [];
+let fetchTimeoutMs = 5000;
 // Bumped by every language request; a request that is no longer the latest
 // when its fetch returns must not change anything.
 let request = 0;
@@ -51,14 +52,24 @@ function lsSet(key: string, value: string): void {
 /** Every file of a language, or null if any of them fails: a half-translated
  *  language would mix catalogs from different releases. */
 async function load(code: LangCode): Promise<Catalog[] | null> {
+  // A fetch that never answers must not hold the page invisible: past the
+  // limit it counts as a failed fetch and the app stays in English. Raced as
+  // well as aborted, so a fetch that ignores its signal cannot hold it either.
+  const ctl = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => { ctl.abort(); reject(new Error('timeout')); }, fetchTimeoutMs);
+  });
   try {
-    return await Promise.all(stems.map(async (stem) => {
-      const res = await fetch(base + stem.replace('{lng}', code) + '.json');
+    return await Promise.race([late, Promise.all(stems.map(async (stem) => {
+      const res = await fetch(base + stem.replace('{lng}', code) + '.json', { signal: ctl.signal });
       if (!res.ok) throw new Error(`${res.status}`);
       return await res.json() as Catalog;
-    }));
+    }))]);
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -79,7 +90,9 @@ function markLang(): void {
   if (typeof document !== 'undefined' && document.documentElement) document.documentElement.lang = active;
 }
 
-export async function initI18n(english: Catalog, root: Base, files: readonly string[]): Promise<LangCode> {
+/** `timeoutMs` bounds each language fetch; a test passes a short one. */
+export async function initI18n(english: Catalog, root: Base, files: readonly string[], timeoutMs = 5000): Promise<LangCode> {
+  fetchTimeoutMs = timeoutMs;
   base = root;
   stems = files;
   active = 'en';
