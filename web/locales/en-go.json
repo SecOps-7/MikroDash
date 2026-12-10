@@ -797,11 +797,11 @@
           "label": "Radio MAC"
         },
         "slaveConfigurations": {
-          "help": "a comma list — the extra SSIDs provisioned onto the same radio",
+          "help": "a comma list: the extra SSIDs provisioned onto the same radio",
           "label": "Slave Configurations"
         },
         "supportedBands": {
-          "help": "a comma list — the rule matches a radio offering any of them",
+          "help": "a comma list: the rule matches a radio offering any of them",
           "label": "Supported Bands"
         }
       },
@@ -5422,7 +5422,7 @@
           "placeholder": "wireguard1"
         },
         "privateKey": {
-          "help": "leave blank — RouterOS generates one when the interface is added, and keeps the current key on an edit",
+          "help": "leave blank: RouterOS generates one when the interface is added, and keeps the current key on an edit",
           "label": "Private Key"
         },
         "publicKey": {
@@ -5454,7 +5454,7 @@
           "label": "Client DNS"
         },
         "clientEndpoint": {
-          "help": "host only — the router appends the interface's listen port. A port here is emitted twice and the client cannot connect.",
+          "help": "host only: the router appends the interface's listen port. A port here is emitted twice and the client cannot connect.",
           "label": "Client Endpoint",
           "placeholder": "vpn.example.com"
         },
@@ -5485,7 +5485,7 @@
           "placeholder": "wireguard1"
         },
         "name": {
-          "help": "RouterOS 7.15 and later. Not unique — see the note above.",
+          "help": "RouterOS 7.15 and later. Not unique, see the note above.",
           "label": "Name"
         },
         "persistentKeepalive": {

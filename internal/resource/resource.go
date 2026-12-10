@@ -3209,7 +3209,7 @@ var WgInterface = &Resource{
 		{Name: "mtu", ROS: "mtu", Label: "MTU", Type: TypeInt,
 			Min: intp(68), Max: intp(65535), Placeholder: "1420"},
 		{Name: "privateKey", ROS: "private-key", Label: "Private Key", Type: TypeSecret,
-			Help: "leave blank — RouterOS generates one when the interface is added, " +
+			Help: "leave blank: RouterOS generates one when the interface is added, " +
 				"and keeps the current key on an edit"},
 		{Name: "comment", ROS: "comment", Label: "Comment", Type: TypeText, Clearable: true},
 		{Name: "disabled", ROS: "disabled", Label: "Disabled", Type: TypeBool, Clearable: true},
@@ -3245,7 +3245,7 @@ var WgPeer = &Resource{
 			Required: true, Placeholder: "wireguard1",
 			OptionsFrom: &OptionsFrom{Menu: "/interface/wireguard", Value: "name"}},
 		{Name: "name", ROS: "name", Label: "Name", Type: TypeText, Clearable: true,
-			Help: "RouterOS 7.15 and later. Not unique — see the note above."},
+			Help: "RouterOS 7.15 and later. Not unique, see the note above."},
 		{Name: "publicKey", ROS: "public-key", Label: "Public Key", Type: TypeWgKey, Required: true},
 		// ── THE ADDRESS FIELDS ARE CHECKED, EITHER FAMILY ────────────────
 		//
@@ -3300,7 +3300,7 @@ var WgPeer = &Resource{
 		// here, on save, which is the only place it can be caught.
 		{Name: "clientEndpoint", ROS: "client-endpoint", Label: "Client Endpoint",
 			Type: TypeHost, Clearable: true, ClearIfHeld: true, Placeholder: "vpn.example.com",
-			Help: "host only — the router appends the interface's listen port. " +
+			Help: "host only: the router appends the interface's listen port. " +
 				"A port here is emitted twice and the client cannot connect."},
 		{Name: "clientKeepalive", ROS: "client-keepalive", Label: "Client Keepalive",
 			Type: TypeText, Clearable: true, ClearIfHeld: true, Placeholder: "25s"},
@@ -4167,7 +4167,7 @@ var CapsProvisioningRes = &Resource{
 		{Name: "supportedBands", ROS: "supported-bands", Label: "Supported Bands", Type: TypeText,
 			OptionsFrom: &OptionsFrom{Values: []string{"2ghz-ax", "2ghz-be", "2ghz-n", "2ghz-g", "5ghz-ax", "5ghz-be", "5ghz-ac",
 				"5ghz-n", "5ghz-a", "6ghz-ax", "6ghz-be", "60ghz-ad", "s1ghz-ah"}},
-			Help: "a comma list — the rule matches a radio offering any of them"},
+			Help: "a comma list: the rule matches a radio offering any of them"},
 		{Name: "action", ROS: "action", Label: "Action", Type: TypeSelect, Required: true,
 			Options: []string{"create-dynamic-enabled", "create-enabled", "create-disabled", "none",
 				"use-network-config"}},
@@ -4177,7 +4177,7 @@ var CapsProvisioningRes = &Resource{
 		{Name: "slaveConfigurations", ROS: "slave-configurations", Label: "Slave Configurations",
 			Type:        TypeText,
 			OptionsFrom: &OptionsFrom{Menu: "/interface/wifi/configuration", Value: "name"},
-			Help:        "a comma list — the extra SSIDs provisioned onto the same radio"},
+			Help:        "a comma list: the extra SSIDs provisioned onto the same radio"},
 		{Name: "nameFormat", ROS: "name-format", Label: "Name Format", Type: TypeText,
 			Placeholder: "%I-%N"},
 		{Name: "radioMac", ROS: "radio-mac", Label: "Radio MAC", Type: TypeMac,

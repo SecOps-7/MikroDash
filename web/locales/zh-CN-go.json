@@ -510,13 +510,13 @@
       "title": "WAN"
     },
     "wifi-clients": {
-      "title": "WiFi 客户端"
+      "title": "Wi-Fi 客户端"
     },
     "wifi-map": {
-      "title": "WiFi 地图"
+      "title": "Wi-Fi 地图"
     },
     "wifi-networks": {
-      "title": "WiFi 网络"
+      "title": "Wi-Fi 网络"
     },
     "wireguard": {
       "title": "WireGuard"
@@ -683,7 +683,7 @@
         },
         "frequency": {
           "label": "频率",
-          "placeholder": "5180,5260 or 5180-5730"
+          "placeholder": "5180,5260 或 5180-5730"
         },
         "name": {
           "label": "名称",
@@ -797,11 +797,11 @@
           "label": "射频 MAC"
         },
         "slaveConfigurations": {
-          "help": "逗号分隔的列表--预配到同一射频上的额外 SSID",
+          "help": "逗号分隔的列表：预配到同一射频上的额外 SSID",
           "label": "从属配置"
         },
         "supportedBands": {
-          "help": "逗号分隔的列表--提供其中任一 SSID 的射频都匹配该规则",
+          "help": "逗号分隔的列表：提供其中任一频段的射频都匹配该规则",
           "label": "支持的频段"
         }
       },
@@ -3556,7 +3556,7 @@
           "label": "排除"
         },
         "include": {
-          "help": "其接口也是成员的其他列表，以逗号分隔：all、dynamic、static、none，或你自己的列表。",
+          "help": "其接口也是成员的其他列表，以逗号分隔：all、dynamic、static、none，或您自己的列表。",
           "label": "包含",
           "placeholder": "dynamic"
         },
@@ -5422,7 +5422,7 @@
           "placeholder": "wireguard1"
         },
         "privateKey": {
-          "help": "留空--添加接口时 RouterOS 会生成一个，编辑时保留当前密钥",
+          "help": "留空：添加接口时 RouterOS 会生成一个，编辑时保留当前密钥",
           "label": "私钥"
         },
         "publicKey": {
@@ -5454,7 +5454,7 @@
           "label": "客户端 DNS"
         },
         "clientEndpoint": {
-          "help": "仅填写主机--路由器会追加接口的监听端口。在此填写端口会导致端口出现两次，客户端将无法连接。",
+          "help": "仅填写主机：路由器会追加接口的监听端口。在此填写端口会导致端口出现两次，客户端将无法连接。",
           "label": "客户端端点",
           "placeholder": "vpn.example.com"
         },
@@ -5485,7 +5485,7 @@
           "placeholder": "wireguard1"
         },
         "name": {
-          "help": "RouterOS 7.15 及更高版本。不唯一--请参阅上方说明。",
+          "help": "RouterOS 7.15 及更高版本。不唯一，请参阅上方说明。",
           "label": "名称"
         },
         "persistentKeepalive": {
@@ -5564,8 +5564,8 @@
           "label": "信道宽度"
         }
       },
-      "label": "WiFi 网络",
-      "title": "WiFi 网络"
+      "label": "Wi-Fi 网络",
+      "title": "Wi-Fi 网络"
     },
     "wlNet": {
       "action": {
@@ -5617,8 +5617,8 @@
           "label": "VLAN 模式"
         }
       },
-      "label": "WiFi 网络",
-      "title": "WiFi 网络（旧版）"
+      "label": "Wi-Fi 网络",
+      "title": "Wi-Fi 网络（旧版）"
     },
     "wlSecProfile": {
       "field": {
@@ -5645,13 +5645,13 @@
         }
       },
       "label": "安全配置文件",
-      "title": "WiFi 安全配置文件"
+      "title": "Wi-Fi 安全配置文件"
     }
   },
   "scan": {
     "acct": {
       "admin-user": {
-        "fix": "创建一个个人的完全权限账户，然后停用或删除 admin。",
+        "fix": "创建一个个人的完全权限账户，然后禁用或删除 admin。",
         "title": "默认的 admin 账户已启用",
         "why": "针对 MikroTik 路由器的攻击都会先尝试“admin”。"
       },
@@ -5661,7 +5661,7 @@
         "why": "每个能修改策略的账户，都多一个可能交出路由器的密码。"
       },
       "no-address": {
-        "fix": "将每个账户的“允许的地址”设置为其使用所在的网络。",
+        "fix": "将每个账户的“Allowed Address”（允许的地址）设置为其使用所在的网络。",
         "title": "账户可从任何地址登录",
         "why": "被盗的密码可在任何地方使用；允许地址列表可限制其生效的位置。"
       },
@@ -5671,7 +5671,7 @@
         "why": "没有策略时，RouterOS 接受任何密码，哪怕只有一个字母。"
       },
       "plaintext-sessions": {
-        "fix": "更改该账户的密码，并停用 telnet 和 ftp。",
+        "fix": "更改该账户的密码，并禁用 telnet 和 ftp。",
         "title": "有人通过明文协议登录",
         "why": "telnet 或 FTP 会话的密码以可读形式经过了网络。"
       }
@@ -5694,9 +5694,9 @@
     },
     "fw": {
       "dns-open-resolver": {
-        "fix": "丢弃来自 WAN 到端口 53 的 input，或以 drop 结束 input 链；或关闭“允许远程请求”。",
+        "fix": "丢弃来自 WAN 到端口 53 的 input，或以 drop 结束 input 链；或关闭“Allow Remote Requests”（允许远程请求）。",
         "title": "DNS 服务器响应远程请求，且没有任何规则阻挡 WAN",
-        "why": "开放解析器会被用来从你的地址对他人放大发起拒绝服务攻击。"
+        "why": "开放解析器会被用来从您的地址对他人放大发起拒绝服务攻击。"
       },
       "forward-invalid": {
         "fix": "在 forward 链中添加 drop connection-state=invalid。",
@@ -5781,17 +5781,17 @@
         "why": "它使二层邻居能够发现该路由器。"
       },
       "mac-telnet": {
-        "fix": "将其“允许的接口列表”设置为 LAN 列表（或 none）。",
+        "fix": "将其“Allowed Interface List”（允许的接口列表）设置为 LAN 列表（或 none）。",
         "title": "所有接口均允许 MAC Telnet",
         "why": "MAC Telnet 会向同一二层网段上的任何设备提供登录提示，绕过 IP 防火墙。"
       },
       "mac-winbox": {
-        "fix": "将其“允许的接口列表”设置为 LAN 列表（或 none）。",
+        "fix": "将其“Allowed Interface List”（允许的接口列表）设置为 LAN 列表（或 none）。",
         "title": "所有接口均允许 MAC WinBox",
         "why": "MAC WinBox 会向同一二层网段上的任何设备提供完整管理权限，绕过 IP 防火墙。"
       },
       "plaintext-services": {
-        "fix": "停用 telnet、ftp、www 和 api；改用 SSH、WinBox、www-ssl 和 api-ssl 管理。",
+        "fix": "禁用 telnet、ftp、www 和 api；改用 SSH、WinBox、www-ssl 和 api-ssl 管理。",
         "title": "明文管理服务已启用",
         "why": "Telnet、FTP、HTTP 和明文 API 会以未加密方式发送登录信息及其后的所有内容。"
       },
@@ -5811,12 +5811,12 @@
         "why": "已登录的用户可以通过路由器建立隧道，访问其能到达的任何地方。"
       },
       "ssl-no-certificate": {
-        "fix": "为 www-ssl 和 api-ssl 指定证书，或停用它们。",
+        "fix": "为 www-ssl 和 api-ssl 指定证书，或禁用它们。",
         "title": "SSL 服务已启用但没有证书",
         "why": "没有证书的 www-ssl 和 api-ssl 无法工作，并会诱使人们改回明文服务。"
       },
       "unrestricted-services": {
-        "fix": "将每项已启用服务的“可用于”设置为管理网络。",
+        "fix": "将每项已启用服务的“Available From”（可用于）设置为管理网络。",
         "title": "管理服务接受来自任何地址的连接",
         "why": "未设置允许地址的服务，一旦防火墙放行，就会响应整个互联网。"
       }
@@ -5833,7 +5833,7 @@
         "why": "单独的 L2TP 不加密：隧道流量和登录信息会以明文经过网络。"
       },
       "pptp": {
-        "fix": "停用 PPTP 服务器，并将客户端迁移到 WireGuard、IKEv2 或 L2TP/IPsec。",
+        "fix": "禁用 PPTP 服务器，并将客户端迁移到 WireGuard、IKEv2 或 L2TP/IPsec。",
         "title": "PPTP 服务器已启用",
         "why": "PPTP 的 MS-CHAPv2 认证已被攻破：捕获的登录信息可被离线破解。"
       },
@@ -5853,19 +5853,19 @@
         "why": "地址为 0.0.0.0/0 或 ::/0 的团体，一旦防火墙放行 SNMP，就会响应整个互联网。"
       },
       "snmp-public": {
-        "fix": "重命名或停用 public 团体，并将 security 设为 authorized 或 private。",
+        "fix": "重命名或禁用 public 团体，并将 security 设为 authorized 或 private。",
         "title": "SNMP 响应默认团体或未设置安全性",
         "why": "默认团体“public”或 security=none，会让任何能访问 SNMP 的人读取路由器的配置。"
       },
       "snmp-write": {
-        "fix": "关闭每个团体的写入权限。",
+        "fix": "关闭每个团体的 write-access（写入权限）。",
         "title": "SNMP 团体具有写入权限",
         "why": "SNMP 写入权限可以更改路由器的配置。"
       },
       "socks": {
         "fix": "/ip socks set enabled=no",
         "title": "SOCKS 代理已启用",
-        "why": "开放的 SOCKS 代理会经由你的地址转发任何人的流量。"
+        "why": "开放的 SOCKS 代理会经由您的地址转发任何人的流量。"
       },
       "upnp": {
         "fix": "/ip upnp set enabled=no",
@@ -5886,7 +5886,7 @@
       },
       "ntp": {
         "fix": "启用 NTP 客户端，并至少配置两个服务器。",
-        "title": "NTP 客户端已停用",
+        "title": "NTP 客户端已禁用",
         "why": "错误的时钟会使证书检查失效，并让日志在调查时毫无用处。"
       },
       "remote-log": {
@@ -5895,7 +5895,7 @@
         "why": "路由器自身的日志在重启时会丢失，也可能被入侵者清除。"
       },
       "script-permissions": {
-        "fix": "对所列的每个脚本清除“无需权限”。",
+        "fix": "对所列的每个脚本清除“Don't Require Permissions”（无需权限）。",
         "title": "有脚本在不检查权限的情况下运行",
         "why": "当权限较低的对象启动脚本时，dont-require-permissions 会让脚本做出其所有者的策略本不允许的事。"
       },
@@ -5934,7 +5934,7 @@
       }
     },
     "bridge-vlan": {
-      "description": "VLAN 过滤网桥上的一个 VLAN：在 trunk 端口上打标签，在 access 端口上不打标签，每个 access 端口移入该 VLAN，然后开启 VLAN 过滤。每个 VLAN 部署一次。在 VLAN 之间移动端口可能使 MikroDash 断开，因此每次部署都会启用自动还原。",
+      "description": "VLAN 过滤网桥上的一个 VLAN：在 trunk 端口上打标签，在 access 端口上不打标签，每个 access 端口移入该 VLAN，然后开启 VLAN 过滤。每个 VLAN 部署一次。在 VLAN 之间移动端口可能使 MikroDash 断开，因此每次部署都会启用自动回滚。",
       "name": "网桥 VLAN（trunk 和 access 端口）",
       "var": {
         "access_ports": "Access 端口（不打标签），如有",
@@ -6077,7 +6077,7 @@
       "name": "IP 协议栈加固"
     },
     "three-vlan-home": {
-      "description": "整个家庭网络位于一个网桥上：家庭、IoT 和访客 VLAN，各有独立的地址和 DHCP，位于完整的防火墙之后，该防火墙会替换路由器的过滤规则。家庭网络可访问互联网、路由器和 IoT；IoT 可访问互联网，且仅能通过你选择的端口访问家庭网络；访客只能访问互联网。其他任何规则（例如 VPN 端口）都会被移除：之后请重新添加。此后请从家庭网络管理路由器。Wi-Fi 通过自身的 VLAN 设置加入某个 VLAN。",
+      "description": "整个家庭网络位于一个网桥上：“Home”、“IoT”和“Guest”三个 VLAN，各有独立的地址和 DHCP，位于完整的防火墙之后，该防火墙会替换路由器的过滤规则。“Home”可访问互联网、路由器和“IoT”；“IoT”可访问互联网，且仅能通过您选择的端口访问“Home”；“Guest”只能访问互联网。其他任何规则（例如 VPN 端口）都会被移除：之后请重新添加。此后请从“Home”管理路由器。Wi-Fi 通过自身的 VLAN 设置加入某个 VLAN。",
       "name": "家庭、IoT 和访客 VLAN",
       "var": {
         "bridge": "网桥",

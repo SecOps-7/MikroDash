@@ -87,6 +87,19 @@ WinBox). A different word in a cell is the one to use everywhere, including in c
 | card (a dashboard card) | kartu | карточка | scheda | картка | karta |
 | page | halaman | страница | pagina | сторінка | strona |
 
+More house terms, recorded when a review settled them:
+
+| English | de | zh-CN |
+|---|---|---|
+| you (formal) | Sie | 您 (never 你) |
+| disable | deaktivieren | 禁用 (never 停用) |
+| radio | Funkmodul | 射频 (never 无线电, except the pun "radio waves") |
+| Wi-Fi | WLAN | Wi-Fi (never WiFi or wifi), except inside router data placeholders such as "Guest WiFi" |
+| firewall mark (packet, connection, routing) | Markierung (Paketmarkierung, Markierungsname) | 数据包标记 |
+| auto-revert | automatisches Zurücksetzen | 回滚 |
+| Up / Down in a traffic graph | | 上行 / 下行 (never 上线 / 下线) |
+| the VLAN names a template creates ("Home", "Guest") | stay English, quoted | stay English, quoted |
+
 Notes on the table. `Firewall` in ru and uk stays in Latin script because it is the name of the
 RouterOS menu and the page; the ordinary Russian and Ukrainian words (брандмауэр, брандмауер) are
 not used. `lease` is kept everywhere except zh-CN because no local term is common among MikroTik
@@ -102,8 +115,8 @@ of that language actually say, and keep the English when they say the English.
   "WLAN" rather than "Wi-Fi": it is the word German speakers and German software use
   (WLAN-Clients, WLAN-Karte).
 - **zh-CN.** Simplified Chinese, mainland usage. Full-width punctuation (，。：；？！（）) in
-  Chinese text; keep ASCII punctuation inside a Latin or numeric run. No space between Chinese and
-  a Latin word or number. Buttons are short verbs (保存, 取消). No sentence-case concern; keep
+  Chinese text; keep ASCII punctuation inside a Latin or numeric run. A space separates Chinese
+  from a Latin word or a number (the draft's convention, common in Chinese tech UIs). Buttons are short verbs (保存, 取消). No sentence-case concern; keep
   Latin words in the case the English has them.
 - **pt-BR.** Brazilian Portuguese, informal "você" (or impersonal wording where possible), never
   "tu" and never European forms ("ecrã", "ficheiro"; use "tela", "arquivo"). Imperative on buttons

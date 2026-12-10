@@ -683,7 +683,7 @@
         },
         "frequency": {
           "label": "Frequenz",
-          "placeholder": "5180,5260 or 5180-5730"
+          "placeholder": "5180,5260 oder 5180-5730"
         },
         "name": {
           "label": "Name",
@@ -797,11 +797,11 @@
           "label": "Funk-MAC"
         },
         "slaveConfigurations": {
-          "help": "eine Kommaliste – die zusätzlichen SSIDs auf demselben Funkmodul",
+          "help": "eine Kommaliste: die zusätzlichen SSIDs auf demselben Funkmodul",
           "label": "Slave-Konfigurationen"
         },
         "supportedBands": {
-          "help": "eine Kommaliste – die Regel trifft ein Funkmodul, das eine davon anbietet",
+          "help": "eine Kommaliste: die Regel trifft ein Funkmodul, das eine davon anbietet",
           "label": "Unterstützte Bänder"
         }
       },
@@ -1687,8 +1687,8 @@
           "placeholder": "100,32"
         },
         "connectionMark": {
-          "help": "Ein Markenname, oder no-mark für keine.",
-          "label": "Verbindungsmarke"
+          "help": "Ein Markierungsname, oder no-mark für keine.",
+          "label": "Verbindungsmarkierung"
         },
         "connectionNatState": {
           "help": "Eine kommagetrennte Liste aus: srcnat, dstnat, ein-snat, ein-dnat.",
@@ -1806,8 +1806,8 @@
           "label": "P2P"
         },
         "packetMark": {
-          "help": "Ein Markenname, oder no-mark für keine.",
-          "label": "Paketmarke"
+          "help": "Ein Markierungsname, oder no-mark für keine.",
+          "label": "Paketmarkierung"
         },
         "packetSize": {
           "label": "Paketgröße",
@@ -1846,7 +1846,7 @@
           "label": "Ablehnen mit"
         },
         "routingMark": {
-          "label": "Routing-Marke"
+          "label": "Routing-Markierung"
         },
         "srcAddress": {
           "label": "Quelladresse",
@@ -1934,8 +1934,8 @@
           "placeholder": "100,32"
         },
         "connectionMark": {
-          "help": "Ein Markenname, oder no-mark für keine.",
-          "label": "Verbindungsmarke"
+          "help": "Ein Markierungsname, oder no-mark für keine.",
+          "label": "Verbindungsmarkierung"
         },
         "connectionNatState": {
           "help": "Eine kommagetrennte Liste aus: srcnat, dstnat, ein-snat, ein-dnat.",
@@ -2045,8 +2045,8 @@
           "label": "Ausgangsschnittstellenliste"
         },
         "packetMark": {
-          "help": "Ein Markenname, oder no-mark für keine.",
-          "label": "Paketmarke"
+          "help": "Ein Markierungsname, oder no-mark für keine.",
+          "label": "Paketmarkierung"
         },
         "packetSize": {
           "label": "Paketgröße",
@@ -2077,7 +2077,7 @@
           "label": "Ablehnen mit"
         },
         "routingMark": {
-          "label": "Routing-Marke"
+          "label": "Routing-Markierung"
         },
         "srcAddress": {
           "label": "Quelladresse",
@@ -2160,8 +2160,8 @@
           "placeholder": "100,32"
         },
         "connectionMark": {
-          "help": "Ein Markenname, oder no-mark für keine.",
-          "label": "Verbindungsmarke"
+          "help": "Ein Markierungsname, oder no-mark für keine.",
+          "label": "Verbindungsmarkierung"
         },
         "connectionNatState": {
           "help": "Eine kommagetrennte Liste aus: srcnat, dstnat, ein-snat, ein-dnat.",
@@ -2260,7 +2260,7 @@
           "label": "Log-Präfix"
         },
         "newConnectionMark": {
-          "label": "Neue Verbindungsmarke"
+          "label": "Neue Verbindungsmarkierung"
         },
         "newDscp": {
           "help": "0 bis 63, oder from-priority / from-priority-to-high-3-bits.",
@@ -2272,14 +2272,14 @@
           "placeholder": "clamp-to-pmtu"
         },
         "newPacketMark": {
-          "label": "Neue Paketmarke"
+          "label": "Neue Paketmarkierung"
         },
         "newPriority": {
           "help": "0 bis 7, oder from-dscp / from-dscp-high-3-bits / from-ingress.",
           "label": "Neue Priorität"
         },
         "newRoutingMark": {
-          "label": "Neue Routing-Marke"
+          "label": "Neue Routing-Markierung"
         },
         "newTtl": {
           "help": "set, increment oder decrement, dann eine Zahl.",
@@ -2306,8 +2306,8 @@
           "label": "P2P"
         },
         "packetMark": {
-          "help": "Ein Markenname, oder no-mark für keine.",
-          "label": "Paketmarke"
+          "help": "Ein Markierungsname, oder no-mark für keine.",
+          "label": "Paketmarkierung"
         },
         "packetSize": {
           "label": "Paketgröße",
@@ -2349,7 +2349,7 @@
           "label": "Route-Ziel"
         },
         "routingMark": {
-          "label": "Routing-Marke"
+          "label": "Routing-Markierung"
         },
         "sniffId": {
           "label": "Sniff-ID"
@@ -2446,8 +2446,8 @@
           "placeholder": "100,32"
         },
         "connectionMark": {
-          "help": "Ein Markenname, oder no-mark für keine.",
-          "label": "Verbindungsmarke"
+          "help": "Ein Markierungsname, oder no-mark für keine.",
+          "label": "Verbindungsmarkierung"
         },
         "connectionNatState": {
           "help": "Eine kommagetrennte Liste aus: srcnat, dstnat, ein-snat, ein-dnat.",
@@ -2544,7 +2544,7 @@
           "label": "Log-Präfix"
         },
         "newConnectionMark": {
-          "label": "Neue Verbindungsmarke"
+          "label": "Neue Verbindungsmarkierung"
         },
         "newDscp": {
           "help": "0 bis 63, oder from-priority / from-priority-to-high-3-bits.",
@@ -2561,14 +2561,14 @@
           "placeholder": "clamp-to-pmtu"
         },
         "newPacketMark": {
-          "label": "Neue Paketmarke"
+          "label": "Neue Paketmarkierung"
         },
         "newPriority": {
           "help": "0 bis 7, oder from-dscp / from-dscp-high-3-bits / from-ingress.",
           "label": "Neue Priorität"
         },
         "newRoutingMark": {
-          "label": "Neue Routing-Marke"
+          "label": "Neue Routing-Markierung"
         },
         "nth": {
           "label": "Nth",
@@ -2587,8 +2587,8 @@
           "label": "Ausgangsschnittstellenliste"
         },
         "packetMark": {
-          "help": "Ein Markenname, oder no-mark für keine.",
-          "label": "Paketmarke"
+          "help": "Ein Markierungsname, oder no-mark für keine.",
+          "label": "Paketmarkierung"
         },
         "packetSize": {
           "label": "Paketgröße",
@@ -2619,7 +2619,7 @@
           "label": "Zufall"
         },
         "routingMark": {
-          "label": "Routing-Marke"
+          "label": "Routing-Markierung"
         },
         "sniffId": {
           "label": "Sniff-ID"
@@ -2714,8 +2714,8 @@
           "placeholder": "100,32"
         },
         "connectionMark": {
-          "help": "Ein Markenname, oder no-mark für keine.",
-          "label": "Verbindungsmarke"
+          "help": "Ein Markierungsname, oder no-mark für keine.",
+          "label": "Verbindungsmarkierung"
         },
         "connectionRate": {
           "label": "Verbindungsrate",
@@ -2821,8 +2821,8 @@
           "label": "Ausgangsschnittstellenliste"
         },
         "packetMark": {
-          "help": "Ein Markenname, oder no-mark für keine.",
-          "label": "Paketmarke"
+          "help": "Ein Markierungsname, oder no-mark für keine.",
+          "label": "Paketmarkierung"
         },
         "packetSize": {
           "label": "Paketgröße",
@@ -2861,7 +2861,7 @@
           "label": "Realm"
         },
         "routingMark": {
-          "label": "Routing-Marke"
+          "label": "Routing-Markierung"
         },
         "sameNotByDst": {
           "label": "Same nicht nach Ziel"
@@ -2958,8 +2958,8 @@
           "placeholder": "100,32"
         },
         "connectionMark": {
-          "help": "Ein Markenname, oder no-mark für keine.",
-          "label": "Verbindungsmarke"
+          "help": "Ein Markierungsname, oder no-mark für keine.",
+          "label": "Verbindungsmarkierung"
         },
         "connectionRate": {
           "label": "Verbindungsrate",
@@ -3065,8 +3065,8 @@
           "label": "Ausgangsschnittstellenliste"
         },
         "packetMark": {
-          "help": "Ein Markenname, oder no-mark für keine.",
-          "label": "Paketmarke"
+          "help": "Ein Markierungsname, oder no-mark für keine.",
+          "label": "Paketmarkierung"
         },
         "packetSize": {
           "label": "Paketgröße",
@@ -3094,7 +3094,7 @@
           "label": "Zufall"
         },
         "routingMark": {
-          "label": "Routing-Marke"
+          "label": "Routing-Markierung"
         },
         "srcAddress": {
           "label": "Quelladresse",
@@ -3264,8 +3264,8 @@
           "label": "Ausgangsschnittstellenliste"
         },
         "packetMark": {
-          "help": "Ein Markenname, oder no-mark für keine.",
-          "label": "Paketmarke"
+          "help": "Ein Markierungsname, oder no-mark für keine.",
+          "label": "Paketmarkierung"
         },
         "packetSize": {
           "label": "Paketgröße",
@@ -3466,8 +3466,8 @@
           "label": "Ausgangsschnittstellenliste"
         },
         "packetMark": {
-          "help": "Ein Markenname, oder no-mark für keine.",
-          "label": "Paketmarke"
+          "help": "Ein Markierungsname, oder no-mark für keine.",
+          "label": "Paketmarkierung"
         },
         "packetSize": {
           "label": "Paketgröße",
@@ -4208,7 +4208,7 @@
         "dns-server": {
           "help": "Diesen Server statt des eigenen des Routers fragen.",
           "label": "DNS-Server",
-          "placeholder": "from /ip/dns"
+          "placeholder": "aus /ip/dns"
         },
         "early-failure-detection": {
           "help": "Ausfall melden, sobald der Test nicht mehr bestehen kann, ohne auf jedes Paket zu warten.",
@@ -4870,10 +4870,10 @@
         },
         "name": {
           "label": "Name",
-          "placeholder": "queue name"
+          "placeholder": "Queue-Name"
         },
         "packetMark": {
-          "label": "Paketmarke"
+          "label": "Paketmarkierung"
         },
         "parent": {
           "help": "global, eine Schnittstelle oder eine andere Tree-Queue.",
@@ -4954,7 +4954,7 @@
         },
         "gateway": {
           "label": "Gateway",
-          "placeholder": "192.168.88.1 or ether1"
+          "placeholder": "192.168.88.1 oder ether1"
         },
         "routingTable": {
           "label": "Routing-Tabelle",
@@ -5019,7 +5019,7 @@
           "label": "Min. Präfix"
         },
         "routingMark": {
-          "label": "Routing-Marke"
+          "label": "Routing-Markierung"
         },
         "srcAddress": {
           "label": "Quelle",
@@ -5170,10 +5170,10 @@
         },
         "name": {
           "label": "Name",
-          "placeholder": "queue name"
+          "placeholder": "Queue-Name"
         },
         "packetMarks": {
-          "label": "Paketmarken"
+          "label": "Paketmarkierungn"
         },
         "priority": {
           "help": "1 ist die höchste, 8 die niedrigste.",
@@ -5182,7 +5182,7 @@
         },
         "target": {
           "label": "Ziel",
-          "placeholder": "10.0.0.5/32 or an interface"
+          "placeholder": "10.0.0.5/32 oder eine Schnittstelle"
         }
       },
       "label": "Simple Queue",
@@ -5422,7 +5422,7 @@
           "placeholder": "wireguard1"
         },
         "privateKey": {
-          "help": "leer lassen – RouterOS erzeugt einen, wenn die Schnittstelle angelegt wird, und behält beim Bearbeiten den aktuellen",
+          "help": "leer lassen: RouterOS erzeugt einen, wenn die Schnittstelle angelegt wird, und behält beim Bearbeiten den aktuellen",
           "label": "Privater Schlüssel"
         },
         "publicKey": {
@@ -5454,7 +5454,7 @@
           "label": "Client-DNS"
         },
         "clientEndpoint": {
-          "help": "nur der Host – der Router hängt den Listen-Port der Schnittstelle an. Ein Port hier wird doppelt ausgegeben, und der Client kann sich nicht verbinden.",
+          "help": "nur der Host: der Router hängt den Listen-Port der Schnittstelle an. Ein Port hier wird doppelt ausgegeben, und der Client kann sich nicht verbinden.",
           "label": "Client-Endpunkt",
           "placeholder": "vpn.example.com"
         },
@@ -5475,7 +5475,7 @@
         },
         "endpointAddress": {
           "label": "Endpunkt",
-          "placeholder": "vpn.example.com or 2001:db8::7"
+          "placeholder": "vpn.example.com oder 2001:db8::7"
         },
         "endpointPort": {
           "label": "Endpunkt-Port"
@@ -5485,7 +5485,7 @@
           "placeholder": "wireguard1"
         },
         "name": {
-          "help": "RouterOS 7.15 und neuer. Nicht eindeutig – siehe Hinweis oben.",
+          "help": "RouterOS 7.15 und neuer. Nicht eindeutig, siehe Hinweis oben.",
           "label": "Name"
         },
         "persistentKeepalive": {
@@ -5537,7 +5537,7 @@
         },
         "frequency": {
           "label": "Frequenz",
-          "placeholder": "auto, or 5180"
+          "placeholder": "auto oder 5180"
         },
         "hideSsid": {
           "label": "SSID verbergen"
@@ -5587,7 +5587,7 @@
         },
         "frequency": {
           "label": "Frequenz",
-          "placeholder": "auto, or 5180"
+          "placeholder": "auto oder 5180"
         },
         "hideSsid": {
           "label": "SSID verbergen"
@@ -5934,7 +5934,7 @@
       }
     },
     "bridge-vlan": {
-      "description": "Ein VLAN auf einer Bridge mit VLAN-Filterung: getaggt auf den Trunk-Ports, ungetaggt auf den Access-Ports, jeder Access-Port wird in das VLAN verschoben, dann wird die VLAN-Filterung eingeschaltet. Einmal pro VLAN ausrollen. Das Verschieben von Ports zwischen VLANs kann MikroDash abschneiden, daher aktiviert jedes Ausrollen den automatischen Rückfall.",
+      "description": "Ein VLAN auf einer Bridge mit VLAN-Filterung: getaggt auf den Trunk-Ports, ungetaggt auf den Access-Ports, jeder Access-Port wird in das VLAN verschoben, dann wird die VLAN-Filterung eingeschaltet. Einmal pro VLAN ausrollen. Das Verschieben von Ports zwischen VLANs kann MikroDash abschneiden, daher aktiviert jedes Ausrollen das automatische Zurücksetzen.",
       "name": "Bridge-VLAN (Trunk- und Access-Ports)",
       "var": {
         "access_ports": "Access-Ports (ungetaggt), falls vorhanden",
@@ -6077,7 +6077,7 @@
       "name": "Härtung des IP-Stacks"
     },
     "three-vlan-home": {
-      "description": "Ein ganzes Heimnetz auf einer Bridge: VLANs Home, IoT und Gast, jedes mit eigenen Adressen und DHCP, hinter einer vollständigen Firewall, die die Filterregeln des Routers ERSETZT. Home erreicht das Internet, den Router und IoT; IoT erreicht das Internet und Home nur auf den von Ihnen gewählten Ports; Gast erreicht nur das Internet. Regeln für alles andere, etwa VPN-Ports, werden entfernt: Fügen Sie sie danach wieder hinzu. Verwalten Sie den Router danach von Home aus. Das WLAN tritt einem VLAN über seine eigene VLAN-Einstellung bei.",
+      "description": "Ein ganzes Heimnetz auf einer Bridge: die VLANs „Home“, „IoT“ und „Guest“, jedes mit eigenen Adressen und DHCP, hinter einer vollständigen Firewall, die die Filterregeln des Routers ERSETZT. „Home“ erreicht das Internet, den Router und „IoT“; „IoT“ erreicht das Internet und „Home“ nur auf den von Ihnen gewählten Ports; „Guest“ erreicht nur das Internet. Regeln für alles andere, etwa VPN-Ports, werden entfernt: Fügen Sie sie danach wieder hinzu. Verwalten Sie den Router danach von „Home“ aus. Das WLAN tritt einem VLAN über seine eigene VLAN-Einstellung bei.",
       "name": "Home-, IoT- und Gast-VLANs",
       "var": {
         "bridge": "Die Bridge",
