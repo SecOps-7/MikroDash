@@ -26,8 +26,8 @@
 
 import { el } from '../dom';
 import { cellToPixel, getCellSize, gridRows, hasOverlap, inBounds, ptrToCell } from './dashboard-grid-layout';
-import { applyLayout } from './dashboard-grid-store';
-import { CARD_LABELS, COLS, PAD, type GridCard } from '../gen/grid-tables';
+import { applyLayout, cardLabel } from './dashboard-grid-store';
+import { COLS, PAD, type GridCard } from '../gen/grid-tables';
 import type { GridEditor } from './dashboard-grid-edit';
 
 /** How long the ghost must dwell over a card before the two swap. */
@@ -208,7 +208,7 @@ export function createGridDrag(editor: GridEditor): GridDrag {
     ghost.style.top = rect.top + 'px';
     // An unlabelled card gets an EMPTY ghost rather than its raw id: the ghost
     // is a user-facing rectangle, and an id would read as a bug.
-    ghost.textContent = CARD_LABELS[cardId] || '';
+    ghost.textContent = cardLabel(cardId);
     document.body.appendChild(ghost);
 
     cardEl.style.opacity = '0.2';

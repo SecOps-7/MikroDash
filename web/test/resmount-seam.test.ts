@@ -36,7 +36,7 @@ import { makeDoc, RES_MODAL_IDS } from './dom-shim.js';
 
 const ROOT = process.env.MIKRODASH_ROOT || path.join(__dirname, '..', '..');
 const ENTRY = path.join(ROOT, 'testdata', '.rm-entry.ts');
-fs.writeFileSync(ENTRY, "export { mountAdds } from '../web/src/resource.js';\n");
+fs.writeFileSync(ENTRY, "export { mountAdds } from '../web/src/resource.js';\nexport { initI18n } from '../web/src/i18n.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.rm.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
   [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
@@ -72,6 +72,8 @@ function run(slot, then, schemas, replayAfter) {
   try {
     delete require.cache[require.resolve(OUT)];
     const mod = require(OUT);
+    // The Add button's words come from the catalog, as the app starts it.
+    mod.initI18n(JSON.parse(fs.readFileSync(path.join(ROOT, 'web', 'locales', 'en.json'), 'utf8')), '/locales/', ['{lng}']);
     mod.mountAdds({ on: (ev, fn) => { handlers[ev] = fn; },
                     emit: (ev, p) => { emits.push({ ev, p }); } });
     for (const s of schemas) if (handlers['res:schema']) handlers['res:schema'](s);

@@ -17,6 +17,9 @@ export interface FieldOpts {
    *  not a single labelable element (a checklist), so no `for` names a div. */
   id?: string;
   label: string;
+  /** The RouterOS property the field sets, shown as the label's tooltip: the
+   *  label may be in any language and the property is what the router calls it. */
+  ros?: string;
   required?: boolean;
   /** One line under the control. Empty keeps the row's shape. */
   help?: string;
@@ -35,7 +38,8 @@ export interface FieldOpts {
  */
 export function fieldHtml(o: FieldOpts, control: string): string {
   return '<div class="ff' + (o.full ? ' ff-full' : '') + '"' + (o.attrs ? ' ' + o.attrs : '') + '>' +
-    '<label class="sform-label"' + (o.id ? ' for="' + esc(o.id) + '"' : '') + '>' + esc(o.label) +
+    '<label class="sform-label"' + (o.id ? ' for="' + esc(o.id) + '"' : '') +
+    (o.ros ? ' title="' + esc(o.ros) + '"' : '') + '>' + esc(o.label) +
     (o.required ? ' <span class="ff-req">*</span>' : '') + '</label>' +
     control +
     '<div class="ff-help">' + (o.help ? esc(o.help) : '') + '</div>' +

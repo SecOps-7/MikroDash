@@ -23,6 +23,7 @@ import { applyI18n, initI18n, t } from '../i18n';
 import { shareCatalogs } from '../share-i18n';
 import publicEn from '../../locales/public/en.json';
 import appEn from '../../locales/en.json';
+import appGoEn from '../../locales/en-go.json';
 import { shareFetch } from '../share-fetch';
 import { el } from '../dom';
 import { pageTitle } from '../gen/pages';
@@ -413,11 +414,11 @@ function boot(): void {
 // app's catalog too. Its English is bundled here (the page modules' code is in
 // this bundle already); the other languages come from /share/api/locales/,
 // which answers only to this link's view ticket, never from the session-gated
-// /locales/. The two catalogs have disjoint top-level namespaces.
-// en-go.json joins appEn here once the Go-side catalog exists (Task 8).
+// /locales/. The catalogs have disjoint top-level namespaces: the public one,
+// the app's, and en-go.json, which cmd/i18ngen generates from the Go declarations.
 const appCatalogs = shareCatalogs(() => readConfig()?.ticket ?? '');
 
-void initI18n({ ...publicEn, ...appEn }, '/locales/public/', ['{lng}'], 5000, [appCatalogs])
+void initI18n({ ...publicEn, ...appEn, ...appGoEn }, '/locales/public/', ['{lng}'], 5000, [appCatalogs])
   .catch(() => 'en')
   .then(() => {
     // Revealed and booted whatever applying the language does.

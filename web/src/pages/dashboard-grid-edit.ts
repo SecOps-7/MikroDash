@@ -34,8 +34,8 @@
 
 import { el } from '../dom';
 import { cloneLayout, findFreeSlot } from './dashboard-grid-layout';
-import { applyLayout, saveLayout } from './dashboard-grid-store';
-import { CARD_LABELS, CARD_ROOMS, DEFAULT_LAYOUT, GAP, PAD, type GridCard } from '../gen/grid-tables';
+import { applyLayout, cardLabel, saveLayout } from './dashboard-grid-store';
+import { CARD_ROOMS, DEFAULT_LAYOUT, GAP, PAD, type GridCard } from '../gen/grid-tables';
 import { getCellSize, gridRows } from './dashboard-grid-layout';
 
 export interface GridEditor {
@@ -183,7 +183,7 @@ export function createGridEditor(
         const plus = document.createElement('span');
         plus.textContent = '+';
         const label = document.createElement('span');
-        label.textContent = CARD_LABELS[c.id] || c.id;
+        label.textContent = cardLabel(c.id) || c.id;
         chip.appendChild(plus);
         chip.appendChild(label);
         chip.addEventListener('click', () => addCard(c.id));

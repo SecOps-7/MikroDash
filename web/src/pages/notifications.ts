@@ -7,6 +7,7 @@
  */
 
 import { el, esc } from '../dom';
+import { alertName } from '../alert-names';
 import type { Socket } from '../socket';
 // An alert row is the Go struct internal/alert.Row, generated - the bell and
 // the server cannot disagree about its fields.
@@ -107,7 +108,7 @@ export function panelHTML(alerts: AlertRow[], now: number): string {
     // about something that ended a minute ago.
     const when = isOpen(a) ? a.firedAt : (a.resolvedAt || a.firedAt);
     return `<div class="${cls}" data-alert-id="${id}">` +
-      `<div class="notif-item-title">${esc(a.label || a.alertType)}` +
+      `<div class="notif-item-title">${esc(alertName(a.alertType, a.label))}` +
       `${a.subject ? ` - ${esc(a.subject)}` : ''}</div>` +
       `<div class="notif-item-body">${esc(a.detail || '')}</div>` +
       `<div class="notif-item-time">` +

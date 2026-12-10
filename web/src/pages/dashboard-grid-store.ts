@@ -42,7 +42,16 @@
 
 import { el } from '../dom';
 import { cloneLayout, gridRows, mergeLayout } from './dashboard-grid-layout';
-import { CARD_ROOMS, DEFAULT_LAYOUT, LS_KEY, ROWS, type GridCard } from '../gen/grid-tables';
+import { CARD_LABELS, CARD_ROOMS, DEFAULT_LAYOUT, LS_KEY, ROWS, type GridCard } from '../gen/grid-tables';
+import { tGo } from '../i18n';
+
+/** A card's name in the language in force: `card.<id>.title` in the Go catalog,
+ *  the English the grid table declares when a language has none, and '' for a
+ *  card nothing names (the caller decides what an unnamed card shows). */
+export function cardLabel(id: string): string {
+  const english = CARD_LABELS[id];
+  return english ? tGo('card.' + id + '.title', english) : '';
+}
 
 export function loadLayout(): GridCard[] {
   try {

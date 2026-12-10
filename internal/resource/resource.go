@@ -1059,7 +1059,9 @@ func (r *Resource) Describe() map[string]any {
 			maxv = *f.Max
 		}
 		fields = append(fields, map[string]any{
-			"name": f.Name, "label": f.Label, "type": string(f.Type), "input": f.input(),
+			// ros is the RouterOS property: the form shows it on hover, beside
+			// a label a translation may have put in another language.
+			"name": f.Name, "ros": f.ROS, "label": f.Label, "type": string(f.Type), "input": f.input(),
 			"required": f.Required, "requiredOnCreate": f.RequiredOnCreate,
 			"options": opts, "placeholder": f.Placeholder,
 			"help": f.Help, "showIf": showIf, "min": minv, "max": maxv, "display": f.Display,

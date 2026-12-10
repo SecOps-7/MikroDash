@@ -11,6 +11,9 @@ export interface AreaTable {
   resource: string;
   /** Tab label. The resource's own label when the declaration gave none. */
   title: string;
+  /** The resource's RouterOS menu path, shown on hover beside a label a
+   *  translation may have put in another language. */
+  menu: string;
   /** Field names, in the order the table shows them. */
   columns: readonly string[];
   /** Row order is meaningful (the resource is Ordered): the page draws reorder
@@ -31,6 +34,10 @@ export interface Area {
   /** URL path, markup id and room name. */
   key: string;
   title: string;
+  /** The RouterOS menu path of an area with ONE table, for the nav item's
+   *  hover; empty when the area has several menus (each tab carries its own)
+   *  or none (a hand-built panel has no single menu). */
+  menu: string;
   /** One of the shell's nav groups. */
   navGroup: string;
   /** The nav entry's icon: inner markup of a 24×24 SVG, declared in Go. It
@@ -49,227 +56,227 @@ export type PillKind = "state" | "action" | "good" | "warn" | "bad" | "info";
 
 export const AREAS: readonly Area[] = [
   {
-    key: "ip-pools", title: "IP Pools", navGroup: "ipsvc", tier: "standard",
+    key: "ip-pools", title: "IP Pools", menu: "", navGroup: "ipsvc", tier: "standard",
     icon: "<path d=\"M8 4H5v16h3\"/><path d=\"M16 4h3v16h-3\"/><circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/>",
     tables: [
-      { resource: "ipPool", title: "IPv4", columns: ["name", "ranges", "used", "total", "nextPool", "comment"], ordered: false, pills: {} },
-      { resource: "ipv6Pool", title: "IPv6", columns: ["name", "prefix", "prefixLength", "validLifetime", "preferredLifetime", "dynamic", "comment"], ordered: false, pills: { "dynamic": "info" } },
-      { resource: "ipv6PoolUsed", title: "IPv6 Used", columns: ["pool", "prefix", "owner", "info"], ordered: false, pills: {} },
+      { resource: "ipPool", title: "IPv4", menu: "/ip/pool", columns: ["name", "ranges", "used", "total", "nextPool", "comment"], ordered: false, pills: {} },
+      { resource: "ipv6Pool", title: "IPv6", menu: "/ipv6/pool", columns: ["name", "prefix", "prefixLength", "validLifetime", "preferredLifetime", "dynamic", "comment"], ordered: false, pills: { "dynamic": "info" } },
+      { resource: "ipv6PoolUsed", title: "IPv6 Used", menu: "/ipv6/pool/used", columns: ["pool", "prefix", "owner", "info"], ordered: false, pills: {} },
     ],
     panels: [],
   },
   {
-    key: "address-lists", title: "Address Lists", navGroup: "security", tier: "standard",
+    key: "address-lists", title: "Address Lists", menu: "", navGroup: "security", tier: "standard",
     icon: "<path d=\"M9 6h11\"/><path d=\"M9 12h11\"/><path d=\"M9 18h11\"/><circle cx=\"4.5\" cy=\"6\" r=\"1.2\"/><circle cx=\"4.5\" cy=\"12\" r=\"1.2\"/><circle cx=\"4.5\" cy=\"18\" r=\"1.2\"/>",
     tables: [
-      { resource: "addressList", title: "IPv4", columns: ["list", "address", "timeout", "dynamic", "comment"], ordered: false, pills: { "dynamic": "info" } },
-      { resource: "addressList6", title: "IPv6", columns: ["list", "address", "timeout", "dynamic", "comment"], ordered: false, pills: { "dynamic": "info" } },
+      { resource: "addressList", title: "IPv4", menu: "/ip/firewall/address-list", columns: ["list", "address", "timeout", "dynamic", "comment"], ordered: false, pills: { "dynamic": "info" } },
+      { resource: "addressList6", title: "IPv6", menu: "/ipv6/firewall/address-list", columns: ["list", "address", "timeout", "dynamic", "comment"], ordered: false, pills: { "dynamic": "info" } },
     ],
     panels: [],
   },
   {
-    key: "interface-lists", title: "Interface Lists", navGroup: "network", tier: "standard",
+    key: "interface-lists", title: "Interface Lists", menu: "", navGroup: "network", tier: "standard",
     icon: "<rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><rect x=\"5\" y=\"9.5\" width=\"3.5\" height=\"5\"/><rect x=\"10.25\" y=\"9.5\" width=\"3.5\" height=\"5\"/><rect x=\"15.5\" y=\"9.5\" width=\"3.5\" height=\"5\"/>",
     tables: [
-      { resource: "ifListMember", title: "Members", columns: ["list", "interface", "disabled", "dynamic", "comment"], ordered: false, pills: { "disabled": "warn", "dynamic": "info" } },
-      { resource: "ifList", title: "Lists", columns: ["name", "include", "exclude", "builtin", "comment"], ordered: false, pills: {} },
+      { resource: "ifListMember", title: "Members", menu: "/interface/list/member", columns: ["list", "interface", "disabled", "dynamic", "comment"], ordered: false, pills: { "disabled": "warn", "dynamic": "info" } },
+      { resource: "ifList", title: "Lists", menu: "/interface/list", columns: ["name", "include", "exclude", "builtin", "comment"], ordered: false, pills: {} },
     ],
     panels: [],
   },
   {
-    key: "ip-services", title: "Services", navGroup: "system", tier: "advanced",
+    key: "ip-services", title: "Services", menu: "/ip/service", navGroup: "system", tier: "advanced",
     icon: "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M7 9l3 3-3 3\"/><path d=\"M13 15h4\"/>",
     tables: [
-      { resource: "ipService", title: "IP Service", columns: ["name", "port", "proto", "availableFrom", "disabled", "dynamic", "remote"], ordered: false, pills: { "disabled": "warn", "dynamic": "info" } },
+      { resource: "ipService", title: "IP Service", menu: "/ip/service", columns: ["name", "port", "proto", "availableFrom", "disabled", "dynamic", "remote"], ordered: false, pills: { "disabled": "warn", "dynamic": "info" } },
     ],
     panels: [],
   },
   {
-    key: "certificates", title: "Certificates", navGroup: "security", tier: "advanced",
+    key: "certificates", title: "Certificates", menu: "/certificate", navGroup: "security", tier: "advanced",
     icon: "<path d=\"M14 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5\"/><path d=\"M7 9h8\"/><path d=\"M7 13h4\"/><circle cx=\"18\" cy=\"15\" r=\"3\"/><path d=\"M16.5 17.6L16 22l2-1 2 1-.5-4.4\"/>",
     tables: [
-      { resource: "certificate", title: "Certificate", columns: ["name", "commonName", "privateKey", "trusted", "invalidAfter", "expiresAfter"], ordered: false, pills: { "privateKey": "info", "trusted": "good" } },
+      { resource: "certificate", title: "Certificate", menu: "/certificate", columns: ["name", "commonName", "privateKey", "trusted", "invalidAfter", "expiresAfter"], ordered: false, pills: { "privateKey": "info", "trusted": "good" } },
     ],
     panels: [],
   },
   {
-    key: "scripts", title: "Scripts", navGroup: "system", tier: "advanced",
+    key: "scripts", title: "Scripts", menu: "/system/script", navGroup: "system", tier: "advanced",
     icon: "<polyline points=\"8 7 3 12 8 17\"/><polyline points=\"16 7 21 12 16 17\"/><path d=\"M14 4l-4 16\"/>",
     tables: [
-      { resource: "script", title: "Script", columns: ["name", "owner", "policy", "runCount", "lastStarted", "comment"], ordered: false, pills: {} },
+      { resource: "script", title: "Script", menu: "/system/script", columns: ["name", "owner", "policy", "runCount", "lastStarted", "comment"], ordered: false, pills: {} },
     ],
     panels: [],
   },
   {
-    key: "scheduler", title: "Scheduler", navGroup: "system", tier: "advanced",
+    key: "scheduler", title: "Scheduler", menu: "/system/scheduler", navGroup: "system", tier: "advanced",
     icon: "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 3v4\"/><path d=\"M16 3v4\"/><path d=\"M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01\"/>",
     tables: [
-      { resource: "scheduler", title: "Scheduled Task", columns: ["name", "startTime", "interval", "nextRun", "runCount", "disabled", "comment"], ordered: false, pills: { "disabled": "warn" } },
+      { resource: "scheduler", title: "Scheduled Task", menu: "/system/scheduler", columns: ["name", "startTime", "interval", "nextRun", "runCount", "disabled", "comment"], ordered: false, pills: { "disabled": "warn" } },
     ],
     panels: [],
   },
   {
-    key: "ntp-client", title: "NTP Client", navGroup: "system", tier: "advanced",
+    key: "ntp-client", title: "NTP Client", menu: "", navGroup: "system", tier: "advanced",
     icon: "<path d=\"M21 12a9 9 0 1 1-3-6.7\"/><path d=\"M21 3v6h-6\"/><path d=\"M12 7v5l3 2\"/>",
     tables: [
-      { resource: "ntpClient", title: "Settings", columns: ["enabled", "mode", "servers", "vrf", "status", "syncedServer", "systemOffset"], ordered: false, pills: { "status": "state" } },
-      { resource: "ntpServer", title: "Servers", columns: ["address", "iburst", "minPoll", "maxPoll", "disabled", "comment"], ordered: false, pills: { "disabled": "warn" } },
+      { resource: "ntpClient", title: "Settings", menu: "/system/ntp/client", columns: ["enabled", "mode", "servers", "vrf", "status", "syncedServer", "systemOffset"], ordered: false, pills: { "status": "state" } },
+      { resource: "ntpServer", title: "Servers", menu: "/system/ntp/client/servers", columns: ["address", "iburst", "minPoll", "maxPoll", "disabled", "comment"], ordered: false, pills: { "disabled": "warn" } },
     ],
     panels: [],
   },
   {
-    key: "clock", title: "Clock", navGroup: "system", tier: "advanced",
+    key: "clock", title: "Clock", menu: "/system/clock", navGroup: "system", tier: "advanced",
     icon: "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>",
     tables: [
-      { resource: "clock", title: "Clock", columns: ["time", "date", "timeZoneName", "timeZoneAutodetect", "gmtOffset", "dstActive"], ordered: false, pills: {} },
+      { resource: "clock", title: "Clock", menu: "/system/clock", columns: ["time", "date", "timeZoneName", "timeZoneAutodetect", "gmtOffset", "dstActive"], ordered: false, pills: {} },
     ],
     panels: [],
   },
   {
-    key: "logging", title: "Logging", navGroup: "system", tier: "advanced",
+    key: "logging", title: "Logging", menu: "", navGroup: "system", tier: "advanced",
     icon: "<path d=\"M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z\"/><path d=\"M4 7h4M4 12h4M4 17h4\"/><path d=\"M11 8h5\"/><path d=\"M11 12h5\"/>",
     tables: [
-      { resource: "logRule", title: "Rules", columns: ["topics", "action", "prefix", "disabled", "isDefault", "comment"], ordered: false, pills: { "disabled": "warn", "isDefault": "info" } },
-      { resource: "logAction", title: "Actions", columns: ["name", "target", "memoryLines", "remote", "isDefault"], ordered: false, pills: { "isDefault": "info" } },
+      { resource: "logRule", title: "Rules", menu: "/system/logging", columns: ["topics", "action", "prefix", "disabled", "isDefault", "comment"], ordered: false, pills: { "disabled": "warn", "isDefault": "info" } },
+      { resource: "logAction", title: "Actions", menu: "/system/logging/action", columns: ["name", "target", "memoryLines", "remote", "isDefault"], ordered: false, pills: { "isDefault": "info" } },
     ],
     panels: [],
   },
   {
-    key: "snmp", title: "SNMP", navGroup: "system", tier: "advanced",
+    key: "snmp", title: "SNMP", menu: "", navGroup: "system", tier: "advanced",
     icon: "<path d=\"M4 18a8 8 0 1 1 16 0\"/><path d=\"M12 18l4-5\"/><circle cx=\"12\" cy=\"18\" r=\"1\"/><path d=\"M12 10v1M7.5 12.5l.7.7M16.5 12.5l-.7.7\"/>",
     tables: [
-      { resource: "snmp", title: "Settings", columns: ["enabled", "contact", "location", "trapTarget", "trapVersion", "engineId"], ordered: false, pills: {} },
-      { resource: "snmpCommunity", title: "Communities", columns: ["name", "addresses", "security", "readAccess", "writeAccess", "disabled"], ordered: false, pills: { "disabled": "warn" } },
+      { resource: "snmp", title: "Settings", menu: "/snmp", columns: ["enabled", "contact", "location", "trapTarget", "trapVersion", "engineId"], ordered: false, pills: {} },
+      { resource: "snmpCommunity", title: "Communities", menu: "/snmp/community", columns: ["name", "addresses", "security", "readAccess", "writeAccess", "disabled"], ordered: false, pills: { "disabled": "warn" } },
     ],
     panels: [],
   },
   {
-    key: "files", title: "Files", navGroup: "system", tier: "advanced",
+    key: "files", title: "Files", menu: "", navGroup: "system", tier: "advanced",
     icon: "<path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>",
     tables: [
-      { resource: "file", title: "File", columns: ["name", "type", "size", "lastModified"], ordered: false, pills: {} },
+      { resource: "file", title: "File", menu: "/file", columns: ["name", "type", "size", "lastModified"], ordered: false, pills: {} },
     ],
     panels: [{ key: "transfer", title: "Transfer" }],
   },
   {
-    key: "routing-tables", title: "Routing Tables", navGroup: "ipsvc", tier: "advanced",
+    key: "routing-tables", title: "Routing Tables", menu: "/routing/table", navGroup: "ipsvc", tier: "advanced",
     icon: "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M3 14.5h18\"/><path d=\"M9 4v16\"/>",
     tables: [
-      { resource: "routingTable", title: "Routing Table", columns: ["name", "fib", "disabled", "dynamic", "invalid", "comment"], ordered: false, pills: { "fib": "info", "disabled": "warn", "dynamic": "info", "invalid": "bad" } },
+      { resource: "routingTable", title: "Routing Table", menu: "/routing/table", columns: ["name", "fib", "disabled", "dynamic", "invalid", "comment"], ordered: false, pills: { "fib": "info", "disabled": "warn", "dynamic": "info", "invalid": "bad" } },
     ],
     panels: [],
   },
   {
-    key: "routing-rules", title: "Routing Rules", navGroup: "ipsvc", tier: "advanced",
+    key: "routing-rules", title: "Routing Rules", menu: "/routing/rule", navGroup: "ipsvc", tier: "advanced",
     icon: "<path d=\"M16 3h5v5\"/><path d=\"M8 3H3v5\"/><path d=\"M12 22v-8.3a4 4 0 0 0-1.2-2.9L3 3\"/><path d=\"M15 9l6-6\"/>",
     tables: [
-      { resource: "routingRule", title: "Routing Rule", columns: ["srcAddress", "dstAddress", "routingMark", "interface", "action", "table", "inactive", "disabled", "comment"], ordered: true, pills: { "action": "action", "inactive": "warn", "disabled": "warn" } },
+      { resource: "routingRule", title: "Routing Rule", menu: "/routing/rule", columns: ["srcAddress", "dstAddress", "routingMark", "interface", "action", "table", "inactive", "disabled", "comment"], ordered: true, pills: { "action": "action", "inactive": "warn", "disabled": "warn" } },
     ],
     panels: [],
   },
   {
-    key: "ospf", title: "OSPF", navGroup: "ipsvc", tier: "advanced",
+    key: "ospf", title: "OSPF", menu: "", navGroup: "ipsvc", tier: "advanced",
     icon: "<circle cx=\"12\" cy=\"5\" r=\"2.5\"/><circle cx=\"5\" cy=\"18\" r=\"2.5\"/><circle cx=\"19\" cy=\"18\" r=\"2.5\"/><path d=\"M10.8 7.2L6.2 15.8\"/><path d=\"M13.2 7.2l4.6 8.6\"/><path d=\"M7.5 18h9\"/>",
     tables: [
-      { resource: "ospfNeighbor", title: "Neighbors", columns: ["routerId", "address", "interface", "area", "state", "adjacency", "stateChanges"], ordered: false, pills: { "state": "state" } },
-      { resource: "ospfInstance", title: "Instances", columns: ["name", "version", "routerId", "originateDefault", "redistribute", "inactive", "disabled", "comment"], ordered: false, pills: { "inactive": "warn", "disabled": "warn" } },
-      { resource: "ospfArea", title: "Areas", columns: ["name", "instance", "areaId", "type", "inactive", "disabled", "comment"], ordered: false, pills: { "inactive": "warn", "disabled": "warn" } },
-      { resource: "ospfTemplate", title: "Interface Templates", columns: ["area", "interfaces", "networks", "type", "cost", "passive", "inactive", "disabled", "comment"], ordered: true, pills: { "inactive": "warn", "disabled": "warn" } },
+      { resource: "ospfNeighbor", title: "Neighbors", menu: "/routing/ospf/neighbor", columns: ["routerId", "address", "interface", "area", "state", "adjacency", "stateChanges"], ordered: false, pills: { "state": "state" } },
+      { resource: "ospfInstance", title: "Instances", menu: "/routing/ospf/instance", columns: ["name", "version", "routerId", "originateDefault", "redistribute", "inactive", "disabled", "comment"], ordered: false, pills: { "inactive": "warn", "disabled": "warn" } },
+      { resource: "ospfArea", title: "Areas", menu: "/routing/ospf/area", columns: ["name", "instance", "areaId", "type", "inactive", "disabled", "comment"], ordered: false, pills: { "inactive": "warn", "disabled": "warn" } },
+      { resource: "ospfTemplate", title: "Interface Templates", menu: "/routing/ospf/interface-template", columns: ["area", "interfaces", "networks", "type", "cost", "passive", "inactive", "disabled", "comment"], ordered: true, pills: { "inactive": "warn", "disabled": "warn" } },
     ],
     panels: [],
   },
   {
-    key: "ipsec", title: "IPsec", navGroup: "tunnels", tier: "advanced",
+    key: "ipsec", title: "IPsec", menu: "", navGroup: "tunnels", tier: "advanced",
     icon: "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/><path d=\"M12 15v2\"/>",
     tables: [
-      { resource: "ipsecPolicy", title: "Policies", columns: ["srcAddress", "dstAddress", "protocol", "action", "peer", "tunnel", "ph2State", "disabled", "comment"], ordered: true, pills: { "action": "action", "ph2State": "state", "disabled": "warn" } },
-      { resource: "ipsecPeer", title: "Peers", columns: ["name", "address", "exchangeMode", "profile", "passive", "responder", "disabled", "comment"], ordered: false, pills: { "disabled": "warn" } },
-      { resource: "ipsecIdentity", title: "Identities", columns: ["peer", "authMethod", "myId", "remoteId", "generatePolicy", "disabled", "comment"], ordered: false, pills: { "disabled": "warn" } },
+      { resource: "ipsecPolicy", title: "Policies", menu: "/ip/ipsec/policy", columns: ["srcAddress", "dstAddress", "protocol", "action", "peer", "tunnel", "ph2State", "disabled", "comment"], ordered: true, pills: { "action": "action", "ph2State": "state", "disabled": "warn" } },
+      { resource: "ipsecPeer", title: "Peers", menu: "/ip/ipsec/peer", columns: ["name", "address", "exchangeMode", "profile", "passive", "responder", "disabled", "comment"], ordered: false, pills: { "disabled": "warn" } },
+      { resource: "ipsecIdentity", title: "Identities", menu: "/ip/ipsec/identity", columns: ["peer", "authMethod", "myId", "remoteId", "generatePolicy", "disabled", "comment"], ordered: false, pills: { "disabled": "warn" } },
     ],
     panels: [],
   },
   {
-    key: "wireguard", title: "WireGuard", navGroup: "tunnels", tier: "advanced",
+    key: "wireguard", title: "WireGuard", menu: "", navGroup: "tunnels", tier: "advanced",
     icon: "<circle cx=\"12\" cy=\"12\" r=\"9\"/><polyline points=\"13 7 9 13 12 13 11 17 15 11 12 11 13 7\"/>",
     tables: [
-      { resource: "wgInterface", title: "Interfaces", columns: ["name", "publicKey", "listenPort", "mtu", "running", "disabled", "comment"], ordered: false, pills: { "running": "good", "disabled": "warn" } },
+      { resource: "wgInterface", title: "Interfaces", menu: "/interface/wireguard", columns: ["name", "publicKey", "listenPort", "mtu", "running", "disabled", "comment"], ordered: false, pills: { "running": "good", "disabled": "warn" } },
     ],
     panels: [{ key: "peers", title: "Peers" }],
   },
   {
-    key: "openvpn", title: "OpenVPN", navGroup: "tunnels", tier: "advanced",
+    key: "openvpn", title: "OpenVPN", menu: "", navGroup: "tunnels", tier: "advanced",
     icon: "<path d=\"M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z\"/><path d=\"M9 12l2 2 4-4\"/>",
     tables: [
-      { resource: "ovpnServer", title: "Servers", columns: ["name", "port", "protocol", "certificate", "auth", "cipher", "inactive", "disabled", "comment"], ordered: false, pills: { "inactive": "warn", "disabled": "warn" } },
-      { resource: "ovpnClient", title: "Clients", columns: ["name", "connectTo", "port", "protocol", "user", "addDefaultRoute", "running", "disabled", "comment"], ordered: false, pills: { "addDefaultRoute": "info", "running": "good", "disabled": "warn" } },
+      { resource: "ovpnServer", title: "Servers", menu: "/interface/ovpn-server/server", columns: ["name", "port", "protocol", "certificate", "auth", "cipher", "inactive", "disabled", "comment"], ordered: false, pills: { "inactive": "warn", "disabled": "warn" } },
+      { resource: "ovpnClient", title: "Clients", menu: "/interface/ovpn-client", columns: ["name", "connectTo", "port", "protocol", "user", "addDefaultRoute", "running", "disabled", "comment"], ordered: false, pills: { "addDefaultRoute": "info", "running": "good", "disabled": "warn" } },
     ],
     panels: [],
   },
   {
-    key: "vrrp", title: "VRRP", navGroup: "network", tier: "advanced",
+    key: "vrrp", title: "VRRP", menu: "/interface/vrrp", navGroup: "network", tier: "advanced",
     icon: "<rect x=\"3\" y=\"14\" width=\"7\" height=\"6\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"6\" rx=\"1\"/><circle cx=\"12\" cy=\"5\" r=\"2.5\"/><path d=\"M6.5 14v-3h11v3\"/><path d=\"M12 7.5V11\"/>",
     tables: [
-      { resource: "vrrp", title: "VRRP Interface", columns: ["name", "interface", "vrid", "priority", "version", "running", "invalid", "disabled", "comment"], ordered: false, pills: { "running": "good", "invalid": "bad", "disabled": "warn" } },
+      { resource: "vrrp", title: "VRRP Interface", menu: "/interface/vrrp", columns: ["name", "interface", "vrid", "priority", "version", "running", "invalid", "disabled", "comment"], ordered: false, pills: { "running": "good", "invalid": "bad", "disabled": "warn" } },
     ],
     panels: [],
   },
   {
-    key: "pppoe-clients", title: "PPPoE Clients", navGroup: "tunnels", tier: "advanced",
+    key: "pppoe-clients", title: "PPPoE Clients", menu: "/interface/pppoe-client", navGroup: "tunnels", tier: "advanced",
     icon: "<path d=\"M4 12h5\"/><path d=\"M15 12h5\"/><rect x=\"9\" y=\"8\" width=\"6\" height=\"8\" rx=\"1.5\"/><path d=\"M17 9l3 3-3 3\"/>",
     tables: [
-      { resource: "pppoeClient", title: "PPPoE Client", columns: ["name", "interface", "user", "serviceName", "addDefaultRoute", "running", "invalid", "disabled", "comment"], ordered: false, pills: { "addDefaultRoute": "info", "running": "good", "invalid": "bad", "disabled": "warn" } },
+      { resource: "pppoeClient", title: "PPPoE Client", menu: "/interface/pppoe-client", columns: ["name", "interface", "user", "serviceName", "addDefaultRoute", "running", "invalid", "disabled", "comment"], ordered: false, pills: { "addDefaultRoute": "info", "running": "good", "invalid": "bad", "disabled": "warn" } },
     ],
     panels: [],
   },
   {
-    key: "dhcp-clients", title: "DHCP Clients", navGroup: "ipsvc", tier: "advanced",
+    key: "dhcp-clients", title: "DHCP Clients", menu: "", navGroup: "ipsvc", tier: "advanced",
     icon: "<rect x=\"3\" y=\"15\" width=\"18\" height=\"6\" rx=\"1.5\"/><path d=\"M12 3v9\"/><path d=\"M8 8l4 4 4-4\"/><path d=\"M7 18h2\"/>",
     tables: [
-      { resource: "dhcpClient", title: "IPv4", columns: ["interface", "status", "address", "gateway", "addDefaultRoute", "expiresAfter", "disabled", "comment"], ordered: false, pills: { "status": "state", "addDefaultRoute": "info", "disabled": "warn" } },
-      { resource: "dhcpv6Client", title: "IPv6", columns: ["interface", "status", "request", "prefix", "address", "poolName", "disabled", "comment"], ordered: false, pills: { "status": "state", "disabled": "warn" } },
+      { resource: "dhcpClient", title: "IPv4", menu: "/ip/dhcp-client", columns: ["interface", "status", "address", "gateway", "addDefaultRoute", "expiresAfter", "disabled", "comment"], ordered: false, pills: { "status": "state", "addDefaultRoute": "info", "disabled": "warn" } },
+      { resource: "dhcpv6Client", title: "IPv6", menu: "/ipv6/dhcp-client", columns: ["interface", "status", "request", "prefix", "address", "poolName", "disabled", "comment"], ordered: false, pills: { "status": "state", "disabled": "warn" } },
     ],
     panels: [],
   },
   {
-    key: "dhcp-servers", title: "DHCP Servers", navGroup: "ipsvc", tier: "standard",
+    key: "dhcp-servers", title: "DHCP Servers", menu: "", navGroup: "ipsvc", tier: "standard",
     icon: "<rect x=\"3\" y=\"3\" width=\"18\" height=\"6\" rx=\"1.5\"/><path d=\"M12 9v5\"/><path d=\"M5 20v-3h14v3\"/><path d=\"M12 14v3\"/><path d=\"M7 6h2\"/>",
     tables: [
-      { resource: "dhcpServer", title: "Servers", columns: ["name", "interface", "addressPool", "leaseTime", "authoritative", "invalid", "disabled", "comment"], ordered: false, pills: { "authoritative": "info", "invalid": "bad", "disabled": "warn" } },
-      { resource: "dhcpNetwork", title: "Networks", columns: ["address", "gateway", "dnsServer", "domain", "comment"], ordered: false, pills: {} },
-      { resource: "dhcpv6Server", title: "DHCPv6 Servers", columns: ["name", "interface", "prefixPool", "addressPool", "leaseTime", "invalid", "disabled", "comment"], ordered: false, pills: { "invalid": "bad", "disabled": "warn" } },
-      { resource: "dhcpv6Binding", title: "DHCPv6 Bindings", columns: ["address", "iaType", "duid", "iaid", "server", "status", "expiresAfter", "comment"], ordered: false, pills: { "status": "state" } },
+      { resource: "dhcpServer", title: "Servers", menu: "/ip/dhcp-server", columns: ["name", "interface", "addressPool", "leaseTime", "authoritative", "invalid", "disabled", "comment"], ordered: false, pills: { "authoritative": "info", "invalid": "bad", "disabled": "warn" } },
+      { resource: "dhcpNetwork", title: "Networks", menu: "/ip/dhcp-server/network", columns: ["address", "gateway", "dnsServer", "domain", "comment"], ordered: false, pills: {} },
+      { resource: "dhcpv6Server", title: "DHCPv6 Servers", menu: "/ipv6/dhcp-server", columns: ["name", "interface", "prefixPool", "addressPool", "leaseTime", "invalid", "disabled", "comment"], ordered: false, pills: { "invalid": "bad", "disabled": "warn" } },
+      { resource: "dhcpv6Binding", title: "DHCPv6 Bindings", menu: "/ipv6/dhcp-server/binding", columns: ["address", "iaType", "duid", "iaid", "server", "status", "expiresAfter", "comment"], ordered: false, pills: { "status": "state" } },
     ],
     panels: [],
   },
   {
-    key: "containers", title: "Containers", navGroup: "system", tier: "advanced",
+    key: "containers", title: "Containers", menu: "", navGroup: "system", tier: "advanced",
     icon: "<path d=\"M3 8l9-5 9 5v8l-9 5-9-5z\"/><path d=\"M3 8l9 5 9-5\"/><path d=\"M12 13v8\"/>",
     tables: [
-      { resource: "container", title: "Containers", columns: ["name", "remoteImage", "interface", "running", "restartCount", "startOnBoot", "comment"], ordered: false, pills: { "running": "good" } },
-      { resource: "containerEnv", title: "Envs", columns: ["list", "key", "disabled", "comment"], ordered: false, pills: { "disabled": "warn" } },
-      { resource: "containerMount", title: "Mounts", columns: ["list", "src", "dst", "mode", "disabled", "comment"], ordered: false, pills: { "disabled": "warn" } },
-      { resource: "veth", title: "VETH", columns: ["name", "address", "gateway", "running", "disabled", "comment"], ordered: false, pills: { "running": "good", "disabled": "warn" } },
-      { resource: "containerConfig", title: "Settings", columns: ["registryUrl", "username", "tmpdir", "layerDir", "memoryHigh", "memoryCurrent"], ordered: false, pills: {} },
+      { resource: "container", title: "Containers", menu: "/container", columns: ["name", "remoteImage", "interface", "running", "restartCount", "startOnBoot", "comment"], ordered: false, pills: { "running": "good" } },
+      { resource: "containerEnv", title: "Envs", menu: "/container/envs", columns: ["list", "key", "disabled", "comment"], ordered: false, pills: { "disabled": "warn" } },
+      { resource: "containerMount", title: "Mounts", menu: "/container/mounts", columns: ["list", "src", "dst", "mode", "disabled", "comment"], ordered: false, pills: { "disabled": "warn" } },
+      { resource: "veth", title: "VETH", menu: "/interface/veth", columns: ["name", "address", "gateway", "running", "disabled", "comment"], ordered: false, pills: { "running": "good", "disabled": "warn" } },
+      { resource: "containerConfig", title: "Settings", menu: "/container/config", columns: ["registryUrl", "username", "tmpdir", "layerDir", "memoryHigh", "memoryCurrent"], ordered: false, pills: {} },
     ],
     panels: [{ key: "apps", title: "Apps" }],
   },
   {
-    key: "ip-addresses", title: "IP Addresses", navGroup: "network", tier: "standard",
+    key: "ip-addresses", title: "IP Addresses", menu: "", navGroup: "network", tier: "standard",
     icon: "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M8 7v10\"/><path d=\"M12 17V7h3.5a3 3 0 0 1 0 6H12\"/>",
     tables: [
-      { resource: "ipAddress", title: "IPv4", columns: ["address", "network", "interface", "disabled", "dynamic", "invalid", "comment"], ordered: false, pills: { "disabled": "warn", "dynamic": "info", "invalid": "bad" } },
-      { resource: "ipv6Address", title: "IPv6", columns: ["address", "interface", "advertise", "disabled", "dynamic", "invalid", "comment"], ordered: false, pills: { "disabled": "warn", "dynamic": "info", "invalid": "bad" } },
-      { resource: "ipv6Nd", title: "Router Advertisements", columns: ["interface", "raInterval", "raLifetime", "managedAddressConfiguration", "otherConfiguration", "advertiseDns", "disabled"], ordered: false, pills: { "managedAddressConfiguration": "info", "otherConfiguration": "info", "advertiseDns": "info", "disabled": "warn" } },
-      { resource: "ipv6NdPrefix", title: "Advertised Prefixes", columns: ["prefix", "interface", "onLink", "autonomous", "validLifetime", "preferredLifetime", "dynamic", "disabled"], ordered: false, pills: { "onLink": "info", "autonomous": "info", "dynamic": "info", "disabled": "warn" } },
+      { resource: "ipAddress", title: "IPv4", menu: "/ip/address", columns: ["address", "network", "interface", "disabled", "dynamic", "invalid", "comment"], ordered: false, pills: { "disabled": "warn", "dynamic": "info", "invalid": "bad" } },
+      { resource: "ipv6Address", title: "IPv6", menu: "/ipv6/address", columns: ["address", "interface", "advertise", "disabled", "dynamic", "invalid", "comment"], ordered: false, pills: { "disabled": "warn", "dynamic": "info", "invalid": "bad" } },
+      { resource: "ipv6Nd", title: "Router Advertisements", menu: "/ipv6/nd", columns: ["interface", "raInterval", "raLifetime", "managedAddressConfiguration", "otherConfiguration", "advertiseDns", "disabled"], ordered: false, pills: { "managedAddressConfiguration": "info", "otherConfiguration": "info", "advertiseDns": "info", "disabled": "warn" } },
+      { resource: "ipv6NdPrefix", title: "Advertised Prefixes", menu: "/ipv6/nd/prefix", columns: ["prefix", "interface", "onLink", "autonomous", "validLifetime", "preferredLifetime", "dynamic", "disabled"], ordered: false, pills: { "onLink": "info", "autonomous": "info", "dynamic": "info", "disabled": "warn" } },
     ],
     panels: [],
   },
   {
-    key: "arp", title: "Neighbors", navGroup: "network", tier: "advanced",
+    key: "arp", title: "Neighbors", menu: "", navGroup: "network", tier: "advanced",
     icon: "<rect x=\"3\" y=\"4\" width=\"7\" height=\"6\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"6\" rx=\"1.5\"/><path d=\"M10 7h4a3 3 0 0 1 3 3v4\"/><path d=\"M14 17h-4a3 3 0 0 1-3-3v-4\"/>",
     tables: [
-      { resource: "arp", title: "ARP", columns: ["address", "macAddress", "interface", "status", "published", "dynamic", "disabled", "comment"], ordered: false, pills: { "status": "state", "published": "info", "dynamic": "info", "disabled": "warn" } },
-      { resource: "ipv6Neighbor", title: "IPv6", columns: ["address", "macAddress", "interface", "status", "router", "dynamic", "comment"], ordered: false, pills: { "status": "state", "router": "info", "dynamic": "info" } },
+      { resource: "arp", title: "ARP", menu: "/ip/arp", columns: ["address", "macAddress", "interface", "status", "published", "dynamic", "disabled", "comment"], ordered: false, pills: { "status": "state", "published": "info", "dynamic": "info", "disabled": "warn" } },
+      { resource: "ipv6Neighbor", title: "IPv6", menu: "/ipv6/neighbor", columns: ["address", "macAddress", "interface", "status", "router", "dynamic", "comment"], ordered: false, pills: { "status": "state", "router": "info", "dynamic": "info" } },
     ],
     panels: [],
   },

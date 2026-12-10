@@ -3,6 +3,7 @@
 import { el } from './dom';
 import { applyI18n, initI18n, LANG_EVENT, t, tGo } from './i18n';
 import enCatalog from '../locales/en.json';
+import enGoCatalog from '../locales/en-go.json';
 import { installFetchGuard, verifySessionAfterFailure } from './fetch-guard';
 import { overlayOnStatus, overlayOnSwitch, routersOnly, selectOptionsHtml, wireRouterDropdown } from './router-dropdown';
 import { initUpgrade } from './pages/upgrade';
@@ -432,8 +433,9 @@ async function main(): Promise<void> {
   // session only) and before the fade-in below and `initAppearance`, so the first
   // thing on screen is already in the chosen language and no English flashes.
   // A language whose files cannot be fetched leaves the app in English.
-  // Task 8 adds `../locales/en-go.json` to the English catalog here.
-  await initI18n(enCatalog, '/locales/', ['{lng}', '{lng}-go']);
+  // The English is both files: the app's own and the one generated from the Go
+  // declarations (`cmd/i18ngen`); their top-level keys never overlap.
+  await initI18n({ ...enCatalog, ...enGoCatalog }, '/locales/', ['{lng}', '{lng}-go']);
   applyI18n(document);
   // Text this file and the page modules build in code is not covered by
   // applyI18n, so it is written again on a language change, as a page change

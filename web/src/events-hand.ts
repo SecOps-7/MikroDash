@@ -44,6 +44,8 @@ interface GuardWarning {
  */
 export interface ResSchemaField {
   name: string;
+  /** The RouterOS property name, shown as the label's tooltip. */
+  ros: string;
   label: string;
   type: string;
   input: string;

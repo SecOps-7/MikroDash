@@ -3,6 +3,7 @@
 // socket; this owns what is drawn.
 
 import { esc, fmtMbps, pill } from '../dom';
+import { alertName } from '../alert-names';
 import { fmtTs } from '../timefmt';
 import type { RouterStatsRow, Live, LiveClient, TrafficPoint } from '../gen/payloads';
 import { cardState, type CardState } from './devices-card';
@@ -140,7 +141,7 @@ export function alertsHtml(rows: AlertRow[] | null | undefined): string {
   return '<ul class="dvm-alerts">' + newest.map((r) => {
     const open = !r.resolved_at;
     return '<li>' + (open ? pill('Open', 'warn') : pill('Resolved', 'muted'))
-      + '<span class="dvm-alert-type">' + esc(r.alert_label || r.alert_type) + '</span>'
+      + '<span class="dvm-alert-type">' + esc(alertName(r.alert_type, r.alert_label)) + '</span>'
       + '<span class="dvm-alert-sub">' + esc(r.subject || r.detail || '') + '</span>'
       + '<span class="dvm-mono text-muted">' + esc(fmtTs(r.fired_at, false)) + '</span></li>';
   }).join('') + '</ul>';

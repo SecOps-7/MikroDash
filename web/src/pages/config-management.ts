@@ -9,7 +9,7 @@ import { confirmAction, notice } from '../confirm';
 import type { Socket } from '../socket';
 import type { CfgDeployPayload, Hunk } from '../gen/payloads';
 import {
-  categoryBar, drawerBody, findingRow, libraryGrid, statStrip, type LibTemplate, type TemplateDetail,
+  categoryBar, drawerBody, findingRow, libraryGrid, statStrip, tplDescription, tplName, type LibTemplate, type TemplateDetail,
 } from './config-management-cards';
 import {
   HIGHLIGHT_LIMIT, captureForm, editorLayer, gutter, lineNumber, serverVarRows, statusHtml, syncVars, varRow,
@@ -199,7 +199,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     const meta = el('cfgDrawerMeta');
     const body = el('cfgDrawerBody');
     if (!t || !d || !title || !meta || !body) return;
-    title.textContent = t.name;
+    title.textContent = tplName(t);
     meta.textContent = (t.canned ? 'Canned · v' + t.version : 'Custom · revision ' + t.version) +
       ' · ' + t.scope.length + (t.scope.length === 1 ? ' menu' : ' menus');
     body.innerHTML = '<div class="cfg-empty">Loading…</div>';
@@ -207,7 +207,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     d.setAttribute('aria-hidden', 'false');
     try {
       const r = await fetchTemplate(id);
-      body.innerHTML = drawerBody({ ...r, variables: varsOf(r.variables) });
+      body.innerHTML = drawerBody({ ...r, description: t.canned ? tplDescription(t) : r.description, variables: varsOf(r.variables) });
     } catch (e) {
       body.innerHTML = '<div class="cfg-empty">' + esc(e instanceof Error ? e.message : 'Could not open it') + '</div>';
     }
@@ -1056,7 +1056,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     const sel = el('cfgDepTpl') as HTMLSelectElement | null;
     if (sel) {
       sel.innerHTML = '<option value="">Choose a template</option>' + lib.map((t) => '<option value="' + esc(t.id) + '"' +
-        (t.id === dep.tplId ? ' selected' : '') + '>' + esc(t.name) + (t.canned ? '' : ' (custom)') + '</option>').join('');
+        (t.id === dep.tplId ? ' selected' : '') + '>' + esc(tplName(t)) + (t.canned ? '' : ' (custom)') + '</option>').join('');
     }
     const t = lib.find((x) => x.id === dep.tplId);
     const meta = el('cfgDepTplMeta');

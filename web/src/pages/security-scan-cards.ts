@@ -9,8 +9,18 @@
 // The catalogue's own words (title, why, fix) are ours, and escaped anyway.
 
 import { esc, pill } from '../dom';
+import { tGo } from '../i18n';
 import { scoreGrade } from './tools-ping-cards';
 import type { Finding, Report, CategoryScore } from '../gen/payloads';
+
+/** A catalogue check's own words in the language in force. They are constants
+ *  in Go and reach the browser beside the check's id, which is the catalog key
+ *  (`scan.<id>.title|why|fix`); the English sent is shown when a language has
+ *  none. A finding's detail is the router's text and is never passed through. */
+export function words(f: Finding, part: 'title' | 'why' | 'fix'): string {
+  const english = f[part];
+  return english ? tGo('scan.' + f.id + '.' + part, english) : english;
+}
 
 export const GRADE_WORD = { good: 'Good', fair: 'Fair', poor: 'At risk' } as const;
 
@@ -62,7 +72,7 @@ export function topFindings(r: Report, n = 5): string {
   const fails = r.findings.filter((f) => f.status === 'fail' && f.severity !== 'info').slice(0, n);
   if (!fails.length) return '<div class="sec-empty">Nothing urgent: every weighted check passed.</div>';
   return fails.map((f) => '<div class="sec-top-row sev-' + esc(f.severity) + '">' +
-    '<span class="sec-top-dot"></span><div class="sec-top-text"><div class="sec-top-title">' + esc(f.title) + '</div>' +
+    '<span class="sec-top-dot"></span><div class="sec-top-text"><div class="sec-top-title">' + esc(words(f, 'title')) + '</div>' +
     '<div class="sec-top-detail">' + esc(f.detail.slice(0, 3).join(', ')) + (f.detail.length > 3 ? ' …' : '') + '</div></div>' +
     sevPill(f.severity) + openLink(f) + '</div>').join('');
 }
@@ -89,13 +99,13 @@ const SHORT: Record<string, string> = {
 /** A check as a ticked, crossed or unknown line. */
 export function checkLine(f: Finding, label: string): string {
   const mark = f.status === 'pass' ? '✓' : f.status === 'fail' ? '✕' : '?';
-  return '<div class="sec-check st-' + esc(f.status) + '" title="' + esc(f.title) + '"><span class="sec-check-mark">' +
+  return '<div class="sec-check st-' + esc(f.status) + '" title="' + esc(words(f, 'title')) + '"><span class="sec-check-mark">' +
     mark + '</span>' + esc(label) + '</div>';
 }
 
 function checks(r: Report, ids: string[]): string {
   return ids.map((id) => r.findings.find((f) => f.id === id)).filter((f): f is Finding => !!f)
-    .map((f) => checkLine(f, SHORT[f.id] || f.title)).join('');
+    .map((f) => checkLine(f, SHORT[f.id] || words(f, 'title'))).join('');
 }
 
 /** The management services, green when restricted to addresses, red when
@@ -149,24 +159,24 @@ export function coverageCard(r: Report): string {
   const unknown = r.findings.filter((f) => f.status === 'unknown');
   return fact('Checks run', String(r.findings.length)) + fact('Passed', String(r.passed)) +
     fact('Issues', String(failed), failed > 0) + fact('Could not be answered', String(unknown.length)) +
-    (unknown.length ? '<div class="sec-unknown">' + unknown.map((f) => esc(f.title)).join('<br>') + '</div>' : '');
+    (unknown.length ? '<div class="sec-unknown">' + unknown.map((f) => esc(words(f, 'title'))).join('<br>') + '</div>' : '');
 }
 
 /** One findings-table row. */
 export function findingRow(f: Finding): string {
   return '<tr class="sec-row">' +
     '<td>' + sevPill(f.severity) + '</td>' +
-    '<td><div class="sec-finding-title">' + esc(f.title) + '</div>' +
+    '<td><div class="sec-finding-title">' + esc(words(f, 'title')) + '</div>' +
     (f.detail.length ? '<div class="sec-finding-detail">' + esc(f.detail.join(', ')) + '</div>' : '') +
-    '<div class="sec-finding-why">' + esc(f.why) + '</div></td>' +
+    '<div class="sec-finding-why">' + esc(words(f, 'why')) + '</div></td>' +
     '<td>' + pill(f.category, 'rx') + '</td>' +
-    '<td class="sec-fix">' + esc(f.fix) + '</td>' +
+    '<td class="sec-fix">' + esc(words(f, 'fix')) + '</td>' +
     '<td>' + openLink(f) + '</td></tr>';
 }
 
 /** One passed-check row. */
 export function passedRow(f: Finding): string {
-  return '<tr><td>' + esc(f.title) + '</td><td>' + pill(f.category, 'rx') +
+  return '<tr><td>' + esc(words(f, 'title')) + '</td><td>' + pill(f.category, 'rx') +
     '</td><td>' + sevPill(f.severity) + '</td></tr>';
 }
 
@@ -176,5 +186,5 @@ const SEV_RANK: Record<string, number> = { critical: 0, high: 1, medium: 2, low:
 export function sortValue(f: Finding, col: string): string | number {
   if (col === 'severity') return SEV_RANK[f.severity] ?? 9;
   if (col === 'category') return f.category;
-  return f.title;
+  return words(f, 'title');
 }

@@ -11,6 +11,7 @@
 //
 // The button POSTs to `/api/alerts/:id/ack` (internal/server/alerts_api.go).
 
+import { alertName } from '../alert-names';
 import { esc, el, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
 import { fmtTs, fmtDuration, statCard } from './reports';
 
@@ -63,7 +64,7 @@ function applyAlertSort(): void {
         return '<tr>' +
           '<td style="color:var(--text-muted)">' +
           esc(fmtTs(r.fired_at)) + '</td>' +
-          '<td>' + esc(r.alert_label || r.alert_type || '') + '</td>' +
+          '<td>' + esc(alertName(r.alert_type, r.alert_label)) + '</td>' +
           '<td style="color:var(--text-muted)">' +
           esc(r.subject || '-') + '</td>' +
           '<td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +

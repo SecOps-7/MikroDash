@@ -9,9 +9,10 @@
  * What they read: web/src only (see i18n-scan.ts). Nothing here scans web/test,
  * which quotes keys on purpose.
  *
- * `tGo` keys are not checked: they are generated from Go declarations, with the
- * English carried at the call site as the default, so a key missing from
- * en-go.json is not a failure there.
+ * `tGo` keys are not checked against en-go.json: that file is generated from the
+ * Go declarations (cmd/i18ngen, whose `-check` keeps it current), and the English
+ * is carried at the call site as the default, so a key missing from it is not a
+ * failure there. The file itself is held to the same gates as the others.
  */
 import test from 'node:test';
 import assert from 'node:assert';
@@ -235,10 +236,24 @@ test('the language list and the files agree', () => {
   }
   // A file whose language LANGS does not offer would never be loaded.
   for (const f of catalogFiles()) if (!codes.has(f.lng)) problems.push(`${f.rel}: ${f.lng} is not in LANGS`);
-  // English is the source. Its Go file is generated and arrives with Task 8, so
-  // it is optional until then and checked when present (by the gates above).
-  for (const f of ['en.json', 'public/en.json']) if (!have.has(f)) problems.push(`${f} is missing`);
+  // English is the source: its three files must exist. en-go.json is generated
+  // (cmd/i18ngen); the translations of it are held to it by the gates above.
+  for (const f of ['en.json', 'en-go.json', 'public/en.json']) if (!have.has(f)) problems.push(`${f} is missing`);
   assert.deepStrictEqual(problems, []);
+});
+
+test('the English catalogs share no top-level key', () => {
+  // main.ts and the share page spread the files into one object, so a name in
+  // two of them would silently drop one.
+  const owner = new Map<string, string>();
+  const clash: string[] = [];
+  for (const f of ['en.json', 'en-go.json', 'public/en.json']) {
+    for (const k of Object.keys(json(path.join(LOCALES, f)) as object)) {
+      if (owner.has(k)) clash.push(`${k}: ${owner.get(k)} and ${f}`);
+      owner.set(k, f);
+    }
+  }
+  assert.deepStrictEqual(clash, []);
 });
 
 test('the picker offers exactly the languages in the list', () => {

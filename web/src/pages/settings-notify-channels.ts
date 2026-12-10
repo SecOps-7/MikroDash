@@ -21,6 +21,7 @@ import { el, esc, modalTabs } from '../dom';
 import { confirmAction } from '../confirm';
 import { fieldHtml, toggleHtml } from '../form';
 import { mountPicker, type Picker } from '../device-picker';
+import { tGo } from '../i18n';
 
 interface ChannelView {
   id: string;
@@ -359,11 +360,14 @@ function eventRow(e: EventRow, on: boolean): string {
   // MIN IS THE RECORDING FLOOR. Nothing below it is recorded, so a channel set
   // under it would look configured and stay silent; the server refuses one, and
   // the control will not produce one.
+  // The event's name and description are Go constants: `alert.<key>.label|desc`.
+  const label = tGo('alert.' + e.key + '.label', e.label);
+  const desc = e.desc ? tGo('alert.' + e.key + '.desc', e.desc) : e.desc;
   const thr = e.key === 'high_cpu' || e.key === 'ping_loss'
     ? '<span class="nchan-thr"><input class="sform-input" type="number" data-nchan-thr="' + esc(e.key) + '"'
       + ' min="' + (FLOOR[e.key] || 1) + '" max="100" step="1"'
       + ' value="' + esc(String(thresholdValue(e.key))) + '"'
-      + ' aria-label="' + esc(e.label) + ' threshold, percent"'
+      + ' aria-label="' + esc(label) + ' threshold, percent"'
       + ' title="Tell this channel when it reaches this percentage">%</span>'
     : '';
   const gear = e.key === IFACE_EVENT
@@ -379,7 +383,7 @@ function eventRow(e: EventRow, on: boolean): string {
   // OUTSIDE the toggle's label, so clicking either does not flip the switch;
   // that is also why the gear is a button rather than a span.
   const id = 'nchanEv-' + e.key;
-  return fieldHtml({ id, label: e.label, help: e.desc },
+  return fieldHtml({ id, label, help: desc },
     '<div class="nchan-event-row ff-row">'
     + toggleHtml(id, on, 'data-nchan-event="' + esc(e.key) + '"')
     + gear + thr

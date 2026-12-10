@@ -257,12 +257,18 @@ function renderTabs(area: Area): void {
   }
   const open = activePanel(area);
   const at = open ? area.tables.length + panels.indexOf(open) : tabIndex(area);
-  const titles = [...area.tables.map((t) => t.title), ...panels.map((p) => p.title)];
-  host.innerHTML = titles.map((title, i) => tableOff(area, i) ? '' :
+  // A tab is named in the language in force and carries its RouterOS menu on
+  // hover; a hand-built panel has no single menu.
+  const tabs = [
+    ...area.tables.map((t) => ({ title: tGo('area.' + area.key + '.tab.' + t.resource, t.title), menu: t.menu })),
+    ...panels.map((p) => ({ title: tGo('area.' + area.key + '.tab.' + p.key, p.title), menu: '' })),
+  ];
+  host.innerHTML = tabs.map((tab, i) => tableOff(area, i) ? '' :
     '<button class="stab' + (i === at ? ' active' : '') + '" type="button" role="tab"' +
     ' aria-selected="' + (i === at ? 'true' : 'false') + '"' +
+    (tab.menu ? ' title="' + esc(tab.menu) + '"' : '') +
     ' data-areatab="' + esc(area.key) + '" data-areatabindex="' + i + '">' +
-    esc(title) + '</button>').join('');
+    esc(tab.title) + '</button>').join('');
 }
 
 /** Point the Add slot at the table on screen, and let the engine fill it. */
@@ -539,6 +545,8 @@ export function mountAreaNav(): void {
     // router sends ever reaches it. The title is data-shaped, so it is escaped.
     a.innerHTML = '<span class="nav-icon"><svg viewBox="0 0 24 24">' + area.icon +
       '</svg></span><span class="nav-label">' + esc(areaNavTitle(area)) + '</span>';
+    // The RouterOS menu on hover, for an area that has one menu.
+    if (area.menu) a.setAttribute('title', area.menu);
     group.appendChild(a);
   }
 }
@@ -554,6 +562,8 @@ export function relabelAreaNav(): void {
   for (const area of AREAS) {
     const label = document.querySelector('.nav-item[data-page="' + area.key + '"] .nav-label');
     if (label && !label.hasAttribute('data-i18n')) label.textContent = areaNavTitle(area);
+    // The tab strip is code-built too: written again in the new language.
+    renderTabs(area);
   }
 }
 

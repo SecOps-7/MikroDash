@@ -501,5 +501,10 @@
     "addEveryMatchTitle": "Add every match?",
     "addEveryMatchMessage_one": "Add all {{count}} matching device?",
     "addEveryMatchMessage_other": "Add all {{count}} matching devices?"
+  },
+  "resourceForm": {
+    "edit": "Edit {{name}}",
+    "add": "Add {{name}}",
+    "addButton": "+ Add {{name}}"
   }
 }

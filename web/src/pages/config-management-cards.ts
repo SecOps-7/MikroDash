@@ -3,6 +3,7 @@
 // socket, a fetch or a page.
 
 import { esc } from '../dom';
+import { tGo } from '../i18n';
 import type { PillTone } from '../palette';
 import { tokenizeRouterOS } from '../markdown';
 
@@ -23,6 +24,15 @@ export interface LibTemplate {
   baseline: string | null;
   updatedAt: number;
 }
+
+/** A shipped template's words in the language in force: `tpl.<canned id>.name|description`
+ *  in the Go catalog. A template an operator wrote is theirs and is shown as typed. */
+function tplWords(t: LibTemplate, part: 'name' | 'description'): string {
+  const english = t[part];
+  return t.canned && english ? tGo('tpl.' + t.id.slice('canned:'.length) + '.' + part, english) : english;
+}
+export const tplName = (t: LibTemplate): string => tplWords(t, 'name');
+export const tplDescription = (t: LibTemplate): string => tplWords(t, 'description');
 
 export const CATEGORIES: { key: string; label: string }[] = [
   { key: 'all', label: 'All' },
@@ -91,10 +101,10 @@ export function templateCard(t: LibTemplate): string {
   return '<article class="cfg-tpl cfg-cat-' + esc(t.category) + '" data-cfg-id="' + esc(t.id) + '">' +
     '<div class="cfg-tpl-rail"></div>' +
     '<header class="cfg-tpl-head"><span class="cfg-glyph">' + glyph(t.category) + '</span>' +
-    '<div class="cfg-tpl-titles"><h4 class="cfg-tpl-name">' + esc(t.name) + '</h4>' +
+    '<div class="cfg-tpl-titles"><h4 class="cfg-tpl-name">' + esc(tplName(t)) + '</h4>' +
     '<div class="cfg-tpl-pills">' + kindPill(t) + (t.canned ? '<span class="cfg-meta">v' + t.version + '</span>' : '') +
     '</div></div></header>' +
-    '<p class="cfg-tpl-desc">' + esc(t.description || 'No description.') + '</p>' +
+    '<p class="cfg-tpl-desc">' + esc(tplDescription(t) || 'No description.') + '</p>' +
     (lock ? '<div class="cfg-tpl-lock">' + lock + '</div>' : '') +
     '<div class="cfg-tpl-scope">' + scope + '</div>' +
     '<footer class="cfg-tpl-foot">' + vars +
@@ -127,7 +137,7 @@ export function generatorCard(): string {
 export function libraryGrid(all: LibTemplate[], category: string, query: string): string {
   const q = query.trim().toLowerCase();
   const shown = all.filter((t) => (category === 'all' || t.category === category) &&
-    (!q || (t.name + ' ' + t.description + ' ' + t.tags.join(' ') + ' ' + t.scope.join(' ')).toLowerCase().includes(q)));
+    (!q || (tplName(t) + ' ' + tplDescription(t) + ' ' + t.tags.join(' ') + ' ' + t.scope.join(' ')).toLowerCase().includes(q)));
   const cards = shown.map(templateCard).join('');
   const empty = shown.length ? '' : '<div class="cfg-empty">' +
     (category === 'custom' && !q ? 'No custom templates yet. Customise a canned one, capture one from a router, ' +

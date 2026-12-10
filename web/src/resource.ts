@@ -18,6 +18,7 @@
 
 import { fieldHtml as ffField, toggleHtml } from './form';
 import { esc, el, modalTabs } from './dom';
+import { t, tGo } from './i18n';
 import type { Socket } from './socket';
 import type { HandEvents, ResSchema, ResSchemaField } from './events-hand';
 
@@ -165,10 +166,37 @@ export function checkedValue(value: unknown): boolean {
   return value === true || value === 'true' || value === 'yes';
 }
 
-function fieldHtml(f: SchemaField, value: unknown, choices?: string[]): string {
+/**
+ * A field's words in the language in force. The server sends the English it
+ * declares; the catalog holds the translation under the resource and field,
+ * and the English shown is the one sent when a language has none. An empty
+ * string is nothing to translate (and `defaultValue: ''` would return the key).
+ */
+function localField(resKey: string, f: SchemaField): SchemaField {
+  const base = 'res.' + resKey + '.field.' + f.name + '.';
+  return {
+    ...f,
+    label: f.label ? tGo(base + 'label', f.label) : f.label,
+    help: f.help ? tGo(base + 'help', f.help) : f.help,
+    placeholder: f.placeholder ? tGo(base + 'placeholder', f.placeholder) : f.placeholder,
+  };
+}
+
+/** The resource's name for one row ("DNS Entry"), as the Add button and Save say it. */
+function resLabel(s: Schema): string {
+  return s.label ? tGo('res.' + s.key + '.label', s.label) : s.label;
+}
+/** The dialog's subject ("Static DNS Entry"). */
+function resTitle(s: Schema): string {
+  return s.title ? tGo('res.' + s.key + '.title', s.title) : s.title;
+}
+
+/** Exported for the test that pins what a form shows: translated label, RouterOS name on hover. */
+export function fieldHtml(resKey: string, field: SchemaField, value: unknown, choices?: string[]): string {
+  const f = localField(resKey, field);
   const id = 'resf_' + f.name;
   const wrap = (control: string, full = false): string => ffField({
-    id, label: f.label, required: f.required, help: f.help, full,
+    id, label: f.label, ros: f.ros, required: f.required, help: f.help, full,
     attrs: 'data-res-field="' + esc(f.name) + '"',
   }, control);
 
@@ -372,7 +400,7 @@ function buildForm(schema: Schema, values: Record<string, unknown> | null,
   // optional on Edit, so the asterisk appears only when `values` is null. The
   // server refuses it either way - this is the label agreeing with the refusal
   // rather than the operator finding out on save.
-  const draw = (f: SchemaField): string => fieldHtml(decorate(f, values),
+  const draw = (f: SchemaField): string => fieldHtml(schema.key, decorate(f, values),
     initialValue(f, values), options ? options[f.name] : undefined);
   const tabs = formTabs(schema.fields, values !== null);
   host.innerHTML = tabs.length
@@ -762,7 +790,7 @@ function actionBar(schema: Schema, avail: string[]): void {
     // (operator, 2026-10-03): it takes something out of service.
     const tone = a && a.key === 'disable' ? 'sbtn-warn' : 'sbtn-primary';
     return a ? '<button class="sbtn ' + tone + '" data-res-actionbtn="' + esc(a.key) + '">' +
-      esc(a.label) + '</button>' : '';
+      esc(tGo('res.' + schema.key + '.action.' + a.key, a.label)) + '</button>' : '';
   }).join(' ');
 }
 
@@ -773,7 +801,11 @@ function show(schema: Schema, values: Record<string, unknown> | null,
   current = { key: schema.key, id: row ? row.id : null, identity: row ? row.identity : null };
   shown = { schema, options: options || {} };
   const title = el('res_title');
-  if (title) title.textContent = (readOnly ? '' : row ? 'Edit ' : 'Add ') + schema.title;
+  if (title) {
+    title.textContent = readOnly ? resTitle(schema)
+      : row ? t('resourceForm.edit', { name: resTitle(schema) })
+        : t('resourceForm.add', { name: resTitle(schema) });
+  }
   buildForm(schema, values, options);
   actionBar(schema, actions || []);
   lastSave = null;
@@ -822,7 +854,7 @@ function show(schema: Schema, values: Record<string, unknown> | null,
   const save = el('res_save');
   if (save) {
     save.style.display = frozen ? 'none' : '';
-    save.textContent = row ? 'Save' : 'Add ' + schema.label;
+    save.textContent = row ? t('common.save') : t('resourceForm.add', { name: resLabel(schema) });
   }
   // THE PREVIEW BUTTON, shown on a writable form and hidden on a read-only one.
   //
@@ -1129,7 +1161,7 @@ function mountAddSlots(): void {
       // still belong: those rows can be edited.
       ready.filter((s) => s.creatable !== false).map((s) =>
       '<button class="sbtn sbtn-primary is-sm" data-res-addbtn="' + esc(s.key) + '">' +
-      esc('+ Add ' + s.label) +
+      esc(t('resourceForm.addButton', { name: resLabel(s) })) +
       '</button>').join('');
   });
 }

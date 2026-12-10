@@ -176,6 +176,9 @@ export interface AreaTable {
   resource: string;
   /** Tab label. The resource's own label when the declaration gave none. */
   title: string;
+  /** The resource's RouterOS menu path, shown on hover beside a label a
+   *  translation may have put in another language. */
+  menu: string;
   /** Field names, in the order the table shows them. */
   columns: readonly string[];
   /** Row order is meaningful (the resource is Ordered): the page draws reorder
@@ -196,6 +199,10 @@ export interface Area {
   /** URL path, markup id and room name. */
   key: string;
   title: string;
+  /** The RouterOS menu path of an area with ONE table, for the nav item's
+   *  hover; empty when the area has several menus (each tab carries its own)
+   *  or none (a hand-built panel has no single menu). */
+  menu: string;
   /** One of the shell's nav groups. */
   navGroup: string;
   /** The nav entry's icon: inner markup of a 24×24 SVG, declared in Go. It
@@ -219,8 +226,14 @@ export interface Area {
 	fmt.Fprintf(&b, "/** How a column's values are drawn as pills: internal/areas.PillKinds. */\nexport type PillKind = %s;\n\nexport const AREAS: readonly Area[] = [\n",
 		strings.Join(kinds, " | "))
 	for _, a := range areas.All() {
-		fmt.Fprintf(&b, "  {\n    key: %s, title: %s, navGroup: %s, tier: %s,\n    icon: %s,\n    tables: [\n",
-			strconv.Quote(a.Key), strconv.Quote(a.Title), strconv.Quote(a.NavGroup), strconv.Quote(a.Tier), strconv.Quote(a.Icon))
+		areaMenu := ""
+		if len(a.Tables) == 1 && len(a.Panels) == 0 {
+			if res := resource.ByKey(a.Tables[0].Resource); res != nil {
+				areaMenu = res.Menu
+			}
+		}
+		fmt.Fprintf(&b, "  {\n    key: %s, title: %s, menu: %s, navGroup: %s, tier: %s,\n    icon: %s,\n    tables: [\n",
+			strconv.Quote(a.Key), strconv.Quote(a.Title), strconv.Quote(areaMenu), strconv.Quote(a.NavGroup), strconv.Quote(a.Tier), strconv.Quote(a.Icon))
 		for _, t := range a.Tables {
 			// THE TITLE IS RESOLVED HERE, not left for the browser: an empty one
 			// in the declaration means "the resource's own label", and the
@@ -229,7 +242,9 @@ export interface Area {
 			// than shipping a second copy of the labels.
 			title := t.Title
 			ordered := false
+			menu := ""
 			if res := resource.ByKey(t.Resource); res != nil {
+				menu = res.Menu
 				if title == "" {
 					title = res.Label
 				}
@@ -251,8 +266,8 @@ export interface Area {
 			if len(pills) > 0 {
 				pillMap = "{ " + strings.Join(pills, ", ") + " }"
 			}
-			fmt.Fprintf(&b, "      { resource: %s, title: %s, columns: [%s], ordered: %t, pills: %s },\n",
-				strconv.Quote(t.Resource), strconv.Quote(title), strings.Join(cols, ", "), ordered, pillMap)
+			fmt.Fprintf(&b, "      { resource: %s, title: %s, menu: %s, columns: [%s], ordered: %t, pills: %s },\n",
+				strconv.Quote(t.Resource), strconv.Quote(title), strconv.Quote(menu), strings.Join(cols, ", "), ordered, pillMap)
 		}
 		b.WriteString("    ],\n    panels: [")
 		for i, p := range a.Panels {

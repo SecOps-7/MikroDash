@@ -10,8 +10,7 @@ import type { Source } from './i18n';
 export function shareCatalogs(ticket: () => string): Source {
   return {
     base: '/share/api/locales/',
-    // '{lng}-go' joins this list when en-go.json exists (Task 8).
-    stems: ['{lng}'],
+    stems: ['{lng}', '{lng}-go'],
     headers: () => ({ Authorization: 'Share ' + ticket() }),
     credentials: 'omit',
   };
