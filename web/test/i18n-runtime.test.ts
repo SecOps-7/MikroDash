@@ -11,7 +11,7 @@ import assert from 'node:assert';
 import i18next from '../vendor/i18next/i18next.js';
 import { matchLanguage, LANGS } from '../src/i18n-langs.ts';
 import { KEYS } from '../src/gen/appearance-tables.ts';
-import { initI18n, t, tGo, setLanguage, currentLanguage, applyI18n, LANG_EVENT, countryName } from '../src/i18n.ts';
+import { initI18n, t, tGo, tEnglish, setLanguage, currentLanguage, applyI18n, LANG_EVENT, countryName } from '../src/i18n.ts';
 import { wireAppearance, syncAppearanceControls, languageOptions } from '../src/appearance.ts';
 import enCatalog from '../locales/en.json';
 
@@ -162,6 +162,15 @@ test('tGo returns the translation or the English given', async () => {
   assert.strictEqual(tGo('go.missing', 'Nothing {{n}}', { n: 3 }), 'Nothing 3');
 });
 
+test('tEnglish answers English whatever language is in force', async () => {
+  setup(['de']);
+  served['/locales/de.json'] = { common: { save: 'Speichern' } };
+  await initI18n(EN, '/locales/', ['{lng}']);
+  assert.strictEqual(t('common.save' as never), 'Speichern', 'German is not in force, so this proves nothing');
+  assert.strictEqual(tEnglish('common.save' as never), 'Save');
+  assert.strictEqual(tEnglish('x' as never, { name: 'ether1' }), 'Port ether1');
+});
+
 test('applyI18n sets text and attributes', async () => {
   setup(['de']);
   served['/locales/de.json'] = { common: { save: 'Speichern', cancel: 'Abbrechen' } };
@@ -274,10 +283,15 @@ test('the picker lists every language and switches live', async () => {
   assert.strictEqual(select.value, 'de');
 });
 
-test('a language that cannot be fetched puts the picker back', async () => {
+test('a language that cannot be fetched puts the picker back, and says so', async () => {
   setup(['en']);
   await initI18n(enCatalog as Cat, '/locales/', ['{lng}']);
   const { select } = pickerPage();
+  // The notice dialog's frame (confirm.ts) is appended to <body>: record it.
+  const shown: string[] = [];
+  const doc = g.document as Record<string, unknown>;
+  doc.createElement = () => ({ value: '', textContent: '', innerHTML: '', className: '', addEventListener: () => {}, querySelector: () => null, remove: () => {} });
+  doc.body = { appendChild: (n: { innerHTML: string }) => { shown.push(n.innerHTML); } };
   wireAppearance();
   select.value = 'es';
   select.fire('change');
@@ -285,6 +299,16 @@ test('a language that cannot be fetched puts the picker back', async () => {
   assert.strictEqual(currentLanguage(), 'en');
   assert.strictEqual(select.value, 'en');
   assert.strictEqual(store[KEYS.lang], undefined);
+  assert.strictEqual(shown.length, 1, 'a language that failed to load said nothing');
+  assert.ok(shown[0]!.includes('Español could not be loaded'), 'the notice does not name the language: ' + shown[0]);
+
+  // THE CONTROL: a language that loads shows no notice.
+  served['/locales/de.json'] = { nav: { dashboard: 'Übersicht' } };
+  select.value = 'de';
+  select.fire('change');
+  await settle();
+  assert.strictEqual(currentLanguage(), 'de');
+  assert.strictEqual(shown.length, 1, 'a language that loaded showed the failure notice');
 });
 
 test('a fetch that never answers leaves English within the timeout', async () => {

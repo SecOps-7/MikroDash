@@ -605,7 +605,9 @@
     "tickedPagesAreShown": "Las páginas marcadas se muestran en la barra lateral.",
     "language": "Idioma",
     "interfaceLanguage": "Idioma de la interfaz",
-    "languageHelp": "Cambia al instante y se recuerda en este navegador. Los idiomas marcados como beta están traducidos automáticamente y aún no se han revisado."
+    "languageHelp": "Cambia al instante y se recuerda en este navegador. Los idiomas marcados como beta están traducidos automáticamente y aún no se han revisado.",
+    "languageFailedTitle": "Idioma no cargado",
+    "languageFailed": "No se pudo cargar {{language}}, así que MikroDash sigue en el idioma anterior. Vuelve a intentarlo en un momento."
   },
   "wizard": {
     "steps": "Pasos",

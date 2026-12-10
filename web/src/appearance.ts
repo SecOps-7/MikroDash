@@ -30,7 +30,8 @@
 // make the port disagree with the live app on a value someone can actually set.
 
 import { el } from './dom.js';
-import { currentLanguage, setLanguage } from './i18n.js';
+import { currentLanguage, setLanguage, t } from './i18n.js';
+import { notice } from './confirm.js';
 import { LANGS, type LangCode } from './i18n-langs.js';
 import {
   APPEAR_DEFAULT, KEYS, FONTS, FONT_SIZES,
@@ -335,9 +336,17 @@ export function wireAppearance(): void {
       langSel.appendChild(opt);
     }
     // Put the box back on the language actually in force afterwards: a language
-    // whose files could not be fetched leaves the app where it was.
+    // whose files could not be fetched leaves the app where it was, and says so,
+    // or the box snapping back is all anyone sees.
     langSel.addEventListener('change', () => {
-      void setLanguage(langSel.value as LangCode).then(() => { langSel.value = currentLanguage(); });
+      const want = langSel.value as LangCode;
+      void setLanguage(want).then((ok) => {
+        langSel.value = currentLanguage();
+        if (!ok) {
+          const language = LANGS.find((l) => l.code === want)?.native ?? want;
+          void notice(t('appearance.languageFailedTitle'), t('appearance.languageFailed', { language }));
+        }
+      });
     });
   }
 

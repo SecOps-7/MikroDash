@@ -36,7 +36,7 @@ import { makeDoc, RES_MODAL_IDS } from './dom-shim.js';
 
 const ROOT = process.env.MIKRODASH_ROOT || path.join(__dirname, '..', '..');
 const ENTRY = path.join(ROOT, 'testdata', '.rm-entry.ts');
-fs.writeFileSync(ENTRY, "export { mountAdds } from '../web/src/resource.js';\nexport { initI18n } from '../web/src/i18n.js';\n");
+fs.writeFileSync(ENTRY, "export { mountAdds, routerAdds } from '../web/src/resource.js';\nexport { initI18n } from '../web/src/i18n.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.rm.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
   [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
@@ -210,6 +210,26 @@ const labels = (html) => [...html.matchAll(/data-res-addbtn="([^"]*)"/g)].map((m
     if (prev.doc === undefined) delete globalThis.document; else globalThis.document = prev.doc;
     if (prev.win === undefined) delete globalThis.window; else globalThis.window = prev.win;
   }
+}
+
+// A REFUSAL IS NOT SAID TWICE (final i18n review, 2026-12-10). The router's
+// words follow the mapped sentence only when they add something. The server
+// writes the sentence in English, so outside English "said !== mapped" was
+// always true and a German user read it twice, once in each language.
+{
+  delete require.cache[require.resolve(OUT)];
+  const mod = require(OUT);
+  const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'web', 'locales', 'en.json'), 'utf8'));
+  mod.initI18n(en, '/locales/', ['{lng}']);
+  const key = 'resourceForm.error.writeFailed';
+  const english = en.resourceForm.error.writeFailed;
+  const german = JSON.parse(fs.readFileSync(path.join(ROOT, 'web', 'locales', 'de.json'), 'utf8')).resourceForm.error.writeFailed;
+  if (german === english) problems.push('German no longer translates the write-failed sentence; this check proves nothing');
+  if (mod.routerAdds(english, german, key)) problems.push('the server\'s English of the mapped sentence is shown again after its German');
+  if (mod.routerAdds(english, english, key)) problems.push('the mapped sentence is repeated in English');
+  // THE CONTROLS: the router's own words are kept, and only for the router's refusals.
+  if (!mod.routerAdds('failure: no such item', german, key)) problems.push('the router\'s own words were dropped');
+  if (mod.routerAdds('failure: no such item', german, undefined)) problems.push('MikroDash\'s own refusal was labelled as the router\'s words');
 }
 
 fs.rmSync(OUT, { force: true });

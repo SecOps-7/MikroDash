@@ -18,7 +18,7 @@
 
 import { fieldHtml as ffField, toggleHtml } from './form';
 import { esc, el, marks, modalTabs } from './dom';
-import { keySlug, t, tGo } from './i18n';
+import { keySlug, t, tEnglish, tGo, type Key } from './i18n';
 import type { Socket } from './socket';
 import type { HandEvents, ResSchema, ResSchemaField } from './events-hand';
 
@@ -95,6 +95,14 @@ export interface ResourceExtra {
 }
 
 const extras = new Map<string, ResourceExtra>();
+
+/** Whether the router's own words add anything to the sentence a refusal is
+ *  mapped to: not when they ARE that sentence, in the language shown or in the
+ *  English the server writes. `key` is the mapped sentence's key, undefined for a
+ *  refusal that is MikroDash speaking rather than the router. */
+export function routerAdds(said: string, mapped: string, key: Key | undefined): boolean {
+  return !!key && !!said && said !== mapped && said !== tEnglish(key);
+}
 
 export function registerExtra(key: string, extra: ResourceExtra): void {
   extras.set(key, extra);
@@ -1364,8 +1372,12 @@ function wire(socket: Socket): void {
     if (done) extras.get(done.key)?.saved?.(done.values);
   });
 
-  // Which refusals carry the ROUTER's own message rather than MikroDash's.
-  const routerSaid: Record<string, boolean> = { 'router-denied': true, 'write-failed': true };
+  // Which refusals carry the ROUTER's own message rather than MikroDash's, and the
+  // key of the sentence each is mapped to: the server may send that sentence's
+  // English, which outside English is not `mapped` and would be said twice.
+  const routerSaid: Record<string, Key> = {
+    'router-denied': 'resourceForm.error.routerDenied', 'write-failed': 'resourceForm.error.writeFailed',
+  };
 
   socket.on('res:error', (d) => {
     // ANY GUARD WARNING: ackGate always sends a fingerprint with one.
@@ -1401,7 +1413,7 @@ function wire(socket: Socket): void {
     const said = (d && d.message) || '';
     const mapped = (d && codes[d.code]) || '';
     setError(mapped
-      ? (routerSaid[d.code] && said && said !== mapped ? t('resourceForm.error.routerSaid', { mapped, said }) : mapped)
+      ? (routerAdds(said, mapped, routerSaid[d.code]) ? t('resourceForm.error.routerSaid', { mapped, said }) : mapped)
       : said || t('resourceForm.error.refused'));
   });
 

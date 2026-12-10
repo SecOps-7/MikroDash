@@ -135,6 +135,12 @@ export function t(key: Key, vars?: Vars): string {
   return ready ? inst.t(key, vars ?? {}) : key;
 }
 
+/** A key's English, whatever language is in force: for recognising text the
+ *  server wrote in English (a refusal that repeats the mapped sentence). Never shown. */
+export function tEnglish(key: Key, vars?: Vars): string {
+  return ready ? inst.t(key, { ...vars, lng: 'en' }) : key;
+}
+
 /** A string whose English lives in the Go source: the catalog key may be
  *  missing, in which case the English given is shown. */
 export function tGo(key: string, english: string, vars?: Vars): string {
@@ -173,17 +179,21 @@ export function onLangChange(fn: () => void): void {
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener(LANG_EVENT, fn);
 }
 
-export async function setLanguage(code: LangCode): Promise<void> {
+/** False when this request's files could not be loaded and no later request
+ *  replaced it: the app stays in the language it was in, and the caller says so. */
+export async function setLanguage(code: LangCode): Promise<boolean> {
   const token = ++request;
   if (!(await activate(code, token))) {
-    if (token === request) console.warn(`i18n: could not load ${code}`);
-    return;
+    if (token !== request) return true;
+    console.warn(`i18n: could not load ${code}`);
+    return false;
   }
-  if (token !== request) return;
+  if (token !== request) return true;
   applyI18n(document);
   markLang();
   lsSet(KEYS.lang, code);
   window.dispatchEvent(new CustomEvent(LANG_EVENT, { detail: code }));
+  return true;
 }
 
 /** `data-i18n="key"` sets the text; `data-i18n-attr="attr:key;attr:key"` sets

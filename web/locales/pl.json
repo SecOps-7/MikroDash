@@ -611,7 +611,9 @@
     "tickedPagesAreShown": "Zaznaczone strony są widoczne w panelu bocznym.",
     "language": "Język",
     "interfaceLanguage": "Język interfejsu",
-    "languageHelp": "Zmiana obowiązuje od razu i jest zapamiętywana w tej przeglądarce. Języki oznaczone jako beta są tłumaczone maszynowo i nie zostały jeszcze sprawdzone."
+    "languageHelp": "Zmiana obowiązuje od razu i jest zapamiętywana w tej przeglądarce. Języki oznaczone jako beta są tłumaczone maszynowo i nie zostały jeszcze sprawdzone.",
+    "languageFailedTitle": "Nie wczytano języka",
+    "languageFailed": "Nie udało się wczytać języka {{language}}, więc MikroDash pozostaje w dotychczasowym języku. Spróbuj ponownie za chwilę."
   },
   "wizard": {
     "steps": "Kroki",

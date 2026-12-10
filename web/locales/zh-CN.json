@@ -593,7 +593,9 @@
     "tickedPagesAreShown": "勾选的页面会显示在侧边栏中。",
     "language": "语言",
     "interfaceLanguage": "界面语言",
-    "languageHelp": "立即生效，并记住在此浏览器中。标记为 beta 的语言由机器翻译，尚未经过审校。"
+    "languageHelp": "立即生效，并记住在此浏览器中。标记为 beta 的语言由机器翻译，尚未经过审校。",
+    "languageFailedTitle": "语言未加载",
+    "languageFailed": "无法加载{{language}}，因此 MikroDash 保持原来的语言。请稍后重试。"
   },
   "wizard": {
     "steps": "步骤",

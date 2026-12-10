@@ -19,7 +19,7 @@
 // to MikroDash lends this page nothing of that account.
 
 import { Socket } from '../socket';
-import { applyI18n, currentLanguage, initI18n, onLangChange, t } from '../i18n';
+import { applyI18n, currentLanguage, initI18n, onLangChange, t, tGo } from '../i18n';
 import { shareCatalogs } from '../share-i18n';
 import publicEn from '../../locales/public/en.json';
 import appEn from '../../locales/en.json';
@@ -234,12 +234,20 @@ function boot(): void {
     stage.classList.add(cfg.options.transition === 'slide' ? 'share-anim-slide' : 'share-anim-fade');
   }
 
+  /** The title strip: a card's own label, or the page's name in the language in
+   *  force, as the app's header writes it (main.ts paintPageTitle). */
+  const paintTitle = (): void => {
+    if (!title || !current) return;
+    title.textContent = cfg.kind === 'card' ? cfg.label : tGo('page.' + current + '.title', pageTitle(current));
+  };
+  onLangChange(paintTitle);
+
   /** Puts one page on screen, the way the app's showPage does. */
   const showPage = (name: string, routerLabel: string): void => {
     current = name;
     document.querySelectorAll('.page-view').forEach((p) => p.classList.remove('active'));
     el('page-' + name)?.classList.add('active');
-    if (title) title.textContent = cfg.kind === 'card' ? cfg.label : pageTitle(name);
+    paintTitle();
     if (router) router.textContent = routerLabel;
     document.dispatchEvent(new CustomEvent('mikrodash:pagechange', { detail: name }));
     socket.emit('page:focus', name);
