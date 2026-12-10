@@ -95,6 +95,9 @@ func settle(reply aiprovider.Reply) (string, error) {
 func (cn *conn) aiAsk(raw json.RawMessage) {
 	var req struct {
 		Text string `json:"text"`
+		// Lang is the language the page is shown in. Untrusted: aiSystemPrompt
+		// uses it only as a key of aiLanguages.
+		Lang string `json:"lang"`
 	}
 	if json.Unmarshal(raw, &req) != nil {
 		return
@@ -213,7 +216,7 @@ func (cn *conn) aiAsk(raw json.RawMessage) {
 		items := aicontext.Build(snapshotOf(rs), time.Now().UnixMilli(),
 			func(page string) bool { return allowedPages[page] })
 		msgs := []aiprovider.ChatMessage{
-			{Role: "system", Content: aiSystemPrompt(settings, rawOn)},
+			{Role: "system", Content: aiSystemPrompt(settings, rawOn, req.Lang)},
 			{Role: "system", Content: aicontext.Render(items)},
 		}
 		// ── THE CONVERSATION SO FAR, BETWEEN THE CONTEXT AND THE QUESTION ────
@@ -805,7 +808,8 @@ could break. Prefer the smallest change that answers the need. If a change could
 off from the router, or lock the operator out, say so in plain words before making it.`
 
 // aiSystemPrompt is the fixed preamble plus the operator's prompt, or the
-// default when they have not written one.
+// default when they have not written one, then one line naming the language
+// the page is shown in when `lang` is a key of aiLanguages.
 //
 // EMPTY MEANS DEFAULT, not "no instructions". Clearing the box in Settings
 // restores the shipped behaviour rather than leaving the model with nothing but
@@ -817,13 +821,17 @@ off from the router, or lock the operator out, say so in plain words before maki
 // list. The preamble says which, because it once said "you have no tool for
 // arbitrary commands" to a viewer who had them, and the model believed the
 // prompt over its tool list (found live, 2026-09-22).
-func aiSystemPrompt(s store.Settings, raw bool) string {
+func aiSystemPrompt(s store.Settings, raw bool, lang string) string {
 	operator, _ := s["aiSystemPrompt"].(string)
 	operator = strings.TrimSpace(operator)
 	if operator == "" {
 		operator = AIDefaultSystemPrompt
 	}
-	return aiPreamble(raw) + "\n\n" + operator
+	out := aiPreamble(raw) + "\n\n" + operator
+	if line := aiLanguageLine(lang); line != "" {
+		out += "\n\n" + line
+	}
+	return out
 }
 
 // aiPreamble is the fixed safety preamble as this viewer is sent it: what may

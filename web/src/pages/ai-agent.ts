@@ -29,7 +29,7 @@ import { el } from '../dom';
 import { paletteCss } from '../palette';
 import { renderMarkdown } from '../markdown';
 import { warningText } from '../resource';
-import { t, onLangChange } from '../i18n';
+import { t, onLangChange, currentLanguage } from '../i18n';
 
 type Role = 'you' | 'assistant' | 'error';
 
@@ -282,7 +282,7 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
     if (box) box.value = '';
     add('you', text);
     setWaiting(true);
-    socket.emit('ai:ask', { text });
+    socket.emit('ai:ask', { text, lang: currentLanguage() });
   }
 
   socket.on('ai:reply', (d) => {

@@ -438,7 +438,7 @@ func TestTheRawToolsAreAdvertisedBehindTheirGate(t *testing.T) {
 	if !regexp.MustCompile(`_, rawNote := cn\.rawGateNote\(\)\s*rawOn := rawNote == ""\s*if rawOn \{\s*for _, t := range aitools\.RawTools\(\)`).Match(src) {
 		t.Error("ai_chat.go no longer adds RawTools only when rawGateNote passes")
 	}
-	if !strings.Contains(string(src), "aiSystemPrompt(settings, rawOn)") {
+	if !strings.Contains(string(src), "aiSystemPrompt(settings, rawOn, req.Lang)") {
 		t.Error("the system prompt is not told the same gate answer as the tool list")
 	}
 	gate, err := os.ReadFile("ai_raw.go")
