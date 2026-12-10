@@ -527,6 +527,21 @@ rows below it, a select a few pixels off its neighbours, and placeholders in the
   palette's muted text. Break one field on purpose once, so you have seen it fail before you
   trust a pass.
 
+## Text and translation
+
+Every word a user reads reaches the page through `t(key)`, or `tGo(key, english)` for text declared in
+Go; never a literal in a `.ts` file. Markup carries its text with `data-i18n="key"` and attributes
+with `data-i18n-attr="title:key;aria-label:key"`; `applyI18n(root)` fills them, and a page that
+builds markup at runtime calls it on what it builds.
+
+- **A sentence with markup inside it** keeps the markup out of the translation: the string holds
+  `{{open}}`, `{{close}}` or similar, and the page passes `marks({...})` from `web/src/dom.ts`, which
+  lets through only the markup the page named and escapes the rest.
+- **`translate="no"`** marks text that is never translated: router data, RouterOS names (shown with
+  the RouterOS name on hover), acronyms and the lowercase flag pills.
+- **Leave room.** Translations run longer than English: no fixed widths on labels, buttons or tabs.
+- **Dates and numbers** are not localised and stay as they are.
+
 ## Do's and Don'ts
 
 - **Do** use `var(--…)` for every colour and font. **Don't** write a hex or rgba literal for a new

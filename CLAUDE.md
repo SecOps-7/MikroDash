@@ -360,6 +360,28 @@ write was executed against a router or a page was opened in a browser.
 
 ---
 
+## Translations
+
+The UI ships in English and nine beta languages (de, zh-CN, pt-BR, es, id, ru, it, uk, pl; `LANGS` in
+`web/src/i18n-langs.ts`), i18next at runtime (`web/src/i18n.ts`). Language is per browser
+(`mikrodash_lang`), chosen in Settings > Appearance, and a first visit follows Accept-Language.
+
+- **Three catalogs per language.** `web/locales/<lang>.json` is written by hand;
+  `web/locales/<lang>-go.json` comes from labels declared in Go (page titles, resources, areas, cards,
+  scan, alerts, templates), and `cmd/i18ngen` generates English's `en-go.json` - regenerate it, never
+  edit it; `web/locales/public/<lang>.json` serves sign-in and shared pages.
+  `web/locales/GLOSSARY.md` is the terminology and style guide.
+- **Text reaches the page only through `t`, `tGo`, `applyI18n` (`data-i18n`, `data-i18n-attr`) and
+  `marks()`.** `translate="no"` marks what is never translated.
+- **Router data is never translated**, nor RouterOS names (the RouterOS name shows on hover),
+  acronyms or the five flag pills. Not translated at all: PDFs, emails, notifications, server
+  messages made at request time, the changelog. Dates and numbers are unchanged.
+- **The AI agent answers in the viewer's language**, in chat and on the dashboard overview card.
+- **Gates**, in `web/test/`: `i18n-catalog` (keys, placeholders, CLDR plural forms, every English key
+  used), `i18n-markup` (no raw English in markup), `i18n-go-text`, `i18n-public-pages`,
+  `i18n-runtime`.
+- Hosted Weblate is planned and not connected.
+
 ## Versioning rule
 
 **Do not bump a version or write release notes during a working session.** A bump happens only when
