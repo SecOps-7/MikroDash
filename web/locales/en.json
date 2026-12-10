@@ -88,7 +88,20 @@
     "clear": "Clear",
     "all": "All",
     "stale": "● stale",
-    "collectionDisabled": "● collection disabled"
+    "collectionDisabled": "● collection disabled",
+    "status": "Status",
+    "device": "Device",
+    "host": "Host",
+    "model": "Model",
+    "online": "Online",
+    "offline": "Offline",
+    "checking": "Checking…",
+    "up": "Up",
+    "down": "Down",
+    "loading": "Loading…",
+    "uptime": "Uptime",
+    "noEthernetPorts": "No ethernet ports",
+    "other": "Other"
   },
   "shell": {
     "reconnecting": "⚡ Reconnecting…",
@@ -506,5 +519,419 @@
     "edit": "Edit {{name}}",
     "add": "Add {{name}}",
     "addButton": "+ Add {{name}}"
+  },
+  "pages": {
+    "dashboard": {
+      "removeCard": "Remove card",
+      "provision": {
+        "not": "Not yet provisioned",
+        "review": "Review on Devices"
+      },
+      "timeWindow": "Time window",
+      "total": "total",
+      "connections": {
+        "topSources": "Top Sources",
+        "topDestinations": "Top Destinations"
+      },
+      "waiting": "Waiting…",
+      "waitingRouter": "Waiting for the router…",
+      "netflow": {
+        "aria": "Network traffic flow",
+        "wired": "Wired",
+        "wireless": "Wireless"
+      },
+      "ping": {
+        "latency": "Latency",
+        "min": "min",
+        "max": "max",
+        "loss": "loss",
+        "na": "N/A",
+        "needPolicy": "Add \"test\" policy to your RouterOS API user to enable ping"
+      },
+      "talkers": {
+        "none": "No devices",
+        "unavailable": "Kid Control is not available on this router"
+      },
+      "vpn": {
+        "peer": "Peer",
+        "handshake": "Handshake",
+        "none": "No active peers"
+      },
+      "netwatch": {
+        "none": "No hosts configured"
+      },
+      "diagnostics": {
+        "perMinute": "router commands / min",
+        "collectors": "Collectors",
+        "devices": "Devices",
+        "pushed": "pushed",
+        "polled": "polled",
+        "menu": "Menu",
+        "source": "Source",
+        "perMinColumn": "/ min",
+        "acquisition": "Acquisition",
+        "acquisitionSub": "what the router is asked",
+        "openChannels": "open channels",
+        "openChannelsTip": "Push channels held open. A channel costs no commands, which is why it is counted separately.",
+        "inFlight": "in flight",
+        "inFlightTip": "Commands holding a concurrency slot right now, against the per-router cap.",
+        "menusSubscribed": "menus subscribed",
+        "menusSubscribedTip": "RouterOS menus at least one collector wants.",
+        "pushedByRouter": "· pushed by router",
+        "pushedByRouterTip": "Kept current by an open channel instead of being polled.",
+        "polledRow": "· polled",
+        "polledRowTip": "Read on a schedule.",
+        "whoAsked": "Who asked",
+        "whoAskedSub": "commands / min by source",
+        "busiest": "Busiest menus",
+        "busiestSub": "last minute",
+        "more": "+ {{n}} more",
+        "cappedTip": "The list is capped so the card stays a card. The counts above are complete.",
+        "readsHeading": "Menus subscribed",
+        "readsSub": "what the collectors want",
+        "streamedTip": "The router pushes this table on an open channel; it is not re-asked.",
+        "scheduledTip": "Read on a schedule, once per cadence, however many collectors want it.",
+        "derivation": "Derivation",
+        "derivationSub": "what the rows become",
+        "payloadsPerMin": "payloads / min",
+        "payloadsTip": "Payloads built from those rows and sent to any browser watching this router.",
+        "views": "Views",
+        "viewsSub": "who is listening",
+        "collectorsRunning": "collectors running",
+        "collectorsRunningTip": "Of the collectors demand can start and stop, how many something currently wants.",
+        "roomsOccupied": "rooms occupied",
+        "roomsOccupiedTip": "Pages and cards with a viewer in them. This is what decides which collectors run.",
+        "dormant": "dormant",
+        "dormantTip": "Backed off for reporting nothing. They wake when their page is opened.",
+        "keptAliveBy": "kept alive by",
+        "keptAliveByTip": "Reasons other than a viewer: alerting, history recording, the Devices page, or merely keeping the connection warm."
+      },
+      "agent": {
+        "refreshNow": "Refresh now",
+        "refreshAria": "Refresh the Agent Overview"
+      },
+      "wanFlow": {
+        "aria": "Where the WAN traffic goes: from this router through each uplink to the internet, upload in green and download in blue",
+        "noUplinks": "No uplinks to draw. The WAN page says why."
+      },
+      "apps": {
+        "aria": "Each app's share of the last hour's traffic",
+        "spanHour": "last hour",
+        "spanMinute": "last minute",
+        "spanMinutes": "last {{n}} minutes",
+        "none": "No app traffic yet. Apps appear here as devices use them.",
+        "unnamed": "{{pct}} unnamed"
+      },
+      "clients": {
+        "aria": "Each client's share of the last hour's traffic",
+        "none": "No client traffic in the last hour yet.",
+        "count_one": "{{count}} client",
+        "count_other": "{{count}} clients",
+        "readFailed": "The clients could not be read: {{error}}"
+      },
+      "usage": {
+        "waiting": "Waiting for the first reading."
+      },
+      "secscore": {
+        "rescan": "Scan again",
+        "rescanAria": "Scan the router's security again",
+        "open": "Open Security Scan ›",
+        "critical": "Critical",
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low",
+        "denied": "You may not scan this router.",
+        "unavailable": "No router is connected.",
+        "scanning": "Scanning…",
+        "notScanned": "Not scanned yet",
+        "issues_one": "{{count}} issue",
+        "issues_other": "{{count}} issues",
+        "progress": "Scanning {{done}} of {{total}} menus…",
+        "failedWith": "The last scan failed: {{message}}",
+        "failed": "The last scan failed.",
+        "passed": "{{passed}} of {{checks}} checks passed"
+      },
+      "signal": {
+        "none": "No wireless clients",
+        "excellent": "Excellent",
+        "good": "Good",
+        "fair": "Fair",
+        "poor": "Poor"
+      },
+      "ipUtil": {
+        "used": "used",
+        "usedOf": "{{used}} / {{total}} used"
+      },
+      "connFlow": {
+        "direction": "Sources → Destinations",
+        "waiting": "Waiting for connection data…"
+      },
+      "routes": {
+        "connected": "Connected",
+        "static": "Static",
+        "dynamic": "Dynamic"
+      },
+      "bgp": {
+        "total": "Total",
+        "established": "Established",
+        "down": "Down"
+      },
+      "bandwidth": {
+        "download": "Download",
+        "upload": "Upload",
+        "down": "Down",
+        "up": "Up"
+      },
+      "cardTitle": {
+        "flow": "Connection Flow",
+        "routes": "Routes by Protocol",
+        "fwactions": "Firewall Actions"
+      },
+      "domainRoute": {
+        "off": "off",
+        "notUsed": "not used",
+        "routed": "routed",
+        "down": "down",
+        "noFeed": "No static DNS entry here feeds {{list}}.",
+        "hasRoute": "Traffic to {{list}} has its route.",
+        "noWayOut": "Traffic to {{list}} has no way out.",
+        "fedBy": "fed by {{n}} DNS entries",
+        "addresses": "{{n}} addresses on it",
+        "noMark": "no mark",
+        "packets": "{{n}} pkts",
+        "via": "{{table}} {{dst}} via {{gateway}}",
+        "notShown": "Not shown: {{what}}, which you may not read."
+      },
+      "system": {
+        "uptime": "Uptime: {{value}}",
+        "storage": "Storage",
+        "available": "available",
+        "upToDate": "Up to date",
+        "checking": "Checking for updates…"
+      },
+      "stream": {
+        "degraded": "⚠ Data incomplete - stream restarted {{n}} times without recovering"
+      },
+      "wan": {
+        "up": "up",
+        "down": "down"
+      },
+      "networks": {
+        "noInternet": "No internet interfaces detected",
+        "noDhcp": "No DHCP networks",
+        "gateway": "GW: {{value}}",
+        "dns": "DNS: {{value}}",
+        "leases": "leases"
+      },
+      "ports": {
+        "up": "up",
+        "down": "down"
+      },
+      "fwActions": {
+        "none": "No rules"
+      },
+      "topCountries": {
+        "none": "No geo data"
+      },
+      "map": {
+        "conns": "{{n}} conns"
+      },
+      "edit": {
+        "hidden": "Hidden Cards",
+        "allVisible": "All cards are visible",
+        "reset": "Reset to default layout"
+      }
+    },
+    "devices": {
+      "noData": "No data",
+      "now": "now",
+      "sites": "Sites",
+      "active": "active",
+      "none": "None",
+      "window": {
+        "h24": "24 hours",
+        "d7": "7 days",
+        "d30": "30 days"
+      },
+      "strip": {
+        "notMonitored": "Not monitored",
+        "none": "Not monitored over the last {{window}}",
+        "summary_one": "{{pct}} up over the last {{window}}, {{count}} outage",
+        "summary_other": "{{pct}} up over the last {{window}}, {{count}} outages",
+        "summaryNone": "{{pct}} up over the last {{window}}, no outages",
+        "segment": "{{state}} {{from}} to {{to}} ({{duration}})"
+      },
+      "ago": {
+        "now": "just now",
+        "minutes": "{{n}}m ago",
+        "hours": "{{n}}h ago",
+        "days": "{{n}}d ago"
+      },
+      "backup": {
+        "last": "Last backup {{at}}",
+        "ok": "Backup {{ago}}",
+        "lastGood": "Last good backup {{at}}",
+        "none": "No successful backup yet",
+        "failed": "Backup failed {{ago}}"
+      },
+      "update": {
+        "available": "RouterOS update available",
+        "availableTo": "RouterOS update available to {{version}}",
+        "pill": "Update",
+        "pillTo": "Update to {{version}}",
+        "current": "Current"
+      },
+      "conn": {
+        "title": "Connectivity · 24h",
+        "axisStart": "24h ago"
+      },
+      "alertsTitle_one": "{{count}} unresolved alert",
+      "alertsTitle_other": "{{count}} unresolved alerts",
+      "loginProfile": "(login profile {{name}})",
+      "swosTip": "SwOS switch: monitoring only, a preview",
+      "portsUp": "{{up}}/{{total}} ports up",
+      "macs": "{{n}} MACs",
+      "upFor": "Up {{value}}",
+      "openOverview": "Open overview of {{name}}",
+      "openOverviewState": "Open overview of {{name}}, {{state}}",
+      "failedAgo": "Failed {{ago}}",
+      "lastGood": "Last good {{at}}",
+      "noneSucceeded": "None has succeeded",
+      "serial": "Serial",
+      "architecture": "Architecture",
+      "licence": "Licence",
+      "lastBoot": "Last boot",
+      "publicIp": "Public IP",
+      "publicIpTip": "Not known. Turn on IP > Cloud > DDNS on the router: while its NTP client is on, RouterOS skips the cloud time update that would find it.",
+      "login": "Login",
+      "openAlerts": "Open alerts",
+      "type": "Type",
+      "swosSwitch": "SwOS switch",
+      "monitoringOnly": "monitoring only",
+      "firmware": "Firmware",
+      "ports": "Ports",
+      "portsOf": "{{up}} of {{total}} up",
+      "macTable": "MAC table",
+      "col": {
+        "alerts": "Alerts",
+        "alertsTip": "Unresolved alerts on this device",
+        "connectivity": "Connectivity",
+        "connectivityTip": "Reachability over the last 24 hours",
+        "backup": "Backup",
+        "backupTip": "The newest configuration backup"
+      },
+      "summary": {
+        "total": "Total Devices",
+        "alerting": "Alerting"
+      },
+      "filterBySite": "Filter by site - a device may belong to more than one",
+      "allSites": "All Sites",
+      "unassigned": "Unassigned",
+      "sortTitle": "Sort the devices",
+      "sort": {
+        "nameAsc": "Name A to Z",
+        "nameDesc": "Name Z to A",
+        "offlineFirst": "Offline first",
+        "mostAlerts": "Most alerts",
+        "byColumn": "Sorted by a column"
+      },
+      "searchPlaceholder": "Search devices…",
+      "searchTip": "Matches name, host, model, RouterOS version and site. Also understands online, offline and alerting.",
+      "viewTip": "View - Compact fits more cards per row; List adds sortable columns",
+      "view": {
+        "comfortable": "Comfortable",
+        "compact": "Compact",
+        "list": "List",
+        "map": "Map"
+      },
+      "addDeviceTip": "Make a script that brings a new router into the fleet on its own",
+      "addDevice": "Add device",
+      "map": {
+        "aria": "Map of configured routers",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "reset": "Reset view - zoom right out to the whole world",
+        "autoFrameTip": "Auto Frame - keep every router in view. Panning or zooming turns it off.",
+        "af": "AF"
+      },
+      "modal": {
+        "details": "Details",
+        "listsAria": "Device lists",
+        "clients": "Clients",
+        "recentAlerts": "Recent alerts",
+        "openDashboard": "Open dashboard",
+        "edit": "Edit",
+        "watched": "Watched for {{duration}} of the last {{window}}",
+        "notWatched": "Not watched in the last {{window}}",
+        "legendNote": "{{monitored}}. Reachability of the API session, not ICMP.",
+        "andMore": "and {{n}} more",
+        "noOutages": "No outages in the last {{window}}.",
+        "range": "Range",
+        "liveUsage": "Live usage",
+        "waitingSample": "Waiting for the first throughput sample…",
+        "offlineThroughput": "Offline: no live throughput.",
+        "resources": "Resources",
+        "waitingReading": "Waiting for a reading…",
+        "offlineReading": "Offline: no reading.",
+        "disk": "Disk",
+        "clientCount_one": "{{count}} client",
+        "clientCount_other": "{{count}} clients",
+        "offlinePorts": "Offline: no port reading.",
+        "noAlerts": "No alerts in the last 7 days.",
+        "open": "Open",
+        "resolved": "Resolved",
+        "noLeases": "No active DHCP leases on this device.",
+        "offlineLeases": "Offline: no lease reading.",
+        "hostname": "Hostname",
+        "switch": "Switch",
+        "preview": "Preview: monitoring only",
+        "offlineNoReadingYet": "Offline: no reading yet.",
+        "temperature": "Temperature",
+        "addresses_one": "{{count}} address",
+        "addresses_other": "{{count}} addresses",
+        "disabled": "Disabled",
+        "half": "half",
+        "portsList": "Ports list",
+        "noPorts": "No ports reported.",
+        "errorsTitle": "received {{rx}}, sent {{tx}}",
+        "state": "State",
+        "errors": "Errors",
+        "errorsTip": "Errors counted since the switch started"
+      },
+      "empty": {
+        "noMatch": "No routers match that search.",
+        "none": "No routers configured.",
+        "waiting": "Waiting for the router list…"
+      },
+      "pop": {
+        "setHere": "set here",
+        "fromSite": "from its site",
+        "fromIp": "from {{ip}}",
+        "fromWan": "from its WAN address",
+        "unknown": "Unknown",
+        "up24": "24h up",
+        "openOverview": "Open overview",
+        "thisLocation": "this location",
+        "routers": "{{n}} routers",
+        "offline": "{{n}} offline"
+      },
+      "tray": {
+        "noLocation": "No location ({{n}}):",
+        "why": "Their WAN address is private or unroutable, so it cannot be geolocated. Set a town in the router’s settings, or give its site one."
+      },
+      "shown": "{{shown}} of {{total}} shown"
+    },
+    "capsman": {
+      "upgrade": {
+        "title": "Upgrade the CAP?",
+        "message": "Upgrade this CAP from the manager? The CAP reboots and its clients drop.",
+        "button": "Upgrade",
+        "asking": "asking…",
+        "upgrading": "upgrading",
+        "refused": "refused: {{reason}}",
+        "unreachable": "the request did not reach the server",
+        "behind": "behind {{version}}"
+      }
+    }
   }
 }

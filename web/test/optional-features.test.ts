@@ -20,7 +20,7 @@ fs.writeFileSync(ENTRY,
   "export { domainRouteVerdict } from '../web/src/pages/dashboard-card-domainroute.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.optional-features.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
-  [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+  [ENTRY, '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 fs.rmSync(ENTRY, { force: true });
 

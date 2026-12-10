@@ -19,6 +19,8 @@ import { el, esc, fmtBytes } from '../dom';
 import type { Socket } from '../socket';
 import { badge, call, paintRing, ringSlices, toneColour } from './apps';
 import { cardSpan } from './dashboard-card-apps';
+import { onLangChange, t } from '../i18n';
+import type { AppUsagePayload } from '../gen/payloads';
 import { CLIENT_TONES, clientLabel, type ClientsAnswer, type ClientView } from './clients';
 
 /** One list row's height in pixels, as app.css sets it (the Apps card's). */
@@ -45,7 +47,7 @@ export function badgeText(label: string): string {
 /** The list's rows, at most `rows` of them. Pure. */
 export function clientsCardRows(list: Array<ClientView & { color: string }>, rows: number): string {
   const shown = list.slice(0, Math.max(1, rows));
-  if (!shown.length) return '<li class="au-card-empty">No client traffic in the last hour yet.</li>';
+  if (!shown.length) return '<li class="au-card-empty">' + esc(t('pages.dashboard.clients.none')) + '</li>';
   return shown.map((c) => {
     const name = clientLabel(c);
     const share = Math.max(0, Math.min(100, c.share));
@@ -64,13 +66,16 @@ export function initClientsCard(socket: Socket): void {
   let last: ClientsAnswer | null = null;
   /** The reading's span ("last hour", or the minutes measured so far): the
    *  clients come from the same window. */
-  let span = 'last hour';
+  let spanOf: AppUsagePayload | null = null;
   let reading = false, again = false;
   const arcs = new Map<string, SVGCircleElement>();
   const set = (id: string, v: string): void => { const n = el(id); if (n) n.textContent = v; };
-  const empty = (text: string): void => {
+  // What the list says while there are no rows, kept as a function so a language change can say it again.
+  let emptyText: () => string = () => t('pages.dashboard.usage.waiting');
+  const empty = (text: () => string): void => {
+    emptyText = text;
     const list = el('dcClientsList');
-    if (list) list.innerHTML = '<li class="au-card-empty">' + esc(text) + '</li>';
+    if (list) list.innerHTML = '<li class="au-card-empty">' + esc(text()) + '</li>';
   };
 
   function render(): void {
@@ -81,13 +86,13 @@ export function initClientsCard(socket: Socket): void {
     const svg = el('dcClientsRing') as unknown as SVGSVGElement | null;
     if (svg) paintRing(svg, arcs, ringSlices(list.map((c) => ({ id: c.key, color: c.color, total: c.totalBytes })), 0), rx + tx);
     set('dcClientsTotal', list.length ? fmtBytes(rx + tx) : '-');
-    set('dcClientsSpan', span);
+    set('dcClientsSpan', spanOf ? cardSpan(spanOf) : t('pages.dashboard.apps.spanHour'));
     const totals = el('dcClientsTotals');
     if (totals) {
       totals.innerHTML = list.length
         ? '<span class="au-rx">&darr; ' + esc(fmtBytes(rx)) + '</span>' +
           '<span class="au-tx">&uarr; ' + esc(fmtBytes(tx)) + '</span>' +
-          '<span class="au-card-unnamed">' + list.length + (list.length === 1 ? ' client' : ' clients') + '</span>'
+          '<span class="au-card-unnamed">' + esc(t('pages.dashboard.clients.count', { count: list.length })) + '</span>'
         : '';
     }
     const ol = el('dcClientsList');
@@ -104,7 +109,7 @@ export function initClientsCard(socket: Socket): void {
     const rid = routerId;
     call<ClientsAnswer>('/api/apps/clients?routerId=' + encodeURIComponent(rid) + '&period=hour')
       .then((d) => { if (rid === routerId) { last = d; render(); } })
-      .catch((e: Error) => { if (rid === routerId && !last) empty('The clients could not be read: ' + e.message); })
+      .catch((e: Error) => { if (rid === routerId && !last) empty(() => t('pages.dashboard.clients.readFailed', { error: e.message })); })
       .finally(() => {
         reading = false;
         if (again) { again = false; read(); }
@@ -120,12 +125,14 @@ export function initClientsCard(socket: Socket): void {
     set('dcClientsSpan', '');
     const totals = el('dcClientsTotals');
     if (totals) totals.innerHTML = '';
-    empty('Waiting for the first reading.');
+    empty(() => t('pages.dashboard.usage.waiting'));
   }
+
+  onLangChange(() => { if (last) render(); else empty(emptyText); });
 
   // Every reading is a cue: it arrives only while the card is on a Dashboard
   // (its room), so there is nothing read for a card nobody shows.
-  socket.on('apps:update', (d) => { if (d) span = cardSpan(d); read(); });
+  socket.on('apps:update', (d) => { if (d) spanOf = d; read(); });
   socket.on('router:active', (d) => { if (d && d.activeId && d.activeId !== routerId) { routerId = d.activeId; clear(); } });
   socket.on('router:switched', (d) => { routerId = (d && d.activeId) || ''; clear(); });
   // A resize, the Dashboard opening and a card added from the Add panel all

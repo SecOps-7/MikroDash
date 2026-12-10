@@ -152,6 +152,13 @@ export function currentLanguage(): LangCode {
   return active;
 }
 
+/** Runs `fn` after every language change: for a module that builds words in
+ *  code, to draw again what it drew. A no-op where there is no window (a test
+ *  driving a module on its own). */
+export function onLangChange(fn: () => void): void {
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener(LANG_EVENT, fn);
+}
+
 export async function setLanguage(code: LangCode): Promise<void> {
   const token = ++request;
   if (!(await activate(code, token))) {

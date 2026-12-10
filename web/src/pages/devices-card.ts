@@ -23,18 +23,23 @@
 import { esc, pill } from '../dom';
 import { fmtTs } from '../timefmt';
 import type { RouterStatsRow } from '../gen/payloads';
-import { stripHtml, uptimeLabel, type DeviceOverview } from './devices-strip';
+import { stripHtml, uptimeLabel, windowName, type DeviceOverview } from './devices-strip';
+import { t } from '../i18n';
 
 export type CardState = 'unknown' | 'online' | 'offline';
+
+/** The account MikroDash creates on a linked device: a name on the router, not a word. */
+const LOGIN_ACCOUNT = 'mikrodash';
 
 export function cardState(r: RouterStatsRow): CardState {
   if (!r.known) return 'unknown';
   return r.online ? 'online' : 'offline';
 }
 
-const STATE_TEXT: Record<CardState, string> = {
-  unknown: 'Checking…', online: 'Online', offline: 'Offline',
-};
+/** The word for a card's state, in the language in force. */
+export function stateText(st: CardState): string {
+  return st === 'unknown' ? t('common.checking') : st === 'online' ? t('common.online') : t('common.offline');
+}
 
 /**
  * A RouterOS uptime ("1w2d3h4m5s") as its leading components, seconds dropped:
@@ -49,12 +54,12 @@ export function uptimeText(raw: string | null): string {
 /** How long ago, in one unit: "just now", "5m ago", "3h ago", "2d ago". */
 export function ago(ms: number, now: number): string {
   const s = Math.max(0, Math.round((now - ms) / 1000));
-  if (s < 60) return 'just now';
+  if (s < 60) return t('pages.devices.ago.now');
   const m = Math.floor(s / 60);
-  if (m < 60) return m + 'm ago';
+  if (m < 60) return t('pages.devices.ago.minutes', { n: m });
   const h = Math.floor(m / 60);
-  if (h < 48) return h + 'h ago';
-  return Math.floor(h / 24) + 'd ago';
+  if (h < 48) return t('pages.devices.ago.hours', { n: h });
+  return t('pages.devices.ago.days', { n: Math.floor(h / 24) });
 }
 
 /**
@@ -70,25 +75,25 @@ export function backupHtml(o: DeviceOverview | undefined, now: number): string {
   if (!b) return '';
   const ok = b.lastOutcome === 'changed' || b.lastOutcome === 'unchanged';
   if (ok) {
-    return '<span class="dv-backup dv-backup-ok" title="Last backup '
-      + esc(fmtTs(b.lastAt, false)) + '">'
+    return '<span class="dv-backup dv-backup-ok" title="'
+      + esc(t('pages.devices.backup.last', { at: fmtTs(b.lastAt, false) })) + '">'
       + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
-      + 'Backup ' + ago(b.lastAt, now) + '</span>';
+      + esc(t('pages.devices.backup.ok', { ago: ago(b.lastAt, now) })) + '</span>';
   }
   const good = b.lastSuccessAt != null
-    ? 'Last good backup ' + fmtTs(b.lastSuccessAt, false)
-    : 'No successful backup yet';
+    ? t('pages.devices.backup.lastGood', { at: fmtTs(b.lastSuccessAt, false) })
+    : t('pages.devices.backup.none');
   return '<span class="dv-backup dv-backup-bad" title="' + esc(good) + '">'
     + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>'
-    + 'Backup failed ' + ago(b.lastAt, now) + '</span>';
+    + esc(t('pages.devices.backup.failed', { ago: ago(b.lastAt, now) })) + '</span>';
 }
 
 /** "Update" beside the version, only when the check said so. Null is "not checked". */
 export function updatePill(r: RouterStatsRow): string {
   if (r.updateAvailable !== true) return '';
-  const to = r.latestVersion ? ' to ' + r.latestVersion : '';
-  return '<span class="dv-update pill pill-alt" title="' + esc('RouterOS update available' + to) + '">'
-    + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Update</span>';
+  const tip = r.latestVersion ? t('pages.devices.update.availableTo', { version: r.latestVersion }) : t('pages.devices.update.available');
+  return '<span class="dv-update pill pill-alt" title="' + esc(tip) + '">'
+    + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>' + esc(t('pages.devices.update.pill')) + '</span>';
 }
 
 /** The strip block: label and percentage, the bar, and its time axis. */
@@ -96,18 +101,18 @@ export function connBlock(o: DeviceOverview | undefined, withAxis: boolean): str
   if (!o) {
     // Not fetched yet: a shimmer the size of the real thing, so the card does
     // not jump when the overview lands.
-    return '<div class="dv-conn"><div class="dv-conn-head"><span class="dv-label">Connectivity · 24h</span></div>'
+    return '<div class="dv-conn"><div class="dv-conn-head"><span class="dv-label">' + esc(t('pages.devices.conn.title')) + '</span></div>'
       + '<div class="dv-strip dv-strip-loading" aria-hidden="true"></div>'
-      + (withAxis ? '<div class="dv-axis"><span>24h ago</span><span>now</span></div>' : '') + '</div>';
+      + (withAxis ? '<div class="dv-axis"><span>' + esc(t('pages.devices.conn.axisStart')) + '</span><span>' + esc(t('pages.devices.now')) + '</span></div>' : '') + '</div>';
   }
   const from = o.spans.length ? o.spans[0]!.from : 0;
   const to = o.spans.length ? o.spans[o.spans.length - 1]!.to : 0;
   const pct = o.uptimePct;
   const pctCls = pct == null ? 'dv-pct-none' : pct >= 99.9 ? 'dv-pct-good' : pct >= 99 ? 'dv-pct-warn' : 'dv-pct-bad';
-  return '<div class="dv-conn"><div class="dv-conn-head"><span class="dv-label">Connectivity · 24h</span>'
+  return '<div class="dv-conn"><div class="dv-conn-head"><span class="dv-label">' + esc(t('pages.devices.conn.title')) + '</span>'
     + '<span class="dv-pct ' + pctCls + '">' + uptimeLabel(pct) + '</span></div>'
-    + stripHtml(o.spans, from, to, { uptimePct: pct, windowWord: '24 hours' })
-    + (withAxis ? '<div class="dv-axis"><span>24h ago</span><span>now</span></div>' : '') + '</div>';
+    + stripHtml(o.spans, from, to, { uptimePct: pct, windowWord: windowName('24h') })
+    + (withAxis ? '<div class="dv-axis"><span>' + esc(t('pages.devices.conn.axisStart')) + '</span><span>' + esc(t('pages.devices.now')) + '</span></div>' : '') + '</div>';
 }
 
 /** The whole card, column wrapper included. */
@@ -119,7 +124,7 @@ export function deviceCardHtml(
   const sites = (r.siteNames || []).filter(Boolean);
   const sub = [r.host && r.host !== r.label ? r.host : '', sites.join(', ')].filter(Boolean);
   const alerts = r.openAlerts > 0
-    ? '<span class="dv-alerts" title="' + r.openAlerts + ' unresolved alert' + (r.openAlerts === 1 ? '' : 's') + '">'
+    ? '<span class="dv-alerts" title="' + esc(t('pages.devices.alertsTitle', { count: r.openAlerts })) + '">'
       + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>'
       + r.openAlerts + '</span>'
     : '';
@@ -128,28 +133,28 @@ export function deviceCardHtml(
   // password" then points at the profile, not at the device.
   const why = st === 'offline' && r.lastError
     ? '<div class="dv-why">' + esc(r.lastError)
-      + (r.loginProfile ? ' <span class="dv-why-via">(login profile ' + esc(r.loginProfile) + ')</span>' : '')
+      + (r.loginProfile ? ' <span class="dv-why-via">' + esc(t('pages.devices.loginProfile', { name: r.loginProfile })) + '</span>' : '')
       + '</div>' : '';
   const up = uptimeText(r.uptime);
   // A SwOS switch (#142): its firmware is SwOS, it has ports and a MAC table
   // where a router has updates and backups, and it is a preview.
   const isSwitch = r.kind === 'swos';
   const kindPill = isSwitch
-    ? '<span class="pill pill-alt" title="SwOS switch: monitoring only, a preview">SwOS</span>' : '';
+    ? '<span class="pill pill-alt" title="' + esc(t('pages.devices.swosTip')) + '">SwOS</span>' : '';
   const switchFacts = isSwitch
-    ? (r.portsTotal != null ? '<span class="dv-ports">' + r.portsUp + '/' + r.portsTotal + ' ports up</span>' : '')
-      + (r.hosts != null ? ' <span class="dv-ports text-muted">' + r.hosts + ' MACs</span>' : '')
+    ? (r.portsTotal != null ? '<span class="dv-ports">' + esc(t('pages.devices.portsUp', { up: r.portsUp ?? 0, total: r.portsTotal })) + '</span>' : '')
+      + (r.hosts != null ? ' <span class="dv-ports text-muted">' + esc(t('pages.devices.macs', { n: r.hosts })) + '</span>' : '')
     : '';
 
   let foot = '';
   if (compact) {
-    foot = up ? '<div class="dv-foot"><div class="dv-foot-row"><span class="dv-up">Up ' + esc(up) + '</span></div></div>' : '';
+    foot = up ? '<div class="dv-foot"><div class="dv-foot-row"><span class="dv-up">' + esc(t('pages.devices.upFor', { value: up })) + '</span></div></div>' : '';
   } else {
     const model = [r.boardName || '', r.version ? (isSwitch ? 'SwOS ' : 'RouterOS ') + r.version : ''].filter(Boolean).join(' · ');
     foot = '<div class="dv-foot">'
       + '<div class="dv-foot-row"><span class="dv-model">' + (model ? esc(model) : '&nbsp;') + '</span>'
       + (isSwitch ? switchFacts : updatePill(r)) + '</div>'
-      + '<div class="dv-foot-row"><span class="dv-up">' + (up ? 'Up ' + esc(up) : '&nbsp;') + '</span>'
+      + '<div class="dv-foot-row"><span class="dv-up">' + (up ? esc(t('pages.devices.upFor', { value: up })) : '&nbsp;') + '</span>'
       + (isSwitch ? '' : backupHtml(o, now)) + '</div>'
       + '</div>';
   }
@@ -159,14 +164,14 @@ export function deviceCardHtml(
     : '<div class="col-md-6 col-xl-4 col-xxl-3">')
     + '<div class="card h-100 dv-card dv-' + st + (compact ? ' dv-compact' : '')
     + '" role="button" tabindex="0" data-device="' + esc(r.id) + '" aria-label="'
-    + esc('Open overview of ' + r.label + ', ' + STATE_TEXT[st]) + '">'
+    + esc(t('pages.devices.openOverviewState', { name: r.label, state: stateText(st) })) + '">'
     + '<div class="dv-head">'
     + '<span class="dv-dot" aria-hidden="true"></span>'
     + '<div class="dv-id"><div class="dv-name"><strong>' + esc(r.label) + '</strong>'
-    + (r.isActive ? '<span class="dv-active">active</span>' : '') + kindPill + '</div>'
+    + (r.isActive ? '<span class="dv-active">' + esc(t('pages.devices.active')) + '</span>' : '') + kindPill + '</div>'
     + (sub.length && !compact ? '<div class="dv-sub">' + esc(sub.join(' · ')) + '</div>' : '')
     + '</div>'
-    + '<div class="dv-badges">' + alerts + '<span class="dv-status">' + STATE_TEXT[st] + '</span></div>'
+    + '<div class="dv-badges">' + alerts + '<span class="dv-status">' + esc(stateText(st)) + '</span></div>'
     + '</div>'
     + why
     + connBlock(o, !compact)
@@ -203,8 +208,8 @@ export function detailsHtml(r: RouterStatsRow, o: DeviceOverview | undefined, no
   if (r.kind === 'swos') return switchDetailsHtml(r, now);
   const ros = r.version
     ? esc(r.version) + (r.updateAvailable === true
-      ? ' <span class="dv-update pill pill-alt">' + esc('Update' + (r.latestVersion ? ' to ' + r.latestVersion : '')) + '</span>'
-      : r.updateAvailable === false ? ' <span class="dvm-current">Current</span>' : '')
+      ? ' <span class="dv-update pill pill-alt">' + esc(r.latestVersion ? t('pages.devices.update.pillTo', { version: r.latestVersion }) : t('pages.devices.update.pill')) + '</span>'
+      : r.updateAvailable === false ? ' <span class="dvm-current">' + esc(t('pages.devices.update.current')) + '</span>' : '')
     : dash;
   const up = uptimeMs(r.uptime);
   const sites = (r.siteNames || []).filter(Boolean);
@@ -214,35 +219,34 @@ export function detailsHtml(r: RouterStatsRow, o: DeviceOverview | undefined, no
     const ok = b.lastOutcome === 'changed' || b.lastOutcome === 'unchanged';
     backup = ok
       ? esc(fmtTs(b.lastAt, false)) + ' <span class="text-muted">(' + ago(b.lastAt, now) + ')</span>'
-      : '<span class="dv-backup-bad">Failed ' + ago(b.lastAt, now) + '</span>'
+      : '<span class="dv-backup-bad">' + esc(t('pages.devices.failedAgo', { ago: ago(b.lastAt, now) })) + '</span>'
         + (b.lastSuccessAt != null
-          ? '<div class="text-muted">Last good ' + esc(fmtTs(b.lastSuccessAt, false)) + '</div>'
-          : '<div class="text-muted">None has succeeded</div>');
+          ? '<div class="text-muted">' + esc(t('pages.devices.lastGood', { at: fmtTs(b.lastSuccessAt, false) })) + '</div>'
+          : '<div class="text-muted">' + esc(t('pages.devices.noneSucceeded')) + '</div>');
   }
   return '<dl class="dvm-details">'
-    + row('Model', r.boardName ? esc(r.boardName) : dash)
-    + row('Serial', r.serial ? '<span class="dvm-mono">' + esc(r.serial) + '</span>' : dash)
-    + row('Architecture', r.arch ? esc(r.arch) : dash)
+    + row(t('common.model'), r.boardName ? esc(r.boardName) : dash)
+    + row(t('pages.devices.serial'), r.serial ? '<span class="dvm-mono">' + esc(r.serial) + '</span>' : dash)
+    + row(t('pages.devices.architecture'), r.arch ? esc(r.arch) : dash)
     + row('RouterOS', ros)
-    + row('Licence', r.licenseLevel ? pill(licenseLabel(r.licenseLevel), 'muted') : dash)
-    + row('Uptime', r.uptime ? esc(uptimeText(r.uptime)) : dash)
+    + row(t('pages.devices.licence'), r.licenseLevel ? pill(licenseLabel(r.licenseLevel), 'muted') : dash)
+    + row(t('common.uptime'), r.uptime ? esc(uptimeText(r.uptime)) : dash)
     // Derived, so it moves by a second or two between refreshes; minutes hide it.
-    + row('Last boot', up != null ? esc(fmtTs(now - up, false)) : dash)
-    + row('Host', '<span class="dvm-mono">' + esc(r.host) + '</span>')
+    + row(t('pages.devices.lastBoot'), up != null ? esc(fmtTs(now - up, false)) : dash)
+    + row(t('common.host'), '<span class="dvm-mono">' + esc(r.host) + '</span>')
     // From the router's IP Cloud when it has one (right behind NAT), otherwise
     // only a public interface address: a private WAN is never shown as one.
-    + row('Public IP', r.publicIp
+    + row(t('pages.devices.publicIp'), r.publicIp
       ? '<span class="dvm-mono">' + esc(r.publicIp) + '</span>'
       // RouterOS learns it from the cloud time update, which does not run while
       // the NTP client is on (measured on the hAP AC2), or from DDNS.
-      : '<span class="text-muted" title="Not known. Turn on IP &gt; Cloud &gt; DDNS on the router: '
-        + 'while its NTP client is on, RouterOS skips the cloud time update that would find it.">-</span>')
-    + (r.loginProfile ? row('Login', '<span class="dvm-mono">mikrodash</span> <span class="pill pill-muted">'
+      : '<span class="text-muted" title="' + esc(t('pages.devices.publicIpTip')) + '">-</span>')
+    + (r.loginProfile ? row(t('pages.devices.login'), '<span class="dvm-mono">' + esc(LOGIN_ACCOUNT) + '</span> <span class="pill pill-muted">'
       + esc(r.loginProfile) + '</span>') : '')
-    + row('Sites', sites.length ? sites.map((s) => pill(s, 'muted')).join(' ') : dash)
-    + row('Backup', backup)
-    + row('Open alerts', r.openAlerts > 0
-      ? '<span class="dv-alerts">' + r.openAlerts + '</span>' : '<span class="text-muted">None</span>')
+    + row(t('pages.devices.sites'), sites.length ? sites.map((s) => pill(s, 'muted')).join(' ') : dash)
+    + row(t('pages.devices.col.backup'), backup)
+    + row(t('pages.devices.openAlerts'), r.openAlerts > 0
+      ? '<span class="dv-alerts">' + r.openAlerts + '</span>' : '<span class="text-muted">' + esc(t('pages.devices.none')) + '</span>')
     + '</dl>';
 }
 
@@ -256,16 +260,16 @@ export function switchDetailsHtml(r: RouterStatsRow, now: number): string {
   const up = uptimeMs(r.uptime);
   const sites = (r.siteNames || []).filter(Boolean);
   return '<dl class="dvm-details">'
-    + row('Type', '<span class="pill pill-alt">SwOS switch</span> <span class="text-muted">monitoring only</span>')
-    + row('Model', r.boardName ? esc(r.boardName) : dash)
-    + row('Firmware', r.version ? esc('SwOS ' + r.version) : dash)
-    + row('Uptime', r.uptime ? esc(uptimeText(r.uptime)) : dash)
-    + row('Last boot', up != null ? esc(fmtTs(now - up, false)) : dash)
-    + row('Host', '<span class="dvm-mono">' + esc(r.host) + '</span>')
-    + row('Ports', r.portsTotal != null ? esc(r.portsUp + ' of ' + r.portsTotal + ' up') : dash)
-    + row('MAC table', r.hosts != null ? esc(String(r.hosts)) : dash)
-    + row('Sites', sites.length ? sites.map((s) => pill(s, 'muted')).join(' ') : dash)
-    + row('Open alerts', r.openAlerts > 0
-      ? '<span class="dv-alerts">' + r.openAlerts + '</span>' : '<span class="text-muted">None</span>')
+    + row(t('pages.devices.type'), '<span class="pill pill-alt">' + esc(t('pages.devices.swosSwitch')) + '</span> <span class="text-muted">' + esc(t('pages.devices.monitoringOnly')) + '</span>')
+    + row(t('common.model'), r.boardName ? esc(r.boardName) : dash)
+    + row(t('pages.devices.firmware'), r.version ? esc('SwOS ' + r.version) : dash)
+    + row(t('common.uptime'), r.uptime ? esc(uptimeText(r.uptime)) : dash)
+    + row(t('pages.devices.lastBoot'), up != null ? esc(fmtTs(now - up, false)) : dash)
+    + row(t('common.host'), '<span class="dvm-mono">' + esc(r.host) + '</span>')
+    + row(t('pages.devices.ports'), r.portsTotal != null ? esc(t('pages.devices.portsOf', { up: r.portsUp ?? 0, total: r.portsTotal })) : dash)
+    + row(t('pages.devices.macTable'), r.hosts != null ? esc(String(r.hosts)) : dash)
+    + row(t('pages.devices.sites'), sites.length ? sites.map((s) => pill(s, 'muted')).join(' ') : dash)
+    + row(t('pages.devices.openAlerts'), r.openAlerts > 0
+      ? '<span class="dv-alerts">' + r.openAlerts + '</span>' : '<span class="text-muted">' + esc(t('pages.devices.none')) + '</span>')
     + '</dl>';
 }

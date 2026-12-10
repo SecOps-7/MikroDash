@@ -7,6 +7,7 @@ import type { Cap } from '../gen/payloads';
 import { esc, el, pill } from '../dom';
 import { confirmAction } from '../confirm';
 import { featureOn, onFeatures } from '../caps';
+import { t } from '../i18n';
 
 const PRE_RANK: Record<string, number> = { alpha: 1, beta: 2, rc: 3 };
 
@@ -53,18 +54,18 @@ export function initCapVersions(socket: Socket, rerender: () => void): CapVersio
   }
 
   async function upgrade(identity: string, legacy: boolean): Promise<void> {
-    if (!(await confirmAction({ title: 'Upgrade the CAP?',
-      message: 'Upgrade this CAP from the manager? The CAP reboots and its clients drop.',
-      subject: identity, confirmLabel: 'Upgrade', danger: true }))) return;
-    note[identity] = 'asking…';
+    if (!(await confirmAction({ title: t('pages.capsman.upgrade.title'),
+      message: t('pages.capsman.upgrade.message'),
+      subject: identity, confirmLabel: t('pages.capsman.upgrade.button'), danger: true }))) return;
+    note[identity] = t('pages.capsman.upgrade.asking');
     rerender();
     fetch('/api/capsman/upgrade', {
       method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ routerId, identity, legacy }),
     })
       .then((r) => r.json())
-      .then((d) => { note[identity] = d && d.ok ? 'upgrading' : 'refused: ' + ((d && (d.message || d.error)) || '?'); })
-      .catch(() => { note[identity] = 'the request did not reach the server'; })
+      .then((d) => { note[identity] = d && d.ok ? t('pages.capsman.upgrade.upgrading') : t('pages.capsman.upgrade.refused', { reason: (d && (d.message || d.error)) || '?' }); })
+      .catch(() => { note[identity] = t('pages.capsman.upgrade.unreachable'); })
       .then(rerender);
   }
 
@@ -87,10 +88,10 @@ export function initCapVersions(socket: Socket, rerender: () => void): CapVersio
       if (!featureOn('capVersionsEnabled') || !manager || !c.version) return '';
       const n = note[c.identity];
       if (compareVersions(c.version, manager) >= 0) return n ? ' <span class="muted-note">' + esc(n) + '</span>' : '';
-      return ' ' + pill('behind ' + manager, 'warn') +
+      return ' ' + pill(t('pages.capsman.upgrade.behind', { version: manager }), 'warn') +
         (n ? ' <span class="muted-note">' + esc(n) + '</span>'
           : ' <button class="sbtn sbtn-outline is-sm" type="button" data-capupgrade="' + esc(c.identity) +
-            '" data-legacy="' + (c.legacy ? '1' : '0') + '">Upgrade</button>');
+            '" data-legacy="' + (c.legacy ? '1' : '0') + '">' + esc(t('pages.capsman.upgrade.button')) + '</button>');
     },
   };
 }

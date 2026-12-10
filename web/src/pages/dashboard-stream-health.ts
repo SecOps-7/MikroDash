@@ -23,6 +23,7 @@
 import { el } from '../dom';
 import type { WanStatus } from '../gen/payloads';
 import type { HandEvents } from '../events-hand';
+import { t } from '../i18n';
 
 /** Collector key to the card it feeds. The warning element is that id + `Warn`. */
 const STREAM_WARN_CARDS: Record<string, string> = {
@@ -40,8 +41,7 @@ export function renderStreamHealth(h: HandEvents['stream:health'] | undefined): 
   // with no explanation, which is worse than neither.
   if (!card || !warn) return;
   if (h.degraded) {
-    warn.textContent = '⚠ Data incomplete - stream restarted ' + h.restarts +
-      ' times without recovering';
+    warn.textContent = t('pages.dashboard.stream.degraded', { n: h.restarts });
     card.classList.add('is-degraded');
   } else {
     warn.textContent = '';
@@ -64,9 +64,9 @@ export function renderWanStatus(s: WanStatus): void {
     badge.textContent = (s.ifName || '?') + ' · disabled';
   } else if (s.running) {
     badge.className += ' pill-ok';
-    badge.textContent = (s.ifName || '?') + ' · up';
+    badge.textContent = (s.ifName || '?') + ' · ' + t('pages.dashboard.wan.up');
   } else {
     badge.className += ' pill-err';
-    badge.textContent = (s.ifName || '?') + ' · down';
+    badge.textContent = (s.ifName || '?') + ' · ' + t('pages.dashboard.wan.down');
   }
 }

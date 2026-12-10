@@ -29,10 +29,11 @@
 // whose room-gated cards never receive anything again.
 
 import { el } from '../dom';
+import { onLangChange } from '../i18n';
 import { createGridEditor, type GridEditor } from './dashboard-grid-edit';
 import { createGridDrag } from './dashboard-grid-drag';
 import { createGridResize } from './dashboard-grid-resize';
-import { applyLayout, loadLayout, mergeLayoutFromServer, syncDashRooms } from './dashboard-grid-store';
+import { applyLayout, loadLayout, mergeLayoutFromServer, paintCardTitles, syncDashRooms } from './dashboard-grid-store';
 import { mergeLayout } from './dashboard-grid-layout';
 import type { GridCard } from '../gen/grid-tables';
 
@@ -54,6 +55,8 @@ export function initDashboardGrid(fixed?: readonly GridCard[] | null): GridEdito
   const resize = createGridResize(editor);
 
   applyLayout(editor.getLayout());
+  paintCardTitles();
+  onLangChange(() => paintCardTitles());
 
   const editBtn = el('dashEditBtn');
   const addPanel = el('dashAddPanel');

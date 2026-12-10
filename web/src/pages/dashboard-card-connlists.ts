@@ -24,7 +24,8 @@
 // `Math.max(4, pct)` PIXELS - not percent. A port with one connection against a
 // busy one still shows a visible stub rather than nothing.
 
-import { el } from '../dom';
+import { el, esc } from '../dom';
+import { t } from '../i18n';
 import { dcEsc, dcFlag } from './dashboard-cards-util';
 import { DC_CC_NAMES, DC_PORT_NAMES } from '../gen/dccards-tables';
 // A country's `proto` is REQUIRED, and that is the wire contract rather than
@@ -40,7 +41,7 @@ export function renderTopCountries(countries: ConnCountry[]): void {
   const containerEl = el('dc-connTopMapList');
   if (!containerEl) return;
   if (!countries.length) {
-    containerEl.innerHTML = '<div class="empty-state">No geo data</div>';
+    containerEl.innerHTML = '<div class="empty-state">' + esc(t('pages.dashboard.topCountries.none')) + '</div>';
     return;
   }
   containerEl.innerHTML = countries.slice(0, 12).map((e) => {

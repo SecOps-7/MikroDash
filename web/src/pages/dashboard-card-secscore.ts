@@ -20,13 +20,25 @@ import type { SecScorePayload } from '../gen/payloads';
 import { el, esc } from '../dom';
 import { scoreGrade } from './tools-ping-cards';
 import { GRADE_WORD, RING_C, ago } from './security-scan-cards';
+import { onLangChange, t } from '../i18n';
 
-const SEVS = [['critical', 'Critical'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']] as const;
+const SEVS = ['critical', 'high', 'medium', 'low'] as const;
 
-const REFUSED: Record<string, string> = {
-  denied: 'You may not scan this router.',
-  unavailable: 'No router is connected.',
-};
+function sevLabel(k: (typeof SEVS)[number]): string {
+  switch (k) {
+    case 'critical': return t('pages.dashboard.secscore.critical');
+    case 'high': return t('pages.dashboard.secscore.high');
+    case 'medium': return t('pages.dashboard.secscore.medium');
+    case 'low': return t('pages.dashboard.secscore.low');
+  }
+}
+
+/** Why a scan was refused, for the two codes the server names; '' for any other. */
+function refused(code: string): string {
+  if (code === 'denied') return t('pages.dashboard.secscore.denied');
+  if (code === 'unavailable') return t('pages.dashboard.secscore.unavailable');
+  return '';
+}
 
 /** The router the card is showing; a frame about another is not drawn. */
 let routerId = '';
@@ -49,13 +61,14 @@ function setText(id: string, v: string): void {
 
 /** The label beside the ring: the grade and the issues, as the page words it. */
 export function secScoreLabel(d: SecScorePayload): string {
-  if (!d.has) return d.running ? 'Scanning…' : 'Not scanned yet';
-  return GRADE_WORD[scoreGrade(d.score)] + ' · ' + (d.issues === 1 ? '1 issue' : d.issues + ' issues');
+  if (!d.has) return d.running ? t('pages.dashboard.secscore.scanning') : t('pages.dashboard.secscore.notScanned');
+  return GRADE_WORD[scoreGrade(d.score)] + ' · ' + t('pages.dashboard.secscore.issues', { count: d.issues });
 }
 
 /** The four severity tiles; a tile with issues is lit. */
 export function secScoreSevs(d: SecScorePayload): string {
-  return SEVS.map(([k, label]) => {
+  return SEVS.map((k) => {
+    const label = sevLabel(k);
     const n = d.has ? d[k] : 0;
     return '<div class="dc-sec-sev sev-' + k + (n ? ' is-on' : '') + '"><b>' + (d.has ? n : '–') +
       '</b><span>' + esc(label) + '</span></div>';
@@ -64,10 +77,11 @@ export function secScoreSevs(d: SecScorePayload): string {
 
 /** The line under the tiles: progress, a refusal, or the checks and the age. */
 export function secScoreMeta(d: SecScorePayload): string {
-  if (d.running) return 'Scanning ' + d.done + ' of ' + d.total + ' menus…';
-  if (d.code) return REFUSED[d.code] || (d.message ? 'The last scan failed: ' + d.message : 'The last scan failed.');
+  if (d.running) return t('pages.dashboard.secscore.progress', { done: d.done, total: d.total });
+  // d.message is the server's own sentence and stays as sent.
+  if (d.code) return refused(d.code) || (d.message ? t('pages.dashboard.secscore.failedWith', { message: d.message }) : t('pages.dashboard.secscore.failed'));
   if (!d.has) return '';
-  return d.passed + ' of ' + d.checks + ' checks passed · ' + ago(d.scannedAt);
+  return t('pages.dashboard.secscore.passed', { passed: d.passed, checks: d.checks }) + ' · ' + ago(d.scannedAt);
 }
 
 export function renderSecScoreCard(d: SecScorePayload): void {
@@ -110,7 +124,7 @@ function draw(d: SecScorePayload): void {
 function reset(): void {
   last = null;
   setText('dc-secVal', '-');
-  setText('dc-secLabel', 'Waiting for the router…');
+  setText('dc-secLabel', t('pages.dashboard.waitingRouter'));
   setText('dc-secMeta', '');
   const sevs = el('dc-secSevs');
   if (sevs) sevs.innerHTML = '';
@@ -133,6 +147,8 @@ export function switchSecScoreCard(id: string): void {
 }
 
 export function initSecScoreCard(socket: Socket): void {
+  // The words are written here, so a language change writes them again.
+  onLangChange(() => { if (last) draw(last); else reset(); });
   socket.on('secscore:state', (d) => renderSecScoreCard(d));
   socket.on('router:switched', (d) => switchSecScoreCard(d.activeId));
   el('dc-secRescan')?.addEventListener('click', () => {

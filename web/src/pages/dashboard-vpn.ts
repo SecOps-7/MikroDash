@@ -20,6 +20,7 @@
 import { esc, el } from '../dom';
 import { getVpnDashTopN } from '../caps';
 import type { VPNPayload } from '../gen/payloads';
+import { t } from '../i18n';
 
 /**
  * A RouterOS duration - `2w3d4h5m6s` - as seconds.
@@ -65,17 +66,17 @@ export function renderVpnCard(data: VPNPayload): void {
   const connected = wgPeers.filter((t) => t.state === 'active');
   connected.sort((a, b) => parseDurationSec(a.lastHandshake) - parseDurationSec(b.lastHandshake));
   if (!connected.length) {
-    table.innerHTML = '<tr><td colspan="3" class="empty-state">No active peers</td></tr>';
+    table.innerHTML = '<tr><td colspan="3" class="empty-state">' + esc(t('pages.dashboard.vpn.none')) + '</td></tr>';
     return;
   }
-  table.innerHTML = connected.slice(0, getVpnDashTopN()).map((t) => {
-    const endStr = t.endpoint
-      ? '<div style="font-size:.65rem;color:var(--text-muted);margin-top:.1rem">' + esc(t.endpoint) + '</div>'
+  table.innerHTML = connected.slice(0, getVpnDashTopN()).map((tun) => {
+    const endStr = tun.endpoint
+      ? '<div style="font-size:.65rem;color:var(--text-muted);margin-top:.1rem">' + esc(tun.endpoint) + '</div>'
       : '';
     return '<tr>' +
-      '<td><span class="pill pill-ok pill-dot">Up</span></td>' +
-      '<td><div style="font-size:.78rem;font-weight:600">' + esc(t.name || t.interface || '-') + '</div>' + endStr + '</td>' +
-      '<td style="color:var(--text-muted)">' + esc(t.lastHandshake || '-') + '</td>' +
+      '<td><span class="pill pill-ok pill-dot">' + esc(t('common.up')) + '</span></td>' +
+      '<td><div style="font-size:.78rem;font-weight:600">' + esc(tun.name || tun.interface || '-') + '</div>' + endStr + '</td>' +
+      '<td style="color:var(--text-muted)">' + esc(tun.lastHandshake || '-') + '</td>' +
       '</tr>';
   }).join('');
 }

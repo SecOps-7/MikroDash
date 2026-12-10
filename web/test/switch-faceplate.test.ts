@@ -16,7 +16,7 @@ const OUT = path.join(ROOT, 'web', 'dist', '_compare', 'port-switch-faceplate.cj
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
   [path.join(ROOT, 'web', 'src', 'pages', 'devices-modal-switch.ts'),
-   '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+   '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 global.document = { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {},
   documentElement: { getAttribute: () => null }, body: { classList: { contains: () => false } } };

@@ -19,7 +19,7 @@ const ENTRY = path.join(ROOT, 'testdata', '.clients-card-entry.ts');
 fs.writeFileSync(ENTRY, "export { badgeText, clientsByUse, clientsCardRows, initClientsCard } from '../web/src/pages/dashboard-card-clients.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.clients-card.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
-  [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+  [ENTRY, '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 fs.rmSync(ENTRY, { force: true });
 // eslint-disable-next-line @typescript-eslint/no-require-imports

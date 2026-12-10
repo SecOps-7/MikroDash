@@ -52,8 +52,8 @@ export interface WanFlowOptions {
   fit: 'rows' | 'box';
   /** Whether the view holding it is on screen. */
   visible: () => boolean;
-  /** What to say when there are no uplinks. */
-  noUplinks: string;
+  /** What to say when there are no uplinks. A function, so it is read in the language in force when drawn. */
+  noUplinks: () => string;
 }
 
 export interface WanFlow {
@@ -223,7 +223,7 @@ export function createWanFlow(socket: Socket, o: WanFlowOptions): WanFlow {
       d.bar.setAttribute('width', (d.track * r.share / 100).toFixed(1));
     });
     const empty = el(ids.empty);
-    const why = !flow.rows.length ? o.noUplinks
+    const why = !flow.rows.length ? o.noUplinks()
       : !ratesAvailable ? 'Waiting for interface rates. They come from the interface status collector.' : '';
     if (empty) { empty.textContent = why; empty.hidden = !why; }
     el(ids.card)?.classList.toggle('is-paused', !live());

@@ -53,6 +53,16 @@ export function cardLabel(id: string): string {
   return english ? tGo('card.' + id + '.title', english) : '';
 }
 
+/** The card titles the template leaves empty (`h3[data-card-title]`), written in
+ *  the language in force: the same name the Add panel and the drag ghost show.
+ *  Three cards have a longer title of their own and carry data-i18n instead. */
+export function paintCardTitles(root: ParentNode = document): void {
+  for (const h of root.querySelectorAll<HTMLElement>('h3[data-card-title]')) {
+    const id = h.closest('.dash-card')?.id;
+    if (id) h.textContent = cardLabel(id);
+  }
+}
+
 export function loadLayout(): GridCard[] {
   try {
     const raw = localStorage.getItem(LS_KEY);

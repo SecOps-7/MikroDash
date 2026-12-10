@@ -4,9 +4,9 @@
          the fleet, not the router this dashboard shows. Only an administrator
          is sent the state it is drawn from (pages/ztp.ts). -->
     <div class="ztp-notice" id="ztpNotice" hidden>
-      <span class="pill pill-warn">Not yet provisioned</span>
+      <span class="pill pill-warn" data-i18n="pages.dashboard.provision.not">Not yet provisioned</span>
       <span id="ztpNoticeText"></span>
-      <button class="sbtn sbtn-primary ztp-btn" type="button" id="ztpNoticeBtn">Review on Devices</button>
+      <button class="sbtn sbtn-primary ztp-btn" type="button" id="ztpNoticeBtn" data-i18n="pages.dashboard.provision.review">Review on Devices</button>
     </div>
     <div id="dash-grid-root">
       <!-- Drag placeholder (position updated by JS during drag) -->
@@ -25,15 +25,15 @@
         <div class="dash-resize nw" data-dir="nw"></div>
         <div class="dash-resize se" data-dir="se"></div>
         <div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="card-traffic" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="card-traffic" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card" id="trafficCard">
-          <div class="stale-overlay">&#9679; stale</div>
+          <div class="stale-overlay" data-i18n="common.stale">&#9679; stale</div>
           <div class="stream-warn" id="trafficCardWarn" role="status"></div>
           <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div class="d-flex align-items-center gap-2" style="min-width:0;flex-wrap:nowrap">
-              <h3 class="card-title mb-0" style="white-space:nowrap">Traffic</h3>
-              <select id="ifaceSelect" class="sform-input sform-sm" style="min-width:90px;max-width:130px" aria-label="Interface"></select>
-              <select id="windowSelect" class="sform-input sform-sm" style="width:90px" title="Time window">
+              <h3 class="card-title mb-0" style="white-space:nowrap" data-card-title></h3>
+              <select id="ifaceSelect" class="sform-input sform-sm" style="min-width:90px;max-width:130px" aria-label="Interface" data-i18n-attr="aria-label:common.interface"></select>
+              <select id="windowSelect" class="sform-input sform-sm" style="width:90px" title="Time window" data-i18n-attr="title:pages.dashboard.timeWindow">
                 <option value="1m" selected>1m</option><option value="5m">5m</option><option value="15m">15m</option><option value="30m">30m</option>
               </select>
               <span id="wanStatusBadge" class="pill pill-dot pill-muted" style="flex-shrink:0">-</span>
@@ -60,22 +60,22 @@
         <div class="dash-resize nw" data-dir="nw"></div>
         <div class="dash-resize se" data-dir="se"></div>
         <div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="card-connections" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="card-connections" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card" id="connCard">
-          <div class="stale-overlay">&#9679; stale</div>
+          <div class="stale-overlay" data-i18n="common.stale">&#9679; stale</div>
           <div class="stream-warn" id="connCardWarn" role="status"></div>
           <div class="card-header d-flex align-items-center gap-2">
-            <h3 class="card-title">Connections</h3>
+            <h3 class="card-title" data-card-title></h3>
           </div>
           <div class="card-body" style="padding:.75rem">
             <div class="conn-stats mb-2">
-              <div><div class="conn-stat-val" id="connTotal">-</div><div class="conn-stat-lbl">total</div></div>
+              <div><div class="conn-stat-val" id="connTotal">-</div><div class="conn-stat-lbl" data-i18n="pages.dashboard.total">total</div></div>
               <canvas id="connSparkCanvas" width="120" height="40"></canvas>
             </div>
             <div id="protoBars" class="mb-3"></div>
-            <div class="section-sep">Top Sources</div>
+            <div class="section-sep" data-i18n="pages.dashboard.connections.topSources">Top Sources</div>
             <div id="topSources"><div class="empty-state">-</div></div>
-            <div class="section-sep mt-2">Top Destinations</div>
+            <div class="section-sep mt-2" data-i18n="pages.dashboard.connections.topDestinations">Top Destinations</div>
             <div id="topDests"><div class="empty-state">-</div></div>
           </div>
         </div>
@@ -94,15 +94,15 @@
         <div class="dash-resize nw" data-dir="nw"></div>
         <div class="dash-resize se" data-dir="se"></div>
         <div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="card-system" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="card-system" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card" id="systemCard">
-          <div class="stale-overlay">&#9679; stale</div>
+          <div class="stale-overlay" data-i18n="common.stale">&#9679; stale</div>
           <div class="card-header d-flex align-items-center gap-2">
-            <h3 class="card-title">System</h3>
+            <h3 class="card-title" data-card-title></h3>
             <span id="uptimeDisplay" class="card-title" style="margin-left:auto">-</span>
           </div>
           <div class="card-body" style="padding:.75rem">
-            <div class="gauge-row" id="gaugeRow"><div class="empty-state">Waiting&#8230;</div></div>
+            <div class="gauge-row" id="gaugeRow"><div class="empty-state" data-i18n="pages.dashboard.waiting">Waiting&#8230;</div></div>
             <div class="sys-meta" id="sysMeta"></div>
             <div id="rosUpdateRow"></div>
           </div>
@@ -122,7 +122,7 @@
         <div class="dash-resize nw" data-dir="nw"></div>
         <div class="dash-resize se" data-dir="se"></div>
         <div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-netflow" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-netflow" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
           <div class="card-body nf-body">
             <!-- The SVG keeps the id `netDiagram`: `banners.ts` and
@@ -132,7 +132,7 @@
                  words (`glow-wan`, `led-wired`) that would otherwise be the
                  kind of collision nothing reports. -->
             <svg id="netDiagram" class="nf-svg" viewBox="0 -22 760 344" xmlns="http://www.w3.org/2000/svg"
-                 role="img" aria-label="Network traffic flow">
+                 role="img" aria-label="Network traffic flow" data-i18n-attr="aria-label:pages.dashboard.netflow.aria">
               <defs>
                 <filter id="nf-glow" x="-50%" y="-50%" width="200%" height="200%">
                   <feGaussianBlur stdDeviation="2.2" result="b"/>
@@ -192,7 +192,7 @@
                       <path d="M53 80v3 M56.3 80v3 M59.7 80v3 M63 80v3"/>
                     </g>
                   </g>
-                  <text class="nf-lbl" x="134" y="72" text-anchor="middle">Wired</text>
+                  <text class="nf-lbl" x="134" y="72" text-anchor="middle" data-i18n="pages.dashboard.netflow.wired">Wired</text>
                   <text class="nf-num" x="134" y="103" text-anchor="middle"><tspan id="nf-cnt-wired">0</tspan></text>
 
                 </g>
@@ -208,7 +208,7 @@
                     </g>
                     <circle cx="58" cy="222" r="2.2" style="fill:var(--accent-alt)"/>
                   </g>
-                  <text class="nf-lbl" x="134" y="204" text-anchor="middle">Wireless</text>
+                  <text class="nf-lbl" x="134" y="204" text-anchor="middle" data-i18n="pages.dashboard.netflow.wireless">Wireless</text>
                   <text class="nf-num" x="134" y="235" text-anchor="middle"><tspan id="nf-cnt-wireless">0</tspan></text>
                 </g>
 
@@ -282,11 +282,11 @@
         <div class="dash-resize nw" data-dir="nw"></div>
         <div class="dash-resize se" data-dir="se"></div>
         <div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="card-network" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="card-network" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card" id="networksCard">
-          <div class="stale-overlay">&#9679; stale</div>
+          <div class="stale-overlay" data-i18n="common.stale">&#9679; stale</div>
           <div class="card-header d-flex align-items-center gap-2">
-            <h3 class="card-title">Network</h3>
+            <h3 class="card-title" data-card-title></h3>
           </div>
           <div class="card-body net-diagram-body">
             <div id="netInternetIfaces" style="margin-bottom:.3rem"><div class="empty-state">-</div></div>
@@ -309,17 +309,17 @@
         <div class="dash-resize nw" data-dir="nw"></div>
         <div class="dash-resize se" data-dir="se"></div>
         <div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-ping" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-ping" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
           <div class="card-body" style="padding:.4rem .75rem .5rem;display:flex;flex-direction:column;justify-content:center">
             <div id="ndPingSection">
               <div class="ping-header">
-                <span style="color:var(--text-muted)">Latency &rarr; <span id="pingTargetLabel">1.1.1.1</span></span>
+                <span style="color:var(--text-muted)"><span data-i18n="pages.dashboard.ping.latency">Latency</span> &rarr; <span id="pingTargetLabel">1.1.1.1</span></span>
                 <div class="ping-stat">
                   <span><span class="ping-val" id="ndPingRtt">-</span> <span style="color:var(--text-muted)">ms</span></span>
-                  <span><span class="ping-val" id="ndPingMin">-</span> <span style="color:var(--text-muted)">min</span></span>
-                  <span><span class="ping-val" id="ndPingMax">-</span> <span style="color:var(--text-muted)">max</span></span>
-                  <span><span class="ping-val" id="ndPingLoss">-</span> <span style="color:var(--text-muted)">loss</span></span>
+                  <span><span class="ping-val" id="ndPingMin">-</span> <span style="color:var(--text-muted)" data-i18n="pages.dashboard.ping.min">min</span></span>
+                  <span><span class="ping-val" id="ndPingMax">-</span> <span style="color:var(--text-muted)" data-i18n="pages.dashboard.ping.max">max</span></span>
+                  <span><span class="ping-val" id="ndPingLoss">-</span> <span style="color:var(--text-muted)" data-i18n="pages.dashboard.ping.loss">loss</span></span>
                 </div>
               </div>
               <div class="ping-canvas-wrap"><canvas id="pingChartNet"></canvas></div>
@@ -341,17 +341,17 @@
         <div class="dash-resize nw" data-dir="nw"></div>
         <div class="dash-resize se" data-dir="se"></div>
         <div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="card-toptalkers" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="card-toptalkers" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card" id="talkersCard">
-          <div class="stale-overlay">&#9679; stale</div>
+          <div class="stale-overlay" data-i18n="common.stale">&#9679; stale</div>
           <div class="card-header d-flex align-items-center gap-2">
-            <h3 class="card-title">Top Talkers</h3>
+            <h3 class="card-title" data-card-title></h3>
           </div>
           <div class="card-body p-0">
             <div class="table-responsive">
               <table class="table table-vcenter mb-0">
-                <thead><tr><th>Device</th><th>MAC</th><th class="text-end">&#8595;</th><th class="text-end">&#8593;</th></tr></thead>
-                <tbody id="talkersTable"><tr><td colspan="4" class="empty-state">No devices</td></tr></tbody>
+                <thead><tr><th data-i18n="common.device">Device</th><th>MAC</th><th class="text-end">&#8595;</th><th class="text-end">&#8593;</th></tr></thead>
+                <tbody id="talkersTable"><tr><td colspan="4" class="empty-state" data-i18n="pages.dashboard.talkers.none">No devices</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -371,17 +371,17 @@
         <div class="dash-resize nw" data-dir="nw"></div>
         <div class="dash-resize se" data-dir="se"></div>
         <div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="card-wireguard" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="card-wireguard" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card" id="vpnCard">
-          <div class="stale-overlay">&#9679; stale</div>
+          <div class="stale-overlay" data-i18n="common.stale">&#9679; stale</div>
           <div class="card-header">
-            <h3 class="card-title">WireGuard</h3>
+            <h3 class="card-title" data-card-title></h3>
           </div>
           <div class="card-body p-0">
             <div class="table-responsive">
               <table class="table table-vcenter mb-0">
-                <thead><tr><th style="width:55px">Status</th><th>Peer</th><th>Handshake</th></tr></thead>
-                <tbody id="vpnTable"><tr><td colspan="3" class="empty-state">No active peers</td></tr></tbody>
+                <thead><tr><th style="width:55px" data-i18n="common.status">Status</th><th data-i18n="pages.dashboard.vpn.peer">Peer</th><th data-i18n="pages.dashboard.vpn.handshake">Handshake</th></tr></thead>
+                <tbody id="vpnTable"><tr><td colspan="3" class="empty-state" data-i18n="pages.dashboard.vpn.none">No active peers</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -403,17 +403,17 @@
         <div class="dash-resize nw" data-dir="nw"></div>
         <div class="dash-resize se" data-dir="se"></div>
         <div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-netwatch" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-netwatch" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card" id="netwatchCard">
-          <div class="stale-overlay">&#9679; stale</div>
+          <div class="stale-overlay" data-i18n="common.stale">&#9679; stale</div>
           <div class="card-header">
-            <h3 class="card-title">NetWatch</h3>
+            <h3 class="card-title" data-card-title></h3>
           </div>
           <div class="card-body p-0">
             <div class="table-responsive">
               <table class="table table-vcenter mb-0">
-                <thead><tr><th style="width:55px">Status</th><th>Name</th><th>Host</th></tr></thead>
-                <tbody id="netwatchTable"><tr><td colspan="3" class="empty-state">No hosts configured</td></tr></tbody>
+                <thead><tr><th style="width:55px" data-i18n="common.status">Status</th><th data-i18n="common.name">Name</th><th data-i18n="common.host">Host</th></tr></thead>
+                <tbody id="netwatchTable"><tr><td colspan="3" class="empty-state" data-i18n="pages.dashboard.netwatch.none">No hosts configured</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -425,13 +425,13 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-diagnostics" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-diagnostics" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
-          <div class="card-header"><h3 class="card-title">API Diagnostics</h3></div>
+          <div class="card-header"><h3 class="card-title" data-card-title></h3></div>
           <div class="card-body" style="padding:.75rem">
             <div class="diag-total-wrap">
               <span class="diag-total-count" id="dc-diagTotal">-</span>
-              <span class="diag-total-label">router commands / min</span>
+              <span class="diag-total-label" data-i18n="pages.dashboard.diagnostics.perMinute">router commands / min</span>
             </div>
             <div id="dc-diagList"></div>
           </div>
@@ -446,13 +446,14 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-agent" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-agent" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
           <div class="card-header d-flex align-items-center justify-content-between">
-            <h3 class="card-title mb-0">Agent Overview</h3>
+            <h3 class="card-title mb-0" data-card-title></h3>
             <!-- Refresh on demand: skips the saved line and asks the model now. -->
             <button id="dc-agentRefresh" class="icon-btn agent-refresh" type="button"
-                    title="Refresh now" aria-label="Refresh the Agent Overview">
+                    title="Refresh now" aria-label="Refresh the Agent Overview"
+                    data-i18n-attr="title:pages.dashboard.agent.refreshNow;aria-label:pages.dashboard.agent.refreshAria">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
             </button>
           </div>
@@ -479,15 +480,16 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-wanflow" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-wanflow" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card wan-flow-card" id="dcWanFlowCard">
           <div class="card-header">
-            <h3 class="card-title mb-0">WAN Flow</h3>
+            <h3 class="card-title mb-0" data-card-title></h3>
           </div>
           <div class="card-body dc-wanflow-body">
             <div class="wan-flow-wrap" id="dcWanFlowWrap">
               <svg id="dcWanFlowSvg" class="wan-flow-svg" role="img"
-                   aria-label="Where the WAN traffic goes: from this router through each uplink to the internet, upload in green and download in blue"></svg>
+                   aria-label="Where the WAN traffic goes: from this router through each uplink to the internet, upload in green and download in blue"
+                   data-i18n-attr="aria-label:pages.dashboard.wanFlow.aria"></svg>
               <div class="wan-flow-empty" id="dcWanFlowEmpty" hidden></div>
             </div>
           </div>
@@ -502,13 +504,13 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-domainroute" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-domainroute" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
           <div class="card-header d-flex align-items-center justify-content-between">
-            <h3 class="card-title mb-0">Domain Routing</h3>
+            <h3 class="card-title mb-0" data-card-title></h3>
           </div>
           <div class="card-body dc-dr-body">
-            <div id="dc-drVerdict">Waiting for the router&hellip;</div>
+            <div id="dc-drVerdict"><span data-i18n="pages.dashboard.waitingRouter">Waiting for the router&hellip;</span></div>
             <div class="muted-note" id="dc-drFacts"></div>
             <div id="dc-drRules"></div>
           </div>
@@ -524,24 +526,25 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-apps" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-apps" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card au-card">
           <div class="card-header">
-            <h3 class="card-title mb-0">Apps Usage</h3>
+            <h3 class="card-title mb-0" data-card-title></h3>
             <span class="au-card-span" id="dcAppsSpan"></span>
           </div>
           <div class="card-body au-card-body">
             <div class="au-card-ring">
               <svg id="dcAppsRing" class="au-ring" viewBox="0 0 200 200" role="img"
-                   aria-label="Each app's share of the last hour's traffic"></svg>
+                   aria-label="Each app's share of the last hour's traffic"
+                   data-i18n-attr="aria-label:pages.dashboard.apps.aria"></svg>
               <div class="au-ring-centre">
                 <span class="au-ring-value" id="dcAppsTotal">-</span>
-                <span class="au-ring-label">total</span>
+                <span class="au-ring-label" data-i18n="pages.dashboard.total">total</span>
               </div>
             </div>
             <div class="au-card-side">
               <div class="au-card-totals" id="dcAppsTotals"></div>
-              <ol class="au-card-list" id="dcAppsList"><li class="au-card-empty">Waiting for the first reading.</li></ol>
+              <ol class="au-card-list" id="dcAppsList"><li class="au-card-empty" data-i18n="pages.dashboard.usage.waiting">Waiting for the first reading.</li></ol>
             </div>
           </div>
         </div>
@@ -556,24 +559,25 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-clients" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-clients" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card au-card">
           <div class="card-header">
-            <h3 class="card-title mb-0">Clients Usage</h3>
+            <h3 class="card-title mb-0" data-card-title></h3>
             <span class="au-card-span" id="dcClientsSpan"></span>
           </div>
           <div class="card-body au-card-body">
             <div class="au-card-ring">
               <svg id="dcClientsRing" class="au-ring" viewBox="0 0 200 200" role="img"
-                   aria-label="Each client's share of the last hour's traffic"></svg>
+                   aria-label="Each client's share of the last hour's traffic"
+                   data-i18n-attr="aria-label:pages.dashboard.clients.aria"></svg>
               <div class="au-ring-centre">
                 <span class="au-ring-value" id="dcClientsTotal">-</span>
-                <span class="au-ring-label">total</span>
+                <span class="au-ring-label" data-i18n="pages.dashboard.total">total</span>
               </div>
             </div>
             <div class="au-card-side">
               <div class="au-card-totals" id="dcClientsTotals"></div>
-              <ol class="au-card-list" id="dcClientsList"><li class="au-card-empty">Waiting for the first reading.</li></ol>
+              <ol class="au-card-list" id="dcClientsList"><li class="au-card-empty" data-i18n="pages.dashboard.usage.waiting">Waiting for the first reading.</li></ol>
             </div>
           </div>
         </div>
@@ -587,12 +591,13 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-secscore" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-secscore" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
           <div class="card-header d-flex align-items-center justify-content-between">
-            <h3 class="card-title mb-0">Security Score</h3>
+            <h3 class="card-title mb-0" data-card-title></h3>
             <button id="dc-secRescan" class="icon-btn agent-refresh" type="button"
-                    title="Scan again" aria-label="Scan the router's security again">
+                    title="Scan again" aria-label="Scan the router's security again"
+                    data-i18n-attr="title:pages.dashboard.secscore.rescan;aria-label:pages.dashboard.secscore.rescanAria">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
             </button>
           </div>
@@ -607,11 +612,11 @@
               </div>
             </div>
             <div class="dc-sec-side">
-              <div class="dc-sec-label" id="dc-secLabel">Waiting for the router…</div>
+              <div class="dc-sec-label" id="dc-secLabel"><span data-i18n="pages.dashboard.waitingRouter">Waiting for the router…</span></div>
               <div class="dc-sec-sevs" id="dc-secSevs"></div>
               <div class="dc-sec-progress" id="dc-secProgress"><div class="dc-sec-progress-bar" id="dc-secProgressBar"></div></div>
               <div class="dc-sec-meta" id="dc-secMeta"></div>
-              <a href="#" class="sec-open dc-sec-open" id="dc-secOpen">Open Security Scan ›</a>
+              <a href="#" class="sec-open dc-sec-open" id="dc-secOpen" data-i18n="pages.dashboard.secscore.open">Open Security Scan ›</a>
             </div>
           </div>
         </div>
@@ -622,16 +627,16 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-signal" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-signal" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
-          <div class="card-header"><h3 class="card-title">Signal Health</h3></div>
+          <div class="card-header"><h3 class="card-title" data-card-title></h3></div>
           <div class="card-body" style="padding:.75rem">
-            <div id="dc-sigNoData" class="empty-state" style="display:none">No wireless clients</div>
+            <div id="dc-sigNoData" class="empty-state" style="display:none" data-i18n="pages.dashboard.signal.none">No wireless clients</div>
             <div id="dc-wlSigHealth">
-              <div class="wl-sig-row"><span class="wl-sig-tier" style="color:rgb(from var(--accent-tx) r g b / .9)">Excellent</span><div class="wl-sig-bar-wrap"><div class="wl-sig-bar" id="dc-wlSigBarE" style="width:0%;background:rgb(from var(--accent-tx) r g b / .7)"></div></div><span class="wl-sig-count" id="dc-wlSigCntE">0</span></div>
-              <div class="wl-sig-row"><span class="wl-sig-tier" style="color:rgb(from var(--accent-rx) r g b / .9)">Good</span><div class="wl-sig-bar-wrap"><div class="wl-sig-bar" id="dc-wlSigBarG" style="width:0%;background:rgb(from var(--accent-rx) r g b / .7)"></div></div><span class="wl-sig-count" id="dc-wlSigCntG">0</span></div>
-              <div class="wl-sig-row"><span class="wl-sig-tier" style="color:rgb(from var(--accent-warn) r g b / .9)">Fair</span><div class="wl-sig-bar-wrap"><div class="wl-sig-bar" id="dc-wlSigBarF" style="width:0%;background:rgb(from var(--accent-warn) r g b / .7)"></div></div><span class="wl-sig-count" id="dc-wlSigCntF">0</span></div>
-              <div class="wl-sig-row"><span class="wl-sig-tier" style="color:rgb(from var(--accent-err) r g b / .9)">Poor</span><div class="wl-sig-bar-wrap"><div class="wl-sig-bar" id="dc-wlSigBarP" style="width:0%;background:rgb(from var(--accent-err) r g b / .7)"></div></div><span class="wl-sig-count" id="dc-wlSigCntP">0</span></div>
+              <div class="wl-sig-row"><span class="wl-sig-tier" style="color:rgb(from var(--accent-tx) r g b / .9)" data-i18n="pages.dashboard.signal.excellent">Excellent</span><div class="wl-sig-bar-wrap"><div class="wl-sig-bar" id="dc-wlSigBarE" style="width:0%;background:rgb(from var(--accent-tx) r g b / .7)"></div></div><span class="wl-sig-count" id="dc-wlSigCntE">0</span></div>
+              <div class="wl-sig-row"><span class="wl-sig-tier" style="color:rgb(from var(--accent-rx) r g b / .9)" data-i18n="pages.dashboard.signal.good">Good</span><div class="wl-sig-bar-wrap"><div class="wl-sig-bar" id="dc-wlSigBarG" style="width:0%;background:rgb(from var(--accent-rx) r g b / .7)"></div></div><span class="wl-sig-count" id="dc-wlSigCntG">0</span></div>
+              <div class="wl-sig-row"><span class="wl-sig-tier" style="color:rgb(from var(--accent-warn) r g b / .9)" data-i18n="pages.dashboard.signal.fair">Fair</span><div class="wl-sig-bar-wrap"><div class="wl-sig-bar" id="dc-wlSigBarF" style="width:0%;background:rgb(from var(--accent-warn) r g b / .7)"></div></div><span class="wl-sig-count" id="dc-wlSigCntF">0</span></div>
+              <div class="wl-sig-row"><span class="wl-sig-tier" style="color:rgb(from var(--accent-err) r g b / .9)" data-i18n="pages.dashboard.signal.poor">Poor</span><div class="wl-sig-bar-wrap"><div class="wl-sig-bar" id="dc-wlSigBarP" style="width:0%;background:rgb(from var(--accent-err) r g b / .7)"></div></div><span class="wl-sig-count" id="dc-wlSigCntP">0</span></div>
             </div>
           </div>
         </div>
@@ -642,9 +647,9 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-band" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-band" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
-          <div class="card-header"><h3 class="card-title">Band Split</h3></div>
+          <div class="card-header"><h3 class="card-title" data-card-title></h3></div>
           <div class="card-body" style="padding:.75rem">
             <div class="wl-band-grid">
               <div class="wl-band-item">
@@ -669,12 +674,12 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-physports" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-physports" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
-          <div class="card-header"><h3 class="card-title">Physical Ports</h3></div>
+          <div class="card-header"><h3 class="card-title" data-card-title></h3></div>
           <div class="card-body" style="padding:.75rem">
             <div class="if-ports-scroll" id="dc-ifPortsPanel">
-              <div class="empty-state" style="font-size:.72rem">Waiting&hellip;</div>
+              <div class="empty-state" style="font-size:.72rem" data-i18n="pages.dashboard.waiting">Waiting&hellip;</div>
             </div>
           </div>
         </div>
@@ -685,16 +690,16 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-iputil" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-iputil" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
-          <div class="card-header"><h3 class="card-title">IP Utilisation</h3></div>
+          <div class="card-header"><h3 class="card-title" data-card-title></h3></div>
           <div class="card-body" style="padding:.75rem">
             <div class="dhcp-gauge-wrap">
               <svg class="dhcp-gauge-svg" id="dc-dhcpGaugeSvg" viewBox="0 0 200 130">
                 <path id="dc-dhcpGaugeTrack" d="" fill="none" stroke-width="16" stroke-linecap="round" style="stroke:rgb(from var(--border) r g b / .12)"/>
                 <path id="dc-dhcpGaugeFill"  d="" fill="none" style="stroke:var(--accent-rx)" stroke-width="16" stroke-linecap="round"/>
                 <text id="dc-dhcpGaugePct"   class="dhcp-gauge-pct"   x="100" y="96">-</text>
-                <text id="dc-dhcpGaugeLbl"   class="dhcp-gauge-label" x="100" y="116">used</text>
+                <text id="dc-dhcpGaugeLbl"   class="dhcp-gauge-label" x="100" y="116" data-i18n="pages.dashboard.ipUtil.used">used</text>
               </svg>
             </div>
           </div>
@@ -706,9 +711,9 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-destcc" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-destcc" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
-          <div class="card-header"><h3 class="card-title">Connections Map</h3></div>
+          <div class="card-header"><h3 class="card-title" data-card-title></h3></div>
           <div class="card-body" style="padding:0;overflow:hidden">
             <div id="dc-worldMapWrap" style="width:100%;height:100%;position:relative;overflow:hidden;border-radius:0 0 10px 10px;background:rgb(from var(--accent-rx) r g b / .03)">
               <svg id="dc-worldMap" viewBox="0 0 1000 500" style="width:100%;height:100%;display:block"></svg>
@@ -723,9 +728,9 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-topcc" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-topcc" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
-          <div class="card-header"><h3 class="card-title">Top Countries</h3></div>
+          <div class="card-header"><h3 class="card-title" data-card-title></h3></div>
           <div class="card-body" style="padding:.5rem .75rem">
             <div id="dc-connTopMapList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:.35rem"></div>
           </div>
@@ -737,15 +742,15 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-flow" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-flow" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
           <div class="card-header d-flex align-items-center justify-content-between">
-            <h3 class="card-title">Connection Flow</h3>
-            <span style="font-family:var(--font-mono);font-size:.65rem;color:var(--text-muted)">Sources → Destinations</span>
+            <h3 class="card-title" data-i18n="pages.dashboard.cardTitle.flow">Connection Flow</h3>
+            <span style="font-family:var(--font-mono);font-size:.65rem;color:var(--text-muted)" data-i18n="pages.dashboard.connFlow.direction">Sources → Destinations</span>
           </div>
           <div class="card-body p-0" style="overflow:hidden">
             <div class="sankey-wrap" style="height:100%;overflow-y:auto">
-              <div id="dc-sankeyEmpty" style="display:none;text-align:center;padding:2rem;font-family:var(--font-mono);font-size:.75rem;color:var(--text-muted)">Waiting for connection data…</div>
+              <div id="dc-sankeyEmpty" style="display:none;text-align:center;padding:2rem;font-family:var(--font-mono);font-size:.75rem;color:var(--text-muted)" data-i18n="pages.dashboard.connFlow.waiting">Waiting for connection data…</div>
               <svg id="dc-sankeySvg" style="display:block;width:100%;overflow:visible"></svg>
             </div>
           </div>
@@ -757,9 +762,9 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-topports" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-topports" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
-          <div class="card-header"><h3 class="card-title">Top Ports</h3></div>
+          <div class="card-header"><h3 class="card-title" data-card-title></h3></div>
           <div class="card-body" style="padding:.35rem .6rem">
             <div id="dc-connPortList"></div>
           </div>
@@ -771,9 +776,9 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-routes" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-routes" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
-          <div class="card-header"><h3 class="card-title">Routes by Protocol</h3></div>
+          <div class="card-header"><h3 class="card-title" data-i18n="pages.dashboard.cardTitle.routes">Routes by Protocol</h3></div>
           <div class="card-body" style="padding:.75rem">
             <div class="rt-proto-inner">
               <div>
@@ -783,9 +788,9 @@
               </div>
               <div class="rt-proto-grid-wrap">
                 <div class="rt-proto-grid" id="dc-rtProtoGrid">
-                  <div class="rt-proto-item"><span class="rt-proto-label">Connected</span><span class="rt-proto-count rt-connect" id="dc-rtConnect">-</span></div>
-                  <div class="rt-proto-item"><span class="rt-proto-label">Static</span><span class="rt-proto-count rt-static" id="dc-rtStatic">-</span></div>
-                  <div class="rt-proto-item"><span class="rt-proto-label">Dynamic</span><span class="rt-proto-count rt-dynamic" id="dc-rtDynamic">-</span></div>
+                  <div class="rt-proto-item"><span class="rt-proto-label" data-i18n="pages.dashboard.routes.connected">Connected</span><span class="rt-proto-count rt-connect" id="dc-rtConnect">-</span></div>
+                  <div class="rt-proto-item"><span class="rt-proto-label" data-i18n="pages.dashboard.routes.static">Static</span><span class="rt-proto-count rt-static" id="dc-rtStatic">-</span></div>
+                  <div class="rt-proto-item"><span class="rt-proto-label" data-i18n="pages.dashboard.routes.dynamic">Dynamic</span><span class="rt-proto-count rt-dynamic" id="dc-rtDynamic">-</span></div>
                   <div class="rt-proto-item"><span class="rt-proto-label">BGP</span><span class="rt-proto-count rt-bgp" id="dc-rtBgp">-</span></div>
                   <div class="rt-proto-item"><span class="rt-proto-label">OSPF</span><span class="rt-proto-count rt-ospf" id="dc-rtOspf">-</span></div>
                 </div>
@@ -800,24 +805,24 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-bgp" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-bgp" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
-          <div class="card-header"><h3 class="card-title">BGP Peers</h3></div>
+          <div class="card-header"><h3 class="card-title" data-card-title></h3></div>
           <div class="card-body" style="padding:.75rem">
             <div class="rt-bgp-stats-wrap"><div class="rt-bgp-stats">
               <div class="rt-bgp-stat">
                 <span class="rt-bgp-num total" id="dc-rtBgpTotal">-</span>
-                <span class="rt-bgp-lbl">Total</span>
+                <span class="rt-bgp-lbl" data-i18n="pages.dashboard.bgp.total">Total</span>
               </div>
               <div class="rt-bgp-divider"></div>
               <div class="rt-bgp-stat">
                 <span class="rt-bgp-num established" id="dc-rtBgpEstab">-</span>
-                <span class="rt-bgp-lbl">Established</span>
+                <span class="rt-bgp-lbl" data-i18n="pages.dashboard.bgp.established">Established</span>
               </div>
               <div class="rt-bgp-divider"></div>
               <div class="rt-bgp-stat">
                 <span class="rt-bgp-num down" id="dc-rtBgpDown">-</span>
-                <span class="rt-bgp-lbl">Down</span>
+                <span class="rt-bgp-lbl" data-i18n="pages.dashboard.bgp.down">Down</span>
               </div>
             </div></div>
           </div>
@@ -829,13 +834,13 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-bw" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-bw" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
           <div class="card-body dc-bw-body">
             <div class="dc-bw-bars">
               <!-- Download bar -->
               <div class="dc-bw-bar-col">
-                <div class="dc-bw-label dc-bw-label-rx">&#8595; <span class="dc-bw-long">Download</span><span class="dc-bw-short">Down</span></div>
+                <div class="dc-bw-label dc-bw-label-rx">&#8595; <span class="dc-bw-long" data-i18n="pages.dashboard.bandwidth.download">Download</span><span class="dc-bw-short" data-i18n="pages.dashboard.bandwidth.down">Down</span></div>
                 <div class="dc-bw-pct" id="dc-bwPctRx">-</div>
                 <div class="dc-bw-track">
                   <div class="dc-bw-fill dc-bw-fill-rx" id="dc-bwBarRx" style="height:0%"></div>
@@ -846,7 +851,7 @@
               </div>
               <!-- Upload bar -->
               <div class="dc-bw-bar-col">
-                <div class="dc-bw-label dc-bw-label-tx">&#8593; <span class="dc-bw-long">Upload</span><span class="dc-bw-short">Up</span></div>
+                <div class="dc-bw-label dc-bw-label-tx">&#8593; <span class="dc-bw-long" data-i18n="pages.dashboard.bandwidth.upload">Upload</span><span class="dc-bw-short" data-i18n="pages.dashboard.bandwidth.up">Up</span></div>
                 <div class="dc-bw-pct" id="dc-bwPctTx">-</div>
                 <div class="dc-bw-track">
                   <div class="dc-bw-fill dc-bw-fill-tx" id="dc-bwBarTx" style="height:0%"></div>
@@ -865,9 +870,9 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-fwaction" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-fwaction" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
-          <div class="card-header"><h3 class="card-title">Firewall Actions</h3></div>
+          <div class="card-header"><h3 class="card-title" data-i18n="pages.dashboard.cardTitle.fwactions">Firewall Actions</h3></div>
           <div class="card-body" style="padding:.75rem">
             <div class="fw-action-list" id="dc-fwActionList">
               <div class="fw-action-row"><span class="fw-action-name" style="color:var(--text-muted)">-</span></div>
@@ -882,9 +887,9 @@
         <div class="dash-drag-handle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15" x2="16" y2="15"/></svg></div>
         <div class="dash-resize n" data-dir="n"></div><div class="dash-resize s" data-dir="s"></div><div class="dash-resize e" data-dir="e"></div><div class="dash-resize w" data-dir="w"></div>
         <div class="dash-resize ne" data-dir="ne"></div><div class="dash-resize nw" data-dir="nw"></div><div class="dash-resize se" data-dir="se"></div><div class="dash-resize sw" data-dir="sw"></div>
-        <button class="dash-remove-btn" data-card="dc-card-logs" type="button" title="Remove card">&#x2715;</button>
+        <button class="dash-remove-btn" data-card="dc-card-logs" type="button" title="Remove card" data-i18n-attr="title:pages.dashboard.removeCard">&#x2715;</button>
         <div class="card">
-          <div class="card-header"><h3 class="card-title">Logs</h3></div>
+          <div class="card-header"><h3 class="card-title" data-card-title></h3></div>
           <div class="card-body" style="padding:.75rem">
             <div id="dc-logs"></div>
           </div>

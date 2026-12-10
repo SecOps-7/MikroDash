@@ -31,6 +31,7 @@
 
 import { esc, el } from '../dom';
 import type { LanPayload } from '../gen/payloads';
+import { t } from '../i18n';
 
 /** The live app's `DOT`, a middle dot separator. */
 const DOT = '·';
@@ -40,7 +41,7 @@ export function renderNetworks(data: LanPayload): void {
   if (ifaceEl) {
     const ifaces = data.internetIfaces || [];
     if (!ifaces.length) {
-      ifaceEl.innerHTML = '<div class="empty-state">No internet interfaces detected</div>';
+      ifaceEl.innerHTML = '<div class="empty-state">' + esc(t('pages.dashboard.networks.noInternet')) + '</div>';
     } else {
       ifaceEl.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.25rem">' +
         ifaces.map((f) =>
@@ -59,14 +60,14 @@ export function renderNetworks(data: LanPayload): void {
   const lanOverview = el('lanOverview');
   if (!lanOverview) return;
   if (!nets.length) {
-    lanOverview.innerHTML = '<div class="empty-state">No DHCP networks</div>';
+    lanOverview.innerHTML = '<div class="empty-state">' + esc(t('pages.dashboard.networks.noDhcp')) + '</div>';
     return;
   }
   lanOverview.innerHTML = nets.map((n) =>
     '<div class="lan-net"><div class="lan-cidr">' +
       '<span style="color:var(--text-muted);font-size:.65rem;margin-right:.3rem">LAN:</span>' +
       esc(n.cidr) + '</div>' +
-    '<div class="lan-meta">GW: ' + esc(n.gateway || '-') + ' ' + DOT +
-      ' DNS: ' + esc(n.dns || '-') + ' ' + DOT +
-      ' <strong style="color:rgb(from var(--text-main) r g b / .75)">' + n.leaseCount + '</strong> leases</div></div>').join('');
+    '<div class="lan-meta">' + esc(t('pages.dashboard.networks.gateway', { value: n.gateway || '-' })) + ' ' + DOT +
+      ' ' + esc(t('pages.dashboard.networks.dns', { value: n.dns || '-' })) + ' ' + DOT +
+      ' <strong style="color:rgb(from var(--text-main) r g b / .75)">' + n.leaseCount + '</strong> ' + esc(t('pages.dashboard.networks.leases')) + '</div></div>').join('');
 }

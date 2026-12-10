@@ -56,7 +56,7 @@ fs.writeFileSync(ENTRY,
   "export { DEFAULT_LAYOUT, LS_KEY } from '../web/src/gen/grid-tables.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.gridwire-port.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
-  [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+  [ENTRY, '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 fs.rmSync(ENTRY, { force: true });
 
@@ -108,6 +108,7 @@ function makeDom() {
   }
   const doc = {
     getElementById: (id) => byId.get(id) || null,
+    querySelectorAll: () => [],
     createElement: (t) => node(t),
     body: { appendChild: (n) => n },
     addEventListener: (t, cb) => docListeners.push({ t, cb }),

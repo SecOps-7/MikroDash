@@ -82,7 +82,7 @@ export function initWanPage(socket: Socket, isVisible: (page: string) => boolean
   const flowCard = createWanFlow(socket, {
     id: 'wanFlow', fit: 'rows', visible: () => isVisible('wan'),
     cardId: 'wanFlowCard', wrapId: 'wanFlowWrap', svgId: 'wanFlowSvg', emptyId: 'wanFlowEmpty',
-    noUplinks: 'No uplinks to draw. The table above says why.',
+    noUplinks: () => 'No uplinks to draw. The table above says why.',
   });
   const tb = el('wanTable');
   if (!tb) return;

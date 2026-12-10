@@ -37,6 +37,7 @@ import { notePayload } from '../stale';
 import type { PingPayload, PingPoint } from '../gen/payloads';
 import type { HandEvents } from '../events-hand';
 import { paletteColour, onPaletteChange } from '../palette';
+import { t } from '../i18n';
 
 interface ChartLike {
   destroy(): void;
@@ -242,9 +243,9 @@ export function onPingUpdate(data: PingPayload): void {
     const rttEl = el('ndPingRtt'), lossEl = el('ndPingLoss');
     if (rttEl) { rttEl.textContent = '-'; rttEl.className = 'ping-val'; }
     if (lossEl) {
-      lossEl.textContent = 'N/A';
+      lossEl.textContent = t('pages.dashboard.ping.na');
       lossEl.className = 'ping-val ping-warn';
-      lossEl.title = 'Add "test" policy to your RouterOS API user to enable ping';
+      lossEl.title = t('pages.dashboard.ping.needPolicy');
     }
     return;
   }

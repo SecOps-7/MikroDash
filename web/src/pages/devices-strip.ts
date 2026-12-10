@@ -19,6 +19,7 @@
 
 import { esc } from '../dom';
 import { fmtTime, fmtTs } from '../timefmt';
+import { t } from '../i18n';
 
 /** One span, as `history.Span` sends it. Typed by hand: it is a REST response. */
 export interface StripSpan {
@@ -43,9 +44,14 @@ export interface DeviceOverview {
   backup: BackupBrief | null;
 }
 
-const STATE_WORD: Record<StripSpan['state'], string> = {
-  up: 'Up', down: 'Down', unmonitored: 'Not monitored',
-};
+function stateWord(s: StripSpan['state']): string {
+  return s === 'up' ? t('common.up') : s === 'down' ? t('common.down') : t('pages.devices.strip.notMonitored');
+}
+
+/** A window as the words a sentence takes after "the last": "24 hours", "7 days", "30 days". */
+export function windowName(range: '24h' | '7d' | '30d'): string {
+  return range === '24h' ? t('pages.devices.window.h24') : range === '7d' ? t('pages.devices.window.d7') : t('pages.devices.window.d30');
+}
 
 /** A duration in the largest two units that matter: 52s, 7m, 2h 15m, 3d 4h. */
 export function fmtDuration(ms: number): string {
@@ -66,7 +72,7 @@ function fmtMoment(ms: number, longWindow: boolean): string {
 
 /** The uptime figure drawn beside a strip. "No data" when nothing was watched. */
 export function uptimeLabel(pct: number | null): string {
-  if (pct == null) return 'No data';
+  if (pct == null) return t('pages.devices.noData');
   // 99.98 reads as 100.0 at one decimal and lies; the server already rounds to
   // one decimal, so this only drops a trailing ".0" on a clean number.
   return (Number.isInteger(pct) ? String(pct) : pct.toFixed(1)) + '%';
@@ -79,10 +85,11 @@ export function outages(spans: readonly StripSpan[]): StripSpan[] {
 
 /** What a screen reader hears instead of the colours. */
 export function stripSummary(spans: readonly StripSpan[], uptimePct: number | null, windowWord: string): string {
-  if (uptimePct == null) return 'Not monitored over the last ' + windowWord;
+  if (uptimePct == null) return t('pages.devices.strip.none', { window: windowWord });
   const n = outages(spans).length;
-  return uptimeLabel(uptimePct) + ' up over the last ' + windowWord
-    + (n ? ', ' + n + (n === 1 ? ' outage' : ' outages') : ', no outages');
+  const pct = uptimeLabel(uptimePct);
+  return n ? t('pages.devices.strip.summary', { pct, window: windowWord, count: n })
+    : t('pages.devices.strip.summaryNone', { pct, window: windowWord });
 }
 
 /**
@@ -98,18 +105,18 @@ export function stripHtml(
 ): string {
   const total = to - from;
   const longWindow = total > 36 * 3600 * 1000;
-  const word = opts.windowWord || '24 hours';
+  const word = opts.windowWord || windowName('24h');
   const label = esc(stripSummary(spans, opts.uptimePct ?? null, word));
   if (!spans.length || total <= 0) {
     return '<div class="dv-strip" role="img" aria-label="' + label + '">'
-      + '<i class="dv-seg dv-unmonitored" style="left:0;width:100%" title="Not monitored"></i></div>';
+      + '<i class="dv-seg dv-unmonitored" style="left:0;width:100%" title="' + esc(stateWord('unmonitored')) + '"></i></div>';
   }
   let html = '<div class="dv-strip" role="img" aria-label="' + label + '">';
   for (const s of spans) {
     const left = ((s.from - from) / total) * 100;
     const width = ((s.to - s.from) / total) * 100;
-    const title = STATE_WORD[s.state] + ' ' + fmtMoment(s.from, longWindow) + ' to '
-      + fmtMoment(s.to, longWindow) + ' (' + fmtDuration(s.to - s.from) + ')';
+    const title = t('pages.devices.strip.segment', { state: stateWord(s.state), from: fmtMoment(s.from, longWindow),
+      to: fmtMoment(s.to, longWindow), duration: fmtDuration(s.to - s.from) });
     html += '<i class="dv-seg dv-' + s.state + '" style="left:' + left.toFixed(4)
       + '%;width:' + width.toFixed(4) + '%" title="' + esc(title) + '"></i>';
   }

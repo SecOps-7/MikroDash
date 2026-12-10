@@ -10,6 +10,7 @@
 import { el } from '../dom';
 import type { Socket } from '../socket';
 import { createWanFlow } from './wan-flow';
+import { onLangChange, t } from '../i18n';
 
 /** On screen: the Dashboard is open and this card is placed on it. A card
  *  waiting in the Add panel is not displayed, so it has no layout box. */
@@ -21,8 +22,10 @@ export function initWanFlowCard(socket: Socket): void {
   const card = createWanFlow(socket, {
     id: 'dcWanFlow', fit: 'box', visible: onScreen,
     cardId: 'dcWanFlowCard', wrapId: 'dcWanFlowWrap', svgId: 'dcWanFlowSvg', emptyId: 'dcWanFlowEmpty',
-    noUplinks: 'No uplinks to draw. The WAN page says why.',
+    noUplinks: () => t('pages.dashboard.wanFlow.noUplinks'),
   });
+  // Its words are written in code, so a language change draws it again.
+  onLangChange(() => card.redraw());
   socket.on('wan:update', (d) => { if (d) card.note(d); });
   socket.on('router:switched', () => card.clear());
   document.addEventListener('mikrodash:pagechange', (e) => {

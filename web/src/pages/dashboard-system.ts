@@ -33,6 +33,7 @@
 import { esc, el, fmtBytes, parseUptime } from '../dom';
 import { gauge } from './dashboard-gauge';
 import type { SystemPayload } from '../gen/payloads';
+import { t } from '../i18n';
 
 /**
  * What the System card publishes on `mikrodash:updateavailable`.
@@ -55,10 +56,22 @@ export interface UpdInfo { installed: string; latest: string; channel: string }
 
 let metaWritten = false;
 let pending: SystemPayload | null = null;
+// The reading last drawn, so a language change can write its words again.
+let drawn: SystemPayload | null = null;
 let rafId: number | null = null;
 // The update row's last markup, as its own fingerprint. Reset on reconnect and
 // on a router switch, where the row is re-rendered from scratch.
 let lastUpdateRowHtml: string | null = null;
+
+/** A language change: the uptime, the gauge labels and the update row are written
+ *  again from the last reading. The row is reset so it is written, and so the
+ *  update action is attached to the new one. */
+export function repaintSystem(): void {
+  if (!drawn) return;
+  pending = drawn;
+  lastUpdateRowHtml = null;
+  flushSysUpdate();
+}
 
 /** Re-arm the write-once meta line: a reconnect, or a switch to another router. */
 export function resetSysMeta(): void {
@@ -77,15 +90,16 @@ export function flushSysUpdate(): void {
   const d = pending;
   if (!d) return;
   pending = null;
+  drawn = d;
 
   const ut = parseUptime(d.uptimeRaw);
   const uptimeDisplay = el('uptimeDisplay');
-  if (uptimeDisplay) uptimeDisplay.textContent = 'Uptime: ' + ut;
+  if (uptimeDisplay) uptimeDisplay.textContent = t('pages.dashboard.system.uptime', { value: ut });
 
   // Storage only when the router HAS storage. `totalHdd > 0` and not merely
   // truthy: a router reporting 0 draws two gauges, not three with an empty one.
   let html = gauge('CPU', d.cpuLoad, 'cpu') + gauge('RAM', d.memPct, 'mem');
-  if (d.totalHdd > 0) html += gauge('Storage', d.hddPct, 'hdd');
+  if (d.totalHdd > 0) html += gauge(t('pages.dashboard.system.storage'), d.hddPct, 'hdd');
   const gaugeRow = el('gaugeRow');
   if (gaugeRow) gaugeRow.innerHTML = html;
 
@@ -128,7 +142,7 @@ export function flushSysUpdate(): void {
       // for everyone else, so the row is unchanged for a viewer who cannot act.
       ur = '<div class="ros-update-row warn"><span class="ros-update-dot"></span>&#11014; ' +
         esc(installedBase) + ' &rarr; <strong>' + esc(d.latestVersion) +
-        '</strong> available<span id="sysUpdateAction"></span></div>';
+        '</strong> ' + esc(t('pages.dashboard.system.available')) + '<span id="sysUpdateAction"></span></div>';
       // Published rather than read back off the DOM: the versions are already
       // parsed here, and the upgrade dialog should show what this row showed.
       //
@@ -146,13 +160,13 @@ export function flushSysUpdate(): void {
       // `updateVerdict` started ordering versions rather than comparing them
       // (internal/collect/system.go); before, it drew a downgrade arrow instead.
       ur = '<div class="ros-update-row ok"><span class="ros-update-dot"></span>&#10003; RouterOS <strong>' +
-        esc(installedBase || d.latestVersion) + '</strong> - Up to date</div>';
+        esc(installedBase || d.latestVersion) + '</strong> - ' + esc(t('pages.dashboard.system.upToDate')) + '</div>';
     } else if (d.updateStatus) {
       const isUnavail = /unavailable|cannot|error|failed/i.test(d.updateStatus);
       const rowCls = isUnavail ? 'ros-update-row muted' : 'ros-update-row pending';
       ur = '<div class="' + rowCls + '"><span class="ros-update-dot"></span>' + esc(d.updateStatus) + '</div>';
     } else {
-      ur = '<div class="ros-update-row pending"><span class="ros-update-dot"></span>Checking for updates…</div>';
+      ur = '<div class="ros-update-row pending"><span class="ros-update-dot"></span>' + esc(t('pages.dashboard.system.checking')) + '</div>';
     }
     // Dirty check. Without it the row was rewritten on every poll tick, which is
     // what made the amber "available" strip and its Update button flash:

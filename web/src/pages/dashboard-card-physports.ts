@@ -27,6 +27,7 @@ import { esc } from '../dom';
 import { dcEsc } from './dashboard-cards-util';
 import { portSvg } from './port-svg';
 import type { IfStatusPayload } from '../gen/payloads';
+import { t } from '../i18n';
 
 const PHYSICAL = ['ether', 'sfp', 'sfp-sfpplus'];
 
@@ -48,7 +49,7 @@ export function portsHtml(ifaces: readonly PortLike[]): string {
     const state = i.disabled ? 'dis' : i.running ? 'up' : 'down';
     return '<div class="if-port-item" data-state="' + state + '" title="' +
       esc(i.name) + (i.ips && i.ips.length ? ' - ' + esc(i.ips[0]!) : '') +
-      (i.running ? ' (up)' : i.disabled ? ' (disabled)' : ' (down)') + '">' +
+      (i.running ? ' (' + t('pages.dashboard.ports.up') + ')' : i.disabled ? ' (disabled)' : ' (' + t('pages.dashboard.ports.down') + ')') + '">' +
       portSvg(sz) +
       '<span class="if-port-label">' + dcEsc(i.name) + '</span>' +
     '</div>';
@@ -66,7 +67,7 @@ export function renderPhysPortsCard(data: IfStatusPayload): void {
   // whether a broken emit is visible.
   const ifaces = (data.interfaces || []).filter((i) => PHYSICAL.indexOf(i.type) !== -1);
   if (!ifaces.length) {
-    panel.innerHTML = '<div style="font-size:.72rem;color:var(--text-muted)">No ethernet ports</div>';
+    panel.innerHTML = '<div style="font-size:.72rem;color:var(--text-muted)">' + esc(t('common.noEthernetPorts')) + '</div>';
     return;
   }
   panel.innerHTML = portsHtml(ifaces);

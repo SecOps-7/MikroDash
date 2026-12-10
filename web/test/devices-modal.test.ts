@@ -23,7 +23,7 @@ const ROOT = process.env.MIKRODASH_ROOT || path.join(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'testdata', '.dvmodal.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
   [path.join(ROOT, 'web', 'src', 'pages', 'devices-modal.ts'),
-   '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+   '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 
 // ── a document just large enough ────────────────────────────────────────────
@@ -139,7 +139,7 @@ fs.rmSync(OUT, { force: true });
 const VOUT = path.join(ROOT, 'testdata', '.dvviews.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
   [path.join(ROOT, 'web', 'src', 'pages', 'devices-modal-views.ts'),
-   '--bundle', '--format=cjs', '--platform=node', '--outfile=' + VOUT, '--log-level=warning'],
+   '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + VOUT, '--log-level=warning'],
   { stdio: 'inherit' });
 const V = require(VOUT);
 {
@@ -180,7 +180,7 @@ fs.rmSync(VOUT, { force: true });
 const COUT = path.join(ROOT, 'testdata', '.dvchart.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
   [path.join(ROOT, 'web', 'src', 'pages', 'devices-modal-chart.ts'),
-   '--bundle', '--format=cjs', '--platform=node', '--outfile=' + COUT, '--log-level=warning'],
+   '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + COUT, '--log-level=warning'],
   { stdio: 'inherit' });
 const W = require(COUT);
 {

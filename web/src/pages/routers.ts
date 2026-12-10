@@ -20,6 +20,7 @@
  */
 
 import { esc, el, SITE_UNASSIGNED } from '../dom';
+import { onLangChange, t } from '../i18n';
 import type { Socket } from '../socket';
 /*
  * RouterStatsRow is one row of the `routers:stats` payload. Absent is null,
@@ -39,7 +40,7 @@ import type { Socket } from '../socket';
  * resolve but keeps the id, so nothing may zip them.
  */
 import type { RouterStatsRow } from '../gen/payloads';
-import { deviceCardHtml, updatePill, ago, cardState } from './devices-card';
+import { deviceCardHtml, updatePill, ago, cardState, stateText } from './devices-card';
 import { stripHtml, uptimeLabel, type DeviceOverview } from './devices-strip';
 
 type View = 'comfortable' | 'compact' | 'list' | 'map';
@@ -79,8 +80,8 @@ export function onOpenDevice(fn: (id: string) => void): void { openDevice = fn; 
 
 /** What an empty grid or list says. */
 function emptyText(q: string): string {
-  if (q) return 'No routers match that search.';
-  return haveRtrRows ? 'No routers configured.' : 'Waiting for the router list\u2026';
+  if (q) return t('pages.devices.empty.noMatch');
+  return haveRtrRows ? t('pages.devices.empty.none') : t('pages.devices.empty.waiting');
 }
 
 /**
@@ -285,11 +286,11 @@ export function syncRoutersSiteFilter(rows: RouterStatsRow[] | null): void {
   });
 
   const ids = Object.keys(names).sort((a, b) => String(names[a]).localeCompare(String(names[b])));
-  const html = '<option value="">All Sites</option>' +
+  const html = '<option value="">' + esc(t('pages.devices.allSites')) + '</option>' +
     ids.map((id) => '<option value="' + esc(id) + '">' + esc(names[id]!) + '</option>').join('') +
     // Only offered when such devices exist, so a fully assigned fleet keeps a
     // clean list.
-    (anyLoose ? '<option value="' + SITE_UNASSIGNED + '">Unassigned</option>' : '');
+    (anyLoose ? '<option value="' + SITE_UNASSIGNED + '">' + esc(t('pages.devices.unassigned')) + '</option>' : '');
 
   if (sel.innerHTML !== html) {
     const keep = sel.value;
@@ -378,7 +379,7 @@ function renderGrid(rows: RouterStatsRow[], q: string): void {
   if (!grid) return;
   if (!rows.length) {
     grid.innerHTML = '<div class="col-12 text-muted text-center py-4">'
-      + emptyText(q) + '</div>';
+      + esc(emptyText(q)) + '</div>';
     return;
   }
   // Compact fits more across; both reach `xxl` so a wide screen keeps gaining
@@ -407,7 +408,7 @@ function renderRoutersList(rows: RouterStatsRow[]): void {
 
   if (!list.length) {
     body.innerHTML = '<tr><td colspan="9" class="tbl-empty">'
-      + emptyText(rtrQuery()) + '</td></tr>';
+      + esc(emptyText(rtrQuery())) + '</td></tr>';
     refreshHeaders();
     return;
   }
@@ -428,16 +429,16 @@ function renderRoutersList(rows: RouterStatsRow[]): void {
     const bk = o && o.backup
       ? (o.backup.lastOutcome === 'changed' || o.backup.lastOutcome === 'unchanged'
         ? '<span class="dv-backup dv-backup-ok">' + ago(o.backup.lastAt, now) + '</span>'
-        : '<span class="dv-backup dv-backup-bad">Failed ' + ago(o.backup.lastAt, now) + '</span>')
+        : '<span class="dv-backup dv-backup-bad">' + esc(t('pages.devices.failedAgo', { ago: ago(o.backup.lastAt, now) })) + '</span>')
       : dash;
     const st = cardState(r);
     // `rtl-offline` DIMS THE ROW, so an unchecked router must not carry it -
     // see the three states on the card badge.
     return '<tr class="rtl-row' + (st === 'offline' ? ' rtl-offline' : '') + '" data-device="' + esc(r.id)
-      + '" tabindex="0" role="button" aria-label="' + esc('Open overview of ' + r.label) + '">'
+      + '" tabindex="0" role="button" aria-label="' + esc(t('pages.devices.openOverview', { name: r.label })) + '">'
       + '<td><span class="rtl-dot" style="background:' + (st === 'unknown' ? 'rgb(from var(--text-muted) r g b / 1)' : st === 'online' ? 'var(--accent-tx)' : 'var(--accent-err)') + '" title="'
-        + (st === 'unknown' ? 'Checking\u2026' : st === 'online' ? 'Online' : 'Offline') + '"></span></td>'
-      + '<td>' + esc(r.label) + (r.isActive ? ' <span class="pill pill-rx">active</span>' : '') + '</td>'
+        + esc(stateText(st)) + '"></span></td>'
+      + '<td>' + esc(r.label) + (r.isActive ? ' <span class="pill pill-rx">' + esc(t('pages.devices.active')) + '</span>' : '') + '</td>'
       + '<td class="text-muted">' + esc(r.host || '') + '</td>'
       + '<td>' + (r.boardName ? esc(r.boardName) : dash) + '</td>'
       + '<td>' + (r.version ? esc(r.version) : dash) + ' ' + updatePill(r) + '</td>'
@@ -540,21 +541,21 @@ export function popHtml(r: RouterStatsRow): string {
   const up = r.uptime ? String(r.uptime) : '-';
   // Where the position came from, stated plainly and without alarm. The map
   // itself no longer distinguishes them.
-  const from = g.source === 'manual' ? 'set here'
-    : g.source === 'site' ? 'from its site'
-    : (g.wanIp ? 'from ' + esc(g.wanIp) : 'from its WAN address');
-  const loc = esc(g.label || 'Unknown')
-    + ' <span class="text-muted">(' + from + ')</span>';
+  const from = g.source === 'manual' ? t('pages.devices.pop.setHere')
+    : g.source === 'site' ? t('pages.devices.pop.fromSite')
+    : (g.wanIp ? t('pages.devices.pop.fromIp', { ip: g.wanIp }) : t('pages.devices.pop.fromWan'));
+  const loc = esc(g.label || t('pages.devices.pop.unknown'))
+    + ' <span class="text-muted">(' + esc(from) + ')</span>';
   return '<div class="rmp-name"><span class="rtl-dot" style="background:' + dotColour(r)
     + '"></span>' + esc(r.label) + '</div>'
     + '<div class="rmp-grid">'
-    + '<span>Host</span><b>' + esc(r.host) + '</b>'
-    + '<span>Uptime</span><b>' + esc(up) + '</b>'
-    + '<span>24h up</span><b>' + uptimeLabel(overviewOf(r.id)?.uptimePct ?? null) + '</b>'
-    + (r.openAlerts ? '<span>Alerts</span><b style="color:var(--accent-warn)">' + r.openAlerts + '</b>' : '')
+    + '<span>' + esc(t('common.host')) + '</span><b>' + esc(r.host) + '</b>'
+    + '<span>' + esc(t('common.uptime')) + '</span><b>' + esc(up) + '</b>'
+    + '<span>' + esc(t('pages.devices.pop.up24')) + '</span><b>' + uptimeLabel(overviewOf(r.id)?.uptimePct ?? null) + '</b>'
+    + (r.openAlerts ? '<span>' + esc(t('pages.devices.col.alerts')) + '</span><b style="color:var(--accent-warn)">' + r.openAlerts + '</b>' : '')
     + '</div>'
     + '<div class="rmp-loc">' + loc + '</div>'
-    + '<button type="button" class="sbtn sbtn-outline is-sm" data-device="' + esc(r.id) + '">Open overview</button>';
+    + '<button type="button" class="sbtn sbtn-outline is-sm" data-device="' + esc(r.id) + '">' + esc(t('pages.devices.pop.openOverview')) + '</button>';
 }
 
 /**
@@ -568,14 +569,14 @@ export function groupPopHtml(g: MapGroup): string {
   const first = g.routers[0];
   if (!first) return '';
   if (g.routers.length === 1) return popHtml(first);
-  const place = (first.geo && first.geo.label) || 'this location';
+  const place = (first.geo && first.geo.label) || t('pages.devices.pop.thisLocation');
   // KNOWN and not connected. Counting `!connected` made a cluster announce
   // "3 offline" the instant the map opened, before anything had been asked.
   const down = g.routers.filter((r) => r.known && !r.online).length;
-  return '<div class="rmp-name">' + g.routers.length + ' routers</div>'
+  return '<div class="rmp-name">' + esc(t('pages.devices.pop.routers', { n: g.routers.length })) + '</div>'
     + '<div class="rmp-loc" style="margin-top:.2rem;padding-top:0;border-top:0">'
     + esc(place)
-    + (down ? ' <span style="color:var(--accent-err)">- ' + down + ' offline</span>' : '')
+    + (down ? ' <span style="color:var(--accent-err)">- ' + esc(t('pages.devices.pop.offline', { n: down })) + '</span>' : '')
     + '</div>'
     + '<div class="rmp-list">' + g.routers.map((r) => {
         return '<div class="rmp-row" data-device="' + esc(r.id) + '"'
@@ -597,15 +598,13 @@ export function renderTray(unlocated: RouterStatsRow[]): void {
   if (!tray) return;
   if (!unlocated.length) { tray.hidden = true; tray.innerHTML = ''; return; }
   tray.hidden = false;
-  tray.innerHTML = '<span class="rmt-label">No location ('
-    + unlocated.length + '):</span>'
+  tray.innerHTML = '<span class="rmt-label">' + esc(t('pages.devices.tray.noLocation', { n: unlocated.length })) + '</span>'
     + unlocated.map((r) => '<span class="chip" data-device="' + esc(r.id) + '" title="'
         + esc(r.host) + '"><span class="rtl-dot" style="background:'
         + (r.online ? 'var(--accent-ok)' : 'var(--accent-err)')
         + '"></span>' + esc(r.label) + '</span>').join('')
     + '<span class="rmt-label" style="flex-basis:100%;margin-top:.25rem">'
-    + 'Their WAN address is private or unroutable, so it cannot be geolocated. '
-    + 'Set a town in the router\u2019s settings, or give its site one.</span>';
+    + esc(t('pages.devices.tray.why')) + '</span>';
 }
 
 /**
@@ -658,7 +657,7 @@ export function renderRoutersStats(rows: RouterStatsRow[] | null): void {
   const shown = el('routersShown');
   if (shown) {
     shown.textContent = visible.length === all.length
-      ? '' : visible.length + ' of ' + all.length + ' shown';
+      ? '' : t('pages.devices.shown', { shown: visible.length, total: all.length });
   }
 
   // The rest draws whatever survived the search.
@@ -914,6 +913,8 @@ export function mountRouters(socket: Socket): void {
   document.addEventListener('mikrodash:pagechange', (e) => {
     if ((e as CustomEvent).detail === 'devices') void loadOverview();
   });
+  // The cards, the list and the filter's options are written in code, so a language change writes them again.
+  onLangChange(() => renderRoutersStats(null));
   document.addEventListener('visibilitychange', () => { if (devicesShown()) void loadOverview(); });
   setInterval(() => { if (devicesShown()) void loadOverview(); }, OVERVIEW_EVERY_MS);
 }

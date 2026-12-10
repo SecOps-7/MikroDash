@@ -21,6 +21,7 @@
 import { el } from '../dom';
 import { dcDrawGauge } from './dashboard-cards-util';
 import type { LanPayload } from '../gen/payloads';
+import { t } from '../i18n';
 
 export function renderIpUtilCard(data: LanPayload): void {
   const totalPool = data.totalPoolSize || 0;
@@ -28,5 +29,5 @@ export function renderIpUtilCard(data: LanPayload): void {
   const pct = totalPool > 0 ? Math.round((totalUsed / totalPool) * 100) : 0;
   dcDrawGauge(pct);
   const lbl = el('dc-dhcpGaugeLbl');
-  if (lbl) lbl.textContent = totalPool > 0 ? (totalUsed + ' / ' + totalPool + ' used') : 'used';
+  if (lbl) lbl.textContent = totalPool > 0 ? t('pages.dashboard.ipUtil.usedOf', { used: totalUsed, total: totalPool }) : t('pages.dashboard.ipUtil.used');
 }

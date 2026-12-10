@@ -20,7 +20,7 @@ const ROOT = process.env.MIKRODASH_ROOT || path.join(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'testdata', '.lp.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
   [path.join(ROOT, 'web', 'src', 'pages', 'config-management-logins.ts'),
-   '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+   '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 const L = require(OUT);
 
@@ -77,7 +77,7 @@ fs.rmSync(OUT, { force: true });
 const COUT = path.join(ROOT, 'testdata', '.lpcard.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
   [path.join(ROOT, 'web', 'src', 'pages', 'devices-card.ts'),
-   '--bundle', '--format=cjs', '--platform=node', '--outfile=' + COUT, '--log-level=warning'],
+   '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + COUT, '--log-level=warning'],
   { stdio: 'inherit' });
 const C = require(COUT);
 {

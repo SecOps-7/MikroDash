@@ -14,7 +14,8 @@
 import { el, esc, fmtBytes } from '../dom';
 import type { Socket } from '../socket';
 import type { AppUsagePayload } from '../gen/payloads';
-import { badge, hourSpan, paintRing, pctLabel, ringSlices } from './apps';
+import { badge, paintRing, pctLabel, ringSlices } from './apps';
+import { onLangChange, t } from '../i18n';
 
 /** One list row's height in pixels, as app.css sets it: the list shows as
  *  many rows as fit. */
@@ -22,13 +23,15 @@ const ROW_PX = 34;
 
 /** The card's span label: "last hour", or the minutes measured so far. Pure. */
 export function cardSpan(p: AppUsagePayload): string {
-  return hourSpan(p).replace(/^in the /, '');
+  const mins = Math.floor(Math.max(0, p.to - p.from) / 60000);
+  if (mins >= 59) return t('pages.dashboard.apps.spanHour');
+  return mins < 2 ? t('pages.dashboard.apps.spanMinute') : t('pages.dashboard.apps.spanMinutes', { n: mins });
 }
 
 /** The list's rows, at most `rows` of them. Pure. */
 export function appsCardRows(p: AppUsagePayload, rows: number): string {
   const list = p.apps.slice(0, Math.max(1, rows));
-  if (!list.length) return '<li class="au-card-empty">No app traffic yet. Apps appear here as devices use them.</li>';
+  if (!list.length) return '<li class="au-card-empty">' + esc(t('pages.dashboard.apps.none')) + '</li>';
   return list.map((a) => {
     const share = Math.max(0, Math.min(100, a.share));
     return '<li class="au-card-row" title="' + esc(a.name + ': ' + fmtBytes(a.totalBytes) + ', ' + share.toFixed(0) + '%') + '">' +
@@ -61,7 +64,7 @@ export function initAppsCard(socket: Socket): void {
     if (totals) {
       totals.innerHTML = '<span class="au-rx">&darr; ' + esc(fmtBytes(p.rxBytes)) + '</span>' +
         '<span class="au-tx">&uarr; ' + esc(fmtBytes(p.txBytes)) + '</span>' +
-        (total > 0 ? '<span class="au-card-unnamed">' + pctLabel(p.unnamedBytes, total) + ' unnamed</span>' : '');
+        (total > 0 ? '<span class="au-card-unnamed">' + esc(t('pages.dashboard.apps.unnamed', { pct: pctLabel(p.unnamedBytes, total) })) + '</span>' : '');
     }
     const list = el('dcAppsList');
     if (list) {
@@ -80,9 +83,11 @@ export function initAppsCard(socket: Socket): void {
     const totals = el('dcAppsTotals');
     if (totals) totals.innerHTML = '';
     const list = el('dcAppsList');
-    if (list) list.innerHTML = '<li class="au-card-empty">Waiting for the first reading.</li>';
+    if (list) list.innerHTML = '<li class="au-card-empty">' + esc(t('pages.dashboard.usage.waiting')) + '</li>';
   }
 
+  // The words are written here, so a language change writes them again.
+  onLangChange(() => { if (last) render(); else clear(); });
   socket.on('apps:update', (d) => { if (d) { last = d; render(); } });
   socket.on('router:switched', () => clear());
   // Every payload is drawn: it arrives only while the card is on a Dashboard

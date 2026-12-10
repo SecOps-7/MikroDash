@@ -33,6 +33,7 @@
 // back. That is the live behaviour and it is the forgiving one.
 
 import { el } from '../dom';
+import { onLangChange, t } from '../i18n';
 import { cloneLayout, findFreeSlot } from './dashboard-grid-layout';
 import { applyLayout, cardLabel, saveLayout } from './dashboard-grid-store';
 import { CARD_ROOMS, DEFAULT_LAYOUT, GAP, PAD, type GridCard } from '../gen/grid-tables';
@@ -162,14 +163,14 @@ export function createGridEditor(
 
     const hdr = document.createElement('div');
     hdr.className = 'dash-add-header';
-    hdr.textContent = 'Hidden Cards';
+    hdr.textContent = t('pages.dashboard.edit.hidden');
     panel.appendChild(hdr);
 
     const hidden = layout.filter((c) => !c.visible);
     if (hidden.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'dash-add-empty';
-      empty.textContent = 'All cards are visible';
+      empty.textContent = t('pages.dashboard.edit.allVisible');
       panel.appendChild(empty);
     } else {
       const chips = document.createElement('div');
@@ -195,7 +196,7 @@ export function createGridEditor(
     const resetLink = document.createElement('a');
     resetLink.className = 'dash-reset-link';
     resetLink.href = '#';
-    resetLink.textContent = 'Reset to default layout';
+    resetLink.textContent = t('pages.dashboard.edit.reset');
     resetLink.addEventListener('click', (e) => {
       e.preventDefault();
       // Applied, NOT saved - see the header. Discard still puts the old one back.
@@ -214,6 +215,9 @@ export function createGridEditor(
   function closeAddPanel(): void {
     el('dashAddPanel')?.classList.remove('open');
   }
+
+  // The panel's words and the card names on its chips are written here, so a language change writes them again.
+  onLangChange(() => { if (el('dashAddPanel')) renderAddPanel(); });
 
   return {
     getLayout: () => layout,

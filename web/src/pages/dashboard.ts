@@ -20,12 +20,14 @@
 // last payload pending, so coming back into view has to flush it.
 
 import type { Socket } from '../socket';
+import { onLangChange } from '../i18n';
+import type { LanPayload } from '../gen/payloads';
 import { isRosDisconnected } from '../banners';
 import { renderTalkers } from './dashboard-talkers';
 import { renderNetwatch } from './dashboard-netwatch';
 import { renderVpnCard } from './dashboard-vpn';
-import { noteSystemUpdate, flushPendingSystem, resetSysMeta } from './dashboard-system';
-import { noteConnUpdate, flushPendingConn, setConnRouter } from './dashboard-conn';
+import { noteSystemUpdate, flushPendingSystem, resetSysMeta, repaintSystem } from './dashboard-system';
+import { noteConnUpdate, flushPendingConn, setConnRouter, repaintConn } from './dashboard-conn';
 import { renderNetworks } from './dashboard-networks';
 import { onPingUpdate, onPingHistory, resetPing } from './dashboard-ping';
 import { renderWirelessCards } from './dashboard-card-wireless';
@@ -58,6 +60,21 @@ const connMap = createConnMap();
 /** The WAN interface's name, learned from the traffic sample that describes it. */
 let netFlowWanIf = '';
 
+// ── A LANGUAGE CHANGE REDRAWS THE CARDS THAT BUILD WORDS IN CODE ─────────────
+//
+// A card written from a payload keeps its words until the next payload, which for
+// some arrives minutes apart. `again` hands back the same handler and remembers
+// the last payload, so a language change draws it once more. Only renderers that
+// are pure functions of their payload go through it: a card that accumulates
+// (the sparkline, the ping chart, the traffic chart) would add a point each time.
+const replays: (() => void)[] = [];
+function again<T>(render: (d: T) => void): (d: T) => void {
+  let last: T | undefined;
+  let seen = false;
+  replays.push(() => { if (seen) render(last as T); });
+  return (d) => { last = d; seen = true; render(d); };
+}
+
 export function initDashboard(socket: Socket): void {
   // ── THE NETWORK FLOW CARD, MOUNTED ONCE ─────────────────────────────────
   //
@@ -72,16 +89,17 @@ export function initDashboard(socket: Socket): void {
   // gauges and the uptime chip, which a viewer sees on every page.
   socket.on('system:update', (d) => noteSystemUpdate(d));
 
-  socket.on('talkers:update', (d) => renderTalkers(d));
-  socket.on('netwatch:update', (d) => renderNetwatch(d));
+  socket.on('talkers:update', again(renderTalkers));
+  socket.on('netwatch:update', again(renderNetwatch));
   // The VPN collector emits the same payload into the page room and the card
   // room, so this handler runs for a viewer on either.
-  socket.on('vpn:update', (d) => renderVpnCard(d));
+  socket.on('vpn:update', again(renderVpnCard));
+  const connLists = again(renderConnListCards);
   socket.on('conn:update', (d) => {
     noteConnUpdate(d);
     // Three EXTRA cards on the same payload: Top Countries, Top Ports and the
     // Connections Map. The Flow sankey is a later slice.
-    renderConnListCards(d);
+    connLists(d);
     connMap.onConnUpdate(d.topCountries || []);
     // The FOURTH card on this payload: the Connection Flow sankey, which reuses
     // the connections page's renderer against the card's own elements.
@@ -90,14 +108,15 @@ export function initDashboard(socket: Socket): void {
   // A SECOND subscriber to this event: `pages/dhcp.ts` draws the subnet table
   // and the pool gauge from the same payload. The live app splits it the same
   // way, with a second handler further down its file.
-  socket.on('lan:overview', (d) => {
+  socket.on('lan:overview', again((d: LanPayload) => {
     renderNetworks(d);
     // A THIRD consumer of this payload, after pages/dhcp.ts and the Networks
     // card: the IP Utilisation extra card.
     renderIpUtilCard(d);
-  });
+  }));
+  const physPorts = again(renderPhysPortsCard);
   socket.on('ifstatus:update', (d) => {
-    renderPhysPortsCard(d);
+    physPorts(d);
     // The Network Flow card's LAN lanes, measured per interface. This event was
     // already subscribed for the card above, so the real rates cost no stream.
     netFlowInterfaces(d.interfaces, netFlowWanIf);
@@ -112,7 +131,7 @@ export function initDashboard(socket: Socket): void {
   // Two EXTRA cards on one event: Signal Health and Band Split.
   socket.on('wireless:update', (d) => renderWirelessCards(d));
   // Two more EXTRA cards on one event: Routes and BGP Peers.
-  socket.on('routing:update', (d) => renderRoutingCards(d));
+  socket.on('routing:update', again(renderRoutingCards));
   // The Bandwidth card. A SECOND subscriber to traffic:update - the chart takes
   // only its selected interface, this card takes every sample, because the
   // collector already emits per-socket for the default one.
@@ -127,8 +146,8 @@ export function initDashboard(socket: Socket): void {
     netFlowWanIf = d.ifName || netFlowWanIf;
     netFlowWan(Math.max(0, d.rx_mbps || 0) * 1e6, Math.max(0, d.tx_mbps || 0) * 1e6);
   });
-  socket.on('firewall:update', (d) => renderFwActionsCard(d));
-  socket.on('diagnostics:update', (d) => renderDiagnosticsCard(d));
+  socket.on('firewall:update', again(renderFwActionsCard));
+  socket.on('diagnostics:update', again(renderDiagnosticsCard));
   socket.on('ai:overview', (d) => renderAgentCard(d));
   initAgentRefresh(socket);
   initSecScoreCard(socket);
@@ -136,8 +155,8 @@ export function initDashboard(socket: Socket): void {
   initWanFlowCard(socket);
   initAppsCard(socket);
   initClientsCard(socket);
-  socket.on('stream:health', (d) => renderStreamHealth(d));
-  socket.on('wan:status', (d) => renderWanStatus(d));
+  socket.on('stream:health', again(renderStreamHealth));
+  socket.on('wan:status', again(renderWanStatus));
   socket.on('logs:history', (d) => onLogsHistory(d));
   socket.on('logs:new', (d) => onLogsNew(d));
   socket.on('routers:update', (d) => setBwRouters(d));
@@ -224,6 +243,12 @@ export function initDashboard(socket: Socket): void {
   });
   // NOT bound to window blur, though the live app was: a window that loses
   // focus while still on screen keeps painting, so there is nothing to catch up.
+
+  onLangChange(() => {
+    for (const redraw of replays) redraw();
+    repaintSystem();
+    repaintConn();
+  });
 
   // The two drawing loops stop while another page is shown, and start again
   // when the Dashboard is: see `setTrafficShown` and `setNetFlowShown`. The

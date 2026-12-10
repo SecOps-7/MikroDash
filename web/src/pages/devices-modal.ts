@@ -30,6 +30,7 @@ import {
 import { pushWanPoints, startWanChart, stopWanChart, wanPoints } from './devices-modal-chart';
 import { switchFaceplateHtml, switchPortsHtml, switchSummaryHtml } from './devices-modal-switch';
 import { lastRows, onOpenDevice, overviewOf } from './routers';
+import { onLangChange, t } from '../i18n';
 
 export interface DeviceModalDeps {
   /** Select this router and go to its dashboard. */
@@ -58,12 +59,15 @@ type Tab = 'clients' | 'alerts';
 // keeps landing there.
 let tab: Tab = 'clients';
 const clientSort: SortState = { col: 'ipSort', dir: 'asc' };
-const CLIENT_COLS = [
-  { key: 'hostName', label: 'Hostname', style: '' },
-  { key: 'ipSort', label: 'IP', style: '' },
-  { key: 'mac', label: 'MAC', style: '' },
-  { key: 'vlanId', label: 'VLAN', style: '' },
-];
+/** The clients table's columns. A function so the hostname is read in the language in force. */
+function clientCols(): { key: string; label: string; style: string }[] {
+  return [
+    { key: 'hostName', label: t('pages.devices.modal.hostname'), style: '' },
+    { key: 'ipSort', label: 'IP', style: '' },
+    { key: 'mac', label: 'MAC', style: '' },
+    { key: 'vlanId', label: 'VLAN', style: '' },
+  ];
+}
 
 let st: State | null = null;
 let socketRef: Socket | null = null;
@@ -137,7 +141,7 @@ function paintTabs(): void {
  *  operator's scroll position survives the once-a-second repaint. */
 function paintClients(): void {
   if (!st) return;
-  renderSortHeader('dvmClientsHead', CLIENT_COLS, clientSort, paintClients);
+  renderSortHeader('dvmClientsHead', clientCols(), clientSort, paintClients);
   const body = el('dvmClientsBody');
   const html = clientsBodyHtml(st.clients ? sortRows(st.clients, clientSort.col, clientSort.dir) : null,
     !!st.live && st.live.connected);
@@ -278,4 +282,7 @@ export function mountDeviceModal(socket: Socket, deps: DeviceModalDeps): void {
   document.addEventListener('mikrodash:pagechange', (e) => {
     if ((e as CustomEvent).detail !== 'devices') closeDeviceModal();
   });
+
+  // Its sections are written in code, so a language change writes them again.
+  onLangChange(() => { if (st) { paint(); paintClients(); } });
 }

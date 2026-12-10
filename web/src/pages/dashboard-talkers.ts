@@ -18,6 +18,7 @@
 
 import { esc, el, fmtMbps } from '../dom';
 import type { TalkersPayload } from '../gen/payloads';
+import { t } from '../i18n';
 
 export function renderTalkers(data: TalkersPayload): void {
   const table = el('talkersTable');
@@ -25,7 +26,7 @@ export function renderTalkers(data: TalkersPayload): void {
   const devices = data.devices || [];
   if (!devices.length) {
     table.innerHTML = '<tr><td colspan="4" class="empty-state">' +
-      (data.available === false ? 'Kid Control is not available on this router' : 'No devices') +
+      esc(data.available === false ? t('pages.dashboard.talkers.unavailable') : t('pages.dashboard.talkers.none')) +
       '</td></tr>';
     return;
   }

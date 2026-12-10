@@ -25,6 +25,7 @@
 import { el } from '../dom';
 import type { RouteCounts, RoutingPayload } from '../gen/payloads';
 import { paletteColour, onPaletteChange, type PaletteToken, monoFont } from '../palette';
+import { t } from '../i18n';
 
 interface ChartLike {
   data: { labels: string[]; datasets: { data: number[]; backgroundColor: string[] }[] };
@@ -39,9 +40,17 @@ const DONUT_COLOURS: Record<string, [PaletteToken, number]> = {
   static: ['--accent-rx', 0.85], dynamic: ['--accent-warn', 0.85],
   bgp: ['--accent-alt', 0.85], ospf: ['--accent-pink', 0.85], other: ['--border', 0.4],
 };
-const DONUT_LABELS: Record<string, string> = {
-  static: 'Static', dynamic: 'Dynamic', bgp: 'BGP', ospf: 'OSPF', other: 'Other',
-};
+/** A slice's name. BGP and OSPF are protocol names and are never translated. */
+function donutLabel(k: string): string {
+  switch (k) {
+    case 'static': return t('pages.dashboard.routes.static');
+    case 'dynamic': return t('pages.dashboard.routes.dynamic');
+    case 'bgp': return 'BGP';
+    case 'ospf': return 'OSPF';
+    case 'other': return t('common.other');
+    default: return k;
+  }
+}
 
 let donut: ChartLike | null = null;
 // Read by the centre-text plugin at DRAW time, not at construction - which is
@@ -73,7 +82,7 @@ export function donutSlices(rc: RouteCounts): { keys: string[]; vals: number[]; 
     keys: dataKeys,
     vals,
     colours: dataKeys.map((k) => paletteColour(...DONUT_COLOURS[k]!)),
-    labels: dataKeys.map((k) => DONUT_LABELS[k] || k),
+    labels: dataKeys.map(donutLabel),
   };
 }
 

@@ -12,6 +12,7 @@ import { esc, fmtBps, pill } from '../dom';
 import { portSvg, sfpSvg } from './port-svg';
 import type { Live, SwitchPortLive } from '../gen/payloads';
 import { familyLabel } from './switch-form';
+import { t } from '../i18n';
 
 /** Seconds as the card writes an uptime: the two largest units. */
 export function switchUptime(sec: number | null | undefined): string {
@@ -34,28 +35,28 @@ function kv(k: string, v: string): string {
 
 /** The switch at a glance, where a router shows CPU and memory. */
 export function switchSummaryHtml(live: Live | null): string {
-  const head = '<div class="dvm-sec-head"><h3>Switch</h3>'
-    + pill('Preview: monitoring only', 'warn') + '</div>';
+  const head = '<div class="dvm-sec-head"><h3>' + esc(t('pages.devices.modal.switch')) + '</h3>'
+    + pill(t('pages.devices.modal.preview'), 'warn') + '</div>';
   const sw = live?.switch;
   if (!live || !sw) return head + '<div class="dvm-skel" style="height:64px"></div>';
   if (!live.connected && !sw.ports.length) {
-    return head + '<div class="dvm-none">' + esc(sw.lastError || 'Offline: no reading yet.') + '</div>';
+    return head + '<div class="dvm-none">' + esc(sw.lastError || t('pages.devices.modal.offlineNoReadingYet')) + '</div>';
   }
   const dash = '<span class="text-muted">-</span>';
   return head + '<dl class="dvm-details">'
-    + kv('Model', sw.model ? esc(sw.model) : dash)
-    + kv('Firmware', sw.version ? esc(familyLabel(sw.scheme) + ' ' + sw.version) : dash)
-    + kv('Uptime', esc(switchUptime(sw.uptimeSec)))
-    + kv('Temperature', sw.tempC != null ? esc(sw.tempC + ' °C') : dash)
-    + kv('MAC table', sw.hosts != null ? esc(sw.hosts + ' address' + (sw.hosts === 1 ? '' : 'es')) : dash)
+    + kv(t('common.model'), sw.model ? esc(sw.model) : dash)
+    + kv(t('pages.devices.firmware'), sw.version ? esc(familyLabel(sw.scheme) + ' ' + sw.version) : dash)
+    + kv(t('common.uptime'), esc(switchUptime(sw.uptimeSec)))
+    + kv(t('pages.devices.modal.temperature'), sw.tempC != null ? esc(sw.tempC + ' °C') : dash)
+    + kv(t('pages.devices.macTable'), sw.hosts != null ? esc(t('pages.devices.modal.addresses', { count: sw.hosts })) : dash)
     + '</dl>'
     + (sw.lastError ? '<div class="dvm-none">' + esc(sw.lastError) + '</div>' : '');
 }
 
 function statusPill(p: SwitchPortLive): string {
-  if (!p.enabled) return pill('Disabled', 'muted');
-  if (!p.up) return pill('Down', 'err');
-  return pill('Up' + (p.speed ? ' ' + p.speed : '') + (p.fullDuplex ? '' : ' half'), 'ok');
+  if (!p.enabled) return pill(t('pages.devices.modal.disabled'), 'muted');
+  if (!p.up) return pill(t('common.down'), 'err');
+  return pill(t('common.up') + (p.speed ? ' ' + p.speed : '') + (p.fullDuplex ? '' : ' ' + t('pages.devices.modal.half')), 'ok');
 }
 
 function poeCell(p: SwitchPortLive): string {
@@ -78,10 +79,10 @@ export function switchPortsHtml(live: Live | null): string {
   const sw = live?.switch;
   const ports = sw ? sw.ports : [];
   const up = ports.filter((p) => p.up && p.enabled).length;
-  const head = '<div class="dvm-sec-head"><h3>Ports list</h3>'
-    + (ports.length ? pill(up + ' of ' + ports.length + ' up', 'muted') : '') + '</div>';
+  const head = '<div class="dvm-sec-head"><h3>' + esc(t('pages.devices.modal.portsList')) + '</h3>'
+    + (ports.length ? pill(t('pages.devices.portsOf', { up, total: ports.length }), 'muted') : '') + '</div>';
   if (!live || !sw) return head + '<div class="dvm-skel" style="height:64px"></div>';
-  if (!ports.length) return head + '<div class="dvm-none">' + (live.connected ? 'No ports reported.' : 'Offline: no port reading.') + '</div>';
+  if (!ports.length) return head + '<div class="dvm-none">' + esc(live.connected ? t('pages.devices.modal.noPorts') : t('pages.devices.modal.offlinePorts')) + '</div>';
   const rate = (v: number | null, cls: string) => v == null
     ? '<span class="text-muted">-</span>'
     : '<span style="color:var(' + cls + ')">' + esc(fmtBps(v)) + '</span>';
@@ -91,14 +92,14 @@ export function switchPortsHtml(live: Live | null): string {
     + '<td class="rtl-num">' + rate(p.rxBps, '--accent-rx') + '</td>'
     + '<td class="rtl-num">' + rate(p.txBps, '--accent-tx') + '</td>'
     + '<td class="rtl-num">' + (p.rxErrors + p.txErrors > 0
-      ? '<span title="received ' + p.rxErrors + ', sent ' + p.txErrors + '">' + esc(String(p.rxErrors + p.txErrors)) + '</span>'
+      ? '<span title="' + esc(t('pages.devices.modal.errorsTitle', { rx: p.rxErrors, tx: p.txErrors })) + '">' + esc(String(p.rxErrors + p.txErrors)) + '</span>'
       : '<span class="text-muted">0</span>') + '</td>'
     + '<td>' + poeCell(p) + '</td>'
     + '<td>' + sfpCell(p) + '</td>'
     + '</tr>').join('');
   return head + '<div class="dvm-clients-scroll"><table class="table dvm-swports">'
-    + '<thead><tr><th>Port</th><th>State</th><th class="rtl-num">Rx</th><th class="rtl-num">Tx</th>'
-    + '<th class="rtl-num" title="Errors counted since the switch started">Errors</th><th>PoE</th><th>SFP</th></tr></thead>'
+    + '<thead><tr><th>' + esc(t('common.port')) + '</th><th>' + esc(t('pages.devices.modal.state')) + '</th><th class="rtl-num">Rx</th><th class="rtl-num">Tx</th>'
+    + '<th class="rtl-num" title="' + esc(t('pages.devices.modal.errorsTip')) + '">' + esc(t('pages.devices.modal.errors')) + '</th><th>PoE</th><th>SFP</th></tr></thead>'
     + '<tbody>' + rows + '</tbody></table></div>';
 }
 
@@ -146,17 +147,17 @@ export function switchFaceplateHtml(live: Live | null): string {
   const sw = live?.switch;
   const ports = sw ? sw.ports : [];
   const up = ports.filter((p) => p.up && p.enabled).length;
-  const head = '<div class="dvm-sec-head"><h3>Ports</h3>'
-    + (ports.length ? pill(up + ' of ' + ports.length + ' up', 'muted') : '') + '</div>';
+  const head = '<div class="dvm-sec-head"><h3>' + esc(t('pages.devices.ports')) + '</h3>'
+    + (ports.length ? pill(t('pages.devices.portsOf', { up, total: ports.length }), 'muted') : '') + '</div>';
   if (!live || !sw) return head + '<div class="dvm-skel" style="height:64px"></div>';
-  if (!ports.length) return head + '<div class="dvm-none">' + (live.connected ? 'No ports reported.' : 'Offline: no port reading.') + '</div>';
+  if (!ports.length) return head + '<div class="dvm-none">' + esc(live.connected ? t('pages.devices.modal.noPorts') : t('pages.devices.modal.offlinePorts')) + '</div>';
   const groups = switchFaceplate(ports);
   const total = groups.reduce((n, g) => n + Math.max(...g.rows.map((r) => r.length)), 0);
   const sz = total <= 12 ? 40 : total <= 18 ? 34 : 28;
   const item = (i: number): string => {
     const p = ports[i]!;
     const state = !p.enabled ? 'dis' : p.up ? 'up' : 'down';
-    const tip = p.name + ' - ' + (!p.enabled ? 'disabled' : p.up ? 'up' + (p.speed ? ' ' + p.speed : '') : 'down')
+    const tip = p.name + ' - ' + (!p.enabled ? 'disabled' : p.up ? t('pages.dashboard.ports.up') + (p.speed ? ' ' + p.speed : '') : t('pages.dashboard.ports.down'))
       + (p.poe && p.poe.status === 'powered on' ? ', PoE ' + p.poe.powerW.toFixed(1) + ' W' : '')
       + (p.sfp ? ', ' + (p.sfp.part || p.sfp.vendor) : '');
     return '<div class="if-port-item" data-state="' + state + '" title="' + esc(tip) + '">'

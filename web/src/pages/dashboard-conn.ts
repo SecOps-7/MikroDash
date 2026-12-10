@@ -32,6 +32,7 @@
 import { esc, el, svcBadge } from '../dom';
 import type { ConnsUpdate } from '../gen/payloads';
 import { paletteColour, onPaletteChange } from '../palette';
+import { t } from '../i18n';
 
 const MAX_CONN_HIST = 60;
 
@@ -119,7 +120,11 @@ export function drawSparkline(history: { total?: number }[]): void {
   c.ctx.stroke();
 }
 
+/** The protocol counts last drawn, so a language change can write the labels again. */
+let lastProto: ConnsUpdate['protoCounts'] | undefined;
+
 export function renderProtoBars(pc: ConnsUpdate['protoCounts']): void {
+  lastProto = pc;
   const protoBars = el('protoBars');
   if (!protoBars || !pc) return;
   // `|| 1` binds to the whole sum, so a router with no connections at all
@@ -127,11 +132,11 @@ export function renderProtoBars(pc: ConnsUpdate['protoCounts']): void {
   const total = pc.tcp + pc.udp + pc.icmp + pc.other || 1;
   const items = [
     { k: 'TCP', c: 'tcp', v: pc.tcp }, { k: 'UDP', c: 'udp', v: pc.udp },
-    { k: 'ICMP', c: 'icmp', v: pc.icmp }, { k: 'Other', c: 'other', v: pc.other },
+    { k: 'ICMP', c: 'icmp', v: pc.icmp }, { k: t('common.other'), c: 'other', v: pc.other },
   ];
   protoBars.innerHTML = items.map((it) => {
     const pct = Math.round((it.v / total) * 100);
-    return '<div class="proto-bar-row"><div class="proto-label">' + it.k + '</div>' +
+    return '<div class="proto-bar-row"><div class="proto-label">' + esc(it.k) + '</div>' +
       '<div class="proto-track"><div class="proto-fill ' + it.c + '" style="width:' + pct + '%"></div></div>' +
       '<div class="proto-val">' + it.v + '</div></div>';
   }).join('');
@@ -194,6 +199,11 @@ export function flushConnUpdate(): void {
       }
     }
   }
+}
+
+/** A language change: the protocol labels are written again from the last counts. */
+export function repaintConn(): void {
+  if (lastProto) renderProtoBars(lastProto);
 }
 
 /** The `conn:update` handler. The immediate half runs now; the lists defer. */

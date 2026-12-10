@@ -13,22 +13,23 @@
 
 import { esc, el } from '../dom';
 import type { NetwatchPayload } from '../gen/payloads';
+import { t } from '../i18n';
 
 export function renderNetwatch(data: NetwatchPayload): void {
   const tbody = el('netwatchTable');
   if (!tbody) return;
   const hosts = data.hosts || [];
   if (!hosts.length) {
-    tbody.innerHTML = '<tr><td colspan="3" class="empty-state">No hosts configured</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="3" class="empty-state">' + esc(t('pages.dashboard.netwatch.none')) + '</td></tr>';
     return;
   }
   tbody.innerHTML = hosts.map((h) => {
     const isUp = h.status === 'up';
     const isDown = h.status === 'down';
     const statusHtml = isUp
-      ? '<span class="pill pill-ok pill-dot">Up</span>'
+      ? '<span class="pill pill-ok pill-dot">' + esc(t('common.up')) + '</span>'
       : isDown
-        ? '<span class="pill pill-err pill-dot">Down</span>'
+        ? '<span class="pill pill-err pill-dot">' + esc(t('common.down')) + '</span>'
         : '<span style="color:var(--text-muted);font-size:.7rem">' + esc(h.status || '?') + '</span>';
     return '<tr>' +
       '<td>' + statusHtml + '</td>' +
