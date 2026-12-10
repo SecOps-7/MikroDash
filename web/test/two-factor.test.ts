@@ -25,7 +25,7 @@ fs.mkdirSync(OUTDIR, { recursive: true });
 
 function bundle(entry: string, name: string): string {
   const out = path.join(OUTDIR, name);
-  execFileSync(ESBUILD, [path.join(ROOT, 'web', 'src', entry), '--bundle', '--format=cjs',
+  execFileSync(ESBUILD, [path.join(ROOT, 'web', 'src', entry), '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--bundle', '--format=cjs',
     '--platform=node', '--outfile=' + out, '--log-level=warning'], { stdio: 'inherit' });
   return out;
 }

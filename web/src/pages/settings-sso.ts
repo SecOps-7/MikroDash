@@ -23,6 +23,7 @@
 
 import { el, esc, modalTabs, pill } from '../dom';
 import { confirmAction } from '../confirm';
+import { t, onLangChange } from '../i18n';
 import type { RoleView } from './settings';
 
 interface ProviderView {
@@ -84,13 +85,13 @@ function value(id: string): string {
  */
 function rowHtml(p: ProviderView): string {
   const status = p.enabled
-    ? pill('Enabled', 'ok')
-    : pill('Disabled', 'muted');
+    ? pill(t('pages.settings.sso.enabled'), 'ok')
+    : pill(t('pages.settings.sso.disabled'), 'muted');
   const n = p.roleMap.length;
   const maps = n
-    ? pill(n + (n === 1 ? ' rule' : ' rules'), 'ok')
-    : '<span class="pill pill-warn" title="Nobody can sign in through this provider '
-      + 'until a claim value is mapped to a role">None</span>';
+    ? pill(t('pages.settings.sso.rules', { count: n }), 'ok')
+    : '<span class="pill pill-warn" title="' + esc(t('pages.settings.sso.noneTitle'))
+      + '">' + esc(t('pages.settings.sso.none')) + '</span>';
   return '<tr style="border-bottom:1px solid var(--border)">'
     + '<td>' + esc(p.name) + '</td>'
     + '<td style="color:var(--text-muted);word-break:break-all">' + esc(p.issuer) + '</td>'
@@ -98,9 +99,9 @@ function rowHtml(p: ProviderView): string {
     + '<td>' + maps + '</td>'
     + '<td style="text-align:right;white-space:nowrap">'
     + '<button class="sbtn sbtn-outline" data-sso-edit="' + esc(p.id)
-    + '">Edit</button> '
+    + '">' + esc(t('common.edit')) + '</button> '
     + '<button class="sbtn sbtn-danger" data-sso-del="' + esc(p.id)
-    + '">Delete</button>'
+    + '">' + esc(t('common.delete')) + '</button>'
     + '</td></tr>';
 }
 
@@ -113,7 +114,7 @@ export async function loadSSOProviders(): Promise<void> {
   tb.innerHTML = providers.length
     ? providers.map(rowHtml).join('')
     : '<tr><td class="tbl-empty" colspan="5">'
-      + 'No providers yet. Add one to let people sign in with an existing account.</td></tr>';
+      + esc(t('pages.settings.sso.noProviders')) + '</td></tr>';
 }
 
 // ── THE ROLE MAPPING ROWS ───────────────────────────────────────────────────
@@ -134,13 +135,13 @@ function mapRowHtml(claimValue: string, roleId: string): string {
   // label and a help line on every repetition would be noise. Its two controls
   // are bare .sform-input, so they stand at the shared control height.
   return '<div class="ff-row" data-sso-map>'
-    + '<input class="sform-input" data-sso-claim type="text" aria-label="Claim value" '
-    + 'autocomplete="off" spellcheck="false" placeholder="netops" value="' + esc(claimValue)
+    + '<input class="sform-input" data-sso-claim type="text" aria-label="' + esc(t('pages.settings.sso.ariaClaim')) + '" '
+    + 'autocomplete="off" spellcheck="false" placeholder="' + esc(t('pages.settings.sso.claimExample')) + '" value="' + esc(claimValue)
     + '">'
-    + '<select class="sform-input" data-sso-role aria-label="Role">'
-    + '<option value="">Choose a role&#8230;</option>' + opts + '</select>'
+    + '<select class="sform-input" data-sso-role aria-label="' + esc(t('pages.settings.sso.ariaRole')) + '">'
+    + '<option value="">' + esc(t('pages.settings.sso.chooseRole')) + '</option>' + opts + '</select>'
     + '<button type="button" class="sbtn sbtn-outline" data-sso-map-del>'
-    + 'Remove</button>'
+    + esc(t('dialog.account.remove')) + '</button>'
     + '</div>';
 }
 
@@ -181,7 +182,7 @@ function showIcon(p: ProviderView | null): void {
     if (has && p) img.src = p.icon;
   }
   if (clear) clear.style.display = has ? '' : 'none';
-  setText('so_iconNote', has ? '' : 'No icon - the button shows the name alone.');
+  setText('so_iconNote', has ? '' : t('pages.settings.sso.noIcon'));
 }
 
 function fillModal(p: ProviderView | null): void {
@@ -191,8 +192,8 @@ function fillModal(p: ProviderView | null): void {
     const e = el<HTMLInputElement>(id);
     if (e) e.value = v;
   };
-  setText('so_title', p ? 'Edit OIDC provider' : 'Add OIDC provider');
-  setText('so_save', p ? 'Save provider' : 'Add provider');
+  setText('so_title', p ? t('pages.settings.sso.editTitle') : t('pages.settings.sso.addTitle'));
+  setText('so_save', p ? t('pages.settings.sso.saveProvider') : t('pages.settings.sso.addProvider'));
   set('so_id', p?.id || '');
   set('so_name', p?.name || '');
   set('so_issuer', p?.issuer || '');
@@ -208,11 +209,11 @@ function fillModal(p: ProviderView | null): void {
   // from location.origin: it must be the string the server will actually send,
   // or the operator registers one URI and the flow uses another.
   set('so_redirectUri', p?.redirectUri || redirectUri
-    || 'Set a Base URL on the Authentication card first');
+    || t('pages.settings.sso.redirectNeedsBase'));
   const en = el<HTMLInputElement>('so_enabled');
   if (en) en.checked = !!p?.enabled;
   setText('so_secretNote', p && p.hasSecret
-    ? 'A secret is stored. Leave this empty to keep it.'
+    ? t('pages.settings.sso.secretStored')
     : '');
   showIcon(p);
   renderMapRows(p?.roleMap || []);
@@ -235,7 +236,7 @@ async function uploadIcon(id: string, file: File): Promise<boolean> {
   });
   if (r.ok) return true;
   const j = await r.json().catch(() => null);
-  showError((j && (j.error as string)) || 'The icon could not be saved.');
+  showError((j && (j.error as string)) || t('pages.settings.sso.iconFailed'));
   return false;
 }
 
@@ -270,7 +271,7 @@ async function save(): Promise<void> {
   });
   const j = await r.json().catch(() => null);
   if (!r.ok) {
-    showError((j && (j.error as string)) || 'The provider could not be saved.');
+    showError((j && (j.error as string)) || t('pages.settings.sso.providerFailed'));
     return;
   }
   // The icon goes up second, because a new provider has no id until now.
@@ -290,11 +291,9 @@ async function remove(id: string): Promise<void> {
   // operator expecting a cascade would otherwise leave accounts behind without
   // knowing it.
   if (!(await confirmAction({
-    title: 'Delete the sign-in provider?',
-    message: 'Anyone signing in through it loses that way in. The accounts it created '
-      + 'remain, with their access - remove them on the Users tab if that is what '
-      + 'you want.',
-    subject: p?.name || id, confirmLabel: 'Delete', danger: true,
+    title: t('pages.settings.sso.deleteTitle'),
+    message: t('pages.settings.sso.deleteMessage'),
+    subject: p?.name || id, confirmLabel: t('common.delete'), danger: true,
   }))) return;
   const r = await fetch('/api/sso/providers/' + encodeURIComponent(id),
     { method: 'DELETE', credentials: 'same-origin' });
@@ -302,6 +301,11 @@ async function remove(id: string): Promise<void> {
 }
 
 export function initSSOCard(rolesOf: () => RoleView[]): void {
+  // The rows are words built from the providers already held: draw them again.
+  onLangChange(() => {
+    const tb = el('ssoTbody');
+    if (tb && providers.length) tb.innerHTML = providers.map(rowHtml).join('');
+  });
   selectTab = modalTabs('ssoFormWrap', 'general');
 
   el('addSsoBtn')?.addEventListener('click', () => {
@@ -323,7 +327,7 @@ export function initSSOCard(rolesOf: () => RoleView[]): void {
     const chosen = file.files && file.files[0];
     if (!chosen) return;
     pendingIcon = chosen;
-    setText('so_iconNote', chosen.name + ' - saved when you save the provider.');
+    setText('so_iconNote', t('pages.settings.sso.iconChosen', { name: chosen.name }));
     const img = el<HTMLImageElement>('so_iconPreview');
     if (img) {
       // ── THE PREVIEW IS RELEASED ONCE IT HAS BEEN DRAWN ──────────────────
@@ -367,21 +371,21 @@ export function initSSOCard(rolesOf: () => RoleView[]): void {
   // ONE DELEGATED LISTENER for the table and the mapping rows, because both
   // are rebuilt from HTML and a listener bound to a row does not survive that.
   document.addEventListener('click', (ev) => {
-    const t = ev.target as HTMLElement | null;
-    const edit = t?.closest?.('[data-sso-edit]');
+    const target = ev.target as HTMLElement | null;
+    const edit = target?.closest?.('[data-sso-edit]');
     if (edit) {
       roles = rolesOf();
       const p = providers.find((x) => x.id === edit.getAttribute('data-sso-edit'));
       if (p) fillModal(p);
       return;
     }
-    const del = t?.closest?.('[data-sso-del]');
+    const del = target?.closest?.('[data-sso-del]');
     if (del) {
       void remove(del.getAttribute('data-sso-del') || '');
       return;
     }
-    if (t?.closest?.('[data-sso-map-del]')) {
-      t.closest('[data-sso-map]')?.remove();
+    if (target?.closest?.('[data-sso-map-del]')) {
+      target.closest('[data-sso-map]')?.remove();
     }
   });
 }

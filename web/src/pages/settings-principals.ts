@@ -27,6 +27,7 @@
  */
 
 import { el, esc } from '../dom';
+import { t, onLangChange } from '../i18n';
 import { confirmAction, notice } from '../confirm';
 import {
   userRowHtml, groupTableHtml, roleTableHtml, sizePrincipalsCard, mountPrincipalTabs,
@@ -129,11 +130,15 @@ export async function loadUsers(): Promise<void> {
   const j = await getJSON('/api/users');
   const users: UserView[] = j ? ((j.users as UserView[]) || []) : [];
   usersCache = users;
+  drawUsers();
+}
+
+function drawUsers(): void {
   const tb = el('userTbody');
   if (!tb) return;
   tb.innerHTML = '';
   const look = lookups();
-  for (const u of users) {
+  for (const u of usersCache) {
     // A REAL <tr>, with the row's id on it: `userRowHtml` returns the cells
     // only, and the live code builds the row element around them so a delegated
     // click can find which user it was.
@@ -219,13 +224,13 @@ function showUserForm(user: UserView | null): void {
     // alone - without it, somebody editing a username would reasonably think
     // they had to retype the password, and typing one re-hashes the account.
     pass.value = '';
-    pass.placeholder = user ? 'leave blank to keep current' : 'password';
+    pass.placeholder = user ? t('dialog.router.leaveBlankToKeep') : t('pages.settings.principals.passwordPlaceholder');
   }
   formError('uf_error', '');
   renderGrants('uf_grants', 'user', user ? user.id : '', user?.grants,
-    'Save the user first, then grant them access');
+    t('pages.settings.principals.saveUserFirst'));
   const title = el('uf_title');
-  if (title) title.textContent = user ? 'Edit User' : 'Add User';
+  if (title) title.textContent = user ? t('pages.settings.principals.editUser') : t('pages.settings.principals.addUser');
   openForm('userFormWrap', true);
   (el('uf_username') as HTMLInputElement | null)?.focus();
 }
@@ -255,10 +260,10 @@ async function saveUser(): Promise<void> {
     if (created) {
       setVal('uf_id', created.id);
       renderGrants('uf_grants', 'user', created.id, created.grants,
-        'Save the user first, then grant them access');
+        t('pages.settings.principals.saveUserFirst'));
     }
     const pass = el('uf_password') as HTMLInputElement | null;
-    if (pass) pass.placeholder = 'leave blank to keep current';
+    if (pass) pass.placeholder = t('dialog.router.leaveBlankToKeep');
     return;
   }
   if (outcome.close) openForm('userFormWrap', false);
@@ -277,9 +282,9 @@ function showGroupForm(group: GroupView | null): void {
       (group && group.memberUserIds) || [], esc);
   }
   renderGrants('gf_grants', 'group', group ? group.id : '', group?.grants,
-    'Save the group first, then grant it access');
+    t('pages.settings.principals.saveGroupFirst'));
   const title = el('gf_title');
-  if (title) title.textContent = group ? 'Edit Group' : 'Add Group';
+  if (title) title.textContent = group ? t('pages.settings.principals.editGroup') : t('pages.settings.principals.addGroup');
   openForm('groupFormWrap', true);
   (el('gf_name') as HTMLInputElement | null)?.focus();
 }
@@ -391,7 +396,7 @@ function showRoleForm(role: RoleView | null): void {
       .map((p) => rolePageRowHtml(p, access[p.key], writeCapablePages)).join('');
   }
   const title = el('rf_title');
-  if (title) title.textContent = role ? 'Edit Role' : 'Add Role';
+  if (title) title.textContent = role ? t('pages.settings.principals.editRole') : t('pages.settings.principals.addRole');
   openForm('roleFormWrap', true);
 }
 
@@ -528,6 +533,15 @@ export function initPrincipalsCard(d: Deps): void {
 
   mountPrincipalTabs();
   wireForms();
+  // The tables are words built from the rows already held, so a language change draws them again without asking the server.
+  onLangChange(() => {
+    const look = lookups();
+    const rt = el('roleTbody');
+    if (rt && roles.length) rt.innerHTML = roleTableHtml(roles);
+    const gt = el('groupTbody');
+    if (gt && groupsCache.length) gt.innerHTML = groupTableHtml(groupsCache, look);
+    if (usersCache.length) drawUsers();
+  });
   // The SSO tab is part of this card and behind the same capability, so it is
   // mounted here rather than from main.ts. `allRoles` is passed as a GETTER, not
   // as a value: the dialog reads the roles when it opens, which is always after
@@ -587,8 +601,8 @@ function wireForms(): void {
     if (!user) return;
     if (btn.getAttribute('data-action') === 'edit') { showUserForm(user); return; }
     if (btn.getAttribute('data-action') === 'reset2fa') { void resetTwoFactor(user, loadUsers); return; }
-    if (!(await confirmAction({ title: 'Delete the user?', message: userDeletePrompt(user.username),
-      confirmLabel: 'Delete', danger: true }))) return;
+    if (!(await confirmAction({ title: t('pages.settings.principals.deleteUserTitle'), message: userDeletePrompt(user.username),
+      confirmLabel: t('common.delete'), danger: true }))) return;
     void remove('/api/users/' + encodeURIComponent(id), loadUsers);
   });
 
@@ -600,25 +614,25 @@ function wireForms(): void {
     const group = groupsCache.find((g) => g.id === id);
     if (!group) return;
     if (btn.getAttribute('data-group-action') === 'edit') { showGroupForm(group); return; }
-    if (!(await confirmAction({ title: 'Delete the group?', message: groupDeletePrompt(group.name).replace(/\s*\n+\s*/g, ' '),
-      confirmLabel: 'Delete', danger: true }))) return;
+    if (!(await confirmAction({ title: t('pages.settings.principals.deleteGroupTitle'), message: groupDeletePrompt(group.name).replace(/\s*\n+\s*/g, ' '),
+      confirmLabel: t('common.delete'), danger: true }))) return;
     void remove('/api/groups/' + encodeURIComponent(id), loadGroups);
   });
 
   el('roleTbody')?.addEventListener('click', async (e) => {
-    const t = e.target as HTMLElement | null;
-    const edit = t?.closest?.('[data-role-edit]') as HTMLElement | null;
+    const target = e.target as HTMLElement | null;
+    const edit = target?.closest?.('[data-role-edit]') as HTMLElement | null;
     if (edit) {
       const role = roles.find((r) => r.id === edit.getAttribute('data-role-edit'));
       if (role) showRoleForm(role);
       return;
     }
-    const del = t?.closest?.('[data-role-del]') as HTMLElement | null;
+    const del = target?.closest?.('[data-role-del]') as HTMLElement | null;
     if (!del) return;
     const id = del.getAttribute('data-role-del') || '';
     const role = roles.find((r) => r.id === id);
-    if (!(await confirmAction({ title: 'Delete the role?', message: roleDeletePrompt(role ? role.name : id),
-      confirmLabel: 'Delete', danger: true }))) return;
+    if (!(await confirmAction({ title: t('pages.settings.principals.deleteRoleTitle'), message: roleDeletePrompt(role ? role.name : id),
+      confirmLabel: t('common.delete'), danger: true }))) return;
     void remove('/api/roles/' + encodeURIComponent(id), loadRoles);
   });
 }
@@ -639,9 +653,9 @@ async function remove(url: string, reload: () => Promise<void>): Promise<void> {
   try {
     const r = await fetch(url, { method: 'DELETE', credentials: 'same-origin' });
     const j = await r.json().catch(() => null);
-    if (!j || !j.ok) void notice('Delete refused', (j && j.error) || 'Delete failed');
+    if (!j || !j.ok) void notice(t('pages.settings.principals.deleteRefused'), (j && j.error) || t('pages.settings.principals.deleteFailed'));
   } catch {
-    void notice('Delete failed', 'Request failed');
+    void notice(t('pages.settings.principals.deleteFailed'), t('pages.settings.principals.requestFailed'));
   }
   await reload();
 }

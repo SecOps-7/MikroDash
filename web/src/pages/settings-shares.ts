@@ -12,6 +12,7 @@
 import { el, esc, sortRows, renderSortHeader, copyText, type SortState } from '../dom';
 import { fmtTs } from '../timefmt';
 import { confirmAction, notice, showCopyable } from '../confirm';
+import { t, onLangChange } from '../i18n';
 
 interface Opt { key: string; label: string }
 
@@ -44,8 +45,9 @@ export interface ShareLinkView {
   copyable: boolean;
 }
 
-const KIND_LABEL: Record<string, string> = {
-  page: 'Page', slideshow: 'Slideshow', card: 'Card', feed: 'Sensor feed',
+const KIND_LABEL: Record<string, () => string> = {
+  page: () => t('pages.settings.shares.kindPage'), slideshow: () => t('pages.settings.shares.kindSlideshow'),
+  card: () => t('pages.settings.shares.kindCard'), feed: () => t('pages.settings.shares.kindFeed'),
 };
 
 let opts: ShareOptionsResp | null = null;
@@ -66,27 +68,27 @@ function when(ms: number | null | undefined): string {
 export function subjectOf(l: ShareLinkView, o: ShareOptionsResp | null): string {
   if (l.kind === 'slideshow') {
     const routers = new Set(l.slides.map((s) => s.routerId));
-    return l.slides.length + ' pages on ' + routers.size + (routers.size === 1 ? ' router' : ' routers');
+    return t('pages.settings.shares.subjectSlideshow', { count: l.slides.length, routers: routers.size });
   }
   const router = labelOf(o?.routers, l.routerId);
-  if (l.kind === 'card') return labelOf(o?.cards, l.options.card || '') + ' on ' + router;
-  if (l.kind === 'feed') return (l.options.values || []).length + ' values from ' + router;
+  if (l.kind === 'card') return t('pages.settings.shares.subjectCard', { card: labelOf(o?.cards, l.options.card || ''), router });
+  if (l.kind === 'feed') return t('pages.settings.shares.subjectFeed', { count: (l.options.values || []).length, router });
   // A Devices link with a view lists every device; one made before views
   // existed still shows its one router until it is saved again.
-  if (l.page === 'devices' && l.options.devicesView) return 'Devices (every device, ' + l.options.devicesView + ')';
-  return labelOf(o?.pages, l.page) + ' on ' + router;
+  if (l.page === 'devices' && l.options.devicesView) return t('pages.settings.shares.subjectDevices', { view: l.options.devicesView });
+  return t('pages.settings.shares.subjectPage', { page: labelOf(o?.pages, l.page), router });
 }
 
 /** The status pill: Active, Never expires, Expired or Revoked. */
 export function statusPill(l: ShareLinkView): string {
-  if (l.status === 'revoked') return '<span class="pill pill-err">Revoked</span>';
-  if (l.status === 'expired') return '<span class="pill">Expired</span>';
-  if (l.neverExpires) return '<span class="pill pill-warn">Never expires</span>';
-  return '<span class="pill pill-ok">Active</span>';
+  if (l.status === 'revoked') return '<span class="pill pill-err">' + esc(t('pages.settings.shares.pillRevoked')) + '</span>';
+  if (l.status === 'expired') return '<span class="pill">' + esc(t('pages.settings.shares.pillExpired')) + '</span>';
+  if (l.neverExpires) return '<span class="pill pill-warn">' + esc(t('pages.settings.shares.pillNeverExpires')) + '</span>';
+  return '<span class="pill pill-ok">' + esc(t('pages.settings.shares.pillActive')) + '</span>';
 }
 
 function kindPill(kind: string): string {
-  return '<span class="pill pill-rx">' + esc(KIND_LABEL[kind] || kind) + '</span>';
+  return '<span class="pill pill-rx">' + esc(KIND_LABEL[kind] ? KIND_LABEL[kind]() : kind) + '</span>';
 }
 
 async function getJSON<T>(path: string): Promise<T | null> {
@@ -103,16 +105,17 @@ function render(): void {
   const tb = el('shareTbody');
   if (!tb) return;
   const cols = [
-    { key: 'label', label: 'Label' }, { key: 'kind', label: 'Kind' }, { key: 'subject', label: 'Shows' },
-    { key: 'status', label: 'Status' }, { key: 'expiresAt', label: 'Expires' },
-    { key: 'addresses', label: 'Addresses' }, { key: 'createdBy', label: 'Created by' },
-    { key: 'createdAt', label: 'Created' }, { key: 'lastUsedAt', label: 'Last used' },
-    { key: 'viewers', label: 'Viewers' }, { key: '', label: '' },
+    { key: 'label', label: () => t('pages.settings.shares.colLabel') }, { key: 'kind', label: () => t('pages.settings.shares.colKind') },
+    { key: 'subject', label: () => t('pages.settings.shares.colShows') },
+    { key: 'status', label: () => t('common.status') }, { key: 'expiresAt', label: () => t('pages.settings.shares.colExpires') },
+    { key: 'addresses', label: () => t('pages.settings.shares.colAddresses') }, { key: 'createdBy', label: () => t('pages.settings.shares.colCreatedBy') },
+    { key: 'createdAt', label: () => t('pages.settings.shares.colCreated') }, { key: 'lastUsedAt', label: () => t('pages.settings.shares.colLastUsed') },
+    { key: 'viewers', label: () => t('pages.settings.shares.colViewers') }, { key: '', label: () => '' },
   ];
   renderSortHeader('shareThead', cols, sort, render);
   const rows = links.map((l) => ({
     ...l, subject: subjectOf(l, opts),
-    addresses: (l.allowedAddresses || []).join(', ') || 'any',
+    addresses: (l.allowedAddresses || []).join(', ') || t('pages.settings.shares.addrAny'),
     viewers: l.kind === 'feed' ? -1 : l.viewersNow,
   }));
   const count = el('shareLinksCount');
@@ -120,23 +123,23 @@ function render(): void {
   if (count) count.textContent = String(active);
   const never = links.filter((l) => l.status === 'active' && l.neverExpires).length;
   const note = el('shareNeverNote');
-  if (note) note.textContent = never ? never + (never === 1 ? ' never expires' : ' never expire') : '';
+  if (note) note.textContent = never ? t('pages.settings.shares.neverNote', { count: never }) : '';
   if (rows.length === 0) {
-    tb.innerHTML = '<tr><td class="tbl-empty" colspan="11">No shared links yet.</td></tr>';
+    tb.innerHTML = '<tr><td class="tbl-empty" colspan="11">' + esc(t('pages.settings.shares.noLinks')) + '</td></tr>';
     return;
   }
   tb.innerHTML = sortRows(rows, sort.col, sort.dir).map((l) => {
     const live = l.status === 'active';
     const warn = l.warnings.length
       ? '<div class="share-row-warn">' + l.warnings.map((w) => esc(w)).join('<br>') + '</div>' : '';
-    const viewers = l.kind === 'feed' ? '-' : l.viewersNow + ' of ' + (l.viewerCap || opts?.defaultViewerCap || 5);
+    const viewers = l.kind === 'feed' ? '-' : t('pages.settings.shares.viewersOf', { now: l.viewersNow, cap: l.viewerCap || opts?.defaultViewerCap || 5 });
     const acts = live
-      ? (l.copyable ? '<button class="sbtn sbtn-outline is-sm" data-share-copy="' + esc(l.id) + '">Copy link</button> ' : '') +
-        '<button class="sbtn sbtn-outline is-sm" data-share-edit="' + esc(l.id) + '">Edit</button> ' +
-        '<button class="sbtn sbtn-outline is-sm sbtn-danger" data-share-revoke="' + esc(l.id) + '">Revoke</button>'
-      : '<button class="sbtn sbtn-outline is-sm" data-share-delete="' + esc(l.id) + '">Delete</button>';
+      ? (l.copyable ? '<button class="sbtn sbtn-outline is-sm" data-share-copy="' + esc(l.id) + '">' + esc(t('pages.settings.shares.copyLink')) + '</button> ' : '') +
+        '<button class="sbtn sbtn-outline is-sm" data-share-edit="' + esc(l.id) + '">' + esc(t('common.edit')) + '</button> ' +
+        '<button class="sbtn sbtn-outline is-sm sbtn-danger" data-share-revoke="' + esc(l.id) + '">' + esc(t('pages.settings.shares.revoke')) + '</button>'
+      : '<button class="sbtn sbtn-outline is-sm" data-share-delete="' + esc(l.id) + '">' + esc(t('common.delete')) + '</button>';
     return '<tr><td>' + esc(l.label) + warn + '</td><td>' + kindPill(l.kind) + '</td><td>' + esc(l.subject) +
-      '</td><td>' + statusPill(l) + '</td><td>' + (l.neverExpires ? 'Never' : esc(when(l.expiresAt))) +
+      '</td><td>' + statusPill(l) + '</td><td>' + (l.neverExpires ? esc(t('pages.settings.shares.never')) : esc(when(l.expiresAt))) +
       '</td><td>' + esc(l.addresses) + '</td><td>' + esc(l.createdBy) + '</td><td>' + esc(when(l.createdAt)) +
       '</td><td>' + esc(when(l.lastUsedAt)) + '</td><td>' + esc(viewers) +
       '</td><td class="share-acts">' + acts + '</td></tr>';
@@ -175,7 +178,7 @@ function setKind(kind: string): void {
   });
   syncLayoutRow();
   const capHelp = el('sh_capHelp');
-  if (capHelp && opts) capHelp.textContent = 'Up to ' + opts.maxViewerCap + '.';
+  if (capHelp && opts) capHelp.textContent = t('pages.settings.shares.maxViewers', { max: opts.maxViewerCap });
 }
 
 /** The rows that belong to one page: the Dashboard's layout, and the
@@ -189,7 +192,7 @@ function syncLayoutRow(): void {
   const dv = el('sh_devicesViewRow');
   if (dv) dv.style.display = kind === 'page' && page === 'devices' ? '' : 'none';
   const help = el('sh_routerHelp');
-  if (help) help.textContent = kind === 'page' && page === 'devices' ? 'The page lists every device.' : '';
+  if (help) help.textContent = kind === 'page' && page === 'devices' ? t('pages.settings.shares.pageListsEvery') : '';
 }
 
 function slideRowHtml(s: SlideRow): string {
@@ -198,13 +201,13 @@ function slideRowHtml(s: SlideRow): string {
   const routerOpts = (opts?.routers || []).map((r) =>
     '<option value="' + esc(r.key) + '"' + (r.key === s.routerId ? ' selected' : '') + '>' + esc(r.label) + '</option>').join('');
   return '<tr><td class="share-slide-n"></td>' +
-    '<td><select class="sform-input" data-slide="page"><option value="">Page</option>' + pageOpts + '</select></td>' +
-    '<td><select class="sform-input" data-slide="router"><option value="">Router</option>' + routerOpts + '</select></td>' +
-    '<td><input type="number" class="sform-input" data-slide="secs" min="10" max="3600" placeholder="default" value="' +
+    '<td><select class="sform-input" data-slide="page"><option value="">' + esc(t('pages.settings.shares.optPage')) + '</option>' + pageOpts + '</select></td>' +
+    '<td><select class="sform-input" data-slide="router"><option value="">' + esc(t('pages.settings.shares.optRouter')) + '</option>' + routerOpts + '</select></td>' +
+    '<td><input type="number" class="sform-input" data-slide="secs" min="10" max="3600" placeholder="' + esc(t('pages.settings.shares.optDefault')) + '" value="' +
     (s.secs ? String(s.secs) : '') + '"></td>' +
-    '<td class="share-acts"><button type="button" class="sbtn sbtn-outline is-sm" data-slide-move="-1" aria-label="Move up">&#8593;</button>' +
-    '<button type="button" class="sbtn sbtn-outline is-sm" data-slide-move="1" aria-label="Move down">&#8595;</button>' +
-    '<button type="button" class="sbtn sbtn-outline is-sm" data-slide-remove aria-label="Remove">&#10005;</button></td></tr>';
+    '<td class="share-acts"><button type="button" class="sbtn sbtn-outline is-sm" data-slide-move="-1" aria-label="' + esc(t('common.moveUp')) + '">&#8593;</button>' +
+    '<button type="button" class="sbtn sbtn-outline is-sm" data-slide-move="1" aria-label="' + esc(t('common.moveDown')) + '">&#8595;</button>' +
+    '<button type="button" class="sbtn sbtn-outline is-sm" data-slide-remove aria-label="' + esc(t('pages.settings.shares.remove')) + '">&#10005;</button></td></tr>';
 }
 
 function renumberSlides(): void {
@@ -214,7 +217,7 @@ function renumberSlides(): void {
     if (n) n.textContent = String(i + 1);
   });
   const help = el('sh_slidesHelp');
-  if (help && opts) help.textContent = rows.length + ' of ' + opts.minSlides + ' to ' + opts.maxSlides + ' slides, in the order shown.';
+  if (help && opts) help.textContent = t('pages.settings.shares.slidesHelp', { n: rows.length, min: opts.minSlides, max: opts.maxSlides });
 }
 
 function readSlides(): SlideRow[] {
@@ -239,13 +242,13 @@ function checked(id: string): boolean {
 export function formWarnings(base: string, origins: string[], expiry: string, proxyUntrusted: boolean, addresses: string[]): string[] {
   const w: string[] = [];
   if (base.startsWith('http://') && origins.some((o) => o.startsWith('https://'))) {
-    w.push('An https page cannot embed an http link. Serve MikroDash over https (a reverse proxy) and use that address.');
+    w.push(t('pages.settings.shares.warnHttps'));
   }
   if (expiry === 'never') {
-    w.push('This link never expires. It works until you revoke it, or until its creator stops being an administrator.');
+    w.push(t('pages.settings.shares.warnNever'));
   }
   if (proxyUntrusted && addresses.length) {
-    w.push('MikroDash is behind a proxy it does not trust, so it sees the proxy\'s address, not the viewer\'s. Set MIKRODASH_TRUSTED_PROXIES before relying on an address list.');
+    w.push(t('pages.settings.shares.warnProxy'));
   }
   return w;
 }
@@ -256,7 +259,7 @@ function refreshWarnings(): void {
   const w = formWarnings(input('sh_base')?.value || '', list('sh_origins'), select('sh_expiry')?.value || '',
     !!opts?.proxyUntrusted, list('sh_addrs'));
   if (editing && editing.kind === 'page' && (select('sh_page')?.value !== editing.page || select('sh_router')?.value !== editing.routerId)) {
-    w.push('Anyone with this link will see the new page instead.');
+    w.push(t('pages.settings.shares.warnNewPage'));
   }
   box.innerHTML = w.map((x) => esc(x)).join('<br>');
   box.hidden = w.length === 0;
@@ -279,13 +282,13 @@ function openForm(link: ShareLinkView | null): void {
   const result = el('sh_result');
   if (result) result.hidden = true;
   const save = el('sh_save') as HTMLButtonElement | null;
-  if (save) { save.hidden = false; save.textContent = link ? 'Save changes' : 'Create link'; }
+  if (save) { save.hidden = false; save.textContent = link ? t('pages.settings.shares.saveChanges') : t('pages.settings.shares.createLink'); }
   setCloseLabel(false);
-  const t = el('sh_title');
-  if (t) t.textContent = link ? 'Edit shared link' : 'New shared link';
-  fillSelect('sh_page', opts.pages, 'Choose a page');
-  fillSelect('sh_router', opts.routers, 'Choose a router');
-  fillSelect('sh_card', opts.cards, 'Choose a card');
+  const title = el('sh_title');
+  if (title) title.textContent = link ? t('pages.settings.shares.editTitle') : t('pages.settings.shares.newTitle');
+  fillSelect('sh_page', opts.pages, t('pages.settings.shares.choosePage'));
+  fillSelect('sh_router', opts.routers, t('pages.settings.shares.chooseRouter'));
+  fillSelect('sh_card', opts.cards, t('pages.settings.shares.chooseCard'));
   const vals = el('sh_values');
   if (vals) {
     vals.innerHTML = opts.feedValues.map((v) =>
@@ -330,8 +333,7 @@ function openForm(link: ShareLinkView | null): void {
   set('sh_base', opts.base);
   const addrHelp = el('sh_addrsHelp');
   if (addrHelp) {
-    addrHelp.textContent = 'Addresses or ranges, comma separated. Empty allows any. Your address as MikroDash sees it: ' +
-      (opts.yourAddress || 'unknown') + '.';
+    addrHelp.textContent = t('pages.settings.shares.addrHelp', { address: opts.yourAddress || t('pages.settings.shares.addrUnknown') });
   }
   const tbody = el('sh_slides');
   if (tbody) {
@@ -407,8 +409,8 @@ async function save(): Promise<void> {
   if ((!editing && (body.expiry as { choice: string })?.choice === 'never') || extending) {
     const never = (body.expiry as { choice: string }).choice === 'never';
     const yes = await confirmAction(never
-      ? { title: 'Never expire?', message: 'This link will never expire. It keeps working until it is revoked.', confirmLabel: 'Continue' }
-      : { title: 'Change the expiry?', message: 'This changes when the link expires.', confirmLabel: 'Continue' });
+      ? { title: t('pages.settings.shares.neverTitle'), message: t('pages.settings.shares.neverMessage'), confirmLabel: t('pages.settings.shares.continue') }
+      : { title: t('pages.settings.shares.changeExpiryTitle'), message: t('pages.settings.shares.changeExpiryMessage'), confirmLabel: t('pages.settings.shares.continue') });
     if (!yes) return;
   }
   const url = editing ? '/api/share-links/' + encodeURIComponent(editing.id) : '/api/share-links';
@@ -420,11 +422,11 @@ async function save(): Promise<void> {
     });
     d = await r.json().catch(() => ({}));
     if (!r.ok || !d.ok) {
-      showError(d.error || 'The link could not be saved.');
+      showError(d.error || t('pages.settings.shares.saveFailed'));
       return;
     }
   } catch {
-    showError('The link could not be saved.');
+    showError(t('pages.settings.shares.saveFailed'));
     return;
   }
   if (!editing && d.url) {
@@ -446,7 +448,7 @@ async function save(): Promise<void> {
 function setCloseLabel(done: boolean): void {
   const b = el('sh_cancel');
   if (!b) return;
-  b.textContent = done ? 'Done' : 'Cancel';
+  b.textContent = done ? t('pages.settings.shares.done') : t('common.cancel');
   b.classList.toggle('sbtn-primary', done);
   b.classList.toggle('sbtn-outline', !done);
 }
@@ -462,20 +464,20 @@ async function copyAgain(id: string): Promise<void> {
     d = await r.json().catch(() => ({}));
   } catch { /* reported below */ }
   if (!d.ok || !d.url) {
-    await notice('Copy link', d.error || 'The link could not be read.');
+    await notice(t('pages.settings.shares.copyTitle'), d.error || t('pages.settings.shares.readFailed'));
     return;
   }
-  await showCopyable(l?.label || 'Shared link',
-    'Anyone with this link can view it until it expires or is revoked.', shownOnce(l?.kind || '', d.url));
+  await showCopyable(l?.label || t('pages.settings.shares.sharedLink'),
+    t('pages.settings.shares.copyMessage'), shownOnce(l?.kind || '', d.url));
 }
 
 async function act(id: string, how: 'revoke' | 'delete'): Promise<void> {
   const l = links.find((x) => x.id === id);
   const yes = await confirmAction(how === 'revoke'
-    ? { title: 'Revoke the link?', message: 'Anyone viewing it is cut off at once, and it cannot be turned back on.',
-      subject: l?.label || id, confirmLabel: 'Revoke', danger: true }
-    : { title: 'Delete the link?', message: 'Its row goes; the audit trail keeps what it did.',
-      subject: l?.label || id, confirmLabel: 'Delete', danger: true });
+    ? { title: t('pages.settings.shares.revokeTitle'), message: t('pages.settings.shares.revokeMessage'),
+      subject: l?.label || id, confirmLabel: t('pages.settings.shares.revoke'), danger: true }
+    : { title: t('pages.settings.shares.deleteTitle'), message: t('pages.settings.shares.deleteMessage'),
+      subject: l?.label || id, confirmLabel: t('common.delete'), danger: true });
   if (!yes) return;
   await fetch('/api/share-links/' + encodeURIComponent(id) + (how === 'revoke' ? '/revoke' : ''), {
     method: how === 'revoke' ? 'POST' : 'DELETE', credentials: 'same-origin',
@@ -484,6 +486,8 @@ async function act(id: string, how: 'revoke' | 'delete'): Promise<void> {
 }
 
 export function initSharesTab(): void {
+  // The table is words built from the links already held: draw it again.
+  onLangChange(render);
   el('shareNewBtn')?.addEventListener('click', () => {
     void (opts ? Promise.resolve() : loadShares()).then(() => openForm(null));
   });
@@ -531,8 +535,8 @@ export function initSharesTab(): void {
     const btn = el('sh_copy');
     copyText(el('sh_url')?.textContent || '', (ok) => {
       if (!btn) return;
-      btn.textContent = ok ? 'Copied' : 'Select and copy';
-      window.setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+      btn.textContent = ok ? t('common.copied') : t('common.selectAndCopy');
+      window.setTimeout(() => { btn.textContent = t('common.copy'); }, 2000);
     });
   });
   el('shareTbody')?.addEventListener('click', (e) => {

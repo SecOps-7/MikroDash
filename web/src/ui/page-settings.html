@@ -9,18 +9,18 @@
            `.stab` query would toggle both. Every other page already scopes to
            its bar's id (`#rptTabBar`, `#qTabBar`, `#ruTabBar`); this now does. -->
       <div class="stab-bar" id="settingsTabBar">
-        <button class="stab active" data-tab="routers">Devices</button>
-        <button class="stab" data-tab="general">General</button>
-        <button class="stab" data-tab="notifications">Notifications</button>
-        <button class="stab" data-tab="appearance">Appearance</button>
-        <button class="stab" data-tab="auth">Authentication</button>
-        <button class="stab" data-tab="ai">AI Agent</button>
-        <button class="stab" data-tab="provisioning">Provisioning</button>
+        <button class="stab active" data-tab="routers" data-i18n="pages.settings.tabs.devices">Devices</button>
+        <button class="stab" data-tab="general" data-i18n="pages.settings.tabs.general">General</button>
+        <button class="stab" data-tab="notifications" data-i18n="pages.settings.tabs.notifications">Notifications</button>
+        <button class="stab" data-tab="appearance" data-i18n="pages.settings.tabs.appearance">Appearance</button>
+        <button class="stab" data-tab="auth" data-i18n="pages.settings.tabs.authentication">Authentication</button>
+        <button class="stab" data-tab="ai" data-i18n="pages.settings.tabs.aiAgent">AI Agent</button>
+        <button class="stab" data-tab="provisioning" data-i18n="pages.settings.tabs.provisioning">Provisioning</button>
         <!-- Global administrators only (system:principals): hidden by caps for
              everyone else, and the API refuses them whatever this shows. -->
-        <button class="stab" data-tab="shares" data-cap="managePrincipals">Shared links</button>
-        <button class="stab" data-tab="features">Features</button>
-        <button class="stab" data-tab="about">About</button>
+        <button class="stab" data-tab="shares" data-cap="managePrincipals" data-i18n="pages.settings.tabs.sharedLinks">Shared links</button>
+        <button class="stab" data-tab="features" data-i18n="pages.settings.tabs.features">Features</button>
+        <button class="stab" data-tab="about" data-i18n="pages.settings.tabs.about">About</button>
       </div>
 
       <!-- ── Routers tab ─────────────────────────────────────────────────── -->
@@ -28,16 +28,16 @@
         <div class="scard scard--wide">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="var(--accent-rx)" stroke="none"/></svg>
-            <span class="scard-title">Devices</span>
+            <span class="scard-title" data-i18n="pages.settings.routers.devices">Devices</span>
             <button class="sbtn sbtn-primary is-sm" id="rtrAddBtn">
               <svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              Add Device
+              <span data-i18n="dialog.router.addDevice">Add Device</span>
             </button>
             <!-- Bulk import from a CSV (#150): device-import.ts. Shown with Add
                  Device by caps.ts, since it is a batch of the same create. -->
             <button class="sbtn sbtn-outline is-sm" id="rtrImportBtn" style="margin-left:.4rem">
               <svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.5"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
-              Import
+              <span data-i18n="pages.settings.routers.import">Import</span>
             </button>
           </div>
           <!-- overflow-x here because .scard is overflow:hidden - without it the
@@ -47,9 +47,9 @@
               <thead><tr>
                 <!-- The order column has no heading: it is two arrows, and a
                      word above them would be wider than the control. -->
-                <th class="rtr-order-th"></th><th>Name</th><th>Type</th><th>Site</th><th>Status</th><th>Host</th><th>Model</th><th>Serial</th><th>Version</th><th>Connection</th><th style="text-align:right">Actions</th>
+                <th class="rtr-order-th"></th><th data-i18n="common.name">Name</th><th data-i18n="pages.settings.routers.type">Type</th><th data-i18n="pages.settings.routers.site">Site</th><th data-i18n="common.status">Status</th><th data-i18n="common.host">Host</th><th data-i18n="common.model">Model</th><th data-i18n="pages.settings.routers.serial">Serial</th><th data-i18n="pages.settings.routers.version">Version</th><th data-i18n="pages.settings.routers.connection">Connection</th><th style="text-align:right" data-i18n="pages.settings.routers.actions">Actions</th>
               </tr></thead>
-              <tbody id="rtrTbody"><tr><td class="tbl-empty" colspan="10">Loading…</td></tr></tbody>
+              <tbody id="rtrTbody"><tr><td class="tbl-empty" colspan="10" data-i18n="common.loading">Loading…</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -60,88 +60,88 @@
         <div class="scard">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            <span class="scard-title">General</span>
+            <span class="scard-title" data-i18n="pages.settings.general.general">General</span>
           </div>
           <div class="scard-body">
             <div class="ff-grid">
               <div class="ff">
-                <label class="sform-label" for="s_displayTimezone">Display Timezone</label>
-                <select class="sform-input" id="s_displayTimezone" aria-label="Display timezone">
-                  <option value="">Auto (browser / server local)</option>
-                  <optgroup label="UTC">
-                    <option value="UTC">UTC</option>
+                <label class="sform-label" for="s_displayTimezone" data-i18n="pages.settings.general.displayTimezone">Display Timezone</label>
+                <select class="sform-input" id="s_displayTimezone" aria-label="Display timezone" data-i18n-attr="aria-label:pages.settings.general.displayTimezone2">
+                  <option value="" data-i18n="pages.settings.general.autoBrowserServerLocal">Auto (browser / server local)</option>
+                  <optgroup label="UTC" translate="no">
+                    <option value="UTC" translate="no">UTC</option>
                   </optgroup>
-                  <optgroup label="Europe">
-                    <option value="Europe/London">Europe/London</option>
-                    <option value="Europe/Dublin">Europe/Dublin</option>
-                    <option value="Europe/Lisbon">Europe/Lisbon</option>
-                    <option value="Europe/Paris">Europe/Paris</option>
-                    <option value="Europe/Berlin">Europe/Berlin</option>
-                    <option value="Europe/Rome">Europe/Rome</option>
-                    <option value="Europe/Madrid">Europe/Madrid</option>
-                    <option value="Europe/Amsterdam">Europe/Amsterdam</option>
-                    <option value="Europe/Brussels">Europe/Brussels</option>
-                    <option value="Europe/Stockholm">Europe/Stockholm</option>
-                    <option value="Europe/Helsinki">Europe/Helsinki</option>
-                    <option value="Europe/Athens">Europe/Athens</option>
-                    <option value="Europe/Warsaw">Europe/Warsaw</option>
-                    <option value="Europe/Prague">Europe/Prague</option>
-                    <option value="Europe/Budapest">Europe/Budapest</option>
-                    <option value="Europe/Bucharest">Europe/Bucharest</option>
-                    <option value="Europe/Istanbul">Europe/Istanbul</option>
-                    <option value="Europe/Moscow">Europe/Moscow</option>
+                  <optgroup label="Europe" data-i18n-attr="label:pages.settings.general.europe">
+                    <option value="Europe/London" translate="no">Europe/London</option>
+                    <option value="Europe/Dublin" translate="no">Europe/Dublin</option>
+                    <option value="Europe/Lisbon" translate="no">Europe/Lisbon</option>
+                    <option value="Europe/Paris" translate="no">Europe/Paris</option>
+                    <option value="Europe/Berlin" translate="no">Europe/Berlin</option>
+                    <option value="Europe/Rome" translate="no">Europe/Rome</option>
+                    <option value="Europe/Madrid" translate="no">Europe/Madrid</option>
+                    <option value="Europe/Amsterdam" translate="no">Europe/Amsterdam</option>
+                    <option value="Europe/Brussels" translate="no">Europe/Brussels</option>
+                    <option value="Europe/Stockholm" translate="no">Europe/Stockholm</option>
+                    <option value="Europe/Helsinki" translate="no">Europe/Helsinki</option>
+                    <option value="Europe/Athens" translate="no">Europe/Athens</option>
+                    <option value="Europe/Warsaw" translate="no">Europe/Warsaw</option>
+                    <option value="Europe/Prague" translate="no">Europe/Prague</option>
+                    <option value="Europe/Budapest" translate="no">Europe/Budapest</option>
+                    <option value="Europe/Bucharest" translate="no">Europe/Bucharest</option>
+                    <option value="Europe/Istanbul" translate="no">Europe/Istanbul</option>
+                    <option value="Europe/Moscow" translate="no">Europe/Moscow</option>
                   </optgroup>
-                  <optgroup label="Americas">
-                    <option value="America/New_York">America/New_York (ET)</option>
-                    <option value="America/Chicago">America/Chicago (CT)</option>
-                    <option value="America/Denver">America/Denver (MT)</option>
-                    <option value="America/Phoenix">America/Phoenix (MST)</option>
-                    <option value="America/Los_Angeles">America/Los_Angeles (PT)</option>
-                    <option value="America/Anchorage">America/Anchorage (AKT)</option>
-                    <option value="America/Honolulu">America/Honolulu (HST)</option>
-                    <option value="America/Toronto">America/Toronto</option>
-                    <option value="America/Vancouver">America/Vancouver</option>
-                    <option value="America/Sao_Paulo">America/Sao_Paulo</option>
-                    <option value="America/Argentina/Buenos_Aires">America/Buenos_Aires</option>
-                    <option value="America/Bogota">America/Bogota</option>
-                    <option value="America/Mexico_City">America/Mexico_City</option>
+                  <optgroup label="Americas" data-i18n-attr="label:pages.settings.general.americas">
+                    <option value="America/New_York" translate="no">America/New_York (ET)</option>
+                    <option value="America/Chicago" translate="no">America/Chicago (CT)</option>
+                    <option value="America/Denver" translate="no">America/Denver (MT)</option>
+                    <option value="America/Phoenix" translate="no">America/Phoenix (MST)</option>
+                    <option value="America/Los_Angeles" translate="no">America/Los_Angeles (PT)</option>
+                    <option value="America/Anchorage" translate="no">America/Anchorage (AKT)</option>
+                    <option value="America/Honolulu" translate="no">America/Honolulu (HST)</option>
+                    <option value="America/Toronto" translate="no">America/Toronto</option>
+                    <option value="America/Vancouver" translate="no">America/Vancouver</option>
+                    <option value="America/Sao_Paulo" translate="no">America/Sao_Paulo</option>
+                    <option value="America/Argentina/Buenos_Aires" data-i18n="pages.settings.general.americaBuenosAires">America/Buenos_Aires</option>
+                    <option value="America/Bogota" translate="no">America/Bogota</option>
+                    <option value="America/Mexico_City" translate="no">America/Mexico_City</option>
                   </optgroup>
-                  <optgroup label="Asia">
-                    <option value="Asia/Dubai">Asia/Dubai (GST)</option>
-                    <option value="Asia/Karachi">Asia/Karachi (PKT)</option>
-                    <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
-                    <option value="Asia/Dhaka">Asia/Dhaka (BST)</option>
-                    <option value="Asia/Bangkok">Asia/Bangkok (ICT)</option>
-                    <option value="Asia/Singapore">Asia/Singapore (SGT)</option>
-                    <option value="Asia/Hong_Kong">Asia/Hong_Kong (HKT)</option>
-                    <option value="Asia/Shanghai">Asia/Shanghai (CST)</option>
-                    <option value="Asia/Tokyo">Asia/Tokyo (JST)</option>
-                    <option value="Asia/Seoul">Asia/Seoul (KST)</option>
-                    <option value="Asia/Jerusalem">Asia/Jerusalem (IST)</option>
+                  <optgroup label="Asia" data-i18n-attr="label:pages.settings.general.asia">
+                    <option value="Asia/Dubai" translate="no">Asia/Dubai (GST)</option>
+                    <option value="Asia/Karachi" translate="no">Asia/Karachi (PKT)</option>
+                    <option value="Asia/Kolkata" translate="no">Asia/Kolkata (IST)</option>
+                    <option value="Asia/Dhaka" translate="no">Asia/Dhaka (BST)</option>
+                    <option value="Asia/Bangkok" translate="no">Asia/Bangkok (ICT)</option>
+                    <option value="Asia/Singapore" translate="no">Asia/Singapore (SGT)</option>
+                    <option value="Asia/Hong_Kong" translate="no">Asia/Hong_Kong (HKT)</option>
+                    <option value="Asia/Shanghai" translate="no">Asia/Shanghai (CST)</option>
+                    <option value="Asia/Tokyo" translate="no">Asia/Tokyo (JST)</option>
+                    <option value="Asia/Seoul" translate="no">Asia/Seoul (KST)</option>
+                    <option value="Asia/Jerusalem" translate="no">Asia/Jerusalem (IST)</option>
                   </optgroup>
-                  <optgroup label="Pacific &amp; Australia">
-                    <option value="Australia/Perth">Australia/Perth (AWST)</option>
-                    <option value="Australia/Adelaide">Australia/Adelaide (ACST)</option>
-                    <option value="Australia/Sydney">Australia/Sydney (AEST)</option>
-                    <option value="Pacific/Auckland">Pacific/Auckland (NZST)</option>
-                    <option value="Pacific/Honolulu">Pacific/Honolulu (HST)</option>
+                  <optgroup label="Pacific &amp; Australia" data-i18n-attr="label:pages.settings.general.pacificAustralia">
+                    <option value="Australia/Perth" translate="no">Australia/Perth (AWST)</option>
+                    <option value="Australia/Adelaide" translate="no">Australia/Adelaide (ACST)</option>
+                    <option value="Australia/Sydney" translate="no">Australia/Sydney (AEST)</option>
+                    <option value="Pacific/Auckland" translate="no">Pacific/Auckland (NZST)</option>
+                    <option value="Pacific/Honolulu" translate="no">Pacific/Honolulu (HST)</option>
                   </optgroup>
-                  <optgroup label="Africa &amp; Middle East">
-                    <option value="Africa/Cairo">Africa/Cairo (EET)</option>
-                    <option value="Africa/Johannesburg">Africa/Johannesburg (SAST)</option>
-                    <option value="Africa/Lagos">Africa/Lagos (WAT)</option>
-                    <option value="Africa/Nairobi">Africa/Nairobi (EAT)</option>
+                  <optgroup label="Africa &amp; Middle East" data-i18n-attr="label:pages.settings.general.africaMiddleEast">
+                    <option value="Africa/Cairo" translate="no">Africa/Cairo (EET)</option>
+                    <option value="Africa/Johannesburg" translate="no">Africa/Johannesburg (SAST)</option>
+                    <option value="Africa/Lagos" translate="no">Africa/Lagos (WAT)</option>
+                    <option value="Africa/Nairobi" translate="no">Africa/Nairobi (EAT)</option>
                   </optgroup>
                 </select>
-                <div class="ff-help">Every timestamp: the dashboard clock, push notifications, reports and exports.</div>
+                <div class="ff-help" data-i18n="pages.settings.general.everyTimestampTheDashboard">Every timestamp: the dashboard clock, push notifications, reports and exports.</div>
               </div>
               <!-- The Diagnostics card was one toggle and a paragraph, sitting on
                    its own in the two-column grid. The paragraph is its help now;
                    the setting key is unchanged. -->
               <div class="ff">
-                <label class="sform-label" for="s_rosDebug">Debug Logging</label>
+                <label class="sform-label" for="s_rosDebug" data-i18n="pages.settings.general.debugLogging">Debug Logging</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="s_rosDebug"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-                <div class="ff-help">Verbose logs in the container console, for troubleshooting. Applies immediately.</div>
+                <div class="ff-help" data-i18n="pages.settings.general.verboseLogsInThe">Verbose logs in the container console, for troubleshooting. Applies immediately.</div>
               </div>
             </div>
           </div>
@@ -149,25 +149,25 @@
         <div class="scard">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-            <span class="scard-title">Data Retention</span>
+            <span class="scard-title" data-i18n="pages.settings.general.dataRetention">Data Retention</span>
           </div>
           <div class="scard-body">
-            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.8rem">How long history is kept. Older rows are pruned daily.</p>
+            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.8rem" data-i18n="pages.settings.general.howLongHistoryIs">How long history is kept. Older rows are pruned daily.</p>
             <div class="ff-grid">
               <div class="ff">
-                <label class="sform-label" for="s_dbRetentionDays">Metrics retention (days)</label>
+                <label class="sform-label" for="s_dbRetentionDays" data-i18n="pages.settings.general.metricsRetentionDays">Metrics retention (days)</label>
                 <input class="sform-input" id="s_dbRetentionDays" type="number" min="7" max="3650" placeholder="90">
-                <div class="ff-help">Ping &amp; traffic samples</div>
+                <div class="ff-help" data-i18n="pages.settings.general.pingTrafficSamples">Ping &amp; traffic samples</div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_dbAlertRetentionDays">Events retention (days)</label>
+                <label class="sform-label" for="s_dbAlertRetentionDays" data-i18n="pages.settings.general.eventsRetentionDays">Events retention (days)</label>
                 <input class="sform-input" id="s_dbAlertRetentionDays" type="number" min="7" max="3650" placeholder="365">
-                <div class="ff-help">Alerts &amp; connectivity events</div>
+                <div class="ff-help" data-i18n="pages.settings.general.alertsConnectivityEvents">Alerts &amp; connectivity events</div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_dbAiRetentionDays">Chat history (days)</label>
+                <label class="sform-label" for="s_dbAiRetentionDays" data-i18n="pages.settings.general.chatHistoryDays">Chat history (days)</label>
                 <input class="sform-input" id="s_dbAiRetentionDays" type="number" min="1" max="3650" placeholder="30">
-                <div class="ff-help">AI Agent conversations</div>
+                <div class="ff-help" data-i18n="pages.settings.general.aiAgentConversations">AI Agent conversations</div>
               </div>
             </div>
             <!-- ON-DEMAND DELETION OPENS FROM HERE. It was a card of its own,
@@ -175,40 +175,40 @@
                  setting, and it was three times the height of every card around
                  it. The dialog is #dbcModal, below. -->
             <div style="display:flex;justify-content:flex-end">
-              <button class="sbtn sbtn-ghost" id="dbcOpenBtn" type="button">Data Cleanup</button>
+              <button class="sbtn sbtn-ghost" id="dbcOpenBtn" type="button" data-i18n="pages.settings.general.dataCleanup">Data Cleanup</button>
             </div>
           </div>
         </div>
         <div class="scard">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="9" y2="18"/></svg>
-            <span class="scard-title">Limits</span>
+            <span class="scard-title" data-i18n="pages.settings.general.limits">Limits</span>
           </div>
           <div class="scard-body">
             <div class="ff-grid">
               <div class="ff">
-                <label class="sform-label" for="s_topN">Top Connections N</label>
-                <input class="sform-input" id="s_topN" type="number" min="1" max="50" aria-label="Top connections count">
+                <label class="sform-label" for="s_topN" data-i18n="pages.settings.general.topConnectionsN">Top Connections N</label>
+                <input class="sform-input" id="s_topN" type="number" min="1" max="50" aria-label="Top connections count" data-i18n-attr="aria-label:pages.settings.general.topConnectionsCount">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_topTalkersN">Top Talkers N</label>
-                <input class="sform-input" id="s_topTalkersN" type="number" min="1" max="20" aria-label="Top talkers count">
+                <label class="sform-label" for="s_topTalkersN" data-i18n="pages.settings.general.topTalkersN">Top Talkers N</label>
+                <input class="sform-input" id="s_topTalkersN" type="number" min="1" max="20" aria-label="Top talkers count" data-i18n-attr="aria-label:pages.settings.general.topTalkersCount">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_vpnDashTopN">VPN Dashboard Top N</label>
-                <input class="sform-input" id="s_vpnDashTopN" type="number" min="1" max="50" aria-label="VPN peers shown on dashboard">
+                <label class="sform-label" for="s_vpnDashTopN" data-i18n="pages.settings.general.vpnDashboardTopN">VPN Dashboard Top N</label>
+                <input class="sform-input" id="s_vpnDashTopN" type="number" min="1" max="50" aria-label="VPN peers shown on dashboard" data-i18n-attr="aria-label:pages.settings.general.vpnPeersShownOn">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_maxConns">Max Connections</label>
-                <input class="sform-input" id="s_maxConns" type="number" min="1000" max="100000" aria-label="Maximum connections tracked">
+                <label class="sform-label" for="s_maxConns" data-i18n="pages.settings.general.maxConnections">Max Connections</label>
+                <input class="sform-input" id="s_maxConns" type="number" min="1000" max="100000" aria-label="Maximum connections tracked" data-i18n-attr="aria-label:pages.settings.general.maximumConnectionsTracked">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_historyMinutes">Traffic History (min)</label>
-                <input class="sform-input" id="s_historyMinutes" type="number" min="5" max="120" aria-label="Chart history window in minutes">
+                <label class="sform-label" for="s_historyMinutes" data-i18n="pages.settings.general.trafficHistoryMin">Traffic History (min)</label>
+                <input class="sform-input" id="s_historyMinutes" type="number" min="5" max="120" aria-label="Chart history window in minutes" data-i18n-attr="aria-label:pages.settings.general.chartHistoryWindowIn">
                 <div class="ff-help"></div>
               </div>
             </div>
@@ -217,20 +217,20 @@
         <div class="scard">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <span class="scard-title">Poll Intervals</span>
+            <span class="scard-title" data-i18n="pages.settings.general.pollIntervals">Poll Intervals</span>
           </div>
           <div class="scard-body">
-            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.8rem">Changes apply immediately without restart.</p>
+            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.8rem" data-i18n="pages.settings.general.changesApplyImmediatelyWithout">Changes apply immediately without restart.</p>
             <div class="ff-grid">
               <div class="ff ff-full">
-                <label class="sform-label">Profile</label>
+                <label class="sform-label" data-i18n="pages.settings.general.profile">Profile</label>
                 <div class="ff-row ff-wrap" id="pollProfileWrap">
-                  <button class="poll-profile-btn" data-profile="fast">Fast</button>
-                  <button class="poll-profile-btn" data-profile="faster">Faster</button>
-                  <button class="poll-profile-btn" data-profile="standard">Standard</button>
-                  <button class="poll-profile-btn" data-profile="slow">Slow</button>
-                  <button class="poll-profile-btn" data-profile="slower">Slower</button>
-                  <button class="poll-profile-btn" data-profile="custom">Custom</button>
+                  <button class="poll-profile-btn" data-profile="fast" data-i18n="pages.settings.general.fast">Fast</button>
+                  <button class="poll-profile-btn" data-profile="faster" data-i18n="pages.settings.general.faster">Faster</button>
+                  <button class="poll-profile-btn" data-profile="standard" data-i18n="pages.settings.general.standard">Standard</button>
+                  <button class="poll-profile-btn" data-profile="slow" data-i18n="pages.settings.general.slow">Slow</button>
+                  <button class="poll-profile-btn" data-profile="slower" data-i18n="pages.settings.general.slower">Slower</button>
+                  <button class="poll-profile-btn" data-profile="custom" data-i18n="pages.settings.general.custom">Custom</button>
                 </div>
                 <div class="ff-help"></div>
               </div>
@@ -239,19 +239,19 @@
                    servers, so it is measured in hours and is not touched by the
                    Fast/Slow presets. -->
               <div class="ff">
-                <label class="sform-label" for="s_updateCheckHours">RouterOS update check (hours)</label>
+                <label class="sform-label" for="s_updateCheckHours" data-i18n="pages.settings.general.routerosUpdateCheckHours">RouterOS update check (hours)</label>
                 <input class="sform-input" type="number" id="s_updateCheckHours" min="1" max="168" step="1">
-                <div class="ff-help">The only check that contacts MikroTik rather than your router. Minimum 1 hour.</div>
+                <div class="ff-help" data-i18n="pages.settings.general.theOnlyCheckThat">The only check that contacts MikroTik rather than your router. Minimum 1 hour.</div>
               </div>
             </div>
             <details id="pollAdvanced">
-              <summary style="font-size:.74rem;color:var(--text-muted);cursor:pointer;margin-bottom:.7rem;user-select:none">Advanced</summary>
+              <summary style="font-size:.74rem;color:var(--text-muted);cursor:pointer;margin-bottom:.7rem;user-select:none" data-i18n="pages.settings.general.advanced">Advanced</summary>
               <!-- Two columns: nineteen sliders in one column made the Advanced
                    section taller than the viewport. Collapses to one below
                    900px, where two columns would be narrower than the labels. -->
               <div class="ff-grid" id="pollSlidersWrap"></div>
               <div style="margin-top:.7rem;display:flex;align-items:center;gap:.6rem">
-                <button id="pollCustomSaveBtn" type="button" class="sbtn sbtn-outline is-sm">Save Custom Profile</button>
+                <button id="pollCustomSaveBtn" type="button" class="sbtn sbtn-outline is-sm" data-i18n="pages.settings.general.saveCustomProfile">Save Custom Profile</button>
                 <span id="pollCustomSaveStatus" style="font-size:.72rem;opacity:0;transition:opacity .25s"></span>
               </div>
             </details>
@@ -272,42 +272,42 @@
         <div class="rtr-modal-bg" id="dbcModal">
          <div class="rtr-modal pmodal">
           <div class="rtr-modal-hdr">
-            <span class="rtr-modal-title">Data Cleanup</span>
-            <button class="rtr-modal-close" data-modal-close="dbcModal" aria-label="Close">&#10005;</button>
+            <span class="rtr-modal-title" data-i18n="pages.settings.general.dataCleanup">Data Cleanup</span>
+            <button class="rtr-modal-close" data-modal-close="dbcModal" aria-label="Close" data-i18n-attr="aria-label:common.close">&#10005;</button>
           </div>
           <div class="rtr-modal-body">
-            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.8rem">Delete stored history now. The database is compacted afterwards to free the space.</p>
+            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.8rem" data-i18n="pages.settings.general.deleteStoredHistoryNow">Delete stored history now. The database is compacted afterwards to free the space.</p>
             <div class="dbc-stats" id="dbcStats">
-              <div class="dbc-stat"><span class="dbc-stat-label">Database size</span><span class="dbc-stat-value" id="dbcSize">-</span></div>
-              <div class="dbc-stat"><span class="dbc-stat-label">Stored rows</span><span class="dbc-stat-value" id="dbcRows">-</span></div>
-              <div class="dbc-stat"><span class="dbc-stat-label">Oldest record</span><span class="dbc-stat-value" id="dbcOldest">-</span></div>
+              <div class="dbc-stat"><span class="dbc-stat-label" data-i18n="pages.settings.general.databaseSize">Database size</span><span class="dbc-stat-value" id="dbcSize">-</span></div>
+              <div class="dbc-stat"><span class="dbc-stat-label" data-i18n="pages.settings.general.storedRows">Stored rows</span><span class="dbc-stat-value" id="dbcRows">-</span></div>
+              <div class="dbc-stat"><span class="dbc-stat-label" data-i18n="pages.settings.general.oldestRecord">Oldest record</span><span class="dbc-stat-value" id="dbcOldest">-</span></div>
             </div>
             <div id="dbcByRouter" class="dbc-routers"></div>
             <div class="ff-grid">
               <div class="ff">
-                <label class="sform-label" for="dbcScope">Routers</label>
-                <select class="sform-input" id="dbcScope" aria-label="Data cleanup scope"><option value="">All routers</option></select>
+                <label class="sform-label" for="dbcScope" data-i18n="pages.settings.general.routers">Routers</label>
+                <select class="sform-input" id="dbcScope" aria-label="Data cleanup scope" data-i18n-attr="aria-label:pages.settings.general.dataCleanupScope"><option value="" data-i18n="pages.dbcleanup.allRouters">All routers</option></select>
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="dbcAge">Delete data older than</label>
-                <select class="sform-input" id="dbcAge" aria-label="Data cleanup age">
-                  <option value="1">1 day</option>
-                  <option value="7">7 days</option>
-                  <option value="30" selected>30 days</option>
-                  <option value="90">90 days</option>
-                  <option value="365">1 year</option>
-                  <option value="0">Everything (no age limit)</option>
+                <label class="sform-label" for="dbcAge" data-i18n="pages.settings.general.deleteDataOlderThan">Delete data older than</label>
+                <select class="sform-input" id="dbcAge" aria-label="Data cleanup age" data-i18n-attr="aria-label:pages.settings.general.dataCleanupAge">
+                  <option value="1" data-i18n="pages.settings.general.n1Day">1 day</option>
+                  <option value="7" data-i18n="pages.settings.general.n7Days">7 days</option>
+                  <option value="30" selected data-i18n="pages.settings.general.n30Days">30 days</option>
+                  <option value="90" data-i18n="pages.settings.general.n90Days">90 days</option>
+                  <option value="365" data-i18n="pages.settings.general.n1Year">1 year</option>
+                  <option value="0" data-i18n="pages.settings.general.everythingNoAgeLimit">Everything (no age limit)</option>
                 </select>
                 <div class="ff-help"></div>
               </div>
               <div class="ff ff-full">
-                <label class="sform-label">Data types</label>
+                <label class="sform-label" data-i18n="pages.settings.general.dataTypes">Data types</label>
                 <div class="ff-multi" id="dbcTypes">
-                  <label><input type="checkbox" value="traffic" checked>Traffic graphs</label>
-                  <label><input type="checkbox" value="ping" checked>Ping history</label>
-                  <label><input type="checkbox" value="bandwidth" checked>Bandwidth usage</label>
-                  <label><input type="checkbox" value="events" checked>Alerts &amp; connectivity</label>
+                  <label><input type="checkbox" value="traffic" checked><span data-i18n="pages.dbcleanup.trafficGraphs">Traffic graphs</span></label>
+                  <label><input type="checkbox" value="ping" checked><span data-i18n="pages.dbcleanup.pingHistory">Ping history</span></label>
+                  <label><input type="checkbox" value="bandwidth" checked><span data-i18n="pages.dbcleanup.bandwidthUsage">Bandwidth usage</span></label>
+                  <label><input type="checkbox" value="events" checked><span data-i18n="pages.dbcleanup.alertsConnectivity">Alerts &amp; connectivity</span></label>
                 </div>
                 <div class="ff-help"></div>
               </div>
@@ -316,9 +316,9 @@
             <div class="dbc-result" id="dbcResult"></div>
           </div>
           <div class="rtr-modal-footer dbc-actions">
-            <button class="sbtn sbtn-ghost" data-modal-close="dbcModal" type="button">Close</button>
-            <button class="sbtn sbtn-ghost" id="dbcPreviewBtn" type="button">Preview</button>
-            <button class="sbtn sbtn-danger" id="dbcPurgeBtn" type="button" disabled>Delete data</button>
+            <button class="sbtn sbtn-ghost" data-modal-close="dbcModal" type="button" data-i18n="common.close">Close</button>
+            <button class="sbtn sbtn-ghost" id="dbcPreviewBtn" type="button" data-i18n="common.preview">Preview</button>
+            <button class="sbtn sbtn-danger" id="dbcPurgeBtn" type="button" disabled data-i18n="pages.dbcleanup.deleteData">Delete data</button>
           </div>
          </div>
         </div>
@@ -335,20 +335,20 @@
                  PAGE title; this is a card inside the Settings page, whose own
                  title and pill are at the top. A second count here counted the
                  cards directly below it, which the operator can see. -->
-            <span class="scard-title">Notification channels</span>
+            <span class="scard-title" data-i18n="pages.settings.notifications.notificationChannels">Notification channels</span>
             <div class="hdr-actions nchan-actions">
-              <button type="button" class="sbtn sbtn-primary" id="nchanAdd">+ Add channel</button>
+              <button type="button" class="sbtn sbtn-primary" id="nchanAdd" data-i18n="pages.settings.notifications.addChannel">+ Add channel</button>
             </div>
           </div>
           <div class="scard-body">
-            <p class="nchan-intro">Send alerts by email or webhook: Telegram, Discord, Slack, ntfy, Gotify, Pushover, Pushbullet
+            <p class="nchan-intro" data-i18n="pages.settings.notifications.sendAlertsByEmail">Send alerts by email or webhook: Telegram, Discord, Slack, ntfy, Gotify, Pushover, Pushbullet
               or anything Apprise supports.</p>
             <!-- IT NAMED A CARD THAT NO LONGER EXISTS. This said "Alert Types
                  above decides which alerts MikroDash raises", which was true
                  while there were two lists. There is one now: the install-wide
                  gate went when alert types moved onto the channel, so what is
                  left to say is what the channel decides. -->
-            <p class="nchan-note">Every alert is recorded; each channel picks which alerts and routers it delivers.</p>
+            <p class="nchan-note" data-i18n="pages.settings.notifications.everyAlertIsRecorded">Every alert is recorded; each channel picks which alerts and routers it delivers.</p>
             <div id="nchanGrid" class="apps-grid"></div>
             <!-- ── NOTHING HERE DECIDES WHERE REPORTS GO ────────────────────
                  There was a select under the grid, then a tick on one SMTP card,
@@ -390,7 +390,7 @@
         <div class="scard scard--wide">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-            <span class="scard-title">Message Templates</span>
+            <span class="scard-title" data-i18n="pages.settings.notifications.messageTemplates">Message Templates</span>
           </div>
           <div class="scard-body">
             <!-- ── THE FIELDS ARE WRITTEN, THE LIST IS READ BESIDE THEM ─────────
@@ -406,28 +406,28 @@
             <div class="msg-templates">
               <div class="msg-fields ff-grid ff-one">
                 <div class="ff">
-                  <label class="sform-label" for="s_notifTitle">Notification Title</label>
-                  <input type="text" id="s_notifTitle" class="sform-input" maxlength="256" placeholder="MikroDash Alert">
+                  <label class="sform-label" for="s_notifTitle" data-i18n="pages.settings.notifications.notificationTitle">Notification Title</label>
+                  <input type="text" id="s_notifTitle" class="sform-input" maxlength="256" placeholder="MikroDash Alert" translate="no">
                   <div class="ff-help"></div>
                 </div>
                 <div class="ff">
-                  <label class="sform-label" for="s_notifBody">Body - Down / Alert</label>
-                  <textarea id="s_notifBody" class="sform-input" rows="4" maxlength="512" placeholder="⚠️ {{alertType}} on {{routerName}}: {{detail}}"></textarea>
+                  <label class="sform-label" for="s_notifBody" data-i18n="pages.settings.notifications.bodyDownAlert">Body - Down / Alert</label>
+                  <textarea id="s_notifBody" class="sform-input" rows="4" maxlength="512" placeholder="⚠️ {{alertType}} on {{routerName}}: {{detail}}" translate="no"></textarea>
                   <div class="ff-help"></div>
                 </div>
                 <div class="ff">
-                  <label class="sform-label" for="s_notifBodyUp">Body - Up / Recovery</label>
-                  <textarea id="s_notifBodyUp" class="sform-input" rows="4" maxlength="512" placeholder="✅ {{alertType}} on {{routerName}}: {{detail}}"></textarea>
+                  <label class="sform-label" for="s_notifBodyUp" data-i18n="pages.settings.notifications.bodyUpRecovery">Body - Up / Recovery</label>
+                  <textarea id="s_notifBodyUp" class="sform-input" rows="4" maxlength="512" placeholder="✅ {{alertType}} on {{routerName}}: {{detail}}" translate="no"></textarea>
                   <div class="ff-help"></div>
                 </div>
               </div>
               <aside class="msg-vars">
-                <p class="msg-vars-title">Available variables</p>
+                <p class="msg-vars-title" data-i18n="pages.settings.notifications.availableVariables">Available variables</p>
                 <!-- ONE ELEMENT PER VARIABLE, not one line of text with <br> between
                      them. A single run of text can only be a column as wide as its
                      longest entry, which left most of this box empty; as separate
                      cells they flow into as many columns as the box has room for. -->
-                <div class="msg-vars-list">
+                <div class="msg-vars-list" translate="no">
                   <code>{{alertType}}</code>
                   <code>{{routerName}}</code>
                   <code>{{detail}}</code>
@@ -444,8 +444,7 @@
                   <code>{{bgpPeer}}</code>
                   <code>{{timestamp}}</code>
                 </div>
-                <p class="msg-vars-note">A variable that does not apply renders empty. <code>{{comment}}</code> is the
-                  router's comment on what the alert is about.</p>
+                <p class="msg-vars-note" data-sentence="varsNote"></p>
               </aside>
             </div>
           </div>
@@ -809,7 +808,7 @@
         <div class="scard scard--wide">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <span class="scard-title">Authentication</span>
+            <span class="scard-title" data-i18n="pages.settings.auth.authentication">Authentication</span>
           </div>
           <div class="scard-body">
             <!-- Two columns: the card spans the full grid width, so stacking two
@@ -817,33 +816,33 @@
             <div class="ff-grid">
               <!-- Sign-in is always required (#165); there is no switch for it. -->
               <div class="ff">
-                <label class="sform-label" for="s_sessionTimeoutMs">Session Timeout</label>
-                <select class="sform-input" id="s_sessionTimeoutMs" aria-label="Session timeout">
-                  <option value="3600000">1 hour</option>
-                  <option value="14400000">4 hours</option>
-                  <option value="28800000">8 hours</option>
-                  <option value="86400000">24 hours</option>
-                  <option value="0">Never</option>
+                <label class="sform-label" for="s_sessionTimeoutMs" data-i18n="pages.settings.auth.sessionTimeout">Session Timeout</label>
+                <select class="sform-input" id="s_sessionTimeoutMs" aria-label="Session timeout" data-i18n-attr="aria-label:pages.settings.auth.sessionTimeout2">
+                  <option value="3600000" data-i18n="pages.settings.auth.n1Hour">1 hour</option>
+                  <option value="14400000" data-i18n="pages.settings.auth.n4Hours">4 hours</option>
+                  <option value="28800000" data-i18n="pages.settings.auth.n8Hours">8 hours</option>
+                  <option value="86400000" data-i18n="pages.settings.auth.n24Hours">24 hours</option>
+                  <option value="0" data-i18n="pages.settings.auth.never">Never</option>
                 </select>
-                <div class="ff-help">Sessions are cleared on server restart. Signing in again is all that is needed.</div>
+                <div class="ff-help" data-i18n="pages.settings.auth.sessionsAreClearedOn">Sessions are cleared on server restart. Signing in again is all that is needed.</div>
               </div>
               <!-- Its own switch, saved at once by settings-2fa.ts rather than by
                    the Save button: it is not in the settings store (#175). -->
               <div class="ff" data-cap="managePrincipals" style="display:none">
-                <label class="sform-label" for="tfRequireToggle">Require Two-Factor Sign-In</label>
+                <label class="sform-label" for="tfRequireToggle" data-i18n="pages.settings.auth.requireTwoFactorSign">Require Two-Factor Sign-In</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="tfRequireToggle"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-                <div class="ff-help">For everyone. Anyone without an authenticator app or a passkey sets one up at their next sign-in. A locked-out administrator is let back in with <code>mikrodash reset-2fa</code> on the host.</div>
+                <div class="ff-help" data-sentence="requireTwoFactorHelp"></div>
               </div>
               <div class="ff" data-cap="managePrincipals" style="display:none">
-                <label class="sform-label" for="tfTrustDays">Trusted Devices</label>
-                <select class="sform-input" id="tfTrustDays" aria-label="How long a trusted device skips the code">
-                  <option value="0">Off</option>
-                  <option value="7">7 days</option>
-                  <option value="14">14 days</option>
-                  <option value="30">30 days</option>
-                  <option value="90">90 days</option>
+                <label class="sform-label" for="tfTrustDays" data-i18n="pages.settings.auth.trustedDevices">Trusted Devices</label>
+                <select class="sform-input" id="tfTrustDays" aria-label="How long a trusted device skips the code" data-i18n-attr="aria-label:pages.settings.auth.howLongATrusted">
+                  <option value="0" data-i18n="pages.settings.auth.off">Off</option>
+                  <option value="7" data-i18n="pages.settings.auth.n7Days">7 days</option>
+                  <option value="14" data-i18n="pages.settings.auth.n14Days">14 days</option>
+                  <option value="30" data-i18n="pages.settings.auth.n30Days">30 days</option>
+                  <option value="90" data-i18n="pages.settings.auth.n90Days">90 days</option>
                 </select>
-                <div class="ff-help">How long a browser someone trusts at sign-in skips the code (the password is still asked). Shortening it shortens trusts already given; Off ends them all.</div>
+                <div class="ff-help" data-i18n="pages.settings.auth.howLongABrowser">How long a browser someone trusts at sign-in skips the code (the password is still asked). Shortening it shortens trusts already given; Off ends them all.</div>
               </div>
             </div>
           </div>
@@ -855,37 +854,37 @@
         <div class="scard scard--wide" id="principalsCard" data-cap="managePrincipals" style="display:none">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M21 2l-2 2"/><path d="M15.5 7.5L19 4l3 3-3.5 3.5"/><path d="M15.5 7.5l-4.11 4.11a5.5 5.5 0 1 1-2.83-1.5"/><circle cx="7.5" cy="16.5" r="1.5"/></svg>
-            <span class="scard-title">Access Management</span>
+            <span class="scard-title" data-i18n="pages.settings.auth.accessManagement">Access Management</span>
           </div>
           <!-- Tabs sit in their own row beneath the title, so the card reads like
                every other settings card and the strip still divides header from body. -->
           <div class="ptabs-bar">
-            <div class="ptabs" role="tablist" aria-label="Access management sections">
-              <button class="ptab active" data-ptab="users"  role="tab" aria-selected="true"  id="ptabBtn-users">Users</button>
-              <button class="ptab"        data-ptab="groups" role="tab" aria-selected="false">Groups</button>
-              <button class="ptab"        data-ptab="sites"  role="tab" aria-selected="false">Sites</button>
-              <button class="ptab"        data-ptab="roles"  role="tab" aria-selected="false">Roles</button>
-              <button class="ptab"        data-ptab="sso"    role="tab" aria-selected="false">SSO / OIDC</button>
+            <div class="ptabs" role="tablist" aria-label="Access management sections" data-i18n-attr="aria-label:pages.settings.auth.accessManagementSections">
+              <button class="ptab active" data-ptab="users"  role="tab" aria-selected="true"  id="ptabBtn-users" data-i18n="pages.settings.auth.users">Users</button>
+              <button class="ptab"        data-ptab="groups" role="tab" aria-selected="false" data-i18n="pages.settings.auth.groups">Groups</button>
+              <button class="ptab"        data-ptab="sites"  role="tab" aria-selected="false" data-i18n="pages.settings.auth.sites">Sites</button>
+              <button class="ptab"        data-ptab="roles"  role="tab" aria-selected="false" data-i18n="pages.settings.auth.roles">Roles</button>
+              <button class="ptab"        data-ptab="sso"    role="tab" aria-selected="false" data-i18n="pages.settings.auth.ssoOidc">SSO / OIDC</button>
             </div>
           </div>
           <div class="scard-body">
 
           <div class="ptab-panel" id="ptab-sites" role="tabpanel">
             <div class="ptab-head">
-              <span class="ptab-desc">A site groups devices by location. A device can be in several sites, or none.</span>
-              <button class="sbtn sbtn-primary is-sm" id="addSiteBtn" style="flex-shrink:0">+ Add Site</button>
+              <span class="ptab-desc" data-i18n="pages.settings.auth.aSiteGroupsDevices">A site groups devices by location. A device can be in several sites, or none.</span>
+              <button class="sbtn sbtn-primary is-sm" id="addSiteBtn" style="flex-shrink:0" data-i18n="pages.settings.auth.addSite">+ Add Site</button>
             </div>
             <table style="width:100%;border-collapse:collapse;font-size:.78rem" id="siteTable">
               <thead>
                 <tr style="border-bottom:1px solid var(--border)">
-                  <th style="text-align:left">Name</th>
-                  <th style="text-align:left">Description</th>
-                  <th style="text-align:left">Devices</th>
+                  <th style="text-align:left" data-i18n="common.name">Name</th>
+                  <th style="text-align:left" data-i18n="pages.settings.auth.description">Description</th>
+                  <th style="text-align:left" data-i18n="pages.settings.auth.devices">Devices</th>
                   <th></th>
                 </tr>
               </thead>
               <tbody id="siteTbody">
-                <tr><td class="tbl-empty" colspan="4">Loading…</td></tr>
+                <tr><td class="tbl-empty" colspan="4" data-i18n="common.loading">Loading…</td></tr>
               </tbody>
             </table>
 
@@ -896,21 +895,21 @@
             <div class="rtr-modal-bg" id="siteFormWrap">
              <div class="rtr-modal pmodal">
               <div class="rtr-modal-hdr">
-                <span class="rtr-modal-title" id="sf_title">Add Site</span>
-                <button class="rtr-modal-close" data-modal-close="siteFormWrap" aria-label="Close">&#10005;</button>
+                <span class="rtr-modal-title" id="sf_title" data-i18n="pages.settings.auth.addSite2">Add Site</span>
+                <button class="rtr-modal-close" data-modal-close="siteFormWrap" aria-label="Close" data-i18n-attr="aria-label:common.close">&#10005;</button>
               </div>
               <div class="rtr-modal-body">
               <input type="hidden" id="sf_id">
               <div class="ff-grid">
                 <div class="ff">
-                  <label class="sform-label" for="sf_name">Name</label>
-                  <input class="sform-input" id="sf_name" type="text" placeholder="Head Office" autocomplete="off" maxlength="64">
+                  <label class="sform-label" for="sf_name" data-i18n="common.name">Name</label>
+                  <input class="sform-input" id="sf_name" type="text" placeholder="Head Office" autocomplete="off" maxlength="64" data-i18n-attr="placeholder:pages.settings.auth.headOffice">
                   <div class="ff-help"></div>
                 </div>
                 <div class="ff">
-                  <label class="sform-label" for="sf_description">Description</label>
-                  <input class="sform-input" id="sf_description" type="text" placeholder="Main building, ground floor" autocomplete="off" maxlength="256">
-                  <div class="ff-help">Optional</div>
+                  <label class="sform-label" for="sf_description" data-i18n="pages.settings.auth.description">Description</label>
+                  <input class="sform-input" id="sf_description" type="text" placeholder="Main building, ground floor" autocomplete="off" maxlength="256" data-i18n-attr="placeholder:pages.settings.auth.mainBuildingGroundFloor">
+                  <div class="ff-help" data-i18n="pages.settings.auth.optional">Optional</div>
                 </div>
                 <!-- A site's location, picked the same way a router's is (#96). It
                      is the fallback for every router here that has no location of
@@ -918,27 +917,27 @@
                      absolutely positioned, so it takes no row of the field's
                      subgrid and opens below the whole field, as it did before. -->
                 <div class="ff ff-full cpick" id="sf_placeWrap">
-                  <label class="sform-label" for="sf_place">Location</label>
+                  <label class="sform-label" for="sf_place" data-i18n="pages.settings.auth.location">Location</label>
                   <div class="cpick-row">
                     <input class="sform-input" id="sf_place" type="text" role="combobox"
                            aria-expanded="false" aria-autocomplete="list" aria-controls="sf_placeList"
-                           placeholder="Search for a town or city…" autocomplete="off" maxlength="64">
-                    <button type="button" class="cpick-clear" id="sf_placeClear" title="Clear this site's location">Clear</button>
+                           placeholder="Search for a town or city…" autocomplete="off" maxlength="64" data-i18n-attr="placeholder:dialog.router.searchForATown">
+                    <button type="button" class="cpick-clear" id="sf_placeClear" title="Clear this site's location" data-i18n="common.clear" data-i18n-attr="title:pages.settings.auth.clearThisSiteS">Clear</button>
                   </div>
                   <div class="cpick-list" id="sf_placeList" role="listbox" hidden></div>
-                  <div class="ff-help">Optional. Shown on the map for this site's devices that have no location of their own.</div>
+                  <div class="ff-help" data-i18n="pages.settings.auth.optionalShownOnThe">Optional. Shown on the map for this site's devices that have no location of their own.</div>
                 </div>
                 <div class="ff ff-full">
-                  <label class="sform-label">Devices at this site</label>
+                  <label class="sform-label" data-i18n="pages.settings.auth.devicesAtThisSite">Devices at this site</label>
                   <div id="sf_routers" class="dp"></div>
-                  <div class="ff-help">Ticking adds a device to this site; any other sites it is in are kept.</div>
+                  <div class="ff-help" data-i18n="pages.settings.auth.tickingAddsADevice">Ticking adds a device to this site; any other sites it is in are kept.</div>
                 </div>
               </div>
               <div class="login-error" id="sf_error" style="display:none;background:rgb(from var(--accent-err) r g b / .1);border:1px solid rgb(from var(--accent-err) r g b / .25);border-radius:6px;color:var(--accent-err);font-size:.78rem;padding:.45rem .65rem;margin-top:.6rem;text-align:center"></div>
               </div>
               <div class="rtr-modal-footer">
-                <button class="sbtn sbtn-outline" id="sf_cancel">Cancel</button>
-                <button class="sbtn sbtn-primary" id="sf_save">Save Site</button>
+                <button class="sbtn sbtn-outline" id="sf_cancel" data-i18n="common.cancel">Cancel</button>
+                <button class="sbtn sbtn-primary" id="sf_save" data-i18n="pages.settings.auth.saveSite">Save Site</button>
               </div>
              </div>
             </div>
@@ -946,49 +945,49 @@
 
           <div class="ptab-panel" id="ptab-groups" role="tabpanel">
             <div class="ptab-head">
-              <span class="ptab-desc">Grant a role to many users at once. Members get the group's access on top of their own.</span>
-              <button class="sbtn sbtn-primary is-sm" id="addGroupBtn" style="flex-shrink:0">+ Add Group</button>
+              <span class="ptab-desc" data-i18n="pages.settings.auth.grantARoleTo">Grant a role to many users at once. Members get the group's access on top of their own.</span>
+              <button class="sbtn sbtn-primary is-sm" id="addGroupBtn" style="flex-shrink:0" data-i18n="pages.settings.auth.addGroup">+ Add Group</button>
             </div>
             <table style="width:100%;border-collapse:collapse;font-size:.78rem" id="groupTable">
               <thead>
                 <tr style="border-bottom:1px solid var(--border)">
-                  <th style="text-align:left">Name</th>
-                  <th style="text-align:left">Members</th>
-                  <th style="text-align:left">Access</th>
+                  <th style="text-align:left" data-i18n="common.name">Name</th>
+                  <th style="text-align:left" data-i18n="pages.settings.auth.members">Members</th>
+                  <th style="text-align:left" data-i18n="pages.settings.auth.access">Access</th>
                   <th></th>
                 </tr>
               </thead>
               <tbody id="groupTbody">
-                <tr><td class="tbl-empty" colspan="4">Loading…</td></tr>
+                <tr><td class="tbl-empty" colspan="4" data-i18n="common.loading">Loading…</td></tr>
               </tbody>
             </table>
 
             <div class="rtr-modal-bg" id="groupFormWrap">
              <div class="rtr-modal pmodal">
               <div class="rtr-modal-hdr">
-                <span class="rtr-modal-title" id="gf_title">Add Group</span>
-                <button class="rtr-modal-close" data-modal-close="groupFormWrap" aria-label="Close">&#10005;</button>
+                <span class="rtr-modal-title" id="gf_title" data-i18n="pages.settings.auth.addGroup2">Add Group</span>
+                <button class="rtr-modal-close" data-modal-close="groupFormWrap" aria-label="Close" data-i18n-attr="aria-label:common.close">&#10005;</button>
               </div>
               <div class="rtr-modal-body">
               <input type="hidden" id="gf_id">
               <div class="ff-grid">
                 <div class="ff">
-                  <label class="sform-label" for="gf_name">Name</label>
-                  <input class="sform-input" id="gf_name" type="text" placeholder="Network Operators" autocomplete="off" maxlength="64">
+                  <label class="sform-label" for="gf_name" data-i18n="common.name">Name</label>
+                  <input class="sform-input" id="gf_name" type="text" placeholder="Network Operators" autocomplete="off" maxlength="64" data-i18n-attr="placeholder:pages.settings.auth.networkOperators">
                   <div class="ff-help"></div>
                 </div>
                 <div class="ff">
-                  <label class="sform-label" for="gf_description">Description</label>
-                  <input class="sform-input" id="gf_description" type="text" placeholder="Team responsible for day-to-day monitoring" autocomplete="off" maxlength="256">
-                  <div class="ff-help">Optional</div>
+                  <label class="sform-label" for="gf_description" data-i18n="pages.settings.auth.description">Description</label>
+                  <input class="sform-input" id="gf_description" type="text" placeholder="Team responsible for day-to-day monitoring" autocomplete="off" maxlength="256" data-i18n-attr="placeholder:pages.settings.auth.teamResponsibleForDay">
+                  <div class="ff-help" data-i18n="pages.settings.auth.optional">Optional</div>
                 </div>
                 <div class="ff ff-full">
-                  <label class="sform-label">Members</label>
+                  <label class="sform-label" data-i18n="pages.settings.auth.members">Members</label>
                   <div id="gf_members" class="ff-box ff-scroll"></div>
                   <div class="ff-help"></div>
                 </div>
                 <div class="ff ff-full">
-                  <label class="sform-label">Access granted to this group</label>
+                  <label class="sform-label" data-i18n="pages.settings.auth.accessGrantedToThis">Access granted to this group</label>
                   <div id="gf_grants" class="ff-box"></div>
                   <div class="ff-help"></div>
                 </div>
@@ -996,8 +995,8 @@
               <div class="login-error" id="gf_error" style="display:none;background:rgb(from var(--accent-err) r g b / .1);border:1px solid rgb(from var(--accent-err) r g b / .25);border-radius:6px;color:var(--accent-err);font-size:.78rem;padding:.45rem .65rem;margin-top:.6rem;text-align:center"></div>
               </div>
               <div class="rtr-modal-footer">
-                <button class="sbtn sbtn-outline" id="gf_cancel">Cancel</button>
-                <button class="sbtn sbtn-primary" id="gf_save">Save Group</button>
+                <button class="sbtn sbtn-outline" id="gf_cancel" data-i18n="common.cancel">Cancel</button>
+                <button class="sbtn sbtn-primary" id="gf_save" data-i18n="pages.settings.auth.saveGroup">Save Group</button>
               </div>
              </div>
             </div>
@@ -1005,66 +1004,66 @@
 
           <div class="ptab-panel" id="ptab-roles" role="tabpanel">
             <div class="ptab-head">
-              <span class="ptab-desc">A role decides which pages someone sees, on the devices its scope covers. Administrator sees everything.</span>
-              <button class="sbtn sbtn-primary is-sm" id="addRoleBtn" style="flex-shrink:0">+ Add Role</button>
+              <span class="ptab-desc" data-i18n="pages.settings.auth.aRoleDecidesWhich">A role decides which pages someone sees, on the devices its scope covers. Administrator sees everything.</span>
+              <button class="sbtn sbtn-primary is-sm" id="addRoleBtn" style="flex-shrink:0" data-i18n="pages.settings.auth.addRole">+ Add Role</button>
             </div>
             <table style="width:100%;border-collapse:collapse;font-size:.78rem" id="roleTable">
               <thead>
                 <tr style="border-bottom:1px solid var(--border)">
-                  <th style="text-align:left">Name</th>
-                  <th style="text-align:left">Pages</th>
-                  <th style="text-align:left">In use</th>
+                  <th style="text-align:left" data-i18n="common.name">Name</th>
+                  <th style="text-align:left" data-i18n="pages.settings.auth.pages">Pages</th>
+                  <th style="text-align:left" data-i18n="pages.settings.auth.inUse">In use</th>
                   <th></th>
                 </tr>
               </thead>
               <tbody id="roleTbody">
-                <tr><td class="tbl-empty" colspan="4">Loading…</td></tr>
+                <tr><td class="tbl-empty" colspan="4" data-i18n="common.loading">Loading…</td></tr>
               </tbody>
             </table>
 
             <div class="rtr-modal-bg" id="roleFormWrap">
              <div class="rtr-modal pmodal">
               <div class="rtr-modal-hdr">
-                <span class="rtr-modal-title" id="rf_title">Add Role</span>
-                <button class="rtr-modal-close" data-modal-close="roleFormWrap" aria-label="Close">&#10005;</button>
+                <span class="rtr-modal-title" id="rf_title" data-i18n="pages.settings.auth.addRole2">Add Role</span>
+                <button class="rtr-modal-close" data-modal-close="roleFormWrap" aria-label="Close" data-i18n-attr="aria-label:common.close">&#10005;</button>
               </div>
               <div class="rtr-modal-body">
               <input type="hidden" id="rf_id">
               <div class="ff-grid">
                 <div class="ff">
-                  <label class="sform-label" for="rf_name">Name</label>
-                  <input class="sform-input" id="rf_name" type="text" placeholder="NOC Tier 1" autocomplete="off" maxlength="64">
+                  <label class="sform-label" for="rf_name" data-i18n="common.name">Name</label>
+                  <input class="sform-input" id="rf_name" type="text" placeholder="NOC Tier 1" autocomplete="off" maxlength="64" data-i18n-attr="placeholder:pages.settings.auth.nocTier1">
                   <div class="ff-help"></div>
                 </div>
                 <div class="ff">
-                  <label class="sform-label" for="rf_description">Description</label>
-                  <input class="sform-input" id="rf_description" type="text" placeholder="First-line monitoring: logs and reports" autocomplete="off" maxlength="256">
-                  <div class="ff-help">Optional</div>
+                  <label class="sform-label" for="rf_description" data-i18n="pages.settings.auth.description">Description</label>
+                  <input class="sform-input" id="rf_description" type="text" placeholder="First-line monitoring: logs and reports" autocomplete="off" maxlength="256" data-i18n-attr="placeholder:pages.settings.auth.firstLineMonitoringLogs">
+                  <div class="ff-help" data-i18n="pages.settings.auth.optional">Optional</div>
                 </div>
                 <!-- A bespoke control: the bulk and preset buttons over the
                      per-page matrix, one field under one label. -->
                 <div class="ff ff-full">
-                  <label class="sform-label">Page access</label>
+                  <label class="sform-label" data-i18n="pages.settings.auth.pageAccess">Page access</label>
                   <div>
                     <div style="display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-bottom:.4rem">
-                      <button class="sbtn sbtn-outline is-sm rf-bulk" data-bulk="none">All none</button>
-                      <button class="sbtn sbtn-outline is-sm rf-bulk" data-bulk="read">All read</button>
-                      <button class="sbtn sbtn-outline is-sm rf-bulk" data-bulk="write">All write</button>
-                      <span style="font-size:.68rem;color:var(--text-muted);margin-left:.4rem">Preset</span>
-                      <button type="button" class="sbtn sbtn-outline is-sm rf-preset" data-role-preset="home">Home</button>
-                      <button type="button" class="sbtn sbtn-outline is-sm rf-preset" data-role-preset="standard">Standard</button>
-                      <button type="button" class="sbtn sbtn-outline is-sm rf-preset" data-role-preset="advanced">Advanced</button>
+                      <button class="sbtn sbtn-outline is-sm rf-bulk" data-bulk="none" data-i18n="pages.settings.auth.allNone">All none</button>
+                      <button class="sbtn sbtn-outline is-sm rf-bulk" data-bulk="read" data-i18n="pages.settings.auth.allRead">All read</button>
+                      <button class="sbtn sbtn-outline is-sm rf-bulk" data-bulk="write" data-i18n="pages.settings.auth.allWrite">All write</button>
+                      <span style="font-size:.68rem;color:var(--text-muted);margin-left:.4rem" data-i18n="pages.settings.auth.preset">Preset</span>
+                      <button type="button" class="sbtn sbtn-outline is-sm rf-preset" data-role-preset="home" data-i18n="pages.settings.auth.home">Home</button>
+                      <button type="button" class="sbtn sbtn-outline is-sm rf-preset" data-role-preset="standard" data-i18n="pages.settings.auth.standard">Standard</button>
+                      <button type="button" class="sbtn sbtn-outline is-sm rf-preset" data-role-preset="advanced" data-i18n="pages.settings.auth.advanced">Advanced</button>
                     </div>
                     <div id="rf_pages" class="ff-box ff-scroll-tall"></div>
                   </div>
-                  <div class="ff-help">A preset sets read on that tier and clears the rest.</div>
+                  <div class="ff-help" data-i18n="pages.settings.auth.aPresetSetsRead">A preset sets read on that tier and clears the rest.</div>
                 </div>
               </div>
               <div class="login-error" id="rf_error" style="display:none;background:rgb(from var(--accent-err) r g b / .1);border:1px solid rgb(from var(--accent-err) r g b / .25);border-radius:6px;color:var(--accent-err);font-size:.78rem;padding:.45rem .65rem;margin-top:.6rem;text-align:center"></div>
               </div>
               <div class="rtr-modal-footer">
-                <button class="sbtn sbtn-outline" id="rf_cancel">Cancel</button>
-                <button class="sbtn sbtn-primary" id="rf_save">Save Role</button>
+                <button class="sbtn sbtn-outline" id="rf_cancel" data-i18n="common.cancel">Cancel</button>
+                <button class="sbtn sbtn-primary" id="rf_save" data-i18n="pages.settings.auth.saveRole">Save Role</button>
               </div>
              </div>
             </div>
@@ -1079,131 +1078,131 @@
                API behind the same `system:principals` gate for that reason. -->
           <div class="ptab-panel" id="ptab-sso" role="tabpanel">
             <div class="ptab-head">
-              <span class="ptab-desc">Sign in with Entra ID, Okta, Keycloak or any OpenID Connect provider. <strong>The password form always stays</strong> as a way back in.</span>
-              <button class="sbtn sbtn-primary is-sm" id="addSsoBtn" style="flex-shrink:0">+ Add provider</button>
+              <span class="ptab-desc" data-sentence="ssoIntro"></span>
+              <button class="sbtn sbtn-primary is-sm" id="addSsoBtn" style="flex-shrink:0" data-i18n="pages.settings.auth.addProvider">+ Add provider</button>
             </div>
             <table style="width:100%;border-collapse:collapse;font-size:.78rem" id="ssoTable">
               <thead>
                 <tr style="border-bottom:1px solid var(--border)">
-                  <th style="text-align:left">Name</th>
-                  <th style="text-align:left">Issuer</th>
-                  <th style="text-align:left">Status</th>
-                  <th style="text-align:left">Role mapping</th>
+                  <th style="text-align:left" data-i18n="common.name">Name</th>
+                  <th style="text-align:left" data-i18n="pages.settings.auth.issuer">Issuer</th>
+                  <th style="text-align:left" data-i18n="common.status">Status</th>
+                  <th style="text-align:left" data-i18n="pages.settings.auth.roleMapping">Role mapping</th>
                   <th></th>
                 </tr>
               </thead>
               <tbody id="ssoTbody">
-                <tr><td class="tbl-empty" colspan="5">Loading&#8230;</td></tr>
+                <tr><td class="tbl-empty" colspan="5" data-i18n="common.loading">Loading&#8230;</td></tr>
               </tbody>
             </table>
 
             <div class="rtr-modal-bg" id="ssoFormWrap">
              <div class="rtr-modal pmodal" style="max-width:38rem">
               <div class="rtr-modal-hdr">
-                <span class="rtr-modal-title" id="so_title">Add OIDC provider</span>
-                <button class="rtr-modal-close" data-modal-close="ssoFormWrap" aria-label="Close">&#10005;</button>
+                <span class="rtr-modal-title" id="so_title" data-i18n="pages.settings.auth.addOidcProvider">Add OIDC provider</span>
+                <button class="rtr-modal-close" data-modal-close="ssoFormWrap" aria-label="Close" data-i18n-attr="aria-label:common.close">&#10005;</button>
               </div>
               <div class="rtr-modal-body">
               <input type="hidden" id="so_id">
               <div class="modal-tabs">
                 <div class="stab-bar" role="tablist">
-                  <button type="button" class="stab active" role="tab" data-modaltab="general">General</button>
-                  <button type="button" class="stab" role="tab" data-modaltab="roles">Role mapping</button>
+                  <button type="button" class="stab active" role="tab" data-modaltab="general" data-i18n="pages.settings.auth.general">General</button>
+                  <button type="button" class="stab" role="tab" data-modaltab="roles" data-i18n="pages.settings.auth.roleMapping">Role mapping</button>
                 </div>
                 <div class="modal-panels">
 
                 <div class="modal-panel active" data-modalpanel="general">
-                  <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:.9rem 0 .5rem">Basic settings</div>
+                  <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:.9rem 0 .5rem" data-i18n="pages.settings.auth.basicSettings">Basic settings</div>
                   <div class="ff-grid">
                     <div class="ff">
-                      <label class="sform-label" for="so_name">Name <span class="ff-req">*</span></label>
-                      <input class="sform-input" id="so_name" type="text" autocomplete="off" maxlength="64" placeholder="Entra ID, Okta, Keycloak&#8230;">
+                      <label class="sform-label" for="so_name"><span data-i18n="common.name">Name</span> <span class="ff-req">*</span></label>
+                      <input class="sform-input" id="so_name" type="text" autocomplete="off" maxlength="64" placeholder="Entra ID, Okta, Keycloak&#8230;" data-i18n-attr="placeholder:pages.settings.auth.entraIdOktaKeycloak">
                       <div class="ff-help"></div>
                     </div>
                     <div class="ff">
-                      <label class="sform-label" for="so_issuer">Issuer URL <span class="ff-req">*</span></label>
+                      <label class="sform-label" for="so_issuer"><span data-i18n="pages.settings.auth.issuerUrl">Issuer URL</span> <span class="ff-req">*</span></label>
                       <input class="sform-input" id="so_issuer" type="url" autocomplete="off" spellcheck="false" placeholder="https://login.microsoftonline.com/&lt;tenant&gt;/v2.0">
                       <div class="ff-help"></div>
                     </div>
                     <!-- A toggle is a field like any other: its label above, the
                          switch in a box the height of an input. -->
                     <div class="ff">
-                      <label class="sform-label" for="so_enabled">Enable this provider</label>
-                      <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="so_enabled" aria-label="Enable this provider"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
+                      <label class="sform-label" for="so_enabled" data-i18n="pages.settings.auth.enableThisProvider">Enable this provider</label>
+                      <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="so_enabled" aria-label="Enable this provider" data-i18n-attr="aria-label:pages.settings.auth.enableThisProvider"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
                       <div class="ff-help"></div>
                     </div>
                   </div>
 
-                  <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:.9rem 0 .5rem">Client credentials</div>
-                  <p style="font-size:.68rem;color:var(--text-muted);margin:.25rem 0 0;line-height:1.5" style="margin:0 0 .5rem">Get these from the application you registered at your identity provider.</p>
+                  <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:.9rem 0 .5rem" data-i18n="pages.settings.auth.clientCredentials">Client credentials</div>
+                  <p style="font-size:.68rem;color:var(--text-muted);margin:.25rem 0 0;line-height:1.5" style="margin:0 0 .5rem" data-i18n="pages.settings.auth.getTheseFromThe">Get these from the application you registered at your identity provider.</p>
                   <div class="ff-grid">
                     <div class="ff">
-                      <label class="sform-label" for="so_clientId">Client ID <span class="ff-req">*</span></label>
-                      <input class="sform-input" id="so_clientId" type="text" autocomplete="off" spellcheck="false" placeholder="your-client-id">
+                      <label class="sform-label" for="so_clientId"><span data-i18n="pages.settings.auth.clientId">Client ID</span> <span class="ff-req">*</span></label>
+                      <input class="sform-input" id="so_clientId" type="text" autocomplete="off" spellcheck="false" placeholder="your-client-id" translate="no">
                       <div class="ff-help"></div>
                     </div>
                     <div class="ff">
-                      <label class="sform-label" for="so_clientSecret">Client secret</label>
+                      <label class="sform-label" for="so_clientSecret" data-i18n="pages.settings.auth.clientSecret">Client secret</label>
                       <!-- new-password, not off: Chrome ignores `off` on a
                            password field and offers a saved credential. The
                            autofill gate in internal/verify pins this. -->
-                      <input class="sform-input" id="so_clientSecret" type="password" autocomplete="new-password" spellcheck="false" placeholder="your-client-secret">
+                      <input class="sform-input" id="so_clientSecret" type="password" autocomplete="new-password" spellcheck="false" placeholder="your-client-secret" translate="no">
                       <div class="ff-help" id="so_secretNote"></div>
                     </div>
                   </div>
 
-                  <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:.9rem 0 .5rem">Redirect settings</div>
+                  <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:.9rem 0 .5rem" data-i18n="pages.settings.auth.redirectSettings">Redirect settings</div>
                   <div class="ff-grid">
                     <div class="ff ff-full">
-                      <label class="sform-label" for="so_redirectUri">Redirect URI</label>
+                      <label class="sform-label" for="so_redirectUri" data-i18n="pages.settings.auth.redirectUri">Redirect URI</label>
                       <!-- READ-ONLY, and built from the Base URL setting. Deriving
                            it from the Host header would be host-header injection:
                            whoever could set Host would choose where the
                            authorization code is delivered. -->
                       <input class="sform-input" id="so_redirectUri" type="text" readonly spellcheck="false">
-                      <div class="ff-help">Add this exact URI to the provider's allowed callback URLs.</div>
+                      <div class="ff-help" data-i18n="pages.settings.auth.addThisExactUri">Add this exact URI to the provider's allowed callback URLs.</div>
                     </div>
                     <div class="ff ff-full">
-                      <label class="sform-label" for="so_scopes">Scopes</label>
-                      <input class="sform-input" id="so_scopes" type="text" autocomplete="off" spellcheck="false" placeholder="openid profile email">
-                      <div class="ff-help"><code>openid</code> is always added.</div>
+                      <label class="sform-label" for="so_scopes" data-i18n="pages.settings.auth.scopes">Scopes</label>
+                      <input class="sform-input" id="so_scopes" type="text" autocomplete="off" spellcheck="false" placeholder="openid profile email" translate="no">
+                      <div class="ff-help" data-sentence="ssoScopesHelp"></div>
                     </div>
                   </div>
 
-                  <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:.9rem 0 .5rem">Claim mapping</div>
-                  <p style="font-size:.68rem;color:var(--text-muted);margin:.25rem 0 0;line-height:1.5" style="margin:0 0 .5rem">Which claim in the ID token holds each attribute. The defaults suit most providers.</p>
+                  <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:.9rem 0 .5rem" data-i18n="pages.settings.auth.claimMapping">Claim mapping</div>
+                  <p style="font-size:.68rem;color:var(--text-muted);margin:.25rem 0 0;line-height:1.5" style="margin:0 0 .5rem" data-i18n="pages.settings.auth.whichClaimInThe">Which claim in the ID token holds each attribute. The defaults suit most providers.</p>
                   <div class="ff-grid">
                     <div class="ff">
-                      <label class="sform-label" for="so_claimUsername">Username claim</label>
+                      <label class="sform-label" for="so_claimUsername" data-i18n="pages.settings.auth.usernameClaim">Username claim</label>
                       <input class="sform-input" id="so_claimUsername" type="text" autocomplete="off" spellcheck="false" placeholder="preferred_username">
                       <div class="ff-help"></div>
                     </div>
                     <div class="ff">
-                      <label class="sform-label" for="so_claimEmail">Email claim</label>
-                      <input class="sform-input" id="so_claimEmail" type="text" autocomplete="off" spellcheck="false" placeholder="email">
+                      <label class="sform-label" for="so_claimEmail" data-i18n="pages.settings.auth.emailClaim">Email claim</label>
+                      <input class="sform-input" id="so_claimEmail" type="text" autocomplete="off" spellcheck="false" placeholder="email" translate="no">
                       <div class="ff-help"></div>
                     </div>
                     <div class="ff">
-                      <label class="sform-label" for="so_claimName">Display name claim</label>
-                      <input class="sform-input" id="so_claimName" type="text" autocomplete="off" spellcheck="false" placeholder="name">
+                      <label class="sform-label" for="so_claimName" data-i18n="pages.settings.auth.displayNameClaim">Display name claim</label>
+                      <input class="sform-input" id="so_claimName" type="text" autocomplete="off" spellcheck="false" placeholder="name" translate="no">
                       <div class="ff-help"></div>
                     </div>
                   </div>
 
-                  <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:.9rem 0 .5rem">Button icon</div>
+                  <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:.9rem 0 .5rem" data-i18n="pages.settings.auth.buttonIcon">Button icon</div>
                   <!-- A bespoke control: the preview and its buttons are the
                        field's control, and the size rule is its help. -->
                   <div class="ff-grid">
                     <div class="ff ff-full">
-                      <label class="sform-label" for="so_iconPick">Image</label>
+                      <label class="sform-label" for="so_iconPick" data-i18n="pages.settings.auth.image">Image</label>
                       <div class="ff-row">
                         <img id="so_iconPreview" alt="" style="width:32px;height:32px;border-radius:6px;display:none;background:var(--bg-deep)">
                         <input type="file" id="so_iconFile" accept="image/png,image/jpeg" style="display:none">
-                        <button type="button" class="sbtn sbtn-outline" id="so_iconPick">Choose image&#8230;</button>
-                        <button type="button" class="sbtn sbtn-outline" id="so_iconClear" style="display:none">Remove</button>
+                        <button type="button" class="sbtn sbtn-outline" id="so_iconPick" data-i18n="pages.settings.auth.chooseImage">Choose image&#8230;</button>
+                        <button type="button" class="sbtn sbtn-outline" id="so_iconClear" style="display:none" data-i18n="pages.settings.auth.remove">Remove</button>
                         <span id="so_iconNote" style="font-size:.68rem;color:var(--text-muted)"></span>
                       </div>
-                      <div class="ff-help">Optional. Shown beside the label on the sign-in button. Square PNG or JPEG, 64 to 512 px.</div>
+                      <div class="ff-help" data-i18n="pages.settings.auth.optionalShownBesideThe">Optional. Shown beside the label on the sign-in button. Square PNG or JPEG, 64 to 512 px.</div>
                     </div>
                   </div>
                 </div>
@@ -1214,24 +1213,24 @@
                        match nothing here is refused, and an existing account's
                        grant is removed. That is what makes removing somebody
                        from a group at the provider actually reach this app. -->
-                  <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:.9rem 0 .5rem" style="margin-top:0">Which claim carries the roles</div>
+                  <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:.9rem 0 .5rem" style="margin-top:0" data-i18n="pages.settings.auth.whichClaimCarriesThe">Which claim carries the roles</div>
                   <div class="ff-grid">
                     <div class="ff ff-full">
-                      <label class="sform-label" for="so_claimRoles">Roles claim</label>
-                      <input class="sform-input" id="so_claimRoles" type="text" autocomplete="off" spellcheck="false" placeholder="groups">
-                      <div class="ff-help">On Entra ID, use <code>roles</code>: <code>groups</code> is dropped from a token above 200 groups.</div>
+                      <label class="sform-label" for="so_claimRoles" data-i18n="pages.settings.auth.rolesClaim">Roles claim</label>
+                      <input class="sform-input" id="so_claimRoles" type="text" autocomplete="off" spellcheck="false" placeholder="groups" translate="no">
+                      <div class="ff-help" data-sentence="ssoRolesHelp"></div>
                     </div>
                     <div class="ff ff-full">
-                      <label class="sform-label" for="so_mfaClaims">Second-factor claim</label>
-                      <input class="sform-input" id="so_mfaClaims" type="text" autocomplete="off" spellcheck="false" placeholder="mfa">
-                      <div class="ff-help">Values of the token's <code>amr</code> or <code>acr</code>, comma-separated, of which one proves the provider asked for a second factor (Entra ID and most others send <code>mfa</code> in <code>amr</code>). A sign-in without one is refused. Empty: not checked. When set, it also meets "Require two-factor sign-in" for this provider's users.</div>
+                      <label class="sform-label" for="so_mfaClaims" data-i18n="pages.settings.auth.secondFactorClaim">Second-factor claim</label>
+                      <input class="sform-input" id="so_mfaClaims" type="text" autocomplete="off" spellcheck="false" placeholder="mfa" translate="no">
+                      <div class="ff-help" data-sentence="ssoMfaHelp"></div>
                     </div>
                   </div>
-                  <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:.9rem 0 .5rem">Mappings</div>
-                  <p style="font-size:.68rem;color:var(--text-muted);margin:.25rem 0 0;line-height:1.5" style="margin:0 0 .5rem">The first match wins. Anyone matching none cannot sign in.</p>
+                  <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:.9rem 0 .5rem" data-i18n="pages.settings.auth.mappings">Mappings</div>
+                  <p style="font-size:.68rem;color:var(--text-muted);margin:.25rem 0 0;line-height:1.5" style="margin:0 0 .5rem" data-i18n="pages.settings.auth.theFirstMatchWins">The first match wins. Anyone matching none cannot sign in.</p>
                   <div id="so_mapRows"></div>
-                  <button type="button" class="sbtn sbtn-outline" id="so_addMap" style="margin-top:.5rem">+ Add mapping</button>
-                  <p style="font-size:.68rem;color:var(--text-muted);margin:.25rem 0 0;line-height:1.5" style="margin-top:.7rem">Roles are set again at <strong>every</strong> sign-in, so change them at the provider.</p>
+                  <button type="button" class="sbtn sbtn-outline" id="so_addMap" style="margin-top:.5rem" data-i18n="pages.settings.auth.addMapping">+ Add mapping</button>
+                  <p style="font-size:.68rem;color:var(--text-muted);margin:.25rem 0 0;line-height:1.5" data-sentence="ssoMappingNote"></p>
                 </div>
 
                 </div>
@@ -1239,8 +1238,8 @@
               <div class="login-error" id="so_error" style="display:none;background:rgb(from var(--accent-err) r g b / .1);border:1px solid rgb(from var(--accent-err) r g b / .25);border-radius:6px;color:var(--accent-err);font-size:.78rem;padding:.45rem .65rem;margin-top:.6rem;text-align:center"></div>
               </div>
               <div class="rtr-modal-footer">
-                <button class="sbtn sbtn-outline" id="so_cancel">Cancel</button>
-                <button class="sbtn sbtn-primary" id="so_save">Add provider</button>
+                <button class="sbtn sbtn-outline" id="so_cancel" data-i18n="common.cancel">Cancel</button>
+                <button class="sbtn sbtn-primary" id="so_save" data-i18n="pages.settings.auth.addProvider2">Add provider</button>
               </div>
              </div>
             </div>
@@ -1250,19 +1249,19 @@
                auth mode: in 'none' mode there are no accounts to manage. -->
           <div class="ptab-panel active" id="ptab-users" role="tabpanel">
             <div class="ptab-head">
-              <span class="ptab-desc">Access comes from each user's roles and from their groups.</span>
-              <button class="sbtn sbtn-primary is-sm" id="addUserBtn" style="flex-shrink:0">+ Add User</button>
+              <span class="ptab-desc" data-i18n="pages.settings.auth.accessComesFromEach">Access comes from each user's roles and from their groups.</span>
+              <button class="sbtn sbtn-primary is-sm" id="addUserBtn" style="flex-shrink:0" data-i18n="pages.settings.auth.addUser">+ Add User</button>
             </div>
             <table style="width:100%;border-collapse:collapse;font-size:.78rem" id="userTable">
               <thead>
                 <tr style="border-bottom:1px solid var(--border)">
-                  <th style="text-align:left">Username</th>
-                  <th colspan="2" style="text-align:left">Access</th>
+                  <th style="text-align:left" data-i18n="common.username">Username</th>
+                  <th colspan="2" style="text-align:left" data-i18n="pages.settings.auth.access">Access</th>
                   <th></th>
                 </tr>
               </thead>
               <tbody id="userTbody">
-                <tr><td class="tbl-empty" colspan="4">Loading…</td></tr>
+                <tr><td class="tbl-empty" colspan="4" data-i18n="common.loading">Loading…</td></tr>
               </tbody>
             </table>
 
@@ -1270,21 +1269,21 @@
             <div class="rtr-modal-bg" id="userFormWrap">
              <div class="rtr-modal pmodal">
               <div class="rtr-modal-hdr">
-                <span class="rtr-modal-title" id="uf_title">Add User</span>
-                <button class="rtr-modal-close" data-modal-close="userFormWrap" aria-label="Close">&#10005;</button>
+                <span class="rtr-modal-title" id="uf_title" data-i18n="pages.settings.auth.addUser2">Add User</span>
+                <button class="rtr-modal-close" data-modal-close="userFormWrap" aria-label="Close" data-i18n-attr="aria-label:common.close">&#10005;</button>
               </div>
               <div class="rtr-modal-body">
               <input type="hidden" id="uf_id">
               <div class="ff-grid">
                 <div class="ff">
-                  <label class="sform-label" for="uf_username">Username</label>
-                  <input class="sform-input" id="uf_username" type="text" placeholder="username" autocomplete="off">
+                  <label class="sform-label" for="uf_username" data-i18n="common.username">Username</label>
+                  <input class="sform-input" id="uf_username" type="text" placeholder="username" autocomplete="off" data-i18n-attr="placeholder:pages.settings.auth.username2">
                   <div class="ff-help"></div>
                 </div>
                 <div class="ff">
-                  <label class="sform-label" for="uf_password">Password</label>
-                  <input class="sform-input" id="uf_password" type="password" placeholder="Password" autocomplete="new-password">
-                  <div class="ff-help" id="uf_passHint">Leave blank to keep</div>
+                  <label class="sform-label" for="uf_password" data-i18n="common.password">Password</label>
+                  <input class="sform-input" id="uf_password" type="password" placeholder="Password" autocomplete="new-password" data-i18n-attr="placeholder:common.password">
+                  <div class="ff-help" id="uf_passHint" data-i18n="pages.settings.auth.leaveBlankToKeep">Leave blank to keep</div>
                 </div>
                 <!-- Access is granted the same way for users as for groups (#108):
                      rows of [Role] over [All routers | Site | Router]. The old
@@ -1292,7 +1291,7 @@
                      not express a custom role, nor two different roles at two
                      different sites. -->
                 <div class="ff ff-full">
-                  <label class="sform-label">Access granted to this user</label>
+                  <label class="sform-label" data-i18n="pages.settings.auth.accessGrantedToThis2">Access granted to this user</label>
                   <div id="uf_grants" class="ff-box"></div>
                   <div class="ff-help"></div>
                 </div>
@@ -1300,8 +1299,8 @@
               <div class="login-error" id="uf_error" style="display:none;background:rgb(from var(--accent-err) r g b / .1);border:1px solid rgb(from var(--accent-err) r g b / .25);border-radius:6px;color:var(--accent-err);font-size:.78rem;padding:.45rem .65rem;margin-top:.6rem;text-align:center"></div>
               </div>
               <div class="rtr-modal-footer">
-                <button class="sbtn sbtn-outline" id="uf_cancel">Cancel</button>
-                <button class="sbtn sbtn-primary" id="uf_save">Save User</button>
+                <button class="sbtn sbtn-outline" id="uf_cancel" data-i18n="common.cancel">Cancel</button>
+                <button class="sbtn sbtn-primary" id="uf_save" data-i18n="pages.settings.auth.saveUser">Save User</button>
               </div>
              </div>
             </div>
@@ -1318,67 +1317,59 @@
         <div class="scard">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2;stroke-linejoin:round"><path d="M10 3c.6 3.9 3.1 6.4 7 7-3.9.6-6.4 3.1-7 7-.6-3.9-3.1-6.4-7-7 3.9-.6 6.4-3.1 7-7z"/><path d="M18.5 2.5c.25 1.4 1.1 2.25 2.5 2.5-1.4.25-2.25 1.1-2.5 2.5-.25-1.4-1.1-2.25-2.5-2.5 1.4-.25 2.25-1.1 2.5-2.5z"/><path d="M18.5 16.5c.2 1 .8 1.6 1.8 1.8-1 .2-1.6.8-1.8 1.8-.2-1-.8-1.6-1.8-1.8 1-.2 1.6-.8 1.8-1.8z"/></svg>
-            <span class="scard-title">AI Agent</span>
+            <span class="scard-title" data-i18n="pages.settings.ai.aiAgent">AI Agent</span>
           </div>
           <div class="scard-body">
-            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.8rem">
-              Any OpenAI-compatible endpoint, hosted or on your own hardware. <strong>A hosted one receives
-              router names, addresses and network shape</strong>; a local one keeps it all on your network.
-            </p>
-            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.8rem" id="aiPerClientNote">
-              For a device with <strong>Per-client app history</strong> on, the assistant's app usage tool also
-              sends <strong>per-device data</strong> to the configured model: each busy device's name, DHCP
-              hostname, IP and MAC address, its app usage and its estimated active time.
-            </p>
+            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.8rem" data-sentence="aiIntro"></p>
+            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.8rem" id="aiPerClientNote" data-sentence="perClientNote"></p>
             <!-- THE SWITCH IS A FIELD, first in the form. It was a bare switch
                  in the card header with no label of its own. -->
             <div class="ff-grid">
               <div class="ff">
-                <label class="sform-label" for="s_aiEnabled">Enable the AI Agent</label>
+                <label class="sform-label" for="s_aiEnabled" data-i18n="pages.settings.ai.enableTheAiAgent">Enable the AI Agent</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="s_aiEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_aiBaseUrl">Endpoint</label>
+                <label class="sform-label" for="s_aiBaseUrl" data-i18n="pages.settings.ai.endpoint">Endpoint</label>
                 <input type="text" id="s_aiBaseUrl" class="sform-input" placeholder="http://192.0.2.10:11434/v1" autocomplete="off">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_aiModel">Model</label>
-                <input type="text" id="s_aiModel" class="sform-input" placeholder="llama3.1:8b" autocomplete="off">
+                <label class="sform-label" for="s_aiModel" data-i18n="pages.settings.ai.model">Model</label>
+                <input type="text" id="s_aiModel" class="sform-input" placeholder="llama3.1:8b" translate="no" autocomplete="off">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_aiApiKey">API Key</label>
-                <input type="password" id="s_aiApiKey" class="sform-input" placeholder="paste key here, or leave blank for a local model" autocomplete="off">
+                <label class="sform-label" for="s_aiApiKey" data-i18n="pages.settings.ai.apiKey">API Key</label>
+                <input type="password" id="s_aiApiKey" class="sform-input" placeholder="paste key here, or leave blank for a local model" autocomplete="off" data-i18n-attr="placeholder:pages.settings.ai.pasteKeyHereOr">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_aiTimeoutMs">Timeout (ms)</label>
+                <label class="sform-label" for="s_aiTimeoutMs" data-i18n="pages.settings.ai.timeoutMs">Timeout (ms)</label>
                 <input type="number" id="s_aiTimeoutMs" class="sform-input" min="1000" max="600000" placeholder="60000" autocomplete="off">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_aiMaxTokens">Token budget</label>
+                <label class="sform-label" for="s_aiMaxTokens" data-i18n="pages.settings.ai.tokenBudget">Token budget</label>
                 <input type="number" id="s_aiMaxTokens" class="sform-input" min="1024" max="65536" step="1024" placeholder="8192" autocomplete="off">
-                <div class="ff-help">The most the model may write in one reply. Raise it if answers come back cut off.</div>
+                <div class="ff-help" data-i18n="pages.settings.ai.theMostTheModel">The most the model may write in one reply. Raise it if answers come back cut off.</div>
               </div>
               <div class="ff ff-full">
-                <label class="sform-label" for="s_aiHeaders">Extra headers</label>
-                <textarea id="s_aiHeaders" class="sform-input" rows="2" placeholder="X-Tenant: acme" autocomplete="off"></textarea>
+                <label class="sform-label" for="s_aiHeaders" data-i18n="pages.settings.ai.extraHeaders">Extra headers</label>
+                <textarea id="s_aiHeaders" class="sform-input" rows="2" placeholder="X-Tenant: acme" translate="no" autocomplete="off"></textarea>
                 <div class="ff-help"></div>
               </div>
               <div class="ff ff-full">
-                <label class="sform-label" for="s_aiTlsPin">Trusted certificate (SHA-256)</label>
-                <input type="text" id="s_aiTlsPin" class="sform-input" placeholder="Empty: the endpoint's certificate must be publicly trusted" autocomplete="off" spellcheck="false">
-                <div class="ff-help">For a self-signed endpoint: press <strong>Test Connection</strong>, then
-                  <strong>Trust</strong>, to accept only that certificate.</div>
+                <label class="sform-label" for="s_aiTlsPin" data-i18n="pages.settings.ai.trustedCertificateSha256">Trusted certificate (SHA-256)</label>
+                <input type="text" id="s_aiTlsPin" class="sform-input" placeholder="Empty: the endpoint's certificate must be publicly trusted" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:pages.settings.ai.emptyTheEndpointS">
+                <div class="ff-help" data-sentence="tlsPinHelp"></div>
               </div>
             </div>
             <!-- Test Connection sits with the connection settings it tests, under the
                  last of them, rather than at the foot of the card below unrelated ones. -->
             <div style="display:flex;align-items:center;gap:.6rem">
-              <button id="btn-test-ai" class="sbtn sbtn-ghost" type="button">Test Connection</button>
+              <button id="btn-test-ai" class="sbtn sbtn-ghost" type="button" data-i18n="common.testConnection">Test Connection</button>
               <span id="test-ai-result" style="font-size:.75rem"></span>
             </div>
             <div id="aiCertTrust" hidden style="margin-top:.5rem;padding:.5rem .6rem;border:1px solid var(--border);border-radius:6px;font-size:.72rem;color:var(--text-main);word-break:break-all"></div>
@@ -1386,16 +1377,14 @@
                  its help. -->
             <div class="ff-grid ff-sep">
               <div class="ff">
-                <label class="sform-label" for="s_aiConfirmWrites">Ask me before the assistant changes anything</label>
+                <label class="sform-label" for="s_aiConfirmWrites" data-i18n="pages.settings.ai.askMeBeforeThe">Ask me before the assistant changes anything</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="s_aiConfirmWrites"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-                <div class="ff-help"><strong>Off lets it make ordinary changes without asking.</strong> A change that
-                  could cut MikroDash off from the router always asks.</div>
+                <div class="ff-help" data-sentence="confirmWritesHelp"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_aiAllowRawCommands">Let the assistant run raw RouterOS commands</label>
+                <label class="sform-label" for="s_aiAllowRawCommands" data-i18n="pages.settings.ai.letTheAssistantRun">Let the assistant run raw RouterOS commands</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="s_aiAllowRawCommands"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-                <div class="ff-help">Administrators only. <strong>Each command runs only when you type the router's
-                  name</strong>, and skips MikroDash's own checks and undo.</div>
+                <div class="ff-help" data-sentence="rawCommandsHelp"></div>
               </div>
             </div>
           </div>
@@ -1411,21 +1400,18 @@
         <div class="scard" id="aiPromptCard">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-            <span class="scard-title">System Prompt</span>
+            <span class="scard-title" data-i18n="pages.settings.ai.systemPrompt">System Prompt</span>
             <button id="aiPromptReset" class="sbtn sbtn-ghost is-sm" type="button"
-                    style="margin:0 0 0 auto">Reset to Default</button>
+                    style="margin:0 0 0 auto" data-i18n="pages.settings.ai.resetToDefault">Reset to Default</button>
           </div>
           <div class="scard-body">
-            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.7rem">
-              The assistant's tone, what it knows about your network, and standing instructions.
-              <strong>MikroDash&rsquo;s safety rules always apply on top.</strong>
-            </p>
+            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.7rem" data-sentence="promptIntro"></p>
             <div class="ff-grid ff-one">
               <div class="ff">
-                <label class="sform-label" for="s_aiSystemPrompt">Prompt</label>
+                <label class="sform-label" for="s_aiSystemPrompt" data-i18n="pages.settings.ai.prompt">Prompt</label>
                 <textarea id="s_aiSystemPrompt" class="sform-input" rows="20" maxlength="8000"
                           autocomplete="off" spellcheck="false"></textarea>
-                <div class="ff-help"><span class="ff-count" id="aiPromptCount">0 / 8000</span>Leave it empty to use the built-in prompt.</div>
+                <div class="ff-help"><span class="ff-count" id="aiPromptCount">0 / 8000</span><span data-i18n="pages.settings.ai.leaveItEmptyTo">Leave it empty to use the built-in prompt.</span></div>
               </div>
             </div>
             <!-- THE AGENT OVERVIEW CARD'S SETTINGS sit under the system prompt, with
@@ -1438,44 +1424,44 @@
             <input type="hidden" id="s_aiOverviewIntervalSec">
             <div class="ff-grid ff-sep">
               <div class="ff">
-                <label class="sform-label" for="s_aiOverviewEnabled">Agent Overview card</label>
+                <label class="sform-label" for="s_aiOverviewEnabled" data-i18n="pages.settings.ai.agentOverviewCard">Agent Overview card</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="s_aiOverviewEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-                <div class="ff-help">Writes a one-line router status on the Dashboard.</div>
+                <div class="ff-help" data-i18n="pages.settings.ai.writesAOneLine">Writes a one-line router status on the Dashboard.</div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="aiOverviewHours">Refresh</label>
+                <label class="sform-label" for="aiOverviewHours" data-i18n="pages.settings.ai.refresh">Refresh</label>
                 <div class="ff-row">
                   <input type="number" id="aiOverviewHours" class="sform-input" min="0" max="24" step="1"
-                         placeholder="3" autocomplete="off" aria-label="Refresh hours">
+                         placeholder="3" autocomplete="off" aria-label="Refresh hours" data-i18n-attr="aria-label:pages.settings.ai.refreshHours">
                   <span class="ff-unit">h</span>
                   <input type="number" id="aiOverviewSeconds" class="sform-input" min="0" max="86400" step="1"
-                         placeholder="0" autocomplete="off" aria-label="Refresh seconds">
+                         placeholder="0" autocomplete="off" aria-label="Refresh seconds" data-i18n-attr="aria-label:pages.settings.ai.refreshSeconds">
                   <span class="ff-unit">s</span>
                 </div>
-                <div class="ff-help">Between 1 minute and 24 hours. 0 hours gives the interval in seconds only.</div>
+                <div class="ff-help" data-i18n="pages.settings.ai.between1MinuteAnd">Between 1 minute and 24 hours. 0 hours gives the interval in seconds only.</div>
               </div>
             </div>
-            <p style="font-size:.7rem;color:var(--text-muted);margin:0 0 .8rem">
+            <p style="font-size:.7rem;color:var(--text-muted);margin:0 0 .8rem" data-i18n="pages.settings.ai.asksTheModelOnly">
               Asks the model only while the card is on an open Dashboard, at most once per refresh
               interval. On a hosted endpoint each refresh is billed.
             </p>
             <div class="ff-grid">
               <div class="ff">
-                <label class="sform-label" for="s_aiOverviewTextColor">Text Colour</label>
+                <label class="sform-label" for="s_aiOverviewTextColor" data-i18n="pages.settings.ai.textColour">Text Colour</label>
                 <input type="color" id="s_aiOverviewTextColor" class="sform-input" value="#38bdf8">
-                <div class="ff-help">The card&rsquo;s terminal text. MikroDash blue by default.</div>
+                <div class="ff-help" data-i18n="pages.settings.ai.theCardSTerminal">The card&rsquo;s terminal text. MikroDash blue by default.</div>
               </div>
               <div class="ff ff-full">
-                <label class="sform-label" for="s_aiOverviewPrompt">Overview prompt</label>
+                <label class="sform-label" for="s_aiOverviewPrompt" data-i18n="pages.settings.ai.overviewPrompt">Overview prompt</label>
                 <textarea id="s_aiOverviewPrompt" class="sform-input" rows="7" maxlength="500"
                           autocomplete="off" spellcheck="false"></textarea>
-                <div class="ff-help"><span class="ff-count" id="aiOverviewPromptCount">0 / 500</span>Empty uses the built-in prompt. MikroDash&rsquo;s safety rules always apply.</div>
+                <div class="ff-help"><span class="ff-count" id="aiOverviewPromptCount">0 / 500</span><span data-i18n="pages.settings.ai.emptyUsesTheBuilt">Empty uses the built-in prompt. MikroDash&rsquo;s safety rules always apply.</span></div>
               </div>
             </div>
             <!-- Reset sits under the box it resets. It writes the box only; the
                  operator still saves. -->
             <div style="display:flex;justify-content:flex-end">
-              <button id="aiOverviewPromptReset" class="sbtn sbtn-ghost is-sm" type="button">Reset to Default</button>
+              <button id="aiOverviewPromptReset" class="sbtn sbtn-ghost is-sm" type="button" data-i18n="pages.settings.ai.resetToDefault">Reset to Default</button>
             </div>
           </div>
         </div>
@@ -1486,81 +1472,75 @@
         <div class="scard">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="14" width="18" height="7" rx="1.5"/><path d="M7 17.5h.01M11 17.5h.01"/><path d="M12 3v8"/><path d="M8.5 7.5 12 11l3.5-3.5"/></svg>
-            <span class="scard-title">Zero-touch provisioning</span>
+            <span class="scard-title" data-i18n="pages.settings.provisioning.zeroTouchProvisioning">Zero-touch provisioning</span>
           </div>
           <div class="scard-body">
-            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.8rem">
-              New routers run a short script, call home and join the fleet. Remote ones dial in over WireGuard,
-              which <strong>opens one UDP port</strong> while this is on.
-            </p>
+            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.8rem" data-sentence="provisioningIntro"></p>
             <div class="ztp-status" id="ztpStatusLine"></div>
             <!-- THE SWITCH IS A FIELD, first in the form, as on the AI Agent
                  card. The paragraph that explained these fields is split into
                  each one's help. -->
             <div class="ff-grid">
               <div class="ff">
-                <label class="sform-label" for="s_ztpEnabled">Enable provisioning</label>
+                <label class="sform-label" for="s_ztpEnabled" data-i18n="pages.settings.provisioning.enableProvisioning">Enable provisioning</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="s_ztpEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_ztpEndpoint">Address routers dial</label>
+                <label class="sform-label" for="s_ztpEndpoint" data-i18n="pages.settings.provisioning.addressRoutersDial">Address routers dial</label>
                 <input type="text" id="s_ztpEndpoint" class="sform-input" placeholder="vpn.example.com" autocomplete="off">
-                <div class="ff-help">A name or IP, with no port.</div>
+                <div class="ff-help" data-i18n="pages.settings.provisioning.aNameOrIp">A name or IP, with no port.</div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_ztpListenPort">UDP port</label>
+                <label class="sform-label" for="s_ztpListenPort" data-i18n="pages.settings.provisioning.udpPort">UDP port</label>
                 <input type="number" id="s_ztpListenPort" class="sform-input" min="1" max="65535" placeholder="13231">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_ztpSubnet">Tunnel addresses</label>
+                <label class="sform-label" for="s_ztpSubnet" data-i18n="pages.settings.provisioning.tunnelAddresses">Tunnel addresses</label>
                 <input type="text" id="s_ztpSubnet" class="sform-input" placeholder="10.249.0.0/16" autocomplete="off">
-                <div class="ff-help">Private, and not used on your routers' networks.</div>
+                <div class="ff-help" data-i18n="pages.settings.provisioning.privateAndNotUsed">Private, and not used on your routers' networks.</div>
               </div>
               <div class="ff ff-full">
-                <label class="sform-label" for="s_ztpLanUrl">This MikroDash on your LAN</label>
+                <label class="sform-label" for="s_ztpLanUrl" data-i18n="pages.settings.provisioning.thisMikrodashOnYour">This MikroDash on your LAN</label>
                 <input type="text" id="s_ztpLanUrl" class="sform-input" placeholder="http://192.168.88.10:3081" autocomplete="off">
-                <div class="ff-help">Where local routers call home. The wizard suggests it.</div>
+                <div class="ff-help" data-i18n="pages.settings.provisioning.whereLocalRoutersCall">Where local routers call home. The wizard suggests it.</div>
               </div>
             </div>
             <dl class="ztp-facts ztp-facts-wide">
-              <dt>Instance</dt><dd><code id="ztpInstanceId">-</code></dd>
-              <dt>Public key</dt><dd><code id="ztpPublicKey">-</code></dd>
+              <dt data-i18n="pages.settings.provisioning.instance">Instance</dt><dd><code id="ztpInstanceId">-</code></dd>
+              <dt data-i18n="pages.settings.provisioning.publicKey">Public key</dt><dd><code id="ztpPublicKey">-</code></dd>
             </dl>
-            <p class="ztp-help">Scripts carry this instance's key, so routers can only call home here.</p>
+            <p class="ztp-help" data-i18n="pages.settings.provisioning.scriptsCarryThisInstance">Scripts carry this instance's key, so routers can only call home here.</p>
           </div>
         </div>
         <div class="scard">
           <div class="scard-header">
-            <span class="scard-title">Generic scripts</span>
+            <span class="scard-title" data-i18n="pages.settings.provisioning.genericScripts">Generic scripts</span>
           </div>
           <div class="scard-body">
-            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.6rem">
-              One script for many routers. Each one appears on Devices as <strong>Not yet provisioned</strong>
-              until you onboard it.
-            </p>
+            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.6rem" data-sentence="genericIntro"></p>
             <div class="ff-grid">
               <div class="ff">
-                <label class="sform-label" for="ztpBatchName">Name</label>
-                <input type="text" id="ztpBatchName" class="sform-input" maxlength="64" placeholder="Spring branch rollout" autocomplete="off">
+                <label class="sform-label" for="ztpBatchName" data-i18n="common.name">Name</label>
+                <input type="text" id="ztpBatchName" class="sform-input" maxlength="64" placeholder="Spring branch rollout" autocomplete="off" data-i18n-attr="placeholder:pages.settings.provisioning.springBranchRollout">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="ztpBatchDays">Works for</label>
+                <label class="sform-label" for="ztpBatchDays" data-i18n="pages.settings.provisioning.worksFor">Works for</label>
                 <select id="ztpBatchDays" class="sform-input">
-                  <option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option>
+                  <option value="7" data-i18n="pages.settings.provisioning.n7Days">7 days</option><option value="30" data-i18n="pages.settings.provisioning.n30Days">30 days</option><option value="90" data-i18n="pages.settings.provisioning.n90Days">90 days</option>
                 </select>
                 <div class="ff-help"></div>
               </div>
             </div>
             <div style="display:flex;gap:.6rem;align-items:center">
-              <button class="sbtn sbtn-primary" type="button" id="ztpBatchBtn">Make a generic script</button>
+              <button class="sbtn sbtn-primary" type="button" id="ztpBatchBtn" data-i18n="pages.settings.provisioning.makeAGenericScript">Make a generic script</button>
               <span class="ztp-help" id="ztpBatchMsg" aria-live="polite"></span>
             </div>
             <table class="rtr-list" style="margin-top:.7rem">
-              <thead><tr><th>Name</th><th>State</th><th>Devices</th><th></th></tr></thead>
-              <tbody id="ztpBatchBody"><tr><td colspan="4" class="ztp-help">No generic scripts yet.</td></tr></tbody>
+              <thead><tr><th data-i18n="common.name">Name</th><th data-i18n="pages.settings.provisioning.state">State</th><th data-i18n="pages.settings.provisioning.devices">Devices</th><th></th></tr></thead>
+              <tbody id="ztpBatchBody"><tr><td colspan="4" class="ztp-help" data-i18n="pages.settings.provisioning.noGenericScriptsYet">No generic scripts yet.</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -1574,19 +1554,19 @@
         <div class="scard scard--wide">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
-            <span class="scard-title">Shared links</span>
+            <span class="scard-title" data-i18n="pages.settings.shares.sharedLinks">Shared links</span>
             <span class="card-badge active-blue" id="shareLinksCount">0</span>
             <span class="share-never-note" id="shareNeverNote"></span>
-            <div class="hdr-actions"><button class="sbtn sbtn-primary is-sm" type="button" id="shareNewBtn">+ New shared link</button></div>
+            <div class="hdr-actions"><button class="sbtn sbtn-primary is-sm" type="button" id="shareNewBtn" data-i18n="pages.settings.shares.newSharedLink">+ New shared link</button></div>
           </div>
           <div class="scard-body">
-            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.6rem">
+            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.6rem" data-i18n="pages.settings.shares.aReadOnlyView">
               A read-only view for anyone with the link, no account needed. Revoke it to end it at once.
             </p>
             <div class="tbl-wrap">
               <table class="rtr-list share-table">
                 <thead><tr id="shareThead"></tr></thead>
-                <tbody id="shareTbody"><tr><td class="tbl-empty" colspan="11">Loading&#8230;</td></tr></tbody>
+                <tbody id="shareTbody"><tr><td class="tbl-empty" colspan="11" data-i18n="common.loading">Loading&#8230;</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -1595,190 +1575,190 @@
         <div class="rtr-modal-bg" id="shareFormWrap">
          <div class="rtr-modal pmodal" style="max-width:44rem">
           <div class="rtr-modal-hdr">
-            <span class="rtr-modal-title" id="sh_title">New shared link</span>
-            <button class="rtr-modal-close" data-modal-close="shareFormWrap" aria-label="Close">&#10005;</button>
+            <span class="rtr-modal-title" id="sh_title" data-i18n="pages.settings.shares.newSharedLink2">New shared link</span>
+            <button class="rtr-modal-close" data-modal-close="shareFormWrap" aria-label="Close" data-i18n-attr="aria-label:common.close">&#10005;</button>
           </div>
           <div class="rtr-modal-body">
             <input type="hidden" id="sh_id">
             <div class="ff-grid">
               <div class="ff">
-                <label class="sform-label" for="sh_kind">Kind</label>
+                <label class="sform-label" for="sh_kind" data-i18n="pages.settings.shares.kind">Kind</label>
                 <select id="sh_kind" class="sform-input">
-                  <option value="page">Single page</option>
-                  <option value="slideshow">Slideshow</option>
-                  <option value="card">Dashboard card</option>
-                  <option value="feed">Sensor feed</option>
+                  <option value="page" data-i18n="pages.settings.shares.singlePage">Single page</option>
+                  <option value="slideshow" data-i18n="pages.settings.shares.slideshow">Slideshow</option>
+                  <option value="card" data-i18n="pages.settings.shares.dashboardCard">Dashboard card</option>
+                  <option value="feed" data-i18n="pages.settings.shares.sensorFeed">Sensor feed</option>
                 </select>
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="sh_label">Label</label>
-                <input type="text" id="sh_label" class="sform-input" maxlength="80" placeholder="Lobby wall screen" autocomplete="off">
+                <label class="sform-label" for="sh_label" data-i18n="pages.settings.shares.label">Label</label>
+                <input type="text" id="sh_label" class="sform-input" maxlength="80" placeholder="Lobby wall screen" autocomplete="off" data-i18n-attr="placeholder:pages.settings.shares.lobbyWallScreen">
                 <div class="ff-help"></div>
               </div>
               <div class="ff" data-share-for="page">
-                <label class="sform-label" for="sh_page">Page</label>
+                <label class="sform-label" for="sh_page" data-i18n="pages.settings.shares.page">Page</label>
                 <select id="sh_page" class="sform-input"></select>
                 <div class="ff-help"></div>
               </div>
               <div class="ff" data-share-for="page card feed">
-                <label class="sform-label" for="sh_router">Router</label>
+                <label class="sform-label" for="sh_router" data-i18n="pages.settings.shares.router">Router</label>
                 <select id="sh_router" class="sform-input"></select>
                 <div class="ff-help" id="sh_routerHelp"></div>
               </div>
               <div class="ff" data-share-for="card">
-                <label class="sform-label" for="sh_card">Card</label>
+                <label class="sform-label" for="sh_card" data-i18n="pages.settings.shares.card">Card</label>
                 <select id="sh_card" class="sform-input"></select>
                 <div class="ff-help"></div>
               </div>
               <div class="ff" data-share-for="page" id="sh_layoutRow">
-                <label class="sform-label" for="sh_layout">Dashboard layout</label>
+                <label class="sform-label" for="sh_layout" data-i18n="pages.settings.shares.dashboardLayout">Dashboard layout</label>
                 <select id="sh_layout" class="sform-input">
-                  <option value="" id="sh_layoutKeep">Keep the layout saved in the link</option>
-                  <option value="mine">My saved layout</option>
-                  <option value="default">The default layout</option>
+                  <option value="" id="sh_layoutKeep" data-i18n="pages.settings.shares.keepTheLayoutSaved">Keep the layout saved in the link</option>
+                  <option value="mine" data-i18n="pages.settings.shares.mySavedLayout">My saved layout</option>
+                  <option value="default" data-i18n="pages.settings.shares.theDefaultLayout">The default layout</option>
                 </select>
-                <div class="ff-help">Copied into the link when it is saved.</div>
+                <div class="ff-help" data-i18n="pages.settings.shares.copiedIntoTheLink">Copied into the link when it is saved.</div>
               </div>
               <div class="ff" data-share-for="page" id="sh_devicesViewRow">
-                <label class="sform-label" for="sh_devicesView">Devices view</label>
+                <label class="sform-label" for="sh_devicesView" data-i18n="pages.settings.shares.devicesView">Devices view</label>
                 <select id="sh_devicesView" class="sform-input">
-                  <option value="comfortable">Comfortable</option>
-                  <option value="compact">Compact</option>
-                  <option value="list">List</option>
-                  <option value="map">Map</option>
+                  <option value="comfortable" data-i18n="pages.settings.shares.comfortable">Comfortable</option>
+                  <option value="compact" data-i18n="pages.settings.shares.compact">Compact</option>
+                  <option value="list" data-i18n="pages.settings.shares.list">List</option>
+                  <option value="map" data-i18n="pages.settings.shares.map">Map</option>
                 </select>
-                <div class="ff-help">How every device is shown.</div>
+                <div class="ff-help" data-i18n="pages.settings.shares.howEveryDeviceIs">How every device is shown.</div>
               </div>
               <div class="ff ff-full" data-share-for="feed">
-                <label class="sform-label">Values</label>
+                <label class="sform-label" data-i18n="pages.settings.shares.values">Values</label>
                 <div class="ff-multi share-checks" id="sh_values"></div>
-                <div class="ff-help">Read from what MikroDash already holds; a value it does not hold is null.</div>
+                <div class="ff-help" data-i18n="pages.settings.shares.readFromWhatMikrodash">Read from what MikroDash already holds; a value it does not hold is null.</div>
               </div>
               <div class="ff ff-full" data-share-for="feed">
-                <label class="sform-label" for="sh_ifaces">Interfaces</label>
-                <input type="text" id="sh_ifaces" class="sform-input" placeholder="ether1, wlan1" autocomplete="off">
-                <div class="ff-help">For the interfaces value, comma separated.</div>
+                <label class="sform-label" for="sh_ifaces" data-i18n="pages.settings.shares.interfaces">Interfaces</label>
+                <input type="text" id="sh_ifaces" class="sform-input" placeholder="ether1, wlan1" translate="no" autocomplete="off">
+                <div class="ff-help" data-i18n="pages.settings.shares.forTheInterfacesValue">For the interfaces value, comma separated.</div>
               </div>
               <div class="ff ff-full" data-share-for="slideshow">
-                <label class="sform-label">Slides</label>
+                <label class="sform-label" data-i18n="pages.settings.shares.slides">Slides</label>
                 <div class="share-slides-box">
                   <table class="rtr-list share-slides">
-                    <thead><tr><th>#</th><th>Page</th><th>Router</th><th>Seconds</th><th></th></tr></thead>
+                    <thead><tr><th>#</th><th data-i18n="pages.settings.shares.page">Page</th><th data-i18n="pages.settings.shares.router">Router</th><th data-i18n="pages.settings.shares.seconds">Seconds</th><th></th></tr></thead>
                     <tbody id="sh_slides"></tbody>
                   </table>
-                  <button class="sbtn sbtn-outline is-sm" type="button" id="sh_addSlide">+ Add slide</button>
+                  <button class="sbtn sbtn-outline is-sm" type="button" id="sh_addSlide" data-i18n="pages.settings.shares.addSlide">+ Add slide</button>
                 </div>
                 <div class="ff-help" id="sh_slidesHelp"></div>
               </div>
               <div class="ff" data-share-for="slideshow">
-                <label class="sform-label" for="sh_defaultSecs">Seconds per slide</label>
+                <label class="sform-label" for="sh_defaultSecs" data-i18n="pages.settings.shares.secondsPerSlide">Seconds per slide</label>
                 <input type="number" id="sh_defaultSecs" class="sform-input" min="10" max="3600" value="30">
-                <div class="ff-help">10 seconds to an hour.</div>
+                <div class="ff-help" data-i18n="pages.settings.shares.n10SecondsToAn">10 seconds to an hour.</div>
               </div>
               <div class="ff" data-share-for="slideshow">
-                <label class="sform-label" for="sh_transition">Transition</label>
+                <label class="sform-label" for="sh_transition" data-i18n="pages.settings.shares.transition">Transition</label>
                 <select id="sh_transition" class="sform-input">
-                  <option value="none">None</option><option value="fade">Fade</option><option value="slide">Slide</option>
+                  <option value="none" data-i18n="pages.settings.shares.none">None</option><option value="fade" data-i18n="pages.settings.shares.fade">Fade</option><option value="slide" data-i18n="pages.settings.shares.slide">Slide</option>
                 </select>
                 <div class="ff-help"></div>
               </div>
               <div class="ff" data-share-for="slideshow">
-                <label class="sform-label" for="sh_speed">Speed</label>
+                <label class="sform-label" for="sh_speed" data-i18n="pages.settings.shares.speed">Speed</label>
                 <select id="sh_speed" class="sform-input">
-                  <option value="fast">Fast</option><option value="normal" selected>Normal</option><option value="slow">Slow</option>
+                  <option value="fast" data-i18n="pages.settings.shares.fast">Fast</option><option value="normal" selected data-i18n="pages.settings.shares.normal">Normal</option><option value="slow" data-i18n="pages.settings.shares.slow">Slow</option>
                 </select>
                 <div class="ff-help"></div>
               </div>
               <div class="ff" data-share-for="slideshow">
-                <label class="sform-label" for="sh_atEnd">At the end</label>
+                <label class="sform-label" for="sh_atEnd" data-i18n="pages.settings.shares.atTheEnd">At the end</label>
                 <select id="sh_atEnd" class="sform-input">
-                  <option value="loop">Loop</option><option value="stop">Stop on the last slide</option>
+                  <option value="loop" data-i18n="pages.settings.shares.loop">Loop</option><option value="stop" data-i18n="pages.settings.shares.stopOnTheLast">Stop on the last slide</option>
                 </select>
                 <div class="ff-help"></div>
               </div>
               <div class="ff" data-share-for="slideshow">
-                <label class="sform-label" for="sh_offline">Offline routers</label>
+                <label class="sform-label" for="sh_offline" data-i18n="pages.settings.shares.offlineRouters">Offline routers</label>
                 <select id="sh_offline" class="sform-input">
-                  <option value="skip">Skip their slides</option><option value="notice">Show a notice</option>
+                  <option value="skip" data-i18n="pages.settings.shares.skipTheirSlides">Skip their slides</option><option value="notice" data-i18n="pages.settings.shares.showANotice">Show a notice</option>
                 </select>
                 <div class="ff-help"></div>
               </div>
               <div class="ff" data-share-for="slideshow">
-                <label class="sform-label" for="sh_warmUp">Warm-up seconds</label>
+                <label class="sform-label" for="sh_warmUp" data-i18n="pages.settings.shares.warmUpSeconds">Warm-up seconds</label>
                 <input type="number" id="sh_warmUp" class="sform-input" min="0" max="10" value="0">
-                <div class="ff-help">Start the next slide's data early. 0 is off.</div>
+                <div class="ff-help" data-i18n="pages.settings.shares.startTheNextSlide">Start the next slide's data early. 0 is off.</div>
               </div>
               <div class="ff ff-full" data-share-for="slideshow">
-                <label class="sform-label">Show</label>
+                <label class="sform-label" data-i18n="pages.settings.shares.show">Show</label>
                 <div class="ff-multi share-checks">
-                  <label><input type="checkbox" id="sh_pause" checked> Pause on hover or tap</label>
-                  <label><input type="checkbox" id="sh_titleBar" checked> Title bar</label>
-                  <label><input type="checkbox" id="sh_progress" checked> Progress</label>
-                  <label><input type="checkbox" id="sh_controls"> Previous and next controls</label>
+                  <label><input type="checkbox" id="sh_pause" checked> <span data-i18n="pages.settings.shares.pauseOnHoverOr">Pause on hover or tap</span></label>
+                  <label><input type="checkbox" id="sh_titleBar" checked> <span data-i18n="pages.settings.shares.titleBar">Title bar</span></label>
+                  <label><input type="checkbox" id="sh_progress" checked> <span data-i18n="pages.settings.shares.progress">Progress</span></label>
+                  <label><input type="checkbox" id="sh_controls"> <span data-i18n="pages.settings.shares.previousAndNextControls">Previous and next controls</span></label>
                 </div>
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="sh_expiry">Expires</label>
+                <label class="sform-label" for="sh_expiry" data-i18n="pages.settings.shares.expires">Expires</label>
                 <select id="sh_expiry" class="sform-input">
-                  <option value="1d">In 1 day</option><option value="7d" selected>In 7 days</option>
-                  <option value="30d">In 30 days</option><option value="90d">In 90 days</option>
-                  <option value="date">On a date</option><option value="never">Never</option>
-                  <option value="keep">Keep the current expiry</option>
+                  <option value="1d" data-i18n="pages.settings.shares.in1Day">In 1 day</option><option value="7d" selected data-i18n="pages.settings.shares.in7Days">In 7 days</option>
+                  <option value="30d" data-i18n="pages.settings.shares.in30Days">In 30 days</option><option value="90d" data-i18n="pages.settings.shares.in90Days">In 90 days</option>
+                  <option value="date" data-i18n="pages.settings.shares.onADate">On a date</option><option value="never" data-i18n="pages.settings.shares.never">Never</option>
+                  <option value="keep" data-i18n="pages.settings.shares.keepTheCurrentExpiry">Keep the current expiry</option>
                 </select>
                 <div class="ff-help" id="sh_expiryHelp"></div>
               </div>
               <div class="ff" id="sh_dateRow">
-                <label class="sform-label" for="sh_date">Expiry date</label>
+                <label class="sform-label" for="sh_date" data-i18n="pages.settings.shares.expiryDate">Expiry date</label>
                 <input type="date" id="sh_date" class="sform-input">
                 <div class="ff-help"></div>
               </div>
               <div class="ff" data-share-for="page slideshow card">
-                <label class="sform-label" for="sh_theme">Theme</label>
+                <label class="sform-label" for="sh_theme" data-i18n="pages.settings.shares.theme">Theme</label>
                 <select id="sh_theme" class="sform-input">
-                  <option value="follow">Follow the browser</option><option value="light">Light</option><option value="dark">Dark</option>
+                  <option value="follow" data-i18n="pages.settings.shares.followTheBrowser">Follow the browser</option><option value="light" data-i18n="pages.settings.shares.light">Light</option><option value="dark" data-i18n="pages.settings.shares.dark">Dark</option>
                 </select>
                 <div class="ff-help"></div>
               </div>
               <div class="ff" data-share-for="page slideshow card">
-                <label class="sform-label" for="sh_view">View</label>
+                <label class="sform-label" for="sh_view" data-i18n="pages.settings.shares.view">View</label>
                 <select id="sh_view" class="sform-input">
-                  <option value="full">Full</option><option value="embed">Embed</option>
+                  <option value="full" data-i18n="pages.settings.shares.full">Full</option><option value="embed" data-i18n="pages.settings.shares.embed">Embed</option>
                 </select>
-                <div class="ff-help">Embed drops the title strip, for a frame on another site.</div>
+                <div class="ff-help" data-i18n="pages.settings.shares.embedDropsTheTitle">Embed drops the title strip, for a frame on another site.</div>
               </div>
               <div class="ff" data-share-for="page slideshow card">
-                <label class="sform-label" for="sh_cap">Viewers at once</label>
+                <label class="sform-label" for="sh_cap" data-i18n="pages.settings.shares.viewersAtOnce">Viewers at once</label>
                 <input type="number" id="sh_cap" class="sform-input" min="1" value="5">
                 <div class="ff-help" id="sh_capHelp"></div>
               </div>
               <div class="ff ff-full">
-                <label class="sform-label" for="sh_addrs">Allowed addresses</label>
-                <input type="text" id="sh_addrs" class="sform-input" placeholder="Any address" autocomplete="off">
+                <label class="sform-label" for="sh_addrs" data-i18n="pages.settings.shares.allowedAddresses">Allowed addresses</label>
+                <input type="text" id="sh_addrs" class="sform-input" placeholder="Any address" autocomplete="off" data-i18n-attr="placeholder:pages.settings.shares.anyAddress">
                 <div class="ff-help" id="sh_addrsHelp"></div>
               </div>
               <div class="ff ff-full" data-share-for="page slideshow card">
-                <label class="sform-label" for="sh_origins">Allowed embedding sites</label>
+                <label class="sform-label" for="sh_origins" data-i18n="pages.settings.shares.allowedEmbeddingSites">Allowed embedding sites</label>
                 <input type="text" id="sh_origins" class="sform-input" placeholder="https://ha.example.com" autocomplete="off">
-                <div class="ff-help">Comma separated; one leading wildcard allowed (https://*.example.com). Empty: no site may frame it.</div>
+                <div class="ff-help" data-i18n="pages.settings.shares.commaSeparatedOneLeading">Comma separated; one leading wildcard allowed (https://*.example.com). Empty: no site may frame it.</div>
               </div>
               <div class="ff ff-full">
-                <label class="sform-label" for="sh_base">Link address</label>
+                <label class="sform-label" for="sh_base" data-i18n="pages.settings.shares.linkAddress">Link address</label>
                 <input type="text" id="sh_base" class="sform-input" autocomplete="off">
-                <div class="ff-help" id="sh_baseHelp">The address viewers will use to reach MikroDash.</div>
+                <div class="ff-help" id="sh_baseHelp" data-i18n="pages.settings.shares.theAddressViewersWill">The address viewers will use to reach MikroDash.</div>
               </div>
             </div>
             <div class="share-warn" id="sh_warn" hidden></div>
             <div class="login-error" id="sh_error" hidden></div>
             <div class="share-result" id="sh_result" hidden>
-              <p>Anyone with this link can view this until it expires or is revoked. Copy it again any time from the list.</p>
-              <div class="share-url"><code id="sh_url"></code><button class="sbtn sbtn-outline is-sm" type="button" id="sh_copy">Copy</button></div>
+              <p data-i18n="pages.settings.shares.anyoneWithThisLink">Anyone with this link can view this until it expires or is revoked. Copy it again any time from the list.</p>
+              <div class="share-url"><code id="sh_url"></code><button class="sbtn sbtn-outline is-sm" type="button" id="sh_copy" data-i18n="common.copy">Copy</button></div>
             </div>
           </div>
           <div class="rtr-modal-footer">
-            <button class="sbtn sbtn-outline" type="button" data-modal-close="shareFormWrap" id="sh_cancel">Cancel</button>
-            <button class="sbtn sbtn-primary" type="button" id="sh_save">Create link</button>
+            <button class="sbtn sbtn-outline" type="button" data-modal-close="shareFormWrap" id="sh_cancel" data-i18n="common.cancel">Cancel</button>
+            <button class="sbtn sbtn-primary" type="button" id="sh_save" data-i18n="pages.settings.shares.createLink">Create link</button>
           </div>
          </div>
         </div>
@@ -1789,35 +1769,35 @@
         <div class="scard">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
-            <span class="scard-title">DNS tools</span>
+            <span class="scard-title" data-i18n="pages.settings.features.dnsTools">DNS tools</span>
           </div>
           <div class="scard-body">
-            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.8rem">Each is off until you switch it on, and off it draws nothing and reads nothing.</p>
+            <p style="font-size:.74rem;color:var(--text-muted);margin-bottom:.8rem" data-i18n="pages.settings.features.eachIsOffUntil">Each is off until you switch it on, and off it draws nothing and reads nothing.</p>
             <div class="ff-grid">
               <div class="ff">
-                <label class="sform-label" for="s_dnsBulkEnabled">Bulk edit and export</label>
+                <label class="sform-label" for="s_dnsBulkEnabled" data-i18n="pages.settings.features.bulkEditAndExport">Bulk edit and export</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="s_dnsBulkEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-                <div class="ff-help">Edit or remove ticked static DNS entries in one job, and export them as a script or CSV.</div>
+                <div class="ff-help" data-i18n="pages.settings.features.editOrRemoveTicked">Edit or remove ticked static DNS entries in one job, and export them as a script or CSV.</div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_dnsCacheEnabled">DNS cache browser</label>
+                <label class="sform-label" for="s_dnsCacheEnabled" data-i18n="pages.settings.features.dnsCacheBrowser">DNS cache browser</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="s_dnsCacheEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-                <div class="ff-help">Admins only: a searchable Cache card on the DNS page, read only when you press Read.</div>
+                <div class="ff-help" data-i18n="pages.settings.features.adminsOnlyASearchable">Admins only: a searchable Cache card on the DNS page, read only when you press Read.</div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_dnsTraceEnabled">Domain route trace</label>
+                <label class="sform-label" for="s_dnsTraceEnabled" data-i18n="pages.settings.features.domainRouteTrace">Domain route trace</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="s_dnsTraceEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-                <div class="ff-help">Shows why a domain does or does not take its route, step by step.</div>
+                <div class="ff-help" data-i18n="pages.settings.features.showsWhyADomain">Shows why a domain does or does not take its route, step by step.</div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_dnsFleetSyncEnabled">Fleet sync to a reference router</label>
+                <label class="sform-label" for="s_dnsFleetSyncEnabled" data-i18n="pages.settings.features.fleetSyncToA">Fleet sync to a reference router</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="s_dnsFleetSyncEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-                <div class="ff-help">Copy one router's static DNS entries to others after a preview. Dynamic entries are left alone.</div>
+                <div class="ff-help" data-i18n="pages.settings.features.copyOneRouterS">Copy one router's static DNS entries to others after a preview. Dynamic entries are left alone.</div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_dnsListsEnabled">Domain list subscriptions</label>
+                <label class="sform-label" for="s_dnsListsEnabled" data-i18n="pages.settings.features.domainListSubscriptions">Domain list subscriptions</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="s_dnsListsEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-                <div class="ff-help">Admins only: keep FWD entries in sync with a pasted or fetched domain list on chosen routers.</div>
+                <div class="ff-help" data-i18n="pages.settings.features.adminsOnlyKeepFwd">Admins only: keep FWD entries in sync with a pasted or fetched domain list on chosen routers.</div>
               </div>
             </div>
           </div>
@@ -1825,44 +1805,44 @@
         <div class="scard">
           <div class="scard-header">
             <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:var(--accent-rx);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
-            <span class="scard-title">Monitoring and Wi-Fi</span>
+            <span class="scard-title" data-i18n="pages.settings.features.monitoringAndWiFi">Monitoring and Wi-Fi</span>
           </div>
           <div class="scard-body">
             <div class="ff-grid">
               <div class="ff">
-                <label class="sform-label" for="s_domainRoutingEnabled">Domain routing card</label>
+                <label class="sform-label" for="s_domainRoutingEnabled" data-i18n="pages.settings.features.domainRoutingCard">Domain routing card</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="s_domainRoutingEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-                <div class="ff-help">A Dashboard card for the address list your FWD entries feed, with an alert if its route goes down.</div>
+                <div class="ff-help" data-i18n="pages.settings.features.aDashboardCardFor">A Dashboard card for the address list your FWD entries feed, with an alert if its route goes down.</div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_domainRoutingList">Address list to watch</label>
+                <label class="sform-label" for="s_domainRoutingList" data-i18n="pages.settings.features.addressListToWatch">Address list to watch</label>
                 <input type="text" id="s_domainRoutingList" class="sform-input" placeholder="to_vpn_FWD" autocomplete="off">
-                <div class="ff-help">The list the card and the alert are about. Nothing is read until it is named.</div>
+                <div class="ff-help" data-i18n="pages.settings.features.theListTheCard">The list the card and the alert are about. Nothing is read until it is named.</div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_watchListEnabled">Watch list</label>
+                <label class="sform-label" for="s_watchListEnabled" data-i18n="pages.settings.features.watchList">Watch list</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="s_watchListEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-                <div class="ff-help">Alert when a watched device has been off Wi-Fi and ARP for longer than its grace time.</div>
+                <div class="ff-help" data-i18n="pages.settings.features.alertWhenAWatched">Alert when a watched device has been off Wi-Fi and ARP for longer than its grace time.</div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_wifiHistoryEnabled">Wi-Fi client history</label>
+                <label class="sform-label" for="s_wifiHistoryEnabled" data-i18n="pages.settings.features.wiFiClientHistory">Wi-Fi client history</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="s_wifiHistoryEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-                <div class="ff-help">Record each client's signal and access point every minute. Turn it on per router on Wifi Clients.</div>
+                <div class="ff-help" data-i18n="pages.settings.features.recordEachClientS">Record each client's signal and access point every minute. Turn it on per router on Wifi Clients.</div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_dbWifiHistoryRetentionDays">Keep Wi-Fi history (days)</label>
+                <label class="sform-label" for="s_dbWifiHistoryRetentionDays" data-i18n="pages.settings.features.keepWiFiHistory">Keep Wi-Fi history (days)</label>
                 <input type="number" id="s_dbWifiHistoryRetentionDays" class="sform-input" min="1" max="90" placeholder="7">
                 <div class="ff-help"></div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_wifiWeakSpotsEnabled">Wi-Fi map weak spots</label>
+                <label class="sform-label" for="s_wifiWeakSpotsEnabled" data-i18n="pages.settings.features.wiFiMapWeak">Wi-Fi map weak spots</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="s_wifiWeakSpotsEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-                <div class="ff-help">Colour access points by their clients' average signal and list clients below -75 dBm.</div>
+                <div class="ff-help" data-i18n="pages.settings.features.colourAccessPointsBy">Colour access points by their clients' average signal and list clients below -75 dBm.</div>
               </div>
               <div class="ff">
-                <label class="sform-label" for="s_capVersionsEnabled">CAP versions</label>
+                <label class="sform-label" for="s_capVersionsEnabled" data-i18n="pages.settings.features.capVersions">CAP versions</label>
                 <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="s_capVersionsEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
-                <div class="ff-help">Compare each CAP's RouterOS version with the manager's, and upgrade the ones behind.</div>
+                <div class="ff-help" data-i18n="pages.settings.features.compareEachCapS">Compare each CAP's RouterOS version with the manager's, and upgrade the ones behind.</div>
               </div>
             </div>
           </div>
@@ -1889,7 +1869,7 @@
                    same two rules, so the product name cannot drift between the top bar
                    and this page. -->
               <div class="about-name">Mikro<span>Dash</span></div>
-              <div class="about-slogan">Open-source command center for RouterOS</div>
+              <div class="about-slogan" data-i18n="pages.settings.about.openSourceCommandCenter">Open-source command center for RouterOS</div>
               <div class="about-version"><span id="aboutVersion" class="pill pill-rx">v-</span></div>
               <!-- Filled only when the update check answered. An empty badge is
                    the honest rendering of a check that could not reach GitHub;
@@ -1898,46 +1878,46 @@
               <div id="aboutUpdate" class="about-update" hidden></div>
               <div id="aboutBuild" class="about-build"></div>
               <a href="https://github.com/SecOps-7/MikroDash" target="_blank" rel="noopener"
-                 class="about-link">github.com/SecOps-7/MikroDash</a>
+                 class="about-link" translate="no">github.com/SecOps-7/MikroDash</a>
             </div>
           </div>
 
           <div class="scard about-sys">
             <div class="scard-header">
               <svg viewBox="0 0 24 24" class="about-hdr-ico"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
-              <span class="scard-title">System information</span>
+              <span class="scard-title" data-i18n="pages.settings.about.systemInformation">System information</span>
             </div>
             <div class="scard-body">
               <div class="about-group">
-                <div class="about-group-label"><svg viewBox="0 0 24 24" class="about-grp-ico"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>Runtime</div>
+                <div class="about-group-label"><svg viewBox="0 0 24 24" class="about-grp-ico"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg><span data-i18n="pages.settings.about.runtime">Runtime</span></div>
                 <div id="aboutRuntime" class="about-facts"></div>
               </div>
               <div class="about-group">
-                <div class="about-group-label"><svg viewBox="0 0 24 24" class="about-grp-ico"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>Database</div>
+                <div class="about-group-label"><svg viewBox="0 0 24 24" class="about-grp-ico"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span data-i18n="pages.settings.about.database">Database</span></div>
                 <div id="aboutDatabase" class="about-facts"></div>
               </div>
               <div class="about-group">
-                <div class="about-group-label"><svg viewBox="0 0 24 24" class="about-grp-ico"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>Licence</div>
+                <div class="about-group-label"><svg viewBox="0 0 24 24" class="about-grp-ico"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg><span data-i18n="pages.settings.about.licence">Licence</span></div>
                 <div class="about-facts">
-                  <span class="pill pill-tx">MIT</span>
+                  <span class="pill pill-tx" translate="no">MIT</span>
                   <a href="https://github.com/SecOps-7/MikroDash/blob/main/LICENSE"
-                     target="_blank" rel="noopener" class="about-inline-link">Full licence</a>
+                     target="_blank" rel="noopener" class="about-inline-link" data-i18n="pages.settings.about.fullLicence">Full licence</a>
                   <a href="https://github.com/SecOps-7/MikroDash/blob/main/THIRD_PARTY_NOTICES.md"
-                     target="_blank" rel="noopener" class="about-inline-link">Third-party notices</a>
+                     target="_blank" rel="noopener" class="about-inline-link" data-i18n="pages.settings.about.thirdPartyNotices">Third-party notices</a>
                 </div>
               </div>
               <div class="about-group about-actions">
                 <a href="https://github.com/SecOps-7/MikroDash/issues" target="_blank"
-                   rel="noopener" class="about-inline-link"><svg viewBox="0 0 24 24" class="about-act-ico"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="M8 11H4"/><path d="M8 16H5"/><path d="M8 7 5.5 4.5"/><path d="M16 11h4"/><path d="M16 16h3"/><path d="m16 7 2.5-2.5"/><path d="M12 6V3"/></svg>Report a bug or idea</a>
+                   rel="noopener" class="about-inline-link"><svg viewBox="0 0 24 24" class="about-act-ico"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="M8 11H4"/><path d="M8 16H5"/><path d="M8 7 5.5 4.5"/><path d="M16 11h4"/><path d="M16 16h3"/><path d="m16 7 2.5-2.5"/><path d="M12 6V3"/></svg><span data-i18n="pages.settings.about.reportABugOr">Report a bug or idea</span></a>
                 <a href="https://buymeacoffee.com/SecOps7" target="_blank" rel="noopener"
-                   class="about-inline-link about-coffee"><svg viewBox="0 0 24 24" class="about-act-ico"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>Buy me a coffee</a>
-                <a href="https://paypal.me/SecOps7App" target="_blank" rel="noopener"
+                   class="about-inline-link about-coffee"><svg viewBox="0 0 24 24" class="about-act-ico"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg><span data-i18n="pages.settings.about.buyMeACoffee">Buy me a coffee</span></a>
+                <a href="https://paypal.me/SecOps7App" target="_blank" rel="noopener" translate="no"
                    class="about-inline-link"><svg viewBox="0 0 24 24" class="about-act-ico"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>PayPal</a>
               </div>
-              <p class="about-note">MikroDash is free and open source, and always will be. If it
+              <p class="about-note" data-i18n="pages.settings.about.mikrodashIsFreeAnd">MikroDash is free and open source, and always will be. If it
                 saves you time, fuelling the developer with caffeine is welcome and never
                 expected.</p>
-              <p class="about-note about-disclaimer">An independent, community-built project, not
+              <p class="about-note about-disclaimer" data-i18n="pages.settings.about.anIndependentCommunityBuilt">An independent, community-built project, not
                 affiliated with or endorsed by MikroTik SIA. MikroTik and RouterOS are trademarks of
                 MikroTik SIA.</p>
             </div>
@@ -1954,11 +1934,11 @@
             <div class="stab-bar" id="aboutTabBar" role="tablist">
               <button type="button" class="stab active" role="tab" data-abouttab="notes">
                 <svg viewBox="0 0 24 24" class="about-tab-ico"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                Release notes <span id="aboutNotesCount" class="card-badge">0</span>
+                <span data-i18n="pages.settings.about.releaseNotes">Release notes</span> <span id="aboutNotesCount" class="card-badge">0</span>
               </button>
               <button type="button" class="stab" role="tab" data-abouttab="deps">
                 <svg viewBox="0 0 24 24" class="about-tab-ico"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-                Dependencies <span id="aboutDepsCount" class="card-badge">0</span>
+                <span data-i18n="pages.settings.about.dependencies">Dependencies</span> <span id="aboutDepsCount" class="card-badge">0</span>
               </button>
             </div>
             <div class="about-panel active" data-aboutpanel="notes">
@@ -1966,9 +1946,9 @@
             </div>
             <div class="about-panel" data-aboutpanel="deps">
               <input type="search" id="aboutDepSearch" class="sform-input about-dep-search"
-                     placeholder="Search packages or licences" aria-label="Search dependencies">
+                     placeholder="Search packages or licences" aria-label="Search dependencies" data-i18n-attr="placeholder:pages.settings.about.searchPackagesOrLicences;aria-label:pages.settings.about.searchDependencies">
               <div class="about-dep-head">
-                <span>Package</span><span>Version</span><span>Licence</span><span></span>
+                <span data-i18n="pages.settings.about.package">Package</span><span data-i18n="pages.settings.about.version">Version</span><span data-i18n="pages.settings.about.licence">Licence</span><span></span>
               </div>
               <div id="aboutDeps" class="about-deps"></div>
             </div>
@@ -1990,10 +1970,10 @@
            underneath. -->
       <div id="settingsActions" style="display:none;gap:.6rem;align-items:center;justify-content:flex-end;padding-bottom:.75rem">
         <div id="settingsBanner" class="sbanner"></div>
-        <button class="sbtn sbtn-ghost" id="settingsResetBtn">Reset to defaults</button>
+        <button class="sbtn sbtn-ghost" id="settingsResetBtn" data-i18n="pages.settings.actions.resetToDefaults">Reset to defaults</button>
         <button class="sbtn sbtn-primary" id="settingsSaveBtn">
           <svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-          Save Settings
+          <span data-i18n="pages.settings.actions.saveSettings">Save Settings</span>
         </button>
       </div>
 

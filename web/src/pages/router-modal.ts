@@ -20,6 +20,7 @@
 // unrelated edit, with nothing on screen to say so.
 
 import { el, esc } from '../dom';
+import { t } from '../i18n';
 import {
   // `cityListHtml`, `shouldSearchCity`, `formatPlace` and `CITY_DEBOUNCE_MS` were
   // imported here while this file had its own picker wiring. They moved with it
@@ -192,7 +193,7 @@ export function initRouterModal(opts: {
   async function loadIdentity(id: string): Promise<void> {
     const box = input('rtrModalIdentity');
     const hint = el('rtrModalIdentityHint');
-    resetIdentity('Reading from the router…');
+    resetIdentity(t('dialog.router.readingFromRouter'));
     if (!box) return;
     try {
       const r = await fetch('/api/routers/' + encodeURIComponent(id) + '/identity', { credentials: 'same-origin' });
@@ -203,29 +204,30 @@ export function initRouterModal(opts: {
         box.value = j.name || '';
         identityLoaded = j.name || '';
         box.disabled = false;
-        if (hint) hint.textContent = 'The name the router gives itself. Saving writes it to the router.';
+        if (hint) hint.textContent = t('dialog.router.identityHint');
       } else if (hint) {
         hint.textContent = r.status === 403
-          ? 'You may not change this router.'
-          : 'The router cannot be reached, so its identity cannot be read or changed now.';
+          ? t('dialog.router.notAllowed')
+          : t('dialog.router.identityUnreachable');
       }
     } catch {
-      if (hint) hint.textContent = 'The device identity could not be read.';
+      if (hint) hint.textContent = t('dialog.router.identityUnread');
     }
   }
 
   function identityMessage(status: number, j: { code?: string; error?: string }): string {
     const codes: Record<string, string> = {
-      'rate-limited': 'Too many changes to this router in the last minute, so its identity was not changed.',
-      'outcome-unknown': 'The router accepted the new identity, but it could not be confirmed. Check the router before trying again.',
-      unreachable: 'The router could not be reached, so its identity was not changed.',
-      'read-failed': 'The device identity could not be read, so it was not changed.',
-      'router-denied': 'The router refused the new identity: the API user lacks write permission.',
-      'write-failed': 'The router refused the new identity.',
+      'rate-limited': t('dialog.router.idRateLimited'),
+      'outcome-unknown': t('dialog.router.idOutcomeUnknown'),
+      unreachable: t('dialog.router.idUnreachable'),
+      'read-failed': t('dialog.router.idReadFailed'),
+      'router-denied': t('dialog.router.idRouterDenied'),
+      'write-failed': t('dialog.router.idWriteFailed'),
     };
-    if (j.error) return '✗ Device saved, identity not changed: ' + j.error;
-    return '✗ Device saved. ' + (codes[j.code || ''] ||
-      (status === 403 ? 'You may not change this router.' : 'The device identity was not changed.'));
+    // j.error is the server's own sentence and stays as it sent it.
+    if (j.error) return t('dialog.router.savedIdentityError', { error: j.error });
+    return t('dialog.router.savedIdentityMessage', { message: codes[j.code || ''] ||
+      (status === 403 ? t('dialog.router.notAllowed') : t('dialog.router.identityNotChanged')) });
   }
 
   // ── open ──────────────────────────────────────────────────────────────────
@@ -294,7 +296,7 @@ export function initRouterModal(opts: {
     const primary = el<HTMLSelectElement>('rtrModalPrimarySite');
     if (primary) {
       const all = opts.sites();
-      primary.innerHTML = '<option value="">- No site -</option>';
+      primary.innerHTML = '<option value="">' + esc(t('dialog.router.noSiteOption')) + '</option>';
       (f.siteIds || []).filter((id) => all[id]).forEach((id) => {
         const o = document.createElement('option');
         o.value = id;
@@ -341,7 +343,7 @@ export function initRouterModal(opts: {
     setMode(f.mode);
 
     const site = (router && router.siteId) ? (opts.sites()[router.siteId] || null) : null;
-    const seed = seedGeoPicker(router?.geo as never, site, esc);
+    const seed = seedGeoPicker(router?.geo as never, site);
     if (seed.mode === 'set') place.set(seed.value);
     else if (seed.mode === 'preview') place.preview(seed.value);
     else place.clear();
@@ -425,18 +427,18 @@ export function initRouterModal(opts: {
   v<HTMLButtonElement>('rtrModalTestBtn')?.addEventListener('click', async () => {
     const btn = v<HTMLButtonElement>('rtrModalTestBtn');
     const data = body();
-    if (!data.host) { showTestResult(false, 'Host is required'); return; }
-    if (btn) { btn.disabled = true; btn.textContent = 'Testing…'; }
+    if (!data.host) { showTestResult(false, t('dialog.router.hostRequired')); return; }
+    if (btn) { btn.disabled = true; btn.textContent = t('dialog.router.testing'); }
     hideTestResult();
-    try { await runTest(data); } catch (e) { showTestResult(false, '✗ Request failed: ' + String(e)); }
-    if (btn) { btn.disabled = false; btn.textContent = 'Test Connection'; }
+    try { await runTest(data); } catch (e) { showTestResult(false, t('dialog.router.requestFailed', { error: String(e) })); }
+    if (btn) { btn.disabled = false; btn.textContent = t('common.testConnection'); }
   });
 
   v<HTMLButtonElement>('rtrModalSaveBtn')?.addEventListener('click', async () => {
     const btn = v<HTMLButtonElement>('rtrModalSaveBtn');
     const data = body();
-    if (!data.host) { showTestResult(false, 'Host is required'); return; }
-    if (btn) { btn.disabled = true; btn.textContent = gate.maySaveDirectly() ? 'Saving…' : 'Testing…'; }
+    if (!data.host) { showTestResult(false, t('dialog.router.hostRequired')); return; }
+    if (btn) { btn.disabled = true; btn.textContent = gate.maySaveDirectly() ? t('dialog.router.saving') : t('dialog.router.testing'); }
     try {
       // SAVE ONLY AFTER A PASSING TEST. Credentials that were never tried
       // against the router they now name must not reach the store.
@@ -447,7 +449,7 @@ export function initRouterModal(opts: {
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin', body: JSON.stringify(data),
       });
-      if (!r.ok) { showTestResult(false, '✗ Save failed'); return; }
+      if (!r.ok) { showTestResult(false, t('dialog.router.saveFailed')); return; }
       // THE IDENTITY GOES SECOND, and only when it changed and could be read.
       // A refusal keeps the dialog open with the device already saved.
       const identityBox = input('rtrModalIdentity');
@@ -468,9 +470,9 @@ export function initRouterModal(opts: {
       el('rtrModalBg')?.classList.remove('open');
       opts.onSaved();
     } catch (e) {
-      showTestResult(false, '✗ Request failed: ' + String(e));
+      showTestResult(false, t('dialog.router.requestFailed', { error: String(e) }));
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = 'Save'; }
+      if (btn) { btn.disabled = false; btn.textContent = t('common.save'); }
     }
   });
 
@@ -492,9 +494,9 @@ export function initRouterModal(opts: {
       const n = el(id);
       if (n) n.style.display = on ? (id === 'apiSslBusy' ? 'flex' : '') : 'none';
     };
-    const busyText = (t: string): void => {
+    const busyText = (text: string): void => {
       const n = el('apiSslBusyText');
-      if (n) n.textContent = t;
+      if (n) n.textContent = text;
     };
     const enable = (on: boolean): void => {
       const go = el<HTMLButtonElement>('apiSslGo');
@@ -514,7 +516,7 @@ export function initRouterModal(opts: {
       const id = input('rtrModalId')?.value || '';
       if (!id) return;
       const name = el('apiSslDevice');
-      if (name) name.textContent = input('rtrModalLabel')?.value || 'this device';
+      if (name) name.textContent = input('rtrModalLabel')?.value || t('dialog.apiSsl.thisDevice');
       show('apiSslBusy', false);
       show('apiSslResult', false);
       show('apiSslWhat', true);
@@ -524,8 +526,8 @@ export function initRouterModal(opts: {
       // RESTORED, not assumed: a previous success HID this button and renamed
       // Cancel, so reopening without resetting both leaves a dialog whose only
       // action is gone.
-      if (go) { go.textContent = 'Switch to API-SSL'; go.style.display = ''; }
-      if (cancel) cancel.textContent = 'Cancel';
+      if (go) { go.textContent = t('dialog.apiSsl.switchToApiSsl'); go.style.display = ''; }
+      if (cancel) cancel.textContent = t('common.cancel');
       dlg()?.classList.add('open');
     });
 
@@ -541,7 +543,7 @@ export function initRouterModal(opts: {
       enable(false);
       show('apiSslResult', false);
       show('apiSslBusy', true);
-      busyText('Generating keys on the device. This can take a minute or two.');
+      busyText(t('dialog.router.apiSslBusy'));
 
       void fetch('/api/routers/' + encodeURIComponent(id) + '/api-ssl',
         { method: 'POST', credentials: 'same-origin' })
@@ -552,27 +554,27 @@ export function initRouterModal(opts: {
           enable(true);
           if (ok && d.ok) {
             show('apiSslWhat', false);
-            result(true, d.message || 'This device is now on API-SSL.');
+            result(true, d.message || t('dialog.router.apiSslDone'));
             // The dialog stays open on the RESULT. Cancel becomes Close, and
             // the device dialog behind it is refreshed from the record the
             // server just moved rather than patched here.
             if (go) go.style.display = 'none';
             const cancel = el<HTMLButtonElement>('apiSslCancel');
-            if (cancel) cancel.textContent = 'Close';
+            if (cancel) cancel.textContent = t('common.close');
             opts.onSaved();
             el('rtrModalBg')?.classList.remove('open');
             return;
           }
-          result(false, d.error || 'The switch did not complete. The device is unchanged.');
+          result(false, d.error || t('dialog.router.apiSslFailed'));
           // RETRYABLE: the enrolment picks up whatever it already finished, so
           // a second press is cheap rather than two more keys.
-          if (go) go.textContent = 'Try again';
+          if (go) go.textContent = t('dialog.router.tryAgain');
         })
         .catch((e) => {
           show('apiSslBusy', false);
           enable(true);
-          result(false, 'Request failed: ' + String(e));
-          if (go) go.textContent = 'Try again';
+          result(false, t('dialog.router.apiSslRequestFailed', { error: String(e) }));
+          if (go) go.textContent = t('dialog.router.tryAgain');
         });
     });
   }

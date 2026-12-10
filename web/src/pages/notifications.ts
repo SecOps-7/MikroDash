@@ -9,6 +9,7 @@
 import { el, esc } from '../dom';
 import { alertName } from '../alert-names';
 import type { Socket } from '../socket';
+import { t, onLangChange } from '../i18n';
 // An alert row is the Go struct internal/alert.Row, generated - the bell and
 // the server cannot disagree about its fields.
 import type { AlertRow } from '../gen/payloads';
@@ -66,10 +67,10 @@ export function ackAlerts(
 /** `just now` / `5m ago` / `3h ago` / `2d ago`. */
 export function alertAge(ts: number, now: number): string {
   const age = now - ts;
-  if (age < 60000) return 'just now';
-  if (age < 3600000) return `${Math.floor(age / 60000)}m ago`;
-  if (age < 86400000) return `${Math.floor(age / 3600000)}h ago`;
-  return `${Math.floor(age / 86400000)}d ago`;
+  if (age < 60000) return t('shell.justNow');
+  if (age < 3600000) return t('shell.minutesAgo', { n: Math.floor(age / 60000) });
+  if (age < 86400000) return t('shell.hoursAgo', { n: Math.floor(age / 3600000) });
+  return t('shell.daysAgo', { n: Math.floor(age / 86400000) });
 }
 
 /**
@@ -87,7 +88,7 @@ export function alertAge(ts: number, now: number): string {
  */
 export function panelHTML(alerts: AlertRow[], now: number): string {
   const shown = alerts.filter((a) => !a.acknowledgedAt);
-  if (!shown.length) return '<div class="notif-empty">No alerts</div>';
+  if (!shown.length) return `<div class="notif-empty">${esc(t('shell.noAlerts'))}</div>`;
 
   const open = shown.filter(isOpen);
   const done = shown.filter((a) => !isOpen(a));
@@ -115,12 +116,12 @@ export function panelHTML(alerts: AlertRow[], now: number): string {
       `${a.routerName ? `<span class="notif-item-router">${esc(a.routerName)}</span> · ` : ''}` +
       `${alertAge(when, now)}</div>` +
       (isOpen(a)
-        ? `<button class="sbtn sbtn-outline is-sm notif-ack-btn" data-ack="${id}">Acknowledge</button>` : '') +
+        ? `<button class="sbtn sbtn-outline is-sm notif-ack-btn" data-ack="${id}">${esc(t('shell.acknowledge'))}</button>` : '') +
       `</div>`;
   };
 
   return open.map(row).join('') +
-    (open.length && done.length ? '<div class="notif-sep">Recently resolved</div>' : '') +
+    (open.length && done.length ? `<div class="notif-sep">${esc(t('shell.recentlyResolved'))}</div>` : '') +
     done.map(row).join('');
 }
 
@@ -145,6 +146,9 @@ export function initNotifications(socket: Socket, activeRouterId: () => string):
     const dot = el('notifDot');
     if (dot) dot.style.display = dotDisplay(alerts);
   };
+
+  // Every row carries words (its age, its button), so a language change draws the list again.
+  onLangChange(render);
 
   const toggle = el('notifToggleBtn');
   const panel = el('notifPanel');
@@ -205,7 +209,7 @@ export function initNotifications(socket: Socket, activeRouterId: () => string):
     };
     clearBtn.addEventListener('click', () => {
       const rid = activeRouterId();
-      if (!rid) { clearFail('No router'); return; }
+      if (!rid) { clearFail(t('shell.noRouter')); return; }
       (clearBtn as HTMLButtonElement).disabled = true;
       fetch('/api/alerts/clear-all', {
         method: 'POST',
@@ -217,7 +221,7 @@ export function initNotifications(socket: Socket, activeRouterId: () => string):
         // `{ok:false}` is a refusal the status does not show.
         .then((r) => r.json().then((j: { ok?: boolean }) => ({ ok: r.ok && !!(j && j.ok) })))
         .then((res) => {
-          if (!res.ok) { clearFail('Failed'); return; }
+          if (!res.ok) { clearFail(t('shell.failed')); return; }
           // DO NOT WAIT FOR `alerts:cleared-all` TO EMPTY THE PANEL. The server
           // emits only when it actually cleared something, so a second click -
           // or a click when nothing is open - would otherwise leave the list
@@ -228,7 +232,7 @@ export function initNotifications(socket: Socket, activeRouterId: () => string):
           alerts = ackAlerts(alerts, ids, now, null);
           render();
         })
-        .catch(() => { clearFail('Failed'); })
+        .catch(() => { clearFail(t('shell.failed')); })
         .then(() => { (clearBtn as HTMLButtonElement).disabled = false; });
     });
   }

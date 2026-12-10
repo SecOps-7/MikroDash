@@ -31,6 +31,8 @@
  * a browser, and this half needs nothing.
  */
 
+import { t } from '../i18n';
+
 /** A request the form wants to make, or the message it wants to show instead. */
 export interface SavePlan {
   /** Set when the form refuses before any request. */
@@ -76,7 +78,7 @@ export function userSavePlan(f: { id: string; username: string; password: string
   // behaviour keeps that difference where it already is rather than moving it.
   const id = f.id.trim();
   const username = f.username.trim();
-  if (!username) return { error: 'Username required' };
+  if (!username) return { error: t('pages.settings.principals.usernameRequired') };
 
   // NO ROLE AND NO allowedRouterIds. The live comment: "access is grants now,
   // edited below." Sending either would trigger the server's legacy projection,
@@ -96,7 +98,7 @@ export function userSaveOutcome(hadId: boolean, res: SaveResponse): SaveOutcome 
   const d = res.body;
   // ONLY `d.ok` - the user form does not consult the HTTP status. See rule 5.
   if (!d || !d.ok) {
-    return { ...FAILED, error: (d && d.error) || 'Save failed' };
+    return { ...FAILED, error: (d && d.error) || t('pages.settings.principals.saveFailed') };
   }
   // A CREATE THAT CAME BACK WITH A RECORD stays open in edit mode. Both
   // conditions matter: without an id there is nothing for the grant editor to
@@ -119,7 +121,7 @@ export function groupSavePlan(f: {
     description: f.description.trim(),
     memberUserIds: f.memberUserIds,
   };
-  if (!body.name) return { error: 'Name is required' };
+  if (!body.name) return { error: t('pages.settings.principals.nameRequired') };
   return id
     ? { method: 'PUT', url: '/api/groups/' + encodeURIComponent(id), body }
     : { method: 'POST', url: '/api/groups', body };
@@ -131,7 +133,7 @@ export function groupSaveOutcome(res: SaveResponse): SaveOutcome {
   // Reproduced as the asymmetry it is.
   const ok = res.httpOk !== false && !!(d && d.ok);
   if (!ok) {
-    return { ...FAILED, error: (d && d.error) || 'Could not save the group' };
+    return { ...FAILED, error: (d && d.error) || t('pages.settings.principals.groupSaveFailed') };
   }
   return { error: '', close: true, switchToEdit: false, reload: true };
 }
@@ -154,7 +156,7 @@ export function roleSavePlan(f: {
     // gets an empty array and the revocation lands.
     pages: f.pages,
   };
-  if (!body.name) return { error: 'Name is required' };
+  if (!body.name) return { error: t('pages.settings.principals.nameRequired') };
   return id
     ? { method: 'PUT', url: '/api/roles/' + encodeURIComponent(id), body }
     : { method: 'POST', url: '/api/roles', body };
@@ -163,7 +165,7 @@ export function roleSavePlan(f: {
 export function roleSaveOutcome(res: SaveResponse): SaveOutcome {
   const d = res.body;
   if (!d || !d.ok) {
-    return { ...FAILED, error: (d && d.error) || 'Could not save the role' };
+    return { ...FAILED, error: (d && d.error) || t('pages.settings.principals.roleSaveFailed') };
   }
   return { error: '', close: true, switchToEdit: false, reload: true };
 }
@@ -187,7 +189,7 @@ export function groupMembersHtml(
   esc: (s: string) => string,
 ): string {
   if (!users.length) {
-    return '<span style="color:var(--text-muted)">No users yet.</span>';
+    return '<span style="color:var(--text-muted)">' + esc(t('pages.settings.principals.noUsersYet')) + '</span>';
   }
   return users.map((u) =>
     '<label style="display:flex;align-items:center;gap:.4rem;margin-bottom:.2rem">'
@@ -297,7 +299,7 @@ export function grantOutcome(
   if (!d || !d.ok) {
     return {
       error: (d && d.error)
-        || (fallback === 'add' ? 'Could not grant access' : 'Could not remove access'),
+        || (fallback === 'add' ? t('pages.settings.principals.grantFailed') : t('pages.settings.principals.revokeFailed')),
       refresh: true,
     };
   }
@@ -312,13 +314,13 @@ export function grantOutcome(
 // user-visible change even though nothing about the request differs.
 
 export function userDeletePrompt(username: string): string {
-  return 'Delete user "' + username + '"? This cannot be undone.';
+  return t('pages.settings.principals.deleteUser', { name: username });
 }
 
 export function groupDeletePrompt(name: string): string {
-  return 'Delete group "' + name + '"?\n\nIts members keep any access granted to them directly.';
+  return t('pages.settings.principals.deleteGroup', { name });
 }
 
 export function roleDeletePrompt(name: string): string {
-  return 'Delete the role "' + name + '"?';
+  return t('pages.settings.principals.deleteRole', { name });
 }

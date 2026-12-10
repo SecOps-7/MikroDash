@@ -28,6 +28,7 @@
 import { PAGE_NAV_MAP } from './gen/view-presets.js';
 import type { NavMode } from './routing';
 import { ALL_NAV_PAGES } from './gen/page-keys.js';
+import { t, onLangChange } from './i18n';
 import { AREA_KEY_SET } from './gen/areas.js';
 
 export interface Caps {
@@ -267,7 +268,7 @@ export function applyCaps(c: Caps | null | undefined): void {
     const allowed = !!cur[e.getAttribute('data-cap') || ''];
     if (e.hasAttribute('data-cap-disable')) {
       (e as HTMLButtonElement).disabled = !allowed;
-      if (!allowed) e.title = 'You do not have permission for this';
+      if (!allowed) e.title = t('common.noPermission');
     } else {
       e.style.display = allowed ? '' : 'none';
     }
@@ -282,7 +283,7 @@ export function applyCaps(c: Caps | null | undefined): void {
   const saveSett = document.getElementById('settingsSaveBtn') as HTMLButtonElement | null;
   if (saveSett) {
     saveSett.disabled = !cur.manageSettings;
-    if (!cur.manageSettings) saveSett.title = 'Administrator access required';
+    if (!cur.manageSettings) saveSett.title = t('common.administratorRequired');
   }
   const settingsNav = document.getElementById('settingsNavItem');
   // Operators still have a reason to open Settings - their own preferences and
@@ -322,6 +323,11 @@ export function refreshCaps(): Promise<void> {
 export function initCaps(navHost: NavHost): void {
   host = navHost;
   (globalThis as unknown as { _applyCaps?: typeof applyCaps })._applyCaps = applyCaps;
+  // The titles caps put on a disabled control are words: say them again in the new language.
+  onLangChange(() => {
+    const c = (globalThis as unknown as { _caps?: Caps })._caps;
+    if (c) applyCaps(c);
+  });
 
   void fetch('/api/auth/status')
     .then((r) => r.json())

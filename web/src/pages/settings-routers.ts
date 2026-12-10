@@ -25,6 +25,7 @@
  */
 
 import { el, esc } from '../dom';
+import { t, onLangChange } from '../i18n';
 import { confirmAction, notice } from '../confirm';
 import { onZtpState, ztpDeviceForRouter } from '../ztp-state';
 import { initDeviceImport } from './device-import';
@@ -93,8 +94,8 @@ export function renderRouterRow(
   // everyone. They coincide most of the time, which is exactly why they were
   // one badge and why the one badge was wrong.
   const isPrimary = !isSwitch && !!primaryId && r.id === primaryId;
-  const activeBadge = isActive ? '<span class="pill pill-rx">Active</span>' : '';
-  const primaryBadge = isPrimary ? '<span class="pill pill-warn" style="margin-right:.25rem" title="Loaded when you sign in">Primary</span>' : '';
+  const activeBadge = isActive ? '<span class="pill pill-rx">' + esc(t('pages.settings.routers.active')) + '</span>' : '';
+  const primaryBadge = isPrimary ? '<span class="pill pill-warn" style="margin-right:.25rem" title="' + esc(t('pages.settings.routers.primaryTitle')) + '">' + esc(t('pages.settings.routers.primary')) + '</span>' : '';
   // ── MOVE ARROWS, NOT SORTING ──────────────────────────────────────────
   //
   // This table is ordered by the operator, so it does not sort: the rule the
@@ -104,34 +105,34 @@ export function renderRouterRow(
   const arrow = (dir: 'up' | 'down', glyph: string, off: boolean) =>
     '<button class="sbtn sbtn-ghost is-sm rtr-move" data-rtr-id="' + esc(r.id) + '"'
     + ' data-rtr-action="move" data-rtr-dir="' + dir + '"'
-    + (off ? ' disabled' : '') + ' title="Move ' + dir + '">' + glyph + '</button>';
+    + (off ? ' disabled' : '') + ' title="' + esc(dir === 'up' ? t('common.moveUp') : t('common.moveDown')) + '">' + glyph + '</button>';
   // A switch has no place in the router selector, so no order to move.
   const orderCell = isSwitch ? '<td class="rtr-order"></td>' : '<td class="rtr-order">'
     + arrow('up', '&#9650;', pos.index === 0)
     + arrow('down', '&#9660;', pos.index >= pos.total - 1)
     + '</td>';
   const typeCell = isSwitch
-    ? '<span class="pill pill-alt" title="SwOS switch, monitoring only (preview)">SwOS</span>'
+    ? '<span class="pill pill-alt" title="' + esc(t('pages.settings.routers.swosTitle')) + '">SwOS</span>'
     : '<span class="pill pill-rx">RouterOS</span>';
   // A router that came in by zero-touch provisioning says so, and how.
   const ztp = ztpDeviceForRouter(r.id);
-  const ztpBadge = ztp ? '<span class="pill pill-alt" style="margin-left:.3rem" title="Added by zero-touch provisioning (' +
-    (ztp.mode === 'local' ? 'local' : 'through its tunnel') + ')">ZTP</span>' : '';
-  const delBtn = '<button class="sbtn sbtn-danger is-sm" data-rtr-id="' + esc(r.id) + '" data-rtr-label="' + esc(r.label) + '" data-rtr-action="delete" title="Delete">&#128465;</button>';
+  const ztpBadge = ztp ? '<span class="pill pill-alt" style="margin-left:.3rem" title="' +
+    esc(ztp.mode === 'local' ? t('pages.settings.routers.ztpTitleLocal') : t('pages.settings.routers.ztpTitleTunnel')) + '">ZTP</span>' : '';
+  const delBtn = '<button class="sbtn sbtn-danger is-sm" data-rtr-id="' + esc(r.id) + '" data-rtr-label="' + esc(r.label) + '" data-rtr-action="delete" title="' + esc(t('common.delete')) + '">&#128465;</button>';
   const toggleBtn = '<button class="sbtn sbtn-ghost is-sm"'
-    + (isActive ? ' disabled title="Cannot disable the active router"' : '')
+    + (isActive ? ' disabled title="' + esc(t('pages.settings.routers.cannotDisableActive')) + '"' : '')
     + ' data-rtr-id="' + esc(r.id) + '" data-rtr-action="toggle">'
-    + (r.disabled ? 'Enable' : 'Disable') + '</button>';
+    + esc(r.disabled ? t('pages.settings.routers.enable') : t('pages.settings.routers.disable')) + '</button>';
   const tlsBadge = isSwitch ? '<span style="color:var(--text-muted)">-</span>' : r.tls
     ? '<span class="pill pill-tx">TLS</span>'
-    : '<span class="pill pill-warn">Unencrypted</span>';
-  const certNote = !isSwitch && r.tlsInsecure ? ' <span style="font-size:.6rem;color:var(--text-muted)">self-signed</span>' : '';
+    : '<span class="pill pill-warn">' + esc(t('pages.settings.routers.unencrypted')) + '</span>';
+  const certNote = !isSwitch && r.tlsInsecure ? ' <span style="font-size:.6rem;color:var(--text-muted)">' + esc(t('pages.settings.routers.selfSigned')) + '</span>' : '';
   const connState = status[r.id];
   const badgeCls = connState === true ? 'pill-ok' : connState === false ? 'pill-err' : 'pill-muted';
-  const badgeTxt = connState === true ? 'Online' : connState === false ? 'Offline' : '-';
+  const badgeTxt = connState === true ? t('common.online') : connState === false ? t('common.offline') : '-';
   const statusCell = r.disabled
-    ? '<span class="pill pill-warn" data-rtr-conn="' + esc(r.id) + '">Disabled</span>'
-    : '<span class="pill pill-dot ' + badgeCls + '" data-rtr-conn="' + esc(r.id) + '">' + badgeTxt + '</span>';
+    ? '<span class="pill pill-warn" data-rtr-conn="' + esc(r.id) + '">' + esc(t('pages.settings.routers.disabledPill')) + '</span>'
+    : '<span class="pill pill-dot ' + badgeCls + '" data-rtr-conn="' + esc(r.id) + '">' + esc(badgeTxt) + '</span>';
   // Identity is persisted on the router entry rather than read from the live
   // stats feed, so these stay populated while a router is offline or disabled.
   const unknown = '<span style="color:var(--text-muted)">-</span>';
@@ -170,7 +171,7 @@ export function renderRouterRow(
     '<td style="text-align:right;white-space:nowrap">' +
       '<div style="display:flex;gap:.3rem;justify-content:flex-end">' +
         toggleBtn +
-        '<button class="sbtn sbtn-ghost" data-rtr-id="' + esc(r.id) + '" data-rtr-action="edit">Edit</button>' +
+        '<button class="sbtn sbtn-ghost" data-rtr-id="' + esc(r.id) + '" data-rtr-action="edit">' + esc(t('common.edit')) + '</button>' +
         delBtn +
       '</div>' +
     '</td>' +
@@ -187,7 +188,7 @@ export function renderRouterTable(
   switches: RouterRow[] = [],
 ): string {
   if (!routers.length && !switches.length) {
-    return '<tr><td class="tbl-empty" colspan="' + ROUTER_TABLE_COLUMNS + '">No routers configured. Click Add Router to get started.</td></tr>';
+    return '<tr><td class="tbl-empty" colspan="' + ROUTER_TABLE_COLUMNS + '">' + esc(t('pages.settings.routers.noRouters')) + '</td></tr>';
   }
   // The position is passed IN rather than worked out per row, because the ends
   // of the list are what decide which arrow is disabled and only the caller
@@ -202,11 +203,11 @@ export function renderRouterTable(
 
 /** The delete confirmation, which names what is about to be destroyed. */
 export function deleteSwitchPrompt(label: string): string {
-  return 'Delete switch "' + label + '"?\n\nIts traffic history, alerts and connectivity events will be permanently deleted. Nothing on the switch itself is changed.\n\nThis cannot be undone.';
+  return t('pages.settings.routers.deleteSwitchPrompt', { label });
 }
 
 export function deleteRouterPrompt(label: string): string {
-  return 'Delete router "' + label + '"?\n\nAll accumulated data (traffic history, ping history, bandwidth, alerts, and connectivity events) for this router will be permanently deleted.\n\nThis cannot be undone.';
+  return t('pages.settings.routers.deleteRouterPrompt', { label });
 }
 
 /**
@@ -249,7 +250,7 @@ export function updateRouterStatusBadge(routerId: string, connected: boolean): v
   const badge = document.querySelector('[data-rtr-conn="' + routerId + '"]');
   if (!badge) return;
   badge.className = 'pill pill-dot ' + (connected ? 'pill-ok' : 'pill-err');
-  badge.textContent = connected ? 'Online' : 'Offline';
+  badge.textContent = connected ? t('common.online') : t('common.offline');
 }
 
 export interface RouterTableDeps {
@@ -282,6 +283,8 @@ export function initSettingsRoutersTable(d: RouterTableDeps): void {
   // The ZTP badge is drawn from provisioning's state, which can arrive after
   // the table.
   onZtpState(() => renderRoutersInto());
+  // Every cell holds words, so a language change draws the rows again.
+  onLangChange(renderRoutersInto);
 
   // ── THE ADD BUTTON, WHICH WAS BOUND NOWHERE AT ALL ────────────────────────
   //
@@ -370,17 +373,17 @@ export function initSettingsRoutersTable(d: RouterTableDeps): void {
         body: JSON.stringify({ disabled: !rr.disabled }),
       })
         .then((res) => res.json())
-        .then((j) => { if (!j.ok) void notice('Toggle failed', j.error || 'Toggle failed'); })
-        .catch(() => void notice('Toggle failed', 'Network error'));
+        .then((j) => { if (!j.ok) void notice(t('pages.settings.routers.toggleFailed'), j.error || t('pages.settings.routers.toggleFailed')); })
+        .catch(() => void notice(t('pages.settings.routers.toggleFailed'), t('pages.settings.routers.networkError')));
       return;
     }
 
     if (action === 'delete') {
       const label = btn.dataset.rtrLabel || id;
       void confirmAction({
-        title: sw ? 'Delete the switch?' : 'Delete the router?',
+        title: sw ? t('pages.settings.routers.deleteSwitchTitle') : t('pages.settings.routers.deleteRouterTitle'),
         message: (sw ? deleteSwitchPrompt(label) : deleteRouterPrompt(label)).replace(/\s*\n+\s*/g, ' '),
-        confirmLabel: 'Delete', danger: true,
+        confirmLabel: t('common.delete'), danger: true,
       }).then((yes) => {
         if (!yes) return;
         fetch('/api/routers/' + encodeURIComponent(id), {
@@ -388,8 +391,8 @@ export function initSettingsRoutersTable(d: RouterTableDeps): void {
           credentials: 'same-origin',
         })
           .then((r) => r.json())
-          .then((r) => { if (!r.ok) void notice('Delete failed', 'Delete failed: ' + (r.error || 'Unknown error')); })
-          .catch((e) => void notice('Delete failed', 'Request failed: ' + e));
+          .then((r) => { if (!r.ok) void notice(t('pages.settings.routers.deleteFailed'), t('pages.settings.routers.deleteFailedWhy', { reason: r.error || t('pages.settings.routers.unknownError') })); })
+          .catch((e) => void notice(t('pages.settings.routers.deleteFailed'), t('pages.settings.routers.requestFailedWhy', { reason: String(e) })));
       });
     }
   });

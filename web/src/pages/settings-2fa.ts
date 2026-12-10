@@ -11,12 +11,13 @@
 
 import { el } from '../dom';
 import { confirmAction, notice } from '../confirm';
+import { t } from '../i18n';
 
 let wired = false;
 
 function setToggle(on: boolean): void {
-  const t = el<HTMLInputElement>('tfRequireToggle');
-  if (t) t.checked = on;
+  const box = el<HTMLInputElement>('tfRequireToggle');
+  if (box) box.checked = on;
 }
 
 function setTrustDays(n: number): void {
@@ -34,14 +35,14 @@ async function putTrustDays(n: number, before: number): Promise<void> {
     if (!j || !j.ok) {
       trustDaysNow = before;
       setTrustDays(before);
-      void notice('Not changed', (j && j.error) || 'The setting could not be saved');
+      void notice(t('pages.settings.auth.notChanged'), (j && j.error) || t('pages.settings.auth.settingNotSaved'));
       return;
     }
     setTrustDays(Number(j.trustDays) || 0);
   } catch {
     trustDaysNow = before;
     setTrustDays(before);
-    void notice('Not changed', 'Request failed');
+    void notice(t('pages.settings.auth.notChanged'), t('pages.settings.auth.requestFailed'));
   }
 }
 
@@ -56,20 +57,20 @@ async function putPolicy(require: boolean): Promise<void> {
     const j = await r.json().catch(() => null);
     if (!j || !j.ok) {
       setToggle(!require);
-      void notice('Not changed', (j && j.error) || 'The switch could not be saved');
+      void notice(t('pages.settings.auth.notChanged'), (j && j.error) || t('pages.settings.auth.switchNotSaved'));
       return;
     }
     setToggle(!!j.require);
   } catch {
     setToggle(!require);
-    void notice('Not changed', 'Request failed');
+    void notice(t('pages.settings.auth.notChanged'), t('pages.settings.auth.requestFailed'));
   }
 }
 
 /** Read the switch, and wire it the first time. */
 export async function loadTwoFactorPolicy(): Promise<void> {
-  const t = el<HTMLInputElement>('tfRequireToggle');
-  if (!t) return;
+  const req = el<HTMLInputElement>('tfRequireToggle');
+  if (!req) return;
   if (!wired) {
     wired = true;
     const sel = el<HTMLSelectElement>('tfTrustDays');
@@ -78,16 +79,16 @@ export async function loadTwoFactorPolicy(): Promise<void> {
       trustDaysNow = Number(sel.value) || 0;
       void putTrustDays(trustDaysNow, before);
     });
-    t.addEventListener('change', () => {
-      const on = t.checked;
+    req.addEventListener('change', () => {
+      const on = req.checked;
       if (!on) {
         void putPolicy(false);
         return;
       }
       void confirmAction({
-        title: 'Require two-factor sign-in?',
-        message: 'Everyone without an authenticator app or a passkey, you included, sets one up at their next sign-in. Nobody is exempt.',
-        confirmLabel: 'Require It',
+        title: t('pages.settings.auth.requireTitle'),
+        message: t('pages.settings.auth.requireMessage'),
+        confirmLabel: t('pages.settings.auth.requireIt'),
       }).then((ok) => {
         if (ok) void putPolicy(true);
         else setToggle(false);
@@ -112,18 +113,17 @@ export async function loadTwoFactorPolicy(): Promise<void> {
 export async function resetTwoFactor(user: { id: string; username: string },
   reload: () => Promise<void>): Promise<void> {
   if (!(await confirmAction({
-    title: 'Reset two-factor sign-in?',
-    message: user.username + ' loses every authenticator app, passkey and recovery code, and is signed out everywhere. '
-      + 'They sign in with the password alone until they set one up again, or set one up at once if it is required.',
-    confirmLabel: 'Reset', danger: true,
+    title: t('pages.settings.auth.resetTitle'),
+    message: t('pages.settings.auth.resetMessage', { name: user.username }),
+    confirmLabel: t('pages.settings.auth.reset'), danger: true,
   }))) return;
   try {
     const r = await fetch('/api/users/' + encodeURIComponent(user.id) + '/2fa/reset',
       { method: 'POST', credentials: 'same-origin' });
     const j = await r.json().catch(() => null);
-    if (!j || !j.ok) void notice('Reset refused', (j && j.error) || 'Reset failed');
+    if (!j || !j.ok) void notice(t('pages.settings.auth.resetRefused'), (j && j.error) || t('pages.settings.auth.resetFailedFallback'));
   } catch {
-    void notice('Reset failed', 'Request failed');
+    void notice(t('pages.settings.auth.resetFailedFallback'), t('pages.settings.auth.requestFailed'));
   }
   await reload();
 }

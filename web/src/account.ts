@@ -14,6 +14,7 @@
 
 import { fmtTs } from './timefmt';
 import { el, esc } from './dom.js';
+import { t } from './i18n';
 import { closeTwoFactor, loadTwoFactor, wireTwoFactor } from './account-2fa';
 
 export interface AccessGrants {
@@ -49,19 +50,19 @@ export function renderAccess(a: AccessGrants): void {
   if (!body) return;
   const rows: string[] = [];
   if (a.global && a.global.length) {
-    rows.push('<div style="margin-bottom:.5rem"><strong style="font-size:.78rem">Everything</strong>' +
+    rows.push('<div style="margin-bottom:.5rem"><strong style="font-size:.78rem">' + esc(t('dialog.account.everything')) + '</strong>' +
               '<div style="font-size:.75rem;color:var(--text-muted)">' + esc(a.global.join(', ')) + '</div></div>');
   }
   (a.sites || []).forEach((s) => {
-    rows.push('<div style="margin-bottom:.5rem"><strong style="font-size:.78rem">Site: ' + esc(s.siteName) + '</strong>' +
+    rows.push('<div style="margin-bottom:.5rem"><strong style="font-size:.78rem">' + esc(t('dialog.account.siteN', { name: s.siteName })) + '</strong>' +
               '<div style="font-size:.75rem;color:var(--text-muted)">' + esc(s.roles.join(', ')) + '</div></div>');
   });
   (a.routers || []).forEach((r) => {
-    rows.push('<div style="margin-bottom:.5rem"><strong style="font-size:.78rem">Router: ' + esc(r.routerLabel) + '</strong>' +
+    rows.push('<div style="margin-bottom:.5rem"><strong style="font-size:.78rem">' + esc(t('dialog.account.routerN', { name: r.routerLabel })) + '</strong>' +
               '<div style="font-size:.75rem;color:var(--text-muted)">' + esc(r.roles.join(', ')) + '</div></div>');
   });
   body.innerHTML = rows.length ? rows.join('')
-    : '<span style="color:var(--text-muted);font-size:.78rem">No access granted yet - ask an administrator.</span>';
+    : '<span style="color:var(--text-muted);font-size:.78rem">' + esc(t('dialog.account.noAccess')) + '</span>';
 }
 
 /**
@@ -73,15 +74,15 @@ export function renderSessions(list: SessionRow[] | null | undefined): void {
   const body = el('acct_sessionsBody');
   if (!body) return;
   if (!list || !list.length) {
-    body.innerHTML = '<span style="color:var(--text-muted);font-size:.78rem">No active sessions.</span>';
+    body.innerHTML = '<span style="color:var(--text-muted);font-size:.78rem">' + esc(t('dialog.account.noSessions')) + '</span>';
     return;
   }
   body.innerHTML = list.map((s) => {
     const when = fmtTs(s.createdAt, false);
-    const exp = s.expiresAt ? fmtTs(s.expiresAt, false) : 'never';
+    const exp = s.expiresAt ? fmtTs(s.expiresAt, false) : t('dialog.account.tfNever');
     return '<div style="display:flex;justify-content:space-between;gap:.7rem;padding:.3rem 0;border-bottom:1px solid var(--border);font-size:.75rem">' +
-           '<span>Signed in ' + esc(when) + (s.current ? ' <strong>(this device)</strong>' : '') + '</span>' +
-           '<span style="color:var(--text-muted)">expires ' + esc(exp) + '</span></div>';
+           '<span>' + esc(t('dialog.account.signedInAt', { when })) + (s.current ? ' <strong>' + esc(t('dialog.account.thisDevice')) + '</strong>' : '') + '</span>' +
+           '<span style="color:var(--text-muted)">' + esc(t('dialog.account.expiresAt', { when: exp })) + '</span></div>';
   }).join('');
 }
 
@@ -209,12 +210,12 @@ export function wireAccount(): void {
     const cf = el<HTMLInputElement>('acct_confirmPassword');
     const out = el('acct_pwResult');
     if (!cur || !nw || !cf) return;
-    if (!cur.value || !nw.value) return acctSay(out, false, 'Both passwords are required');
+    if (!cur.value || !nw.value) return acctSay(out, false, t('dialog.account.bothRequired'));
     // Checked here as well as server-side: catching a typo before it is
     // submitted is kinder than changing a password to something unintended.
-    if (nw.value !== cf.value) return acctSay(out, false, 'New passwords do not match');
+    if (nw.value !== cf.value) return acctSay(out, false, t('dialog.account.noMatch'));
     pwBtn.disabled = true;
-    acctSay(out, true, 'Saving…');
+    acctSay(out, true, t('dialog.account.saving'));
     void fetch('/api/account/password', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ currentPassword: cur.value, newPassword: nw.value }),
@@ -222,11 +223,11 @@ export function wireAccount(): void {
       .then((r) => r.json())
       .then((d) => {
         pwBtn.disabled = false;
-        if (!d.ok) return acctSay(out, false, d.error || 'Failed');
+        if (!d.ok) return acctSay(out, false, d.error || t('dialog.account.failed'));
         cur.value = nw.value = cf.value = '';
         acctSay(out, true, d.revokedOtherSessions
-          ? '✓ Password changed - signed out of ' + d.revokedOtherSessions + ' other session(s)'
-          : '✓ Password changed');
+          ? t('dialog.account.passwordChangedOthers', { count: Number(d.revokedOtherSessions) })
+          : t('dialog.account.passwordChanged'));
         loadAccount();
       })
       .catch((e) => { pwBtn.disabled = false; acctSay(out, false, String(e)); });
@@ -240,8 +241,8 @@ export function wireAccount(): void {
       .then((r) => r.json())
       .then((d) => {
         revokeBtn.disabled = false;
-        if (!d.ok) return acctSay(out, false, d.error || 'Failed');
-        acctSay(out, true, '✓ Signed out ' + d.revoked + ' other session(s)');
+        if (!d.ok) return acctSay(out, false, d.error || t('dialog.account.failed'));
+        acctSay(out, true, t('dialog.account.signedOutOthers', { count: Number(d.revoked) }));
         loadAccount();
       })
       .catch((e) => { revokeBtn.disabled = false; acctSay(out, false, String(e)); });

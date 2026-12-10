@@ -19,6 +19,7 @@
  */
 
 import { el } from '../dom';
+import { t } from '../i18n';
 
 /** A switch as the Settings table holds it (credential masked). */
 export interface SwitchFormRow {
@@ -120,10 +121,10 @@ export function openSwitchForm(row: SwitchFormRow | null, prefill?: { host?: str
   tick('swModalAlerts', !!row?.alertsEnabled);
   tick('swModalReporting', !!row?.reportingEnabled);
   const title = el('swModalTitle');
-  if (title) title.textContent = row ? 'Edit SwOS switch' : 'Add SwOS switch';
+  if (title) title.textContent = row ? t('pages.settings.switchForm.editTitle') : t('pages.settings.switchForm.addTitle');
   const help = el('swModalPassHelp');
-  if (help) help.textContent = row ? 'Leave blank to keep the current password.' : '';
-  result(row ? '' : 'Test the connection before saving.', null);
+  if (help) help.textContent = row ? t('pages.settings.switchForm.keepPassword') : '';
+  result(row ? '' : t('pages.settings.switchForm.testFirst'), null);
   setSaveEnabled();
   el('swModalBg')?.classList.add('open');
 }
@@ -137,7 +138,7 @@ async function test(): Promise<void> {
   const body: Record<string, unknown> = { host: v.host.trim(), scheme: v.scheme, username: v.username, password: v.password };
   if (v.port.trim()) body.port = v.port.trim();
   if (editingId) body.id = editingId;
-  result('Signing in to the switch...', null);
+  result(t('pages.settings.switchForm.signingIn'), null);
   try {
     const res = await fetch('/api/switches/probe', {
       method: 'POST', credentials: 'same-origin',
@@ -146,17 +147,18 @@ async function test(): Promise<void> {
     const j = await res.json() as { ok?: boolean; error?: string; model?: string; version?: string; family?: string; identity?: string };
     if (j.ok) {
       tested = true;
-      result('Found ' + (j.model || 'a switch') + ', ' + familyLabel(j.family || '') + ' ' + (j.version || '') +
-        (j.identity ? ' ("' + j.identity + '")' : '') + '.', true);
+      result(t('pages.settings.switchForm.found', {
+        model: j.model || t('pages.settings.switchForm.aSwitch'), family: familyLabel(j.family || ''), version: j.version || '',
+        identity: j.identity ? ' ("' + j.identity + '")' : '' }), true);
       const label = el<HTMLInputElement>('swModalLabel');
       if (label && !label.value.trim() && j.identity) label.value = j.identity;
     } else {
       tested = false;
-      result(j.error || 'The switch could not be read.', false);
+      result(j.error || t('pages.settings.switchForm.readFailed'), false);
     }
   } catch {
     tested = false;
-    result('Network error.', false);
+    result(t('pages.settings.switchForm.networkError'), false);
   }
   setSaveEnabled();
 }
@@ -171,12 +173,12 @@ async function save(): Promise<void> {
     });
     const j = await res.json() as { ok?: boolean; error?: string };
     if (!j.ok) {
-      result(j.error || 'The switch was not saved.', false);
+      result(j.error || t('pages.settings.switchForm.notSaved'), false);
       return;
     }
     close();
   } catch {
-    result('Network error.', false);
+    result(t('pages.settings.switchForm.networkError'), false);
   }
 }
 

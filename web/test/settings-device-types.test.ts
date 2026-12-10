@@ -22,12 +22,12 @@ const OUT = path.join(ROOT, 'web', 'dist', '_compare', 'port-settings-device-typ
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
   [path.join(ROOT, 'web', 'src', 'pages', 'settings-routers.ts'),
-   '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+   '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 const FORM = path.join(ROOT, 'web', 'dist', '_compare', 'port-switch-form.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
   [path.join(ROOT, 'web', 'src', 'pages', 'switch-form.ts'),
-   '--bundle', '--format=cjs', '--platform=node', '--outfile=' + FORM, '--log-level=warning'],
+   '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--bundle', '--format=cjs', '--platform=node', '--outfile=' + FORM, '--log-level=warning'],
   { stdio: 'inherit' });
 
 global.document = { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {} };

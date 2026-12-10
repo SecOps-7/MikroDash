@@ -21,7 +21,7 @@ import { el, esc, modalTabs } from '../dom';
 import { confirmAction } from '../confirm';
 import { fieldHtml, toggleHtml } from '../form';
 import { mountPicker, type Picker } from '../device-picker';
-import { tGo } from '../i18n';
+import { t, tGo, onLangChange, currentLanguage } from '../i18n';
 
 interface ChannelView {
   id: string;
@@ -59,6 +59,8 @@ let routers: Array<{ id: string; label: string; host?: string; model?: string; s
 let siteList: Array<{ id: string; name: string }> = [];
 /** The channel's device scope (`device-picker.ts`). */
 let scopePicker: Picker | null = null;
+/** The language the picker was mounted in. */
+let scopeLang = '';
 /** The channel being edited, or null for a new one. */
 let editing: ChannelView | null = null;
 /** Whether this viewer may own install-wide channels. Told by the server; a
@@ -99,20 +101,20 @@ function show(open: boolean): void {
 
 /** The card for one channel. */
 function card(c: ChannelView): string {
-  const where = c.owner === INSTALL ? 'Install' : 'Mine';
+  const where = c.owner === INSTALL ? t('pages.settings.notifications.owner_install') : t('pages.settings.notifications.owner_mine');
   // THE CARD SUMMARISES WHOEVER IT REACHES, To, Cc or Bcc. A channel that only
   // Bcc's - which is what every carried report channel does - showed
   // "not configured" while working perfectly.
   const mailTo = c.smtpTo || c.smtpCc || c.smtpBcc;
   const dest = c.kind === 'smtp'
-    ? 'SMTP: ' + esc(mailTo || c.smtpHost || 'not configured')
-    : 'Webhook: ' + c.urlCount + (c.urlCount === 1 ? ' URL' : ' URLs');
+    ? esc(t('pages.settings.notifications.smtpDest', { to: mailTo || c.smtpHost || t('pages.settings.notifications.smtpNotConfigured') }))
+    : esc(t('pages.settings.notifications.webhookDest', { count: c.urlCount }));
   const evs = c.events.length === 0
-    ? 'no events'
-    : c.events.length + (c.events.length === 1 ? ' event' : ' events');
+    ? t('pages.settings.notifications.noEvents')
+    : t('pages.settings.notifications.events', { count: c.events.length });
   const scope = c.routers.length === 0
-    ? 'all routers'
-    : c.routers.length + (c.routers.length === 1 ? ' router' : ' routers');
+    ? t('pages.settings.notifications.allRouters')
+    : t('pages.settings.notifications.routers', { count: c.routers.length });
   // No `data-nchan-card`: the actions carry `data-nchan` and the delegated
   // handler reads that. An id on the card too would be an attribute nothing
   // queries, which `TestRenderedAttributesAreRead` exists to catch.
@@ -122,14 +124,14 @@ function card(c: ChannelView): string {
     + '<span class="apps-card-sub">' + esc(where) + ' &middot; ' + esc(c.kind) + '</span>'
     + '</div>'
     + '<span class="pill pill-' + (c.enabled ? 'ok' : 'err') + '">'
-    + (c.enabled ? 'ON' : 'OFF') + '</span></div>'
+    + esc(c.enabled ? t('pages.settings.notifications.on') : t('pages.settings.notifications.off')) + '</span></div>'
     + '<div class="apps-card-desc">' + dest + '</div>'
     + '<div class="apps-card-meta">' + esc(evs) + ' &middot; ' + esc(scope) + '</div>'
     + '<div class="apps-card-actions">'
-    + '<button class="sbtn sbtn-outline is-sm" data-nchan-act="test" data-nchan="' + esc(c.id) + '">Test</button>'
-    + '<button class="sbtn sbtn-outline is-sm" data-nchan-act="edit" data-nchan="' + esc(c.id) + '">Edit</button>'
+    + '<button class="sbtn sbtn-outline is-sm" data-nchan-act="test" data-nchan="' + esc(c.id) + '">' + esc(t('dialog.notifChannel.test')) + '</button>'
+    + '<button class="sbtn sbtn-outline is-sm" data-nchan-act="edit" data-nchan="' + esc(c.id) + '">' + esc(t('common.edit')) + '</button>'
     + '<button class="sbtn sbtn-danger is-sm" data-nchan-act="delete" data-nchan="'
-    + esc(c.id) + '">Delete</button>'
+    + esc(c.id) + '">' + esc(t('common.delete')) + '</button>'
     + '</div></div>';
 }
 
@@ -138,7 +140,7 @@ function render(): void {
   if (grid) {
     grid.innerHTML = channels.length
       ? channels.map(card).join('')
-      : '<p class="nchan-help">No channels yet. Add one to start receiving alerts.</p>';
+      : '<p class="nchan-help">' + esc(t('pages.settings.notifications.noChannels')) + '</p>';
   }
 }
 
@@ -216,12 +218,12 @@ async function loadEvents(): Promise<void> {
  * filter that matches nothing and a missing one would be a kind of interface an
  * operator cannot ask about.
  */
-const IFACE_TYPES: Array<[string, string]> = [
-  ['ether', 'Ethernet'],
-  ['wlan', 'Wireless'],
-  ['bridge', 'Bridge'],
-  ['vlan', 'VLAN'],
-  ['other', 'Other'],
+const IFACE_TYPES: Array<[string, () => string]> = [
+  ['ether', () => t('pages.settings.notifications.ifaceEthernet')],
+  ['wlan', () => t('pages.settings.notifications.ifaceWireless')],
+  ['bridge', () => t('pages.settings.notifications.ifaceBridge')],
+  ['vlan', () => 'VLAN'],
+  ['other', () => t('common.other')],
 ];
 
 /**
@@ -250,7 +252,7 @@ function renderIfacePicker(): void {
   wrap.innerHTML = IFACE_TYPES.map(([key, label]) =>
     '<label><input type="checkbox" data-nchan-iface="' + esc(key) + '"'
     + (all || ifaceTypes.indexOf(key) !== -1 ? ' checked' : '') + '>'
-    + esc(label) + '</label>').join('');
+    + esc(label()) + '</label>').join('');
 }
 
 /**
@@ -340,8 +342,8 @@ const IFACE_EVENT = 'interface_down';
 
 /** What the gear's label says the filter is currently doing. */
 function ifaceSummary(): string {
-  if (ifaceTypes.length === 0 || ifaceTypes.length === IFACE_TYPES.length) return 'all types';
-  return ifaceTypes.length + ' of ' + IFACE_TYPES.length + ' types';
+  if (ifaceTypes.length === 0 || ifaceTypes.length === IFACE_TYPES.length) return t('pages.settings.notifications.allTypes');
+  return t('pages.settings.notifications.typesOf', { n: ifaceTypes.length, total: IFACE_TYPES.length });
 }
 
 function eventRow(e: EventRow, on: boolean): string {
@@ -367,12 +369,12 @@ function eventRow(e: EventRow, on: boolean): string {
     ? '<span class="nchan-thr"><input class="sform-input" type="number" data-nchan-thr="' + esc(e.key) + '"'
       + ' min="' + (FLOOR[e.key] || 1) + '" max="100" step="1"'
       + ' value="' + esc(String(thresholdValue(e.key))) + '"'
-      + ' aria-label="' + esc(label) + ' threshold, percent"'
-      + ' title="Tell this channel when it reaches this percentage">%</span>'
+      + ' aria-label="' + esc(t('pages.settings.notifications.thresholdAria', { label })) + '"'
+      + ' title="' + esc(t('pages.settings.notifications.thresholdTitle')) + '">%</span>'
     : '';
   const gear = e.key === IFACE_EVENT
     ? '<button type="button" class="nchan-gear" data-nchan-ifacebtn'
-      + ' title="Choose which interface types this channel is told about">'
+      + ' title="' + esc(t('pages.settings.notifications.gearTitle')) + '">'
       + GEAR_SVG + '<span data-nchan-ifacesum>' + esc(ifaceSummary()) + '</span></button>'
     : '';
   // ── AN EVENT IS A FIELD ───────────────────────────────────────────────
@@ -393,8 +395,8 @@ function eventRow(e: EventRow, on: boolean): string {
 function fillModal(c: ChannelView | null): void {
   editing = c;
   loadedURLs = null;
-  const t = el('nchanTitle');
-  if (t) t.textContent = c ? 'Edit notification channel' : 'Add notification channel';
+  const title = el('nchanTitle');
+  if (title) title.textContent = c ? t('pages.settings.notifications.editChannel') : t('dialog.notifChannel.addNotificationChannel');
 
   setValue('nchanName', c ? c.name : '');
   setValue('nchanKind', c ? c.kind : 'webhook');
@@ -406,8 +408,7 @@ function fillModal(c: ChannelView | null): void {
     // stored URLs is how an operator deletes their own configuration.
     // Only reached before the detail read returns, or when it could not.
     urls.placeholder = c && c.urlCount > 0
-      ? 'Leave blank to keep the ' + c.urlCount + ' stored URL'
-        + (c.urlCount === 1 ? '' : 's') + ', or type new ones to replace them'
+      ? t('pages.settings.notifications.keepStored', { count: c.urlCount })
       : URL_EXAMPLES;
   }
   setValue('nchanSmtpHost', (c && c.smtpHost) || '');
@@ -441,30 +442,38 @@ function fillModal(c: ChannelView | null): void {
   setValue('nchanSmtpBcc', (c && c.smtpBcc) || '');
 
   const schemeHelp = el('nchanSchemes');
-  if (schemeHelp) schemeHelp.textContent = schemes.length ? 'Schemes: ' + schemes.join(', ') : '';
+  if (schemeHelp) schemeHelp.textContent = schemes.length ? t('pages.settings.notifications.schemes', { list: schemes.join(', ') }) : '';
 
   const chosen = new Set(c ? c.events : defaults);
   const evHost = el('nchanEvents');
   if (evHost) {
     evHost.innerHTML = events.length
       ? '<div class="ff-grid">' + events.map((e) => eventRow(e, chosen.has(e.key))).join('') + '</div>'
-      : '<p class="nchan-help">The event list could not be loaded.</p>';
+      : '<p class="nchan-help">' + esc(t('pages.settings.notifications.eventsNotLoaded')) + '</p>';
   }
   const note = el('nchanEventNote');
   if (note) {
-    note.textContent = 'Choose which alerts this channel sends. All of them stay on the Alerts page.';
+    note.textContent = t('pages.settings.notifications.chooseAlerts');
   }
 
   // THE SHARED PICKER. Nothing picked means every router, now and in future,
   // and its empty text says so rather than reading as "none".
-  const rHost = el('nchanRouters');
+  let rHost = el('nchanRouters');
+  // The picker takes its two sentences when it is mounted, so one made in another language is made again.
+  if (rHost && scopePicker && scopeLang !== currentLanguage()) {
+    const fresh = rHost.cloneNode(false) as HTMLElement;
+    rHost.replaceWith(fresh);
+    rHost = fresh;
+    scopePicker = null;
+  }
   if (rHost && !scopePicker) {
+    scopeLang = currentLanguage();
     scopePicker = mountPicker(rHost, {
       items: () => routers,
       sites: () => siteList,
       siteMode: 'shortcut',
-      placeholder: 'Search routers or sites',
-      emptyText: 'No routers picked: this channel covers every router, now and in future.',
+      placeholder: t('pages.settings.notifications.searchRoutersOrSites'),
+      emptyText: t('pages.settings.notifications.noRoutersPicked'),
     });
   }
   scopePicker?.set({ items: c ? c.routers : [] });
@@ -601,13 +610,13 @@ async function save(): Promise<void> {
     });
     const j = await r.json();
     if (!r.ok || !j || j.ok === false) {
-      setError((j && (j.error || j.message)) || 'The channel could not be saved.');
+      setError((j && (j.error || j.message)) || t('pages.settings.notifications.saveFailed'));
       return;
     }
     show(false);
     await load();
   } catch {
-    setError('The channel could not be saved.');
+    setError(t('pages.settings.notifications.saveFailed'));
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -615,26 +624,26 @@ async function save(): Promise<void> {
 
 async function test(id: string, btn?: HTMLButtonElement): Promise<void> {
   if (btn) btn.disabled = true;
-  setTestResult('Sending…');
+  setTestResult(t('pages.settings.notifications.sending'));
   try {
     const r = await fetch('/api/notify-channels/' + encodeURIComponent(id) + '/test',
       { method: 'POST', credentials: 'same-origin' });
     const j = await r.json();
     if (!r.ok || !j || j.ok === false) {
-      setTestResult((j && (j.error || j.message)) || 'Test failed', true);
+      setTestResult((j && (j.error || j.message)) || t('pages.settings.notifications.testFailed'), true);
       return;
     }
-    setTestResult('Sent');
+    setTestResult(t('pages.settings.notifications.sent'));
   } catch {
-    setTestResult('Test failed', true);
+    setTestResult(t('pages.settings.notifications.testFailed'), true);
   } finally {
     if (btn) btn.disabled = false;
   }
 }
 
 async function remove(c: ChannelView): Promise<void> {
-  if (!(await confirmAction({ title: 'Delete the channel?', message: 'This notification channel is deleted.',
-    subject: c.name, confirmLabel: 'Delete', danger: true }))) return;
+  if (!(await confirmAction({ title: t('pages.settings.notifications.deleteTitle'), message: t('pages.settings.notifications.deleteMessage'),
+    subject: c.name, confirmLabel: t('common.delete'), danger: true }))) return;
   try {
     await fetch('/api/notify-channels/' + encodeURIComponent(c.id),
       { method: 'DELETE', credentials: 'same-origin' });
@@ -731,7 +740,7 @@ export function initNotifyChannels(): void {
     testBtn.addEventListener('click', () => {
       // A CHANNEL IS TESTED AS STORED, so an unsaved one has nothing to test.
       if (!editing) {
-        setTestResult('Save the channel first, then test it.', true);
+        setTestResult(t('pages.settings.notifications.saveFirst'), true);
         return;
       }
       void test(editing.id, testBtn);
@@ -741,5 +750,7 @@ export function initNotifyChannels(): void {
   document.addEventListener('mikrodash:pagechange', (e) => {
     if ((e as CustomEvent).detail === 'settings') void load();
   });
+  // The cards are words built here; the dialog is drawn afresh each time it opens.
+  onLangChange(render);
   void load();
 }

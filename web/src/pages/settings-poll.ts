@@ -23,6 +23,7 @@
  */
 
 import { el, pill } from '../dom';
+import { t, onLangChange } from '../i18n';
 import { confirmAction } from '../confirm';
 import { fieldHtml } from '../form';
 import { POLL_SLIDERS, POLL_PROFILES, POLL_PROFILE_KEY, type PollSlider } from '../gen/poll-tables';
@@ -128,6 +129,30 @@ export function showBanner(type: string, msg: string): void {
   }
 }
 
+/** The words for each slider, by its key: the generated table holds the English only. Acronyms and product names stay as they are. */
+const SLIDER_LABELS: Record<string, () => string> = {
+  pollSystem: () => t('pages.settings.general.pollSystemGauges'),
+  pollConns: () => t('pages.settings.general.pollConnections'),
+  pollTalkers: () => t('pages.settings.general.pollTopTalkers'),
+  pollIfstatus: () => t('pages.settings.general.pollInterfaceRates'),
+  pollBandwidth: () => t('pages.settings.general.pollBandwidth'),
+  pollFirewall: () => t('pages.settings.general.pollFirewall'),
+  pollPing: () => t('pages.settings.general.pollPing'),
+  pollVlans: () => t('nav.vlans'),
+  pollBridges: () => t('pages.settings.general.pollBridges'),
+  pollWireless: () => t('pages.settings.general.pollWireless'),
+  pollIfaces: () => t('pages.settings.general.pollInterfaceStatus'),
+  pollDhcp: () => t('pages.settings.general.pollDhcpNetworks'),
+  pollTopology: () => t('pages.settings.general.pollNetworkTopology'),
+  pollPackages: () => t('pages.settings.general.pollPackages'),
+};
+
+/** A slider's label in the language in force; a key with no entry (VPN / WireGuard, PPP, WAN, CAPsMAN, DNS) shows the table's own text. */
+function sliderLabel(cfg: PollSlider): string {
+  const say = SLIDER_LABELS[cfg.key];
+  return say ? say() : cfg.label;
+}
+
 /**
  * Draw the sliders.
  *
@@ -152,13 +177,13 @@ export function buildSliders(data: PollData, sliders: PollSlider[] = POLL_SLIDER
       const hdr = document.createElement('div');
       hdr.className = 'poll-group-hdr';
       hdr.textContent = range === 'live'
-        ? 'Live data - 1s to 30s'
-        : 'Slow-changing data - 10s to 10m';
+        ? t('pages.settings.general.pollGroupLive')
+        : t('pages.settings.general.pollGroupSlow');
       wrap.appendChild(hdr);
     }
     if (cfg.streamed) {
-      wrap.insertAdjacentHTML('beforeend', fieldHtml({ label: cfg.label },
-        '<div class="ff-row">' + pill('Event-driven', 'ok') + '</div>'));
+      wrap.insertAdjacentHTML('beforeend', fieldHtml({ label: sliderLabel(cfg) },
+        '<div class="ff-row">' + pill(t('pages.settings.general.eventDriven'), 'ok') + '</div>'));
       return;
     }
     const min = cfg.min as number;
@@ -169,7 +194,7 @@ export function buildSliders(data: PollData, sliders: PollSlider[] = POLL_SLIDER
     // something the input silently rounds, and the label beside it would then
     // disagree with the control.
     const val = raw != null ? Math.max(min, Math.min(max, raw as number)) : min;
-    wrap.insertAdjacentHTML('beforeend', fieldHtml({ id: 's_' + cfg.key, label: cfg.label },
+    wrap.insertAdjacentHTML('beforeend', fieldHtml({ id: 's_' + cfg.key, label: sliderLabel(cfg) },
       '<div class="ff-row">' +
         '<input class="sform-input" type="range" id="s_' + cfg.key + '" ' +
           'min="' + min + '" max="' + max + '" step="' + cfg.step + '" value="' + val + '">' +
@@ -283,6 +308,9 @@ export function applyPollSettings(data: PollData): void {
  * modules mutually dependent for one call.
  */
 export function initPollAndBanner(reloadSettings: () => void): void {
+  // The labels and group headings are words drawn into the sliders: draw them again from the values on screen, so an unsaved edit survives.
+  onLangChange(() => { if (el('pollSlidersWrap')?.firstChild) buildSliders(customValues()); });
+
   document.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement | null)?.closest?.('.poll-profile-btn') as HTMLElement | null;
     if (!btn || !btn.dataset.profile) return;
@@ -294,7 +322,7 @@ export function initPollAndBanner(reloadSettings: () => void): void {
     saveBtn.addEventListener('click', () => {
       const vals = customValues();
       saveBtn.disabled = true;
-      saveBtn.textContent = 'Saving…';
+      saveBtn.textContent = t('pages.settings.general.saving');
       fetch('/api/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -304,21 +332,21 @@ export function initPollAndBanner(reloadSettings: () => void): void {
         .then((r) => r.json())
         .then((d) => {
           saveBtn.disabled = false;
-          saveBtn.textContent = 'Save Custom Profile';
+          saveBtn.textContent = t('pages.settings.general.saveCustomProfile');
           if (d && d.ok) {
             // The table gains a `custom` row only now, which is why
             // `applyPollProfile` marks an unknown profile active anyway.
             POLL_PROFILES.custom = vals;
             setPollProfileUI('custom');
-            showCustomStatus(true, '✓ Saved');
+            showCustomStatus(true, t('pages.settings.general.savedOk'));
           } else {
-            showCustomStatus(false, '✗ ' + ((d && d.error) || 'failed'));
+            showCustomStatus(false, '✗ ' + ((d && d.error) || t('pages.settings.general.failedWord')));
           }
         })
         .catch(() => {
           saveBtn.disabled = false;
-          saveBtn.textContent = 'Save Custom Profile';
-          showCustomStatus(false, '✗ Request failed');
+          saveBtn.textContent = t('pages.settings.general.saveCustomProfile');
+          showCustomStatus(false, t('pages.settings.general.requestFailed'));
         });
     });
   }
@@ -326,9 +354,9 @@ export function initPollAndBanner(reloadSettings: () => void): void {
   const resetBtn = el<HTMLButtonElement>('settingsResetBtn');
   if (resetBtn) {
     resetBtn.addEventListener('click', async () => {
-      if (!(await confirmAction({ title: 'Reset all settings?',
-        message: 'Reset all settings to defaults? This cannot be undone.',
-        confirmLabel: 'Reset', danger: true }))) return;
+      if (!(await confirmAction({ title: t('pages.settings.general.resetTitle'),
+        message: t('pages.settings.general.resetMessage'),
+        confirmLabel: t('pages.settings.general.resetConfirm'), danger: true }))) return;
       fetch('/api/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -342,13 +370,13 @@ export function initPollAndBanner(reloadSettings: () => void): void {
         // exactly what it did".
         .then((d) => {
           if (d && d.ok) {
-            showBanner('ok', '✓ Reset to defaults');
+            showBanner('ok', t('pages.settings.general.resetDone'));
             reloadSettings();
           } else {
-            showBanner('err', 'Reset failed: ' + ((d && d.error) || 'not permitted'));
+            showBanner('err', t('pages.settings.general.resetFailed', { reason: (d && d.error) || t('pages.settings.general.notPermitted') }));
           }
         })
-        .catch((e) => showBanner('err', 'Reset failed: ' + e));
+        .catch((e) => showBanner('err', t('pages.settings.general.resetFailed', { reason: String(e) })));
     });
   }
 }

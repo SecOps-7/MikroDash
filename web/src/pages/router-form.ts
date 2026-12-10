@@ -1,4 +1,6 @@
 import type { City } from './city-picker';
+import { marks } from '../dom';
+import { t } from '../i18n';
 // The Add/Edit Router dialog's pure halves.
 //
 // ── PART ONE OF THE MODAL: THE VALUE MAPPING ────────────────────────────────
@@ -98,7 +100,7 @@ export function routerFormValues(
   return {
     // 'Device', not 'Router': #117 renamed the page and the dialog with it -
     // a fleet holds switches too.
-    title: r ? 'Edit Device' : 'Add Device',
+    title: r ? t('dialog.router.editDevice') : t('dialog.router.addDevice'),
     id: r ? (r.id || '') : '',
     label: r ? (r.label || '') : '',
     // #117: MEMBERSHIP, not one site. The singular `rtrModalSite` select is gone
@@ -116,7 +118,7 @@ export function routerFormValues(
     username: r ? (r.username || '') : 'admin',
     // An edit never shows the stored password and says so; an Add has nothing
     // to explain.
-    passPlaceholder: r ? 'leave blank to keep current' : '',
+    passPlaceholder: r ? t('dialog.router.leaveBlankToKeep') : '',
     usesLoginProfile: !!(r && r.loginProfileId),
     defaultIf: r ? (r.defaultIf || '') : 'ether1',
     pingTarget: r ? (r.pingTarget || '') : '1.1.1.1',
@@ -400,21 +402,20 @@ export interface GeoSeed {
 export function seedGeoPicker(
   geo: { place?: GeoPlace | null; auto?: GeoPlace | null } | null | undefined,
   site: SiteRow | null | undefined,
-  esc: (s: string) => string,
 ): GeoSeed {
   const g = geo || {};
+  // Each hint is one sentence in the catalog; the grey span and the router's values are the only markup let through.
+  const m = marks({ open: '<span class="text-muted">', close: '</span>' });
   if (g.place) {
     return {
       mode: 'set', value: g.place,
-      hint: 'Set here. <span class="text-muted">Clear it to go back to the automatic location.</span>',
+      hint: m.html(t('dialog.router.geoSet', m.vars)),
     };
   }
   if (g.auto) {
     return {
       mode: 'preview', value: g.auto,
-      hint: '<span class="text-muted">Found automatically'
-        + (g.auto.ip ? ' from ' + esc(g.auto.ip) : '')
-        + '. Pick a different town to override it.</span>',
+      hint: m.html(g.auto.ip ? t('dialog.router.geoAutoFrom', { ...m.vars, ip: g.auto.ip }) : t('dialog.router.geoAuto', m.vars)),
     };
   }
   if (site && site.place_name) {
@@ -429,14 +430,12 @@ export function seedGeoPicker(
         // without moving a value.
         cc: site.place_cc || '', lat: site.lat ?? undefined, lon: site.lon ?? undefined,
       },
-      hint: '<span class="text-muted">From this router\u2019s site, '
-        + esc(site.place_name) + '. Pick a town to override it.</span>',
+      hint: m.html(t('dialog.router.geoSite', { ...m.vars, place: site.place_name })),
     };
   }
   return {
     mode: 'clear', value: null,
-    hint: '<span class="text-muted">No location yet. Pick a town: a private or '
-      + 'CGNAT WAN address cannot be located.</span>',
+    hint: m.html(t('dialog.router.geoNone', m.vars)),
   };
 }
 
@@ -451,8 +450,8 @@ export function seedGeoPicker(
 export function testResultMessage(
   ok: boolean, boardName: string | undefined, error: string | undefined,
 ): string {
-  if (ok) return '\u2713 Connected' + (boardName ? ' - ' + boardName : '');
-  return '\u2717 ' + (error || 'Connection failed');
+  if (ok) return boardName ? t('dialog.router.connectedBoard', { board: boardName }) : t('dialog.router.connected');
+  return '\u2717 ' + (error || t('dialog.router.connectionFailed'));
 }
 
 /**

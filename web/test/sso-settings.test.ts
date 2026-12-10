@@ -28,7 +28,7 @@ const OUT = path.join(ROOT, 'web', 'dist', '_compare', 'port-sso-settings.cjs');
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
   [path.join(ROOT, 'web', 'src', 'pages', 'settings-sso.ts'),
-    '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+    '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 
 function makeEl(id) {

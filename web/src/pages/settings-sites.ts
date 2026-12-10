@@ -18,7 +18,8 @@
  * symptom is a device row naming a site the form says it is not in.
  */
 
-import { el } from '../dom';
+import { el, esc } from '../dom';
+import { t, onLangChange } from '../i18n';
 import { confirmAction } from '../confirm';
 import { mountCityPicker, type City, type CityPickerState } from './city-picker';
 import { mountPicker, type Picker } from '../device-picker';
@@ -105,7 +106,7 @@ async function load(): Promise<void> {
     // that silently shows "No sites yet" after a failed load invites somebody to
     // create a site that already exists and be told the name is taken.
     if (tb) {
-      tb.innerHTML = '<tr><td colspan="4" class="tbl-empty">Could not load sites.</td></tr>';
+      tb.innerHTML = '<tr><td colspan="4" class="tbl-empty">' + esc(t('pages.settings.principals.siteLoadFailed')) + '</td></tr>';
     }
   }
 }
@@ -158,12 +159,12 @@ function showForm(site: SiteRecord | null): void {
   if (!memberPicker) {
     memberPicker = mountPicker(box, {
       items: () => siteMemberItems(fleetOf(), editingSite, sitesById),
-      placeholder: 'Search devices by name or address',
-      emptyText: 'No devices in this site yet. Search to add some.',
+      placeholder: t('pages.settings.principals.siteSearchDevices'),
+      emptyText: t('pages.settings.principals.siteNoDevices'),
     });
   }
   memberPicker.set({ items: siteMembersOf(fleetOf(), site) });
-  if (title) title.textContent = site ? 'Edit Site' : 'Add Site';
+  if (title) title.textContent = site ? t('pages.settings.principals.siteEdit') : t('pages.settings.principals.siteAdd');
   wrap.classList.add('open');
   nameEl.focus();
 }
@@ -214,7 +215,7 @@ async function save(): Promise<void> {
     });
     const j1 = await r1.json();
     if (!r1.ok || !j1 || !j1.ok) {
-      formError((j1 && j1.error) || 'Could not save the site');
+      formError((j1 && j1.error) || t('pages.settings.principals.siteSaveFailed'));
       return;
     }
     // The membership call goes SECOND because a new site has no id until now.
@@ -228,13 +229,13 @@ async function save(): Promise<void> {
     hideForm();
     await load();
   } catch {
-    formError('Could not save the site');
+    formError(t('pages.settings.principals.siteSaveFailed'));
   }
 }
 
 async function remove(id: string, name: string, count: number): Promise<void> {
-  if (!(await confirmAction({ title: 'Delete the site?', message: siteDeletePrompt(name, count).replace(/\s*\n+\s*/g, ' '),
-    confirmLabel: 'Delete', danger: true }))) return;
+  if (!(await confirmAction({ title: t('pages.settings.principals.siteDeleteTitle'), message: siteDeletePrompt(name, count).replace(/\s*\n+\s*/g, ' '),
+    confirmLabel: t('common.delete'), danger: true }))) return;
   try {
     await fetch('/api/sites/' + encodeURIComponent(id), {
       method: 'DELETE', credentials: 'same-origin',
@@ -261,6 +262,8 @@ export function initSitesCard(fleet: () => SiteMemberDevice[], onChanged?: () =>
   const tbody = el('siteTbody');
   if (!tbody) return;
   fleetOf = fleet;
+  // The rows are words built from the sites already held, so a language change draws them again.
+  onLangChange(renderTable);
 
   // DELEGATED: the table is rebuilt on every load, so per-row listeners would be
   // lost the first time anything changed.

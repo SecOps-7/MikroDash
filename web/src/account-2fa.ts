@@ -22,7 +22,8 @@
 
 import { copyText, el, esc } from './dom.js';
 import { fmtDate } from './timefmt';
-import { attestationJSON, creationOptions, passkeyError, passkeysPossible } from './webauthn';
+import { attestationJSON, creationOptions, passkeyFailure, passkeysPossible } from './webauthn';
+import { t } from './i18n';
 
 export interface PasskeyRow {
   id: string;
@@ -90,7 +91,20 @@ function post(url: string, body: unknown): Promise<Record<string, unknown>> {
 }
 
 function day(ms: number | null): string {
-  return ms ? fmtDate(ms) : 'never';
+  return ms ? fmtDate(ms) : t('dialog.account.tfNever');
+}
+
+/** What to say when the browser's passkey prompt fails. */
+function passkeyText(e: unknown): string {
+  const f = passkeyFailure(e);
+  if (f.kind === 'cancelled') return t('dialog.account.passkeyCancelled');
+  if (f.kind === 'exists') return t('dialog.account.passkeyExists');
+  return t('dialog.account.passkeyFailed', { detail: f.detail });
+}
+
+/** A result line that may end with how many other sessions the change signed out. */
+function withSignedOut(what: string, n: number): string {
+  return n ? t('dialog.account.tfSignedOut', { what, count: n }) : what;
 }
 
 /** The status line, the passkey list and which buttons apply. */
@@ -101,21 +115,20 @@ export function renderTwoFactor(st: TwoFactorStatus): void {
   const status = el('acct_tfStatus');
   if (status) {
     if (any) {
-      const parts: string[] = [];
-      if (st.totp) parts.push('an authenticator app');
-      if (keys.length) parts.push(keys.length + ' passkey' + (keys.length === 1 ? '' : 's'));
-      let line = 'On: ' + parts.join(' and ') + '. ' + st.recoveryLeft +
-        ' recovery code' + (st.recoveryLeft === 1 ? '' : 's') + ' left.';
-      if (st.recoveryLeft < 3) line += ' Make new ones soon.';
+      const app = t('dialog.account.tfWhatApp');
+      const pks = t('dialog.account.tfWhatPasskeys', { count: keys.length });
+      const what = st.totp && keys.length ? t('dialog.account.tfWhatBoth', { app, passkeys: pks }) : st.totp ? app : pks;
+      let line = t('dialog.account.tfOn', { what }) + ' ' + t('dialog.account.tfCodesLeft', { count: st.recoveryLeft });
+      if (st.recoveryLeft < 3) line += ' ' + t('dialog.account.tfMakeNew');
       status.textContent = line;
       status.style.color = st.recoveryLeft < 3 ? 'var(--accent-warn)' : 'var(--accent-ok)';
     } else {
-      status.textContent = 'Off. Add an authenticator app or a passkey so a password alone cannot sign in to your account.';
+      status.textContent = t('dialog.account.tfOff');
       status.style.color = 'var(--text-muted)';
     }
   }
   const setup = el('acct_tfSetupBtn');
-  if (setup) setup.textContent = st.totp ? 'Replace Authenticator App' : 'Set Up Authenticator App';
+  if (setup) setup.textContent = st.totp ? t('dialog.account.replaceAuthenticatorApp') : t('dialog.account.setUpAuthenticatorApp');
   const rec = el('acct_tfRecoveryBtn');
   if (rec) rec.hidden = !any;
   const rem = el('acct_tfRemoveBtn');
@@ -126,22 +139,21 @@ export function renderTwoFactor(st: TwoFactorStatus): void {
     list.innerHTML = keys.length
       ? keys.map((k) => '<div style="display:flex;align-items:center;gap:.5rem;padding:.2rem 0">' +
         '<span style="flex:1"><strong>' + esc(k.name) + '</strong> <span style="color:var(--text-muted)">' +
-        esc(k.rpId) + ' · added ' + esc(day(k.createdAt)) + ' · last used ' + esc(day(k.lastUsedAt)) +
+        esc(t('dialog.account.tfPasskeyMeta', { host: k.rpId, added: day(k.createdAt), used: day(k.lastUsedAt) })) +
         '</span></span><button class="sbtn sbtn-ghost" type="button" data-pk-remove="' + esc(k.id) +
-        '">Remove</button></div>').join('')
-      : '<span style="color:var(--text-muted)">None yet.</span>';
+        '">' + esc(t('dialog.account.remove')) + '</button></div>').join('')
+      : '<span style="color:var(--text-muted)">' + esc(t('dialog.account.tfNoneYet')) + '</span>';
   }
   const trusted = st.trusted || [];
   show('acct_tfTrustBlock', trusted.length > 0);
   const tl = el('acct_tfTrustList');
   if (tl) {
-    tl.innerHTML = trusted.map((t) => '<div style="display:flex;align-items:center;gap:.5rem;padding:.2rem 0">' +
-      '<span style="flex:1"><strong>' + esc(t.label) + '</strong>' +
-      (t.current ? ' <span class="pill pill-sm pill-ok">This browser</span>' : '') +
-      ' <span style="color:var(--text-muted)">' + esc(t.ip) + ' · trusted ' + esc(day(t.createdAt)) +
-      ' · last used ' + esc(day(t.lastUsedAt)) + ' · until ' + esc(day(t.expiresAt)) +
-      '</span></span><button class="sbtn sbtn-ghost" type="button" data-trust-revoke="' + esc(t.id) +
-      '">Revoke</button></div>').join('');
+    tl.innerHTML = trusted.map((d) => '<div style="display:flex;align-items:center;gap:.5rem;padding:.2rem 0">' +
+      '<span style="flex:1"><strong>' + esc(d.label) + '</strong>' +
+      (d.current ? ' <span class="pill pill-sm pill-ok">' + esc(t('dialog.account.tfThisBrowser')) + '</span>' : '') +
+      ' <span style="color:var(--text-muted)">' + esc(t('dialog.account.tfTrustedMeta', { ip: d.ip, created: day(d.createdAt), used: day(d.lastUsedAt), until: day(d.expiresAt) })) +
+      '</span></span><button class="sbtn sbtn-ghost" type="button" data-trust-revoke="' + esc(d.id) +
+      '">' + esc(t('dialog.account.revoke')) + '</button></div>').join('');
   }
 
   const here = !!st.passkeyHost && passkeysPossible();
@@ -149,8 +161,9 @@ export function renderTwoFactor(st: TwoFactorStatus): void {
   if (add) add.hidden = !here;
   const why = el('acct_tfPkWhy');
   if (why) {
-    why.textContent = here ? 'A passkey added here works on ' + st.passkeyHost + '.'
-      : (st.passkeyWhyNot || 'This browser cannot use passkeys.');
+    // passkeyWhyNot is the server's own sentence and stays as it sent it.
+    why.textContent = here ? t('dialog.account.tfPasskeyHere', { host: st.passkeyHost ?? '' })
+      : (st.passkeyWhyNot || t('dialog.account.tfNoPasskeys'));
   }
 }
 
@@ -213,7 +226,7 @@ function added(d: Record<string, unknown>, what: string): void {
   const codes = (d.recoveryCodes as string[]) || [];
   closeTwoFactor();
   const n = Number(d.revokedOtherSessions) || 0;
-  say(true, what + (n ? ' - signed out of ' + n + ' other session(s)' : ''));
+  say(true, withSignedOut(what, n));
   if (codes.length) showRecoveryCodes(codes);
   loadTwoFactor();
 }
@@ -222,7 +235,7 @@ function added(d: Record<string, unknown>, what: string): void {
 function finishPasskey(d: Record<string, unknown>, name: string): void {
   const pk = d.publicKey as Record<string, unknown> | undefined;
   if (!pk) {
-    say(false, 'Passkey set-up could not start.');
+    say(false, t('dialog.account.tfPasskeyNoStart'));
     return;
   }
   const ceremony = String(d.ceremony || '');
@@ -231,11 +244,11 @@ function finishPasskey(d: Record<string, unknown>, name: string): void {
       { ceremony, name, credential: attestationJSON(cred as PublicKeyCredential) }))
     .then((f) => {
       if (!f.ok) {
-        say(false, String(f.error || 'Failed'));
+        say(false, String(f.error || t('dialog.account.tfFailed')));
         return;
       }
-      added(f, 'Passkey added');
-    }, (e) => say(false, passkeyError(e)));
+      added(f, t('dialog.account.tfPasskeyAdded'));
+    }, (e) => say(false, passkeyText(e)));
 }
 
 function run(password: string): void {
@@ -247,7 +260,7 @@ function run(password: string): void {
   void post(URLS[a], body)
     .then((d) => {
       if (!d.ok) {
-        say(false, String(d.error || 'Failed'));
+        say(false, String(d.error || t('dialog.account.tfFailed')));
         return;
       }
       show('acct_tfPwRow', false);
@@ -268,8 +281,7 @@ function run(password: string): void {
       } else if (a === 'remove' || a === 'passkeyRemove') {
         action = null;
         const n = Number(d.revokedOtherSessions) || 0;
-        say(true, (a === 'remove' ? 'Authenticator app removed' : 'Passkey removed') +
-          (n ? ' - signed out of ' + n + ' other session(s)' : ''));
+        say(true, withSignedOut(a === 'remove' ? t('dialog.account.tfAppRemoved') : t('dialog.account.tfPasskeyRemoved'), n));
         loadTwoFactor();
       } else {
         action = null;
@@ -283,16 +295,16 @@ function run(password: string): void {
 function confirmSetup(): void {
   const code = el<HTMLInputElement>('acct_tfCode')?.value.trim() || '';
   if (!code) {
-    say(false, 'Enter the code your app shows');
+    say(false, t('dialog.account.tfEnterCode'));
     return;
   }
   void post('/api/account/2fa/totp/confirm', { enrolId, code })
     .then((d) => {
       if (!d.ok) {
-        say(false, String(d.error || 'Failed'));
+        say(false, String(d.error || t('dialog.account.tfFailed')));
         return;
       }
-      added(d, 'Two-factor sign-in is on');
+      added(d, t('dialog.account.tfOnNow'));
     })
     .catch((e) => say(false, String(e)));
 }
@@ -300,7 +312,7 @@ function confirmSetup(): void {
 function downloadCodes(): void {
   const text = el('acct_tfCodeList')?.textContent || '';
   if (!text) return;
-  const blob = new Blob(['MikroDash recovery codes. Each one signs you in once.\n\n' + text + '\n'],
+  const blob = new Blob([t('dialog.account.tfRecoveryFile') + '\n\n' + text + '\n'],
     { type: 'text/plain' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -314,11 +326,11 @@ function revokeTrust(body: { id?: string; all?: boolean }): void {
   void post('/api/account/2fa/trusted/revoke', body)
     .then((d) => {
       if (!d.ok) {
-        say(false, String(d.error || 'Failed'));
+        say(false, String(d.error || t('dialog.account.tfFailed')));
         return;
       }
       const n = Number(d.revoked) || 0;
-      say(true, n === 1 ? 'Device revoked' : n + ' devices revoked');
+      say(true, t('dialog.account.tfDeviceRevoked', { count: n }));
       loadTwoFactor();
     })
     .catch((e) => say(false, String(e)));
@@ -354,7 +366,7 @@ export function wireTwoFactor(): void {
   });
   el('acct_tfCopyBtn')?.addEventListener('click', () => {
     const text = el('acct_tfCodeList')?.textContent || '';
-    copyText(text, (ok) => say(ok, ok ? 'Copied' : 'Could not copy: select the codes and copy them by hand'));
+    copyText(text, (ok) => say(ok, ok ? t('common.copied') : t('dialog.account.tfCopyFailed')));
   });
   el('acct_tfDownloadBtn')?.addEventListener('click', downloadCodes);
   el('acct_tfSaved')?.addEventListener('change', () => {

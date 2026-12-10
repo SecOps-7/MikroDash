@@ -28,6 +28,7 @@
  */
 
 import { el } from '../dom';
+import { t } from '../i18n';
 import {
   collectSetupBody, flipPortForTls, SETUP_WATCH_FIELDS, setupTestResultText,
   type SetupBody,
@@ -48,7 +49,7 @@ function setSaveReady(ready: boolean): void {
   if (!save) return;
   save.disabled = !ready;
   save.style.opacity = ready ? '' : '0.45';
-  save.title = ready ? '' : 'Run "Test Connection" successfully before saving';
+  save.title = ready ? '' : t('dialog.setup.testFirst');
 }
 
 function showErr(msg: string): void {
@@ -111,7 +112,7 @@ function setBusy(busy: boolean): void {
     // interlock had locked - the same conditional re-enable the Data Cleanup
     // dialog needs, and for the same reason.
     save.disabled = busy || !testPassed;
-    save.textContent = busy ? 'Connecting…' : 'Connect';
+    save.textContent = busy ? t('dialog.setup.connecting') : t('dialog.setup.connect');
   }
 }
 
@@ -181,7 +182,7 @@ export function initSetupOverlay(socket: SetupSocket): void {
     setSaveReady(false);
     const res = el('setupTestResult');
     if (res) {
-      res.textContent = 'Testing…';
+      res.textContent = t('dialog.router.testing');
       res.style.color = '';
     }
     const test = el<HTMLButtonElement>('setupTestBtn');
@@ -190,7 +191,7 @@ export function initSetupOverlay(socket: SetupSocket): void {
     // CHECKED AFTER the button was disabled and before the request, so the
     // early return has to re-enable it. The live code does the same.
     if (!b.host) {
-      showErr('Host is required');
+      showErr(t('dialog.router.hostRequired'));
       if (test) test.disabled = false;
       return;
     }
@@ -212,7 +213,7 @@ export function initSetupOverlay(socket: SetupSocket): void {
       .catch(() => {
         if (test) test.disabled = false;
         if (res) {
-          res.textContent = '✗ Request failed - check browser console';
+          res.textContent = t('dialog.setup.requestFailed');
           res.style.color = 'var(--accent-err)';
         }
         setSaveReady(false);
@@ -226,7 +227,7 @@ export function initSetupOverlay(socket: SetupSocket): void {
     clearErr();
     const b = body();
     if (!b.host) {
-      showErr('Host is required');
+      showErr(t('dialog.router.hostRequired'));
       return;
     }
     setBusy(true);
@@ -241,9 +242,9 @@ export function initSetupOverlay(socket: SetupSocket): void {
     })
       .then((r) => r.json())
       .then((d) => {
-        if (!d.ok) throw new Error(d.error || 'Failed to add router');
+        if (!d.ok) throw new Error(d.error || t('dialog.setup.failedToAdd'));
         const id = d.router && d.router.id;
-        if (!id) throw new Error('No router ID returned');
+        if (!id) throw new Error(t('dialog.setup.noRouterId'));
         return fetch('/api/routers/' + encodeURIComponent(id) + '/activate', {
           method: 'POST', credentials: 'same-origin',
         }).then((r) => r.json());
@@ -252,12 +253,12 @@ export function initSetupOverlay(socket: SetupSocket): void {
         // `switching` IS SUCCESS. The server answers that when it has accepted
         // the switch and is still tearing the old session down, and treating it
         // as a failure would show an error over a activation that worked.
-        if (!d.ok && !d.switching) throw new Error(d.error || 'Failed to activate router');
+        if (!d.ok && !d.switching) throw new Error(d.error || t('dialog.setup.failedToActivate'));
         hideOverlay();
         setBusy(false);
       })
       .catch((e) => {
-        showErr((e && e.message) || 'Unexpected error');
+        showErr((e && e.message) || t('dialog.setup.unexpected'));
         setBusy(false);
       });
   });

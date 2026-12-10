@@ -24,6 +24,7 @@
  */
 
 import { el } from '../dom';
+import { t } from '../i18n';
 
 export interface TestChannelSpec {
   btnId: string;
@@ -36,8 +37,8 @@ export interface TestChannelSpec {
    */
   url: string;
   payload: () => Record<string, unknown>;
-  /** The word for a success. A notification is SENT; a connection is not. */
-  okText?: string;
+  /** The word for a success. A notification is SENT; a connection is not. A function, because it is read when the result is drawn, in the language then. */
+  okText?: () => string;
   /** Called with every reply, after the result line is written. */
   onReply?: (d: TestReply) => void;
 }
@@ -96,7 +97,7 @@ export const TEST_CHANNELS: TestChannelSpec[] = [
     url: '/api/settings/test-ai', payload: aiTestPayload,
     // NOT "Sent!". Nothing was delivered to anybody: the endpoint answered, the
     // key was accepted and the model name exists, which is a different claim.
-    okText: '✓ Connected',
+    okText: () => t('pages.settings.ai.connected'),
     onReply: showCertificate,
   },
 ];
@@ -146,8 +147,9 @@ const val = (id: string): string => el<HTMLInputElement>(id)?.value ?? '';
  * guard on sight is obvious. If the live app ever guards it, the gate fails and
  * this note goes with it.
  */
-export function resultText(d: { ok?: boolean; error?: string }, okText?: string): string {
-  return d.ok ? (okText || '✓ Sent!') : '✗ ' + (d.error || 'failed');
+export function resultText(d: { ok?: boolean; error?: string }, okText?: () => string): string {
+  // d.error is the server's own sentence and stays as it sent it.
+  return d.ok ? (okText ? okText() : t('pages.settings.ai.sent')) : '✗ ' + (d.error || t('pages.settings.ai.failedWord'));
 }
 
 export function resultColour(ok: boolean): string {
@@ -165,7 +167,7 @@ function wire(spec: TestChannelSpec): void {
     // sign the press did anything.
     btn.disabled = true;
     if (result) {
-      result.textContent = 'Sending…';
+      result.textContent = t('pages.settings.ai.sending');
       result.style.color = 'var(--text-muted)';
     }
     void fetch(spec.url, {
@@ -210,13 +212,13 @@ export function formatFingerprint(hex: string): string {
 /** What the certificate box says: a headline, then label and value rows. */
 export function certSummary(c: CertInfo): { head: string; rows: [string, string][] } {
   const rows: [string, string][] = [['SHA-256', formatFingerprint(c.fingerprint)],
-    ['Subject', c.subject || '(none)']];
-  if (c.names.length) rows.push(['Names', c.names.join(', ')]);
-  rows.push(['Issuer', c.issuer || '(none)'], ['Expires', c.notAfter]);
+    [t('pages.settings.ai.certSubject'), c.subject || t('pages.settings.ai.certNone')]];
+  if (c.names.length) rows.push([t('pages.settings.ai.certNames'), c.names.join(', ')]);
+  rows.push([t('pages.settings.ai.certIssuer'), c.issuer || t('pages.settings.ai.certNone')], [t('pages.settings.ai.certExpires'), c.notAfter]);
   return {
     head: c.mismatch
-      ? 'The endpoint presented a DIFFERENT certificate from the one you trusted. Trust it only if you replaced it yourself.'
-      : 'The endpoint\'s certificate is not trusted' + (c.selfSigned ? ' (it is self-signed).' : '.'),
+      ? t('pages.settings.ai.certMismatch')
+      : c.selfSigned ? t('pages.settings.ai.certNotTrustedSelfSigned') : t('pages.settings.ai.certNotTrusted'),
     rows,
   };
 }
@@ -254,11 +256,11 @@ export function showCertificate(d: TestReply): void {
   btn.type = 'button';
   btn.className = 'sbtn sbtn-ghost';
   btn.style.marginTop = '.4rem';
-  btn.textContent = 'Trust this certificate';
+  btn.textContent = t('pages.settings.ai.trustThisCertificate');
   btn.addEventListener('click', () => {
     const pin = el<HTMLInputElement>('s_aiTlsPin');
     if (pin) pin.value = formatFingerprint(c.fingerprint);
-    box.textContent = 'Trusted in the form. Save the settings to keep it, then Test Connection again.';
+    box.textContent = t('pages.settings.ai.trustedInForm');
   });
   box.appendChild(btn);
 }

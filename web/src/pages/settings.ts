@@ -27,8 +27,10 @@
  */
 
 import { el, esc, pill } from '../dom';
+import { t } from '../i18n';
 import { loadShares } from './settings-shares';
 import { loadAbout } from './about';
+import { mountSentences } from './settings-sentences';
 // `siteIdsOf` is the ARRAY-WINS-OUTRIGHT rule, ported once in `routers.ts` and
 // reused rather than restated: a second copy here would drift, and the half that
 // drifts silently is the empty array - an explicit `siteIds: []` means "no
@@ -298,6 +300,7 @@ export function mountSettingsTabs(): void {
     activateSettingsTab('routers');
   });
   mountViewPresets();
+  mountSentences();
 }
 
 /**
@@ -518,7 +521,7 @@ export interface PrincipalLookups {
  */
 export function roleName(g: GrantView, look: PrincipalLookups): string {
   const r = (look.roles || []).find((x) => x.id === g.role_id);
-  return r ? r.name : 'unknown role';
+  return r ? r.name : t('pages.settings.principals.unknownRole');
 }
 
 /**
@@ -531,13 +534,13 @@ export function roleName(g: GrantView, look: PrincipalLookups): string {
  * unrecognised scope would render a grant that appears to apply to nothing.
  */
 export function scopeLabel(g: GrantView, look: PrincipalLookups): string {
-  if (g.scope_type === 'global') return 'all routers';
+  if (g.scope_type === 'global') return t('pages.settings.principals.scopeAll');
   if (g.scope_type === 'site') {
     const s = look.sitesById && g.scope_id ? look.sitesById[g.scope_id] : undefined;
-    return 'site: ' + (s ? s.name : 'unknown');
+    return t('pages.settings.principals.scopeSite', { name: s ? s.name : t('pages.settings.principals.unknown') });
   }
   const r = (look.routers || []).find((x) => x.id === g.scope_id);
-  return 'router: ' + (r ? (r.label || r.host) : 'unknown');
+  return t('pages.settings.principals.scopeRouter', { name: r ? (r.label || r.host || '') : t('pages.settings.principals.unknown') });
 }
 
 /**
@@ -551,7 +554,7 @@ export function scopeLabel(g: GrantView, look: PrincipalLookups): string {
  */
 export function accessSummary(grants: GrantView[] | undefined, look: PrincipalLookups): string {
   if (!grants || !grants.length) {
-    return pill('No access', 'muted');
+    return pill(t('pages.settings.principals.noAccess'), 'muted');
   }
   return grants.map((g) =>
     '<div style="font-size:.72rem">' + esc(roleName(g, look))
@@ -584,12 +587,12 @@ export interface UserView {
 export function userRowHtml(u: UserView, look: PrincipalLookups): string {
   // The 2FA pill (#175): green when the person has a second factor, muted
   // when they do not. Reset is offered only where there is something to reset.
-  return '<td>' + esc(u.username) + ' ' + pill(u.twoFactor ? '2FA' : 'No 2FA', u.twoFactor ? 'ok' : 'muted', true) + '</td>'
+  return '<td>' + esc(u.username) + ' ' + pill(u.twoFactor ? t('pages.settings.principals.tfaOn') : t('pages.settings.principals.tfaOff'), u.twoFactor ? 'ok' : 'muted', true) + '</td>'
     + '<td colspan="2">' + accessSummary(u.grants, look) + '</td>'
     + '<td style="text-align:right;white-space:nowrap">'
-    + (u.twoFactor ? '<button class="sbtn sbtn-ghost" style="margin-right:.3rem" data-action="reset2fa">Reset 2FA</button>' : '')
-    + '<button class="sbtn sbtn-ghost" style="margin-right:.3rem" data-action="edit">Edit</button>'
-    + '<button class="sbtn sbtn-danger" data-action="del">Delete</button>'
+    + (u.twoFactor ? '<button class="sbtn sbtn-ghost" style="margin-right:.3rem" data-action="reset2fa">' + esc(t('pages.settings.principals.reset2fa')) + '</button>' : '')
+    + '<button class="sbtn sbtn-ghost" style="margin-right:.3rem" data-action="edit">' + esc(t('common.edit')) + '</button>'
+    + '<button class="sbtn sbtn-danger" data-action="del">' + esc(t('common.delete')) + '</button>'
     + '</td>';
 }
 
@@ -622,21 +625,21 @@ export interface GroupView {
 export function groupTableHtml(groups: GroupView[], look: PrincipalLookups): string {
   if (!groups.length) {
     return '<tr><td class="tbl-empty" colspan="4">'
-      + 'No groups yet. Add one to grant a role to several people at once.</td></tr>';
+      + esc(t('pages.settings.principals.noGroups')) + '</td></tr>';
   }
   const td = 'border-bottom:1px solid var(--border)';
   return groups.map((g) => {
     const access = (g.grants || []).length
       ? (g.grants || []).map((x) => esc(roleName(x, look) + ' - ' + scopeLabel(x, look))).join('<br>')
-      : '<span style="color:var(--text-muted)">no access granted</span>';
+      : '<span style="color:var(--text-muted)">' + esc(t('pages.settings.principals.noAccessGranted')) + '</span>';
     return '<tr>'
       + '<td style="' + td + ';font-weight:600">' + esc(g.name)
         + (g.description ? '<div style="font-weight:400;font-size:.7rem;color:var(--text-muted)">' + esc(g.description) + '</div>' : '') + '</td>'
       + '<td style="' + td + '">' + (g.memberUserIds || []).length + '</td>'
       + '<td style="' + td + '">' + access + '</td>'
       + '<td style="' + td + ';text-align:right;white-space:nowrap">'
-        + '<button class="sbtn sbtn-ghost" data-group-action="edit" data-group-id="' + esc(g.id) + '">Edit</button> '
-        + '<button class="sbtn sbtn-danger" data-group-action="delete" data-group-id="' + esc(g.id) + '">Delete</button>'
+        + '<button class="sbtn sbtn-ghost" data-group-action="edit" data-group-id="' + esc(g.id) + '">' + esc(t('common.edit')) + '</button> '
+        + '<button class="sbtn sbtn-danger" data-group-action="delete" data-group-id="' + esc(g.id) + '">' + esc(t('common.delete')) + '</button>'
       + '</td></tr>';
   }).join('');
 }
@@ -655,8 +658,8 @@ export function siteRowHtml(s: SiteView, routerCount: number): string {
     + '<td style="' + td + ';color:var(--text-muted)">' + (s.description ? esc(s.description) : '-') + '</td>'
     + '<td style="' + td + '">' + routerCount + '</td>'
     + '<td style="' + td + ';text-align:right;white-space:nowrap">'
-      + '<button class="sbtn sbtn-ghost" data-site-action="edit" data-site-id="' + esc(s.id) + '">Edit</button> '
-      + '<button class="sbtn sbtn-danger" data-site-action="delete" data-site-id="' + esc(s.id) + '">Delete</button>'
+      + '<button class="sbtn sbtn-ghost" data-site-action="edit" data-site-id="' + esc(s.id) + '">' + esc(t('common.edit')) + '</button> '
+      + '<button class="sbtn sbtn-danger" data-site-action="delete" data-site-id="' + esc(s.id) + '">' + esc(t('common.delete')) + '</button>'
     + '</td></tr>';
 }
 
@@ -701,11 +704,9 @@ export function siteRouterCounts(
  * something might.
  */
 export function siteDeletePrompt(name: string, routerCount: number): string {
-  const warn = routerCount
-    ? '\n\n' + routerCount + ' device(s) will lose this site. They keep any other sites, '
-      + 'and are not deleted.'
-    : '';
-  return 'Delete site "' + name + '"?' + warn;
+  return routerCount
+    ? t('pages.settings.principals.siteDeletePromptWarn', { name, warn: t('pages.settings.principals.siteDeleteWarn', { count: routerCount }) })
+    : t('pages.settings.principals.siteDeletePrompt', { name });
 }
 
 /** What the site form holds when Save is pressed. */
@@ -762,7 +763,7 @@ export function siteSavePlan(form: SiteFormValues): SiteSavePlan {
   // of spaces is refused here rather than by the server, so the operator is told
   // in the form instead of by a round trip.
   const name = form.name.trim();
-  if (!name) return { error: 'Name is required' };
+  if (!name) return { error: t('pages.settings.principals.nameRequired') };
 
   const editing = form.id !== '';
   return {
@@ -824,7 +825,7 @@ export function siteMemberItems(
     }
     return {
       id: r.id, label: r.label || r.host || r.id, host: r.host || undefined,
-      detail: elsewhere.length ? 'also in ' + elsewhere.join(', ') : undefined,
+      detail: elsewhere.length ? t('pages.settings.principals.alsoIn', { sites: elsewhere.join(', ') }) : undefined,
     };
   });
 }
@@ -837,7 +838,7 @@ export function siteMembersOf(devices: SiteMemberDevice[], site: { id: string } 
 export function siteTableHtml(sites: SiteView[], counts: Record<string, number>): string {
   if (!sites.length) {
     return '<tr><td class="tbl-empty" colspan="4">'
-      + 'No sites yet. Add one to group your devices.</td></tr>';
+      + esc(t('pages.settings.principals.noSites')) + '</td></tr>';
   }
   return sites.map((s) => siteRowHtml(s, counts[s.id] || 0)).join('');
 }
@@ -860,13 +861,13 @@ export interface RoleView {
  * seeded role is often nothing.
  */
 export function pageSummary(role: RoleView): string {
-  if (role.builtin) return 'every page';
-  if (!role.pages.length) return '<span style="color:var(--text-muted)">no pages</span>';
+  if (role.builtin) return t('pages.settings.principals.everyPage');
+  if (!role.pages.length) return '<span style="color:var(--text-muted)">' + esc(t('pages.settings.principals.noPages')) + '</span>';
   const reads = role.pages.filter((p) => p.access === 'read').length;
   const writes = role.pages.length - reads;
   const bits: string[] = [];
-  if (reads) bits.push(reads + ' read');
-  if (writes) bits.push(writes + ' write');
+  if (reads) bits.push(t('pages.settings.principals.nRead', { count: reads }));
+  if (writes) bits.push(t('pages.settings.principals.nWrite', { count: writes }));
   return bits.join(', ');
 }
 
@@ -881,18 +882,18 @@ export function pageSummary(role: RoleView): string {
  */
 export function roleTableHtml(roles: RoleView[]): string {
   if (!roles.length) {
-    return '<tr><td class="tbl-empty" colspan="4">No roles yet.</td></tr>';
+    return '<tr><td class="tbl-empty" colspan="4">' + esc(t('pages.settings.principals.noRoles')) + '</td></tr>';
   }
   return roles.map((r) => {
     const actions = r.builtin
-      ? '<span style="color:var(--text-muted);font-size:.7rem">built in</span>'
-      : '<button class="sbtn sbtn-outline is-sm" data-role-edit="' + esc(r.id) + '">Edit</button>'
-        + ' <button class="sbtn sbtn-danger is-sm" data-role-del="' + esc(r.id) + '">Delete</button>';
+      ? '<span style="color:var(--text-muted);font-size:.7rem">' + esc(t('pages.settings.principals.builtIn')) + '</span>'
+      : '<button class="sbtn sbtn-outline is-sm" data-role-edit="' + esc(r.id) + '">' + esc(t('common.edit')) + '</button>'
+        + ' <button class="sbtn sbtn-danger is-sm" data-role-del="' + esc(r.id) + '">' + esc(t('common.delete')) + '</button>';
     return '<tr style="border-bottom:1px solid var(--border)">'
       + '<td>' + esc(r.name)
         + (r.description ? '<div style="color:var(--text-muted);font-size:.7rem">' + esc(r.description) + '</div>' : '') + '</td>'
       + '<td>' + pageSummary(r) + '</td>'
-      + '<td>' + (r.grants ? r.grants + ' grant' + (r.grants === 1 ? '' : 's') : '<span style="color:var(--text-muted)">-</span>') + '</td>'
+      + '<td>' + (r.grants ? esc(t('pages.settings.principals.grantsCount', { count: r.grants })) : '<span style="color:var(--text-muted)">-</span>') + '</td>'
       + '<td style="text-align:right;white-space:nowrap">' + actions + '</td>'
       + '</tr>';
   }).join('');
@@ -912,6 +913,11 @@ export function roleTableHtml(roles: RoleView[]): string {
  * `(level === 'none' && !access) || level === access` rather than a comparison
  * against a default string.
  */
+function levelLabel(level: string): string {
+  return level === 'none' ? t('pages.settings.principals.levelNone')
+    : level === 'read' ? t('pages.settings.principals.levelRead') : t('pages.settings.principals.levelWrite');
+}
+
 export function rolePageRowHtml(
   page: { key: string; title: string }, access: string | undefined, writeCapable: string[],
 ): string {
@@ -921,8 +927,8 @@ export function rolePageRowHtml(
     const dead = level === 'write' && !writable;
     return '<button type="button" class="sbtn ' + (on ? 'sbtn-primary' : 'sbtn-outline') + ' is-sm"'
       + ' data-page-set="' + esc(page.key) + '" data-level="' + level + '"'
-      + (dead ? ' disabled title="No write actions on this page yet"' : '') + '>'
-      + level.charAt(0).toUpperCase() + level.slice(1) + '</button>';
+      + (dead ? ' disabled title="' + esc(t('pages.settings.principals.noWriteActions')) + '"' : '') + '>'
+      + esc(levelLabel(level)) + '</button>';
   }).join('');
   return '<div data-page-row="' + esc(page.key) + '" style="display:flex;align-items:center;'
     + 'justify-content:space-between;gap:.5rem;padding:.25rem .4rem;border-bottom:1px solid var(--border)">'
@@ -979,28 +985,28 @@ export function grantEditorHtml(
   const rows = (grants || []).map((g) =>
     '<div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem">'
     + '<span style="flex:1">' + esc(roleName(g, look)) + ' - ' + esc(scopeLabel(g, look)) + '</span>'
-    + '<button class="sbtn sbtn-ghost is-sm" data-grant-del="' + esc(String(g.id)) + '">Remove</button>'
+    + '<button class="sbtn sbtn-ghost is-sm" data-grant-del="' + esc(String(g.id)) + '">' + esc(t('dialog.account.remove')) + '</button>'
     + '</div>').join('');
 
   const sites = o.sitesById || {};
   const siteOpts = Object.keys(sites).map((id) =>
-    '<option value="site:' + esc(id) + '">Site: ' + esc((sites[id] as { name: string }).name) + '</option>').join('');
+    '<option value="site:' + esc(id) + '">' + esc(t('pages.settings.principals.optSite', { name: (sites[id] as { name: string }).name })) + '</option>').join('');
   const rtrOpts = (o.routers || []).map((r) =>
-    '<option value="router:' + esc(r.id) + '">Router: ' + esc(r.label || r.host) + '</option>').join('');
+    '<option value="router:' + esc(r.id) + '">' + esc(t('pages.settings.principals.optRouter', { name: r.label || r.host || '' })) + '</option>').join('');
 
   // `rows || <the empty note>` - an empty string is falsy, so a principal with
   // no grants gets the note rather than a blank box.
-  return (rows || '<div style="color:var(--text-muted);margin-bottom:.3rem">No access granted yet.</div>')
+  return (rows || '<div style="color:var(--text-muted);margin-bottom:.3rem">' + esc(t('pages.settings.principals.noAccessYet')) + '</div>')
     // The add row is the shared control row: both pickers at the one control
     // height, sharing the width, and the button beside them.
     + '<div class="ff-row">'
-      + '<select class="sform-input" data-grant-role aria-label="Role">'
+      + '<select class="sform-input" data-grant-role aria-label="' + esc(t('pages.settings.principals.ariaRole')) + '">'
         + (o.roles || []).map((r) => '<option value="' + esc(r.id) + '">' + esc(r.name) + '</option>').join('')
       + '</select>'
-      + '<select class="sform-input" data-grant-scope aria-label="Scope">'
-        + '<option value="global:">All routers</option>' + siteOpts + rtrOpts
+      + '<select class="sform-input" data-grant-scope aria-label="' + esc(t('pages.settings.principals.ariaScope')) + '">'
+        + '<option value="global:">' + esc(t('pages.settings.principals.allRouters')) + '</option>' + siteOpts + rtrOpts
       + '</select>'
-      + '<button class="sbtn sbtn-outline" data-grant-add>Add</button>'
+      + '<button class="sbtn sbtn-outline" data-grant-add>' + esc(t('common.add')) + '</button>'
     + '</div>';
 }
 

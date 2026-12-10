@@ -21,6 +21,7 @@
  */
 
 import { el } from '../dom';
+import { t } from '../i18n';
 import { FORM_FIELDS, PLACEHOLDER_CREDENTIALS } from '../gen/settings-form-map';
 import { INT_FIELDS, STR_FIELDS } from '../gen/settings-write-fields';
 import { showBanner, customValues } from './settings-poll';
@@ -201,15 +202,18 @@ export function initSettingsSave(reloadSettings: () => void): void {
   // The round trip is this button's OWN static markup from `page-settings.html`,
   // read and written back untouched. Nothing a user or a router supplied ever
   // reaches it, which is what makes the innerHTML safe here.
-  const original = btn.innerHTML;
+  //
+  // Read at the click, not at mount: its label is the language in force then.
+  let original = '';
   const restore = (): void => {
     btn.disabled = false;
     btn.innerHTML = original;
   };
 
   btn.addEventListener('click', () => {
+    original = btn.innerHTML;
     btn.disabled = true;
-    btn.textContent = 'Saving…';
+    btn.textContent = t('pages.settings.actions.saving');
     void fetch('/api/settings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -223,7 +227,7 @@ export function initSettingsSave(reloadSettings: () => void): void {
       .then((d: { ok?: boolean; error?: string }) => {
         restore();
         if (d && d.ok) {
-          showBanner('ok', '✓ Settings saved');
+          showBanner('ok', t('pages.settings.actions.saved'));
           // LOAD-BEARING, not cosmetic. It re-blanks the credential inputs so a
           // second Save does not re-post a secret typed for the first, and it
           // re-reads what the server actually stored - which, because invalid
@@ -239,11 +243,11 @@ export function initSettingsSave(reloadSettings: () => void): void {
         // Reset button carries the scar for the other half of this - it once
         // reported "✓ Reset to defaults" on a 403 - and this is the worse half,
         // because it destroys work rather than merely lying about it.
-        showBanner('err', 'Save failed: ' + ((d && d.error) || 'unknown error'));
+        showBanner('err', t('pages.settings.actions.saveFailed', { reason: (d && d.error) || t('pages.settings.actions.unknownError') }));
       })
       .catch((e) => {
         restore();
-        showBanner('err', 'Request failed: ' + e);
+        showBanner('err', t('pages.settings.actions.requestFailed', { reason: String(e) }));
       });
   });
 }

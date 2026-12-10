@@ -17,6 +17,7 @@
 
 import { el, esc, pill } from '../dom';
 import type { PillTone } from '../palette';
+import { t, onLangChange } from '../i18n';
 
 interface AboutNote { kind: string; text: string }
 interface AboutRelease { version: string; title?: string; date?: string; entries: AboutNote[] }
@@ -65,6 +66,8 @@ function ico(name: string, cls = 'about-ico'): string {
 
 let loaded = false;
 let deps: AboutDep[] = [];
+/** The reply as drawn, so a language change draws it again without asking. */
+let drawn: AboutPayload | null = null;
 
 /** How long the process has been up, in the largest two units that fit. */
 function uptime(sec: number): string {
@@ -106,7 +109,7 @@ function renderHead(d: AboutPayload): void {
     } else {
       up.hidden = false;
       up.className = 'about-update ' + (d.update?.current ? 'is-current' : 'is-behind');
-      up.textContent = d.update?.current ? 'Up to date' : 'v' + latest + ' available';
+      up.textContent = d.update?.current ? t('pages.settings.about.upToDate') : t('pages.settings.about.updateAvailable', { version: latest });
     }
   }
 
@@ -117,7 +120,7 @@ function renderHead(d: AboutPayload): void {
   if (d.branch) bits.push(fact(d.branch, 'branch'));
   if (d.commit) bits.push(fact(d.commit.slice(0, 7), 'commit'));
   if (d.built) bits.push(fact(d.built, 'date'));
-  if (d.runtime) bits.push(fact('up ' + uptime(d.runtime.uptimeSec), 'clock'));
+  if (d.runtime) bits.push(fact(t('pages.settings.about.up', { time: uptime(d.runtime.uptimeSec) }), 'clock'));
   const b = el('aboutBuild');
   if (b) b.innerHTML = bits.join('');
 }
@@ -137,7 +140,7 @@ function renderSystem(d: AboutPayload): void {
   if (db && d.database) {
     db.innerHTML = [
       fact(d.database.engine, '', true),
-      fact(d.database.schema ? 'Schema v' + d.database.schema : '', ''),
+      fact(d.database.schema ? t('pages.settings.about.schema', { version: d.database.schema }) : '', ''),
     ].filter(Boolean).join('');
   }
 }
@@ -154,16 +157,16 @@ const KIND_TONE: Record<string, PillTone> = { new: 'tx', fixed: 'warn', internal
 
 function releaseRow(r: AboutRelease, first: boolean): string {
   const n = r.entries.length;
-  const badge = first ? pill('Latest', 'rx') : '';
+  const badge = first ? pill(t('pages.settings.about.latest'), 'rx') : '';
   const when = r.date || r.title || '';
   const body = r.entries.map((e) =>
     '<li class="about-note-row">'
     + '<span class="about-kind pill pill-' + (KIND_TONE[(e.kind || '').toLowerCase()] || 'muted') + '">'
-    + esc(e.kind || 'Change') + '</span>'
+    + esc(e.kind || t('pages.settings.about.change')) + '</span>'
     + '<span class="about-note-text">' + esc(e.text) + '</span></li>').join('');
   return '<details class="about-release"' + (first ? ' open' : '') + '>'
     + '<summary><span class="about-rel-v">v' + esc(r.version) + '</span>' + badge
-    + '<span class="about-count">' + n + (n === 1 ? ' change' : ' changes') + '</span>'
+    + '<span class="about-count">' + esc(t('pages.settings.about.changes', { count: n })) + '</span>'
     + '<span class="about-rel-when">' + esc(when) + '</span></summary>'
     + '<ul class="about-notes">' + body + '</ul></details>';
 }
@@ -177,13 +180,13 @@ function renderReleases(list: AboutRelease[]): void {
     ? list.map((r, i) => releaseRow(r, i === 0)).join('')
     // NOT AN EMPTY BOX. The changelog ships in the image; its absence is a
     // packaging fault, and saying so beats a blank panel that reads as loading.
-    : '<p class="about-empty">No release notes are packaged with this build.</p>';
+    : '<p class="about-empty">' + esc(t('pages.settings.about.noReleaseNotes')) + '</p>';
 }
 
 function depRow(d: AboutDep): string {
   const link = d.url
     ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener" class="about-dep-link"'
-      + ' aria-label="Open ' + esc(d.name) + '">&#8599;</a>'
+      + ' aria-label="' + esc(t('pages.settings.about.openDep', { name: d.name })) + '">&#8599;</a>'
     : '';
   return '<div class="about-dep">'
     + '<span class="about-dep-name">' + esc(d.name) + '</span>'
@@ -208,7 +211,7 @@ function renderDeps(filter = ''): void {
     : deps;
   wrap.innerHTML = rows.length
     ? rows.map(depRow).join('')
-    : '<p class="about-empty">Nothing matches that.</p>';
+    : '<p class="about-empty">' + esc(t('pages.settings.about.nothingMatches')) + '</p>';
 }
 
 function selectTab(which: string): void {
@@ -218,6 +221,16 @@ function selectTab(which: string): void {
   document.querySelectorAll('[data-aboutpanel]').forEach((p) => {
     p.classList.toggle('active', (p as HTMLElement).getAttribute('data-aboutpanel') === which);
   });
+}
+
+function draw(d: AboutPayload): void {
+  drawn = d;
+  renderHead(d);
+  renderSystem(d);
+  renderReleases(d.releases || []);
+  deps = d.deps || [];
+  const q = el<HTMLInputElement>('aboutDepSearch');
+  renderDeps(q ? q.value : '');
 }
 
 /**
@@ -234,11 +247,7 @@ export function loadAbout(): void {
     .then((r) => r.json())
     .then((d: AboutPayload) => {
       if (!d || d.ok === false) return;
-      renderHead(d);
-      renderSystem(d);
-      renderReleases(d.releases || []);
-      deps = d.deps || [];
-      renderDeps();
+      draw(d);
     })
     .catch(() => {
       // ALLOWED TO FAIL SILENTLY, and only here: every value on this page is
@@ -260,4 +269,5 @@ export function initAbout(): void {
     const t = ev.target as HTMLInputElement | null;
     if (t?.id === 'aboutDepSearch') renderDeps(t.value);
   });
+  onLangChange(() => { if (drawn) draw(drawn); });
 }

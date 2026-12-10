@@ -23,7 +23,7 @@ const ENTRY = path.join(ROOT, 'testdata', '.aicert-entry.ts');
 fs.writeFileSync(ENTRY, "export { aiTestPayload, certSummary, formatFingerprint } from '../web/src/pages/settings-notif-test.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.aicert.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
-  [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+  [ENTRY, '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 fs.rmSync(ENTRY, { force: true });
 const mod = require(OUT);

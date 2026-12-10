@@ -23,7 +23,7 @@ fs.writeFileSync(ENTRY,
   "export { subjectOf, statusPill, formWarnings, shownOnce } from '../web/src/pages/settings-shares.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.share-shell-port.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
-  [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+  [ENTRY, '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 fs.rmSync(ENTRY, { force: true });
 const m = require(OUT);
