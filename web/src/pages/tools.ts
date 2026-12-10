@@ -60,25 +60,29 @@
 
 import type { Socket } from '../socket';
 import { esc, el, fmtBps, fmtBytes, fmtMbps, pill, protoPill, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
-import type { PingResult, TracerouteResult, TorchResult, BtestResult, SnifferResult } from '../gen/payloads';
+import type { PingResult, TracerouteResult, TorchResult, BtestResult, SnifferResult, ToolsCapsPayload } from '../gen/payloads';
 import { renderPingCards } from './tools-ping-cards';
 import { renderBtestCards } from './tools-btest-cards';
 import { renderSnifferCards } from './tools-sniffer-cards';
 import { renderTorchCards } from './tools-torch-cards';
 import { createTraceMap, type TraceMap } from './tools-trace-map';
+import { t, onLangChange } from '../i18n';
 
 /** What the page says when the DEVICE refuses the sniffer, which is not a
  *  permission and cannot be granted from here. */
-const DEVICE_REFUSES = 'This device does not allow the packet sniffer: it is switched off in ' +
-  'device-mode, which can only be changed at the device itself.';
+function deviceRefuses(): string {
+  return t('pages.tools.deviceRefuses');
+}
 
-const NEEDS_WRITE = 'Needs write access to this page.';
+function needsWrite(): string {
+  return t('pages.tools.needsWrite');
+}
 
-const REFUSED: Record<string, string> = {
-  denied: 'You may not run this tool on this router.',
-  unavailable: 'No router is connected.',
-  busy: 'Another tool is still running.',
-  'device-mode': DEVICE_REFUSES,
+const REFUSED: Record<string, () => string> = {
+  denied: () => t('pages.tools.denied'),
+  unavailable: () => t('pages.tools.unavailable'),
+  busy: () => t('pages.tools.busy'),
+  'device-mode': deviceRefuses,
 };
 
 /** One tool: the page it lives on, the ids its markup uses, spelled out so each
@@ -101,7 +105,7 @@ interface Tool {
    */
   badge: string;
   /** The Run button's own word, which it goes back to after Stop. */
-  label: string;
+  label: () => string;
   request(): Record<string, unknown> | null;
 }
 
@@ -115,7 +119,7 @@ function pick(id: string, fallback: number): { n: number; continuous: boolean } 
 const TOOLS: Tool[] = [
   {
     key: 'ping', page: 'tools-ping', write: false, form: 'pingForm', run: 'pingRun', status: 'pingStatus',
-    summary: 'pingSummary', rows: 'pingRows', cols: 6, badge: 'pingBadge', label: 'Ping',
+    summary: 'pingSummary', rows: 'pingRows', cols: 6, badge: 'pingBadge', label: () => t('pages.tools.ping'),
     request: () => {
       const address = (el<HTMLInputElement>('pingAddress')?.value || '').trim();
       const c = pick('pingCount', 10);
@@ -124,7 +128,7 @@ const TOOLS: Tool[] = [
   },
   {
     key: 'traceroute', page: 'tools-traceroute', write: false, form: 'traceForm', run: 'traceRun',
-    status: 'traceStatus', summary: 'traceSummary', rows: 'traceRows', cols: 7, badge: 'traceBadge', label: 'Trace',
+    status: 'traceStatus', summary: 'traceSummary', rows: 'traceRows', cols: 7, badge: 'traceBadge', label: () => t('pages.tools.trace'),
     request: () => {
       const address = (el<HTMLInputElement>('traceAddress')?.value || '').trim();
       return address ? { address, maxHops: Number(el<HTMLSelectElement>('traceHops')?.value || 15) } : null;
@@ -132,7 +136,7 @@ const TOOLS: Tool[] = [
   },
   {
     key: 'torch', page: 'tools-torch', write: true, form: 'torchForm', run: 'torchRun', status: 'torchStatus',
-    summary: 'torchSummary', rows: 'torchRows', cols: 5, badge: 'torchBadge', label: 'Watch',
+    summary: 'torchSummary', rows: 'torchRows', cols: 5, badge: 'torchBadge', label: () => t('pages.tools.watch'),
     request: () => {
       const iface = el<HTMLSelectElement>('torchInterface')?.value || '';
       const c = pick('torchSeconds', 5);
@@ -141,7 +145,7 @@ const TOOLS: Tool[] = [
   },
   {
     key: 'btest', page: 'tools-btest', write: true, form: 'btestForm', run: 'btestRun', status: 'btestStatus',
-    summary: 'btestSummary', rows: 'btestRows', cols: 2, badge: '', label: 'Test',
+    summary: 'btestSummary', rows: 'btestRows', cols: 2, badge: '', label: () => t('pages.tools.test'),
     request: () => {
       const address = (el<HTMLInputElement>('btestAddress')?.value || '').trim();
       if (!address) return null;
@@ -163,7 +167,7 @@ const TOOLS: Tool[] = [
   {
     key: 'sniffer', page: 'tools-sniffer', write: true, form: 'snifferForm', run: 'snifferRun',
     status: 'snifferStatus', summary: 'snifferSummary', rows: 'snifferRows', cols: 8,
-    badge: 'snifferBadge', label: 'Start',
+    badge: 'snifferBadge', label: () => t('pages.tools.start'),
     // FIVE FILTERS OUT OF ROUTEROS'S TWENTY-FIVE. Which five, and why the rest
     // are left out, is internal/diag/sniffer.go's - the server validates them
     // and is the only place that can say what the router will accept.
@@ -186,13 +190,13 @@ const TOOLS: Tool[] = [
 // decides anything by being first - so it sorts like every other table.
 const SNIFF_COLS: SortCol[] = [
   { key: 'num', label: '#' },
-  { key: 'time', label: 'Time' },
-  { key: 'interface', label: 'Interface' },
-  { key: 'direction', label: 'Dir' },
-  { key: 'source', label: 'Source' },
-  { key: 'dest', label: 'Destination' },
-  { key: 'protocol', label: 'Protocol' },
-  { key: 'size', label: 'Size' },
+  { key: 'time', label: () => t('pages.tools.time') },
+  { key: 'interface', label: () => t('common.interface') },
+  { key: 'direction', label: () => t('pages.tools.dir') },
+  { key: 'source', label: () => t('pages.tools.source') },
+  { key: 'dest', label: () => t('pages.tools.destination') },
+  { key: 'protocol', label: () => t('pages.tools.protocol') },
+  { key: 'size', label: () => t('pages.tools.size') },
 ];
 const sniffSort: SortState = { col: 'num', dir: 'desc' };
 let sniffRows: SnifferResult | null = null;
@@ -206,33 +210,34 @@ function ms(v: number | null | undefined): string {
   return v == null ? '-' : (v < 1 ? v.toFixed(3) : v.toFixed(1)) + ' ms';
 }
 
-function notRun(t: Tool): string {
-  return '<tr><td colspan="' + t.cols + '" class="empty-state">Not run yet</td></tr>';
+function notRun(tool: Tool): string {
+  return '<tr><td colspan="' + tool.cols + '" class="empty-state" data-i18n="pages.tools.notRunYet">' + esc(t('pages.tools.notRunYet')) + '</td></tr>';
 }
 
 let traceMap: TraceMap | null = null;
 
 /** The count pill beside a page's title: blue when it counts something, as
  *  every generated page's is (web/src/pages/area.ts). */
-function setBadge(t: Tool, n: number): void {
-  if (!t.badge) return;
-  const badge = el(t.badge);
+function setBadge(tool: Tool, n: number): void {
+  if (!tool.badge) return;
+  const badge = el(tool.badge);
   if (!badge) return;
   badge.textContent = String(n);
   badge.className = 'card-badge' + (n > 0 ? ' active-blue' : '');
 }
 
-function clearResult(t: Tool): void {
-  const summary = el(t.summary);
+function clearResult(tool: Tool, redraw?: Partial<Record<Tool['key'], () => void>>): void {
+  if (redraw) delete redraw[tool.key];
+  const summary = el(tool.summary);
   if (summary) summary.textContent = '';
-  const rows = el(t.rows);
-  if (rows) rows.innerHTML = notRun(t);
-  setBadge(t, 0);
-  if (t.key === 'ping') renderPingCards(null);
-  if (t.key === 'btest') renderBtestCards(null);
-  if (t.key === 'torch') renderTorchCards(null);
-  if (t.key === 'traceroute') traceMap?.clear();
-  if (t.key === 'sniffer') {
+  const rows = el(tool.rows);
+  if (rows) rows.innerHTML = notRun(tool);
+  setBadge(tool, 0);
+  if (tool.key === 'ping') renderPingCards(null);
+  if (tool.key === 'btest') renderBtestCards(null);
+  if (tool.key === 'torch') renderTorchCards(null);
+  if (tool.key === 'traceroute') traceMap?.clear();
+  if (tool.key === 'sniffer') {
     sniffRows = null;
     renderSnifferCards(null);
   }
@@ -262,15 +267,15 @@ function drawBounded(scrollId: string, follow: boolean, draw: () => void): void 
 function renderPing(r: PingResult): void {
   const summary = el('pingSummary');
   if (summary) {
-    summary.textContent = r.sent + ' sent, ' + r.received + ' received, ' + r.lossPct + '% loss' +
-      (r.avgMs == null ? '' : ' · min ' + ms(r.minMs) + ', avg ' + ms(r.avgMs) + ', max ' + ms(r.maxMs)) +
+    summary.textContent = t('pages.tools.pingTotals', { sent: r.sent, received: r.received, loss: r.lossPct }) +
+      (r.avgMs == null ? '' : ' · ' + t('pages.tools.pingMinAvgMax', { min: ms(r.minMs), avg: ms(r.avgMs), max: ms(r.maxMs) })) +
       // A continuous run carries its latest replies; the totals are the run's.
-      (r.replies.length < r.sent ? ' · showing the latest ' + r.replies.length : '');
+      (r.replies.length < r.sent ? ' · ' + t('pages.tools.showingLatest', { count: r.replies.length }) : '');
   }
   const rows = el('pingRows');
   if (!rows) return;
   if (!r.replies.length) {
-    rows.innerHTML = '<tr><td colspan="6" class="empty-state">No replies</td></tr>';
+    rows.innerHTML = '<tr><td colspan="6" class="empty-state">' + esc(t('pages.tools.noReplies')) + '</td></tr>';
     return;
   }
   rows.innerHTML = r.replies.map((p) => {
@@ -281,18 +286,18 @@ function renderPing(r: PingResult): void {
       '<td>' + (lost ? '-' : ms(p.rttMs)) + '</td>' +
       '<td>' + (lost ? '-' : p.ttl) + '</td>' +
       '<td>' + (lost ? '-' : p.size) + '</td>' +
-      '<td>' + (lost ? '<span class="pill pill-err pill-dot">' + esc(p.status) + '</span>' : '<span class="pill pill-ok pill-dot">reply</span>') + '</td>' +
+      '<td>' + (lost ? '<span class="pill pill-err pill-dot">' + esc(p.status) + '</span>' : '<span class="pill pill-ok pill-dot">' + esc(t('pages.tools.reply')) + '</span>') + '</td>' +
       '</tr>';
   }).join('');
 }
 
 function renderTraceroute(r: TracerouteResult): void {
   const summary = el('traceSummary');
-  if (summary) summary.textContent = r.hops.length + (r.hops.length === 1 ? ' hop' : ' hops') + (r.error ? ' · ' + r.error : '');
+  if (summary) summary.textContent = t('pages.tools.hops', { count: r.hops.length }) + (r.error ? ' · ' + r.error : '');
   const rows = el('traceRows');
   if (!rows) return;
   if (!r.hops.length) {
-    rows.innerHTML = '<tr><td colspan="7" class="empty-state">No hops</td></tr>';
+    rows.innerHTML = '<tr><td colspan="7" class="empty-state">' + esc(t('pages.tools.noHops')) + '</td></tr>';
     return;
   }
   rows.innerHTML = r.hops.map((h) =>
@@ -300,7 +305,7 @@ function renderTraceroute(r: TracerouteResult): void {
     '<td>' + h.hop + '</td>' +
     '<td>' + (h.address ? esc(h.address) : '-') + '</td>' +
     '<td>' + h.lossPct + '%</td>' +
-    '<td>' + (h.timedOut ? '<span class="pill pill-err pill-dot">timeout</span>' : ms(h.lastMs)) + '</td>' +
+    '<td>' + (h.timedOut ? '<span class="pill pill-err pill-dot">' + esc(t('pages.tools.timeout')) + '</span>' : ms(h.lastMs)) + '</td>' +
     '<td>' + ms(h.bestMs) + '</td>' +
     '<td>' + ms(h.worstMs) + '</td>' +
     '<td>' + esc(h.status) + '</td>' +
@@ -311,14 +316,13 @@ function renderTorch(r: TorchResult): void {
   renderTorchCards(r);
   const summary = el('torchSummary');
   if (summary) {
-    summary.textContent = (r.continuous ? 'Watching ' + r.interface + ' · the last ' + r.reports + ' s'
-      : 'Watched ' + r.interface + ' for ' + r.seconds + ' s') + ' · average rx ' + bps(r.totalRxBps) +
-      ', tx ' + bps(r.totalTxBps) + (r.omitted ? ' · ' + r.omitted + ' quieter flows not shown' : '');
+    summary.textContent = (r.continuous ? t('pages.tools.watching', { interface: r.interface, seconds: r.reports })
+      : t('pages.tools.watched', { interface: r.interface, seconds: r.seconds })) + ' · ' + t('pages.tools.averageRxTx', { rx: bps(r.totalRxBps), tx: bps(r.totalTxBps) }) + (r.omitted ? ' · ' + t('pages.tools.quieterFlows', { count: r.omitted }) : '');
   }
   const rows = el('torchRows');
   if (!rows) return;
   if (!r.flows.length) {
-    rows.innerHTML = '<tr><td colspan="5" class="empty-state">No traffic seen</td></tr>';
+    rows.innerHTML = '<tr><td colspan="5" class="empty-state">' + esc(t('pages.tools.noTrafficSeen')) + '</td></tr>';
     return;
   }
   const end = (a: string, p: string): string => esc(a) + (p ? ':' + esc(p) : '');
@@ -336,15 +340,15 @@ function renderBtest(r: BtestResult): void {
   const summary = el('btestSummary');
   // A report still connecting has no duration or direction yet.
   if (summary) {
-    summary.textContent = 'Tested to ' + r.address + (r.duration ? ' for ' + r.duration : '') +
+    summary.textContent = t('pages.tools.testedTo', { address: r.address }) + (r.duration ? ' ' + t('pages.tools.testedFor', { duration: r.duration }) : '') +
       (r.direction ? ', ' + r.direction : '');
   }
   const rows = el('btestRows');
   if (!rows) return;
-  const line = (k: string, v: string): string => '<tr><th>' + k + '</th><td>' + v + '</td></tr>';
-  rows.innerHTML = line('Receive (average)', bps(r.rxBps)) + line('Transmit (average)', bps(r.txBps)) +
-    line('Lost packets', String(r.lostPackets)) +
-    line('CPU load', 'this router ' + r.localCpu + '%, the far one ' + r.remoteCpu + '%');
+  const line = (k: string, v: string): string => '<tr><th>' + esc(k) + '</th><td>' + esc(v) + '</td></tr>';
+  rows.innerHTML = line(t('pages.tools.receiveAverage'), bps(r.rxBps)) + line(t('pages.tools.transmitAverage'), bps(r.txBps)) +
+    line(t('pages.tools.lostPackets'), String(r.lostPackets)) +
+    line(t('pages.tools.cpuLoad'), t('pages.tools.cpuLoadBoth', { local: r.localCpu, remote: r.remoteCpu }));
 }
 
 /** The file name out of a Content-Disposition, or '' when there is none.
@@ -397,14 +401,14 @@ function renderSniffer(r: SnifferResult): void {
     // the frame carries the latest few hundred rows, and the router's own memory
     // buffer has already dropped the oldest - so it says which rows these are
     // rather than claiming to know why the rest are missing.
-    summary.textContent = (r.running ? 'Capturing' : 'Capture stopped') + ' \u00b7 ' +
-      r.totalPackets + (r.totalPackets === 1 ? ' packet' : ' packets') + ' seen' +
-      (r.packets.length < r.totalPackets ? ' \u00b7 showing the latest ' + r.packets.length : '');
+    summary.textContent = (r.running ? t('pages.tools.capturing') : t('pages.tools.captureStopped')) + ' \u00b7 ' +
+      t('pages.tools.packetsSeen', { count: r.totalPackets }) +
+      (r.packets.length < r.totalPackets ? ' \u00b7 ' + t('pages.tools.showingLatest', { count: r.packets.length }) : '');
   }
   const rows = el('snifferRows');
   if (!rows) return;
   if (!r.packets.length) {
-    rows.innerHTML = '<tr><td colspan="8" class="empty-state">No packets yet</td></tr>';
+    rows.innerHTML = '<tr><td colspan="8" class="empty-state">' + esc(t('pages.tools.noPacketsYet')) + '</td></tr>';
     return;
   }
   // rx blue and tx green, the app's fixed directions, as a pill rather than a
@@ -437,25 +441,29 @@ export function initToolsPage(socket: Socket, isVisible: (page: string) => boole
   // nobody's permission and cannot be granted from here. One flag holding both
   // would have to pick one of them to be wrong about.
   const mayRun: Record<string, boolean> = { torch: false, btest: false, sniffer: false };
+  // The last frame each tool drew and the last caps frame, kept so a language
+  // change can draw them again in the new language.
+  const redraw: Partial<Record<Tool['key'], () => void>> = {};
+  let lastCaps: ToolsCapsPayload | null = null;
   const blocked: Record<string, string> = {};
 
   // THE RUNNING TOOL'S BUTTON IS ITS STOP; every other Run button is disabled,
   // as is a write tool's for a viewer who may not write.
-  function setRunning(t: Tool | null, note: string): void {
-    pending = t;
+  function setRunning(tool: Tool | null, note: string): void {
+    pending = tool;
     // Clear reads `pending`, so its state is refreshed at the end of this
     // function - after every button above has been settled.
     for (const x of TOOLS) {
       const btn = el<HTMLButtonElement>(x.run);
       if (!btn) continue;
-      const running = x === t;
-      btn.disabled = t !== null ? !running : (x.write && !mayRun[x.key]);
-      btn.textContent = running ? 'Stop' : x.label;
+      const running = x === tool;
+      btn.disabled = tool !== null ? !running : (x.write && !mayRun[x.key]);
+      btn.textContent = running ? t('pages.tools.stop') : x.label();
       btn.classList.toggle('sbtn-danger', running);
       btn.classList.toggle('sbtn-primary', !running);
     }
-    if (t) {
-      const status = el(t.status);
+    if (tool) {
+      const status = el(tool.status);
       if (status) status.textContent = note;
     }
     setExportEnabled();
@@ -489,41 +497,42 @@ export function initToolsPage(socket: Socket, isVisible: (page: string) => boole
     const btn = el<HTMLButtonElement>(pending.run);
     if (btn) btn.disabled = true;
     const status = el(pending.status);
-    if (status) status.textContent = 'Stopping…';
+    if (status) status.textContent = t('pages.tools.stopping');
     socket.emit('tools:stop', {});
   }
 
-  function settle(t: Tool, d: { code: string; message: string; done: boolean }, draw: () => void): void {
-    if (pending !== t) return;
+  function settle(tool: Tool, d: { code: string; message: string; done: boolean }, draw: () => void): void {
+    if (pending !== tool) return;
+    redraw[tool.key] = draw;
     if (!d.done) {
       // The run so far. Still pending: the status keeps saying it is running.
       draw();
       return;
     }
     setRunning(null, '');
-    const status = el(t.status);
+    const status = el(tool.status);
     if (status) status.textContent = '';
     if (!d.code || d.code === 'stopped') {
       draw();
-      if (d.code && status) status.textContent = 'Stopped.';
+      if (d.code && status) status.textContent = t('pages.tools.stopped');
       return;
     }
-    if (status) status.textContent = REFUSED[d.code] || d.message || 'The tool did not run.';
+    if (status) status.textContent = REFUSED[d.code]?.() || d.message || t('pages.tools.theToolDidNot');
   }
 
-  for (const t of TOOLS) {
-    el(t.form)?.addEventListener('submit', (e) => {
+  for (const tool of TOOLS) {
+    el(tool.form)?.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (pending === t) { stop(); return; }
+      if (pending === tool) { stop(); return; }
       if (pending) return;
-      const req = t.request();
+      const req = tool.request();
       if (!req) return;
       // THE LAST RESULT GOES AT ONCE, so a run that fails does not leave the
       // previous address's result standing under its error.
-      clearResult(t);
+      clearResult(tool, redraw);
       setExportEnabled();
-      setRunning(t, 'Running…');
-      socket.emit('tools:' + t.key, req);
+      setRunning(tool, t('pages.tools.running'));
+      socket.emit('tools:' + tool.key, req);
     });
   }
   // ── THE CAPTURE'S SORTABLE HEADER AND ITS EXPORT BUTTON ──────────────────
@@ -539,22 +548,22 @@ export function initToolsPage(socket: Socket, isVisible: (page: string) => boole
     clearing = true;
     setExportEnabled();
     const status = el('snifferExportStatus');
-    if (status) status.textContent = 'Clearing the capture on the router…';
+    if (status) status.textContent = t('pages.tools.clearingTheCaptureOn');
     socket.emit('tools:sniffer-clear', {});
   });
   socket.on('tools:sniffer-cleared', (d) => {
     clearing = false;
     const status = el('snifferExportStatus');
     if (d.code) {
-      if (status) status.textContent = d.message || REFUSED[d.code] || 'The capture could not be cleared.';
+      if (status) status.textContent = d.message || REFUSED[d.code]?.() || t('pages.tools.theCaptureCouldNot');
       setExportEnabled();
       return;
     }
     // THE ROUTER IS EMPTY, SO THE PAGE IS TOO. Drawing the last frame under a
     // "cleared" message would be a table of packets the device no longer has.
-    clearResult(sniffer);
+    clearResult(sniffer, redraw);
     setExportEnabled();
-    if (status) status.textContent = 'Cleared.';
+    if (status) status.textContent = t('pages.tools.cleared');
     const runStatus = el('snifferStatus');
     if (runStatus) runStatus.textContent = '';
   });
@@ -581,8 +590,8 @@ export function initToolsPage(socket: Socket, isVisible: (page: string) => boole
       if (fill && total > 0) fill.style.width = Math.min(100, Math.round((got / total) * 100)) + '%';
       if (status) {
         status.textContent = total > 0
-          ? 'Downloading the capture… ' + fmtBytes(got) + ' of ' + fmtBytes(total)
-          : 'Preparing the capture…';
+          ? t('pages.tools.downloading', { got: fmtBytes(got), total: fmtBytes(total) })
+          : t('pages.tools.preparingTheCapture');
       }
     };
     const clearProgress = (): void => {
@@ -602,7 +611,7 @@ export function initToolsPage(socket: Socket, isVisible: (page: string) => boole
       .then((res) => {
         if (!res.ok) {
           return res.json().catch(() => ({ error: '' }))
-            .then((d: { error?: string }) => { throw new Error(d.error || 'The capture could not be exported.'); });
+            .then((d: { error?: string }) => { throw new Error(d.error || t('pages.tools.theCaptureCouldNot2')); });
         }
         const name = filenameOf(res.headers.get('content-disposition')) || 'capture.pcapng';
         const total = Number(res.headers.get('content-length')) || 0;
@@ -613,7 +622,7 @@ export function initToolsPage(socket: Socket, isVisible: (page: string) => boole
           a.click();
           URL.revokeObjectURL(a.href);
           clearProgress();
-          if (status) status.textContent = 'Saved ' + name + '.';
+          if (status) status.textContent = t('pages.tools.saved', { name });
         });
       })
       .catch((e: Error) => { clearProgress(); if (status) status.textContent = e.message; });
@@ -669,16 +678,17 @@ export function initToolsPage(socket: Socket, isVisible: (page: string) => boole
     setExportEnabled();
   }));
 
-  socket.on('tools:caps', (d) => {
+  const applyCaps = (d: ToolsCapsPayload): void => {
+    lastCaps = d;
     mayRun.torch = d.mayTorch;
     mayRun.btest = d.mayBtest;
     // TWO CONDITIONS FOR THE SNIFFER, and the device's is the one that is not a
     // grant: a device whose device-mode sniffer flag is off refuses the tool
     // however the permissions read, and only the reset button changes that.
     mayRun.sniffer = d.maySniff && d.snifferAllowed;
-    blocked.torch = d.mayTorch ? '' : NEEDS_WRITE;
-    blocked.btest = d.mayBtest ? '' : NEEDS_WRITE;
-    blocked.sniffer = !d.snifferAllowed ? DEVICE_REFUSES : (d.maySniff ? '' : NEEDS_WRITE);
+    blocked.torch = d.mayTorch ? '' : needsWrite();
+    blocked.btest = d.mayBtest ? '' : needsWrite();
+    blocked.sniffer = !d.snifferAllowed ? deviceRefuses() : (d.maySniff ? '' : needsWrite());
     const sel = el<HTMLSelectElement>('torchInterface');
     if (sel) sel.innerHTML = d.interfaces.map((n) => '<option>' + esc(n) + '</option>').join('');
     // The sniffer's picker keeps its "All interfaces" entry, which is what an
@@ -686,23 +696,24 @@ export function initToolsPage(socket: Socket, isVisible: (page: string) => boole
     // a capture.
     const sniffSel = el<HTMLSelectElement>('snifferInterface');
     if (sniffSel) {
-      sniffSel.innerHTML = '<option value="">All interfaces</option>' +
+      sniffSel.innerHTML = '<option value="">' + esc(t('pages.tools.allInterfaces')) + '</option>' +
         d.interfaces.map((n) => '<option>' + esc(n) + '</option>').join('');
     }
     setExportEnabled();
     setRunning(pending, '');
     if (!pending) {
-      for (const t of TOOLS) {
-        const status = el(t.status);
-          if (t.write && status) status.textContent = mayRun[t.key] ? '' : (blocked[t.key] || NEEDS_WRITE);
+      for (const tool of TOOLS) {
+        const status = el(tool.status);
+          if (tool.write && status) status.textContent = mayRun[tool.key] ? '' : (blocked[tool.key] || needsWrite());
       }
     }
-  });
+  };
+  socket.on('tools:caps', applyCaps);
   // ASKED FOR WHEN ANY OF THE FIVE PAGES OPENS, and again on a router switch
   // while one is open: the permissions, the interfaces and the device's own
   // sniffer flag are all per router, and one frame answers all five.
   const askCaps = (): void => socket.emit('tools:caps', {});
-  const isToolPage = (page: string): boolean => TOOLS.some((t) => t.page === page);
+  const isToolPage = (page: string): boolean => TOOLS.some((tool) => tool.page === page);
   document.addEventListener('mikrodash:pagechange', (e) => {
     const to = (e as CustomEvent).detail as string;
     // LEAVING THE RUNNING TOOL'S OWN PAGE STOPS THE RUN (decided 2026-09-19):
@@ -714,6 +725,19 @@ export function initToolsPage(socket: Socket, isVisible: (page: string) => boole
     if (isToolPage(to)) askCaps();
   });
 
+  // The words on screen are drawn in code: the last frames are drawn again, and
+  // the caps frame is applied again so the Run labels and the notes follow.
+  onLangChange(() => {
+    for (const draw of Object.values(redraw)) draw?.();
+    traceMap?.relabel();
+    if (lastCaps) applyCaps(lastCaps);
+    else setRunning(pending, '');
+    if (pending) {
+      const status = el(pending.status);
+      if (status) status.textContent = t('pages.tools.running');
+    }
+  });
+
   socket.on('router:switched', () => {
     if (pending) {
       const status = el(pending.status);
@@ -722,9 +746,10 @@ export function initToolsPage(socket: Socket, isVisible: (page: string) => boole
     mayRun.torch = false;
     mayRun.btest = false;
     mayRun.sniffer = false;
+    lastCaps = null;
     setRunning(null, '');
-    for (const t of TOOLS) clearResult(t);
+    for (const tool of TOOLS) clearResult(tool, redraw);
     setExportEnabled();
-    if (TOOLS.some((t) => isVisible(t.page))) askCaps();
+    if (TOOLS.some((tool) => isVisible(tool.page))) askCaps();
   });
 }

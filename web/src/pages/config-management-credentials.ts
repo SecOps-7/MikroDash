@@ -20,6 +20,7 @@
  */
 
 import { el, esc } from '../dom';
+import { t } from '../i18n';
 import type { PillTone } from '../palette';
 
 /** One profile, as GET /api/credentials/profiles lists it. */
@@ -76,23 +77,39 @@ const STATE_KIND: Record<string, string> = {
 };
 
 /** What each state means, in the operator's terms rather than the code's. */
-const STATE_TITLE: Record<string, string> = {
-  'not linked': 'This profile is not on any device yet. Open Devices to put it on one.',
-  applied: 'The account is on this router, in the right group.',
-  pending: 'Queued. It will be applied the next time the router answers.',
-  applying: 'Being applied now.',
-  removing: 'Queued for removal. The account comes off when the router answers.',
-  refused: 'MikroDash declined this write to protect its own login. It will not be retried on '
-    + 'its own - fix the profile, then use Retry.',
-  conflict: 'An account with that name is already on the router and MikroDash did not put it '
-    + 'there. Nothing was changed.',
-  orphaned: 'The account could not be taken off. The link is kept so it is not forgotten.',
-  failed: 'The router refused the write.',
-  unreachable: 'The router did not answer. It will be retried.',
-  unknown: 'The write was accepted but could not be confirmed. It will be re-checked.',
+const STATE_TITLE: Record<string, () => string> = {
+  'not linked': () => t('pages.config.stateTitle_not_linked'),
+  applied: () => t('pages.config.stateTitle_applied'),
+  pending: () => t('pages.config.stateTitle_pending'),
+  applying: () => t('pages.config.stateTitle_applying'),
+  removing: () => t('pages.config.stateTitle_removing'),
+  refused: () => t('pages.config.stateTitle_refused'),
+  conflict: () => t('pages.config.stateTitle_conflict'),
+  orphaned: () => t('pages.config.stateTitle_orphaned'),
+  failed: () => t('pages.config.stateTitle_failed'),
+  unreachable: () => t('pages.config.stateTitle_unreachable'),
+  unknown: () => t('pages.config.stateTitle_unknown'),
 };
 
-/** The picker pill kind for a link state (see `PillInfo`). */
+// The word a state wears on its pill. The state itself stays the identity.
+const STATE_WORD: Record<string, () => string> = {
+  'not linked': () => t('pages.config.stateWord_not_linked'),
+  applied: () => t('pages.config.stateWord_applied'),
+  pending: () => t('pages.config.stateWord_pending'),
+  applying: () => t('pages.config.stateWord_applying'),
+  removing: () => t('pages.config.stateWord_removing'),
+  refused: () => t('pages.config.stateWord_refused'),
+  conflict: () => t('pages.config.stateWord_conflict'),
+  orphaned: () => t('pages.config.stateWord_orphaned'),
+  failed: () => t('pages.config.stateWord_failed'),
+  unreachable: () => t('pages.config.stateWord_unreachable'),
+  unknown: () => t('pages.config.stateWord_unknown'),
+};
+
+export function stateWord(state: string): string {
+  return STATE_WORD[state]?.() ?? state;
+}
+
 export function stateKind(state: string): 'ok' | 'wait' | 'warn' | 'bad' | undefined {
   const k = STATE_KIND[state];
   return k === 'ok' || k === 'wait' || k === 'warn' || k === 'bad' ? k : undefined;
@@ -106,8 +123,8 @@ export function statePill(state: string): string {
   // a profile nobody has put anywhere yet, and colouring it like a failure
   // would make an untouched profile look broken.
   const tone = KIND_TONE[STATE_KIND[state] ?? ''] ?? 'muted';
-  const title = STATE_TITLE[state] ?? '';
-  return `<span class="pill pill-${tone}" title="${esc(title)}">${esc(state)}</span>`;
+  const title = STATE_TITLE[state]?.() ?? '';
+  return `<span class="pill pill-${tone}" title="${esc(title)}">${esc(stateWord(state))}</span>`;
 }
 
 /**
@@ -118,7 +135,7 @@ export function statePill(state: string): string {
  * question the column exists to answer.
  */
 export function permissionText(p: CredProfile): string {
-  if (!p.policies.length) return `${p.groupName} (no permissions)`;
+  if (!p.policies.length) return t('pages.config.noPermissions', { group: p.groupName });
   return `${p.groupName}: ${p.policies.join(', ')}`;
 }
 
@@ -162,8 +179,7 @@ export function profileRow(p: CredProfile, links: readonly CredLink[]): string {
     + `<td><strong>${esc(p.name)}</strong>`
     // THE DEFAULT IS MARKED IN THE LIST, because "which one is the default" is
     // otherwise only visible by opening each profile in turn.
-    + (p.isDefault ? ' <span class="pill pill-rx" title="Offered first when a device '
-      + 'is provisioned">default</span>' : '')
+    + (p.isDefault ? ` <span class="pill pill-rx" title="${esc(t('pages.config.defaultTitle'))}">${esc(t('pages.config.default'))}</span>` : '')
     + (p.description ? `<div class="cfg-meta">${esc(p.description)}</div>` : '')
     + '</td>'
     // THE ACCOUNT, as a pill: it is the thing this profile puts on a router,
@@ -176,13 +192,13 @@ export function profileRow(p: CredProfile, links: readonly CredLink[]): string {
     + `<td>${p.links}</td>`
     + `<td>${state ? statePill(state) : statePill('not linked')}</td>`
     + '<td class="text-end cp-actions">'
-    + `<button class="sbtn sbtn-outline" type="button" data-cp-edit="${esc(p.id)}">Edit</button> `
-    + `<button class="sbtn sbtn-outline" type="button" data-cp-links="${esc(p.id)}">Devices</button> `
+    + `<button class="sbtn sbtn-outline" type="button" data-cp-edit="${esc(p.id)}">${esc(t('common.edit'))}</button> `
+    + `<button class="sbtn sbtn-outline" type="button" data-cp-links="${esc(p.id)}">${esc(t('pages.config.devices'))}</button> `
     // DELETE IS NOT INSTANT when routers hold the account, and the label says
     // which it will be. A button that reads "Delete" and then leaves the row in
     // place for a minute reads as a failure.
     + `<button class="sbtn sbtn-danger" type="button" data-cp-del="${esc(p.id)}">`
-    + (p.links > 0 ? 'Remove &amp; delete' : 'Delete') + '</button>'
+    + esc(p.links > 0 ? t('pages.config.removeDelete') : t('common.delete')) + '</button>'
     + '</td></tr>';
 }
 

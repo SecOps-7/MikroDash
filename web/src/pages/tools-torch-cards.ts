@@ -33,6 +33,7 @@
 
 import { el, fmtBps, protoPill } from '../dom';
 import type { TorchResult } from '../gen/payloads';
+import { t } from '../i18n';
 
 function setText(id: string, text: string): void {
   const node = el(id);
@@ -74,12 +75,12 @@ export function renderTorchCards(r: TorchResult | null): void {
   // a bounded one averages over the whole watch, a continuous one over its last
   // few seconds. A bare rate with no window is two different numbers wearing one
   // label.
-  const over = r.continuous ? 'last ' + r.reports + ' s' : 'over ' + r.seconds + ' s';
+  const over = r.continuous ? t('pages.tools.lastSeconds', { seconds: r.reports }) : t('pages.tools.overSeconds', { seconds: r.seconds });
   setText('torchRxFoot', over);
   setText('torchTxFoot', over);
 
   setPill('torchProtoVal', r.topProtocol ? protoPill(r.topProtocol) : '-');
-  setText('torchProtoFoot', r.topProtocol ? r.topProtocolShare + '% of the rate' : '');
+  setText('torchProtoFoot', r.topProtocol ? t('pages.tools.shareOfRate', { share: r.topProtocolShare }) : '');
 
   // FLOWS COUNTS EVERY CONVERSATION, the cut ones included, because that is the
   // number that says whether this is one download or a thousand sessions. The
@@ -87,8 +88,8 @@ export function renderTorchCards(r: TorchResult | null): void {
   // different question and is labelled as one.
   const total = r.flows.length + r.omitted;
   setText('torchFlowsVal', total.toLocaleString());
-  setText('torchFlowsFoot', r.omitted ? r.flows.length + ' shown' : '');
+  setText('torchFlowsFoot', r.omitted ? t('pages.tools.nShown', { count: r.flows.length }) : '');
 
   setAddr('torchTalkerVal', r.topTalker || '-');
-  setText('torchTalkerFoot', r.topTalker ? fmtBps(r.topTalkerBps) + ' both ways' : '');
+  setText('torchTalkerFoot', r.topTalker ? t('pages.tools.rateBothWays', { rate: fmtBps(r.topTalkerBps) }) : '');
 }

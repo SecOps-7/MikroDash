@@ -3,12 +3,12 @@
       <div class="card" id="aiAgentCard">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">AI Agent</h3>
-            <span id="aiAgentModel" class="card-badge" title="The configured model">-</span>
+            <h3 class="card-title mb-0" data-i18n="pages.aiAgent.aiAgent">AI Agent</h3>
+            <span id="aiAgentModel" class="card-badge" title="The configured model" data-i18n-attr="title:pages.aiAgent.theConfiguredModel">-</span>
           </div>
           <div class="hdr-actions">
             <button id="aiAgentClear" class="sbtn sbtn-ghost is-sm" type="button"
-                    title="Delete this conversation. The assistant forgets it too.">
+                    title="Delete this conversation. The assistant forgets it too." data-i18n-attr="title:pages.aiAgent.deleteThisConversationThe" data-i18n="common.clear">
               Clear
             </button>
           </div>
@@ -34,38 +34,38 @@
                 <div class="ai-welcome-mark" aria-hidden="true">
                   <svg viewBox="0 0 24 24"><path d="M10 3c.6 3.9 3.1 6.4 7 7-3.9.6-6.4 3.1-7 7-.6-3.9-3.1-6.4-7-7 3.9-.6 6.4-3.1 7-7z"/><path d="M18.5 2.5c.25 1.4 1.1 2.25 2.5 2.5-1.4.25-2.25 1.1-2.5 2.5-.25-1.4-1.1-2.25-2.5-2.5 1.4-.25 2.25-1.1 2.5-2.5z"/><path d="M18.5 16.5c.2 1 .8 1.6 1.8 1.8-1 .2-1.6.8-1.8 1.8-.2-1-.8-1.6-1.8-1.8 1-.2 1.6-.8 1.8-1.8z"/></svg>
                 </div>
-                <h2 class="ai-welcome-title">Ask me anything about your router</h2>
-                <p class="ai-welcome-text">
+                <h2 class="ai-welcome-title" data-i18n="pages.aiAgent.askMeAnythingAbout">Ask me anything about your router</h2>
+                <p class="ai-welcome-text" data-i18n="pages.aiAgent.iCanReadIts">
                   I can read its configuration, check how it is doing, and make changes with the
                   same tools as the dashboard: the same permissions, the same safety checks and the
                   same audit trail. I ask before changing anything, unless you have turned that off
                   in Settings.
                 </p>
-                <div class="ai-suggest-label">Try one of these</div>
+                <div class="ai-suggest-label" data-i18n="pages.aiAgent.tryOneOfThese">Try one of these</div>
                 <div class="ai-suggest-grid">
                   <button class="ai-suggest" type="button" data-ai-prompt="Run a security check on this router. Explain the most important findings first, and what I should do about each.">
                     <span class="ai-suggest-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
-                    <span class="ai-suggest-text"><span class="ai-suggest-title">Router security check</span><span class="ai-suggest-sub">Audit it and explain the risks, worst first</span></span>
+                    <span class="ai-suggest-text"><span class="ai-suggest-title" data-i18n="pages.aiAgent.routerSecurityCheck">Router security check</span><span class="ai-suggest-sub" data-i18n="pages.aiAgent.auditItAndExplain">Audit it and explain the risks, worst first</span></span>
                   </button>
                   <button class="ai-suggest" type="button" data-ai-prompt="How is this router doing? Summarise CPU, memory, storage and uptime, and point out anything unusual.">
                     <span class="ai-suggest-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></span>
-                    <span class="ai-suggest-text"><span class="ai-suggest-title">Health check</span><span class="ai-suggest-sub">CPU, memory, uptime and anything unusual</span></span>
+                    <span class="ai-suggest-text"><span class="ai-suggest-title" data-i18n="pages.aiAgent.healthCheck">Health check</span><span class="ai-suggest-sub" data-i18n="pages.aiAgent.cpuMemoryUptimeAnd">CPU, memory, uptime and anything unusual</span></span>
                   </button>
                   <button class="ai-suggest" type="button" data-ai-prompt="Which devices are using the most bandwidth right now, and what are they talking to?">
                     <span class="ai-suggest-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>
-                    <span class="ai-suggest-text"><span class="ai-suggest-title">Top bandwidth users</span><span class="ai-suggest-sub">Which devices are busiest right now</span></span>
+                    <span class="ai-suggest-text"><span class="ai-suggest-title" data-i18n="pages.aiAgent.topBandwidthUsers">Top bandwidth users</span><span class="ai-suggest-sub" data-i18n="pages.aiAgent.whichDevicesAreBusiest">Which devices are busiest right now</span></span>
                   </button>
                   <button class="ai-suggest" type="button" data-ai-prompt="Review the firewall rules. Point out anything risky, redundant or missing, and suggest fixes.">
                     <span class="ai-suggest-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 10h18M3 15h18M9 4v6M15 10v5M9 15v5"/></svg></span>
-                    <span class="ai-suggest-text"><span class="ai-suggest-title">Firewall review</span><span class="ai-suggest-sub">Spot risky, redundant or missing rules</span></span>
+                    <span class="ai-suggest-text"><span class="ai-suggest-title" data-i18n="pages.aiAgent.firewallReview">Firewall review</span><span class="ai-suggest-sub" data-i18n="pages.aiAgent.spotRiskyRedundantOr">Spot risky, redundant or missing rules</span></span>
                   </button>
                   <button class="ai-suggest" type="button" data-ai-prompt="Look through the recent logs for errors or warnings and explain what they mean and whether I need to act.">
                     <span class="ai-suggest-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3L2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg></span>
-                    <span class="ai-suggest-text"><span class="ai-suggest-title">Recent problems</span><span class="ai-suggest-sub">Errors and warnings from the logs, explained</span></span>
+                    <span class="ai-suggest-text"><span class="ai-suggest-title" data-i18n="pages.aiAgent.recentProblems">Recent problems</span><span class="ai-suggest-sub" data-i18n="pages.aiAgent.errorsAndWarningsFrom">Errors and warnings from the logs, explained</span></span>
                   </button>
                   <button class="ai-suggest" type="button" data-ai-prompt="List the devices connected to this router, with their names, addresses and how they are connected.">
                     <span class="ai-suggest-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M8 20h8M12 15v5"/></svg></span>
-                    <span class="ai-suggest-text"><span class="ai-suggest-title">Connected devices</span><span class="ai-suggest-sub">Who is on the network, by name and address</span></span>
+                    <span class="ai-suggest-text"><span class="ai-suggest-title" data-i18n="pages.aiAgent.connectedDevices">Connected devices</span><span class="ai-suggest-sub" data-i18n="pages.aiAgent.whoIsOnThe">Who is on the network, by name and address</span></span>
                   </button>
                 </div>
               </div>
@@ -78,7 +78,7 @@
               <div class="ai-column">
                 <div id="aiAgentThinking" class="ai-thinking" hidden>
                   <span class="ai-thinking-spin" aria-hidden="true"></span>
-                  <span class="ai-thinking-label" id="aiAgentThinkingLabel">Wiring bits</span>
+                  <span class="ai-thinking-label" id="aiAgentThinkingLabel" data-i18n="pages.aiAgent.wiringBits">Wiring bits</span>
                 </div>
               </div>
             </div>
@@ -117,13 +117,13 @@
                  the approval frame only. The model never supplies or sees it. -->
             <div id="aiProposeCreds" class="ff-row ai-propose-field" hidden>
               <input id="aiProposeUser" class="sform-input" type="text" autocomplete="off" spellcheck="false"
-                     placeholder="User on the far router" aria-label="User on the far router"/>
+                     placeholder="User on the far router" aria-label="User on the far router"/ data-i18n-attr="placeholder:pages.aiAgent.userOnTheFar;aria-label:pages.aiAgent.userOnTheFar">
               <input id="aiProposePass" class="sform-input" type="password" autocomplete="new-password"
-                     placeholder="Password" aria-label="Password on the far router"/>
+                     placeholder="Password" aria-label="Password on the far router"/ data-i18n-attr="placeholder:common.password;aria-label:pages.aiAgent.passwordOnTheFar">
             </div>
             <div style="display:flex;gap:.45rem;justify-content:flex-end;margin-top:.7rem">
-              <button id="aiProposeReject" class="sbtn sbtn-outline" type="button">Don&rsquo;t change it</button>
-              <button id="aiProposeApprove" class="sbtn sbtn-danger" type="button">Apply this change</button>
+              <button id="aiProposeReject" class="sbtn sbtn-outline" type="button" data-i18n="pages.aiAgent.donTChangeIt">Don&rsquo;t change it</button>
+              <button id="aiProposeApprove" class="sbtn sbtn-danger" type="button" data-i18n="pages.aiAgent.applyThisChange">Apply this change</button>
             </div>
           </div>
 
@@ -132,8 +132,8 @@
               <textarea id="aiAgentInput" class="sform-input" rows="2"
                         placeholder="Ask about this router&hellip;  (Enter to send, Shift+Enter for a new line)"
                         autocomplete="off"
-                        style="flex:1"></textarea>
-              <button id="aiAgentSend" class="sbtn sbtn-primary" type="button">Send</button>
+                        style="flex:1" data-i18n-attr="placeholder:pages.aiAgent.askAboutThisRouter"></textarea>
+              <button id="aiAgentSend" class="sbtn sbtn-primary" type="button" data-i18n="pages.aiAgent.send">Send</button>
             </div>
           </div>
         </div>
@@ -143,7 +143,7 @@
            Stated on the page rather than only in Settings. An operator reading
            an answer should be able to see, without navigating away, that the
            question and the router summary went to the configured endpoint. -->
-      <p style="font-size:.71rem;color:var(--text-muted);margin:.7rem .2rem 0">
+      <p style="font-size:.71rem;color:var(--text-muted);margin:.7rem .2rem 0" data-i18n="pages.aiAgent.questionsAndASummary">
         Questions and a summary of this router are sent to the endpoint configured in
         Settings &rarr; AI Agent. Your conversation about each router is saved so the
         assistant can follow up; Clear deletes it, and it expires after the chat history

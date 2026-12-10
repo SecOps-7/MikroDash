@@ -6,29 +6,29 @@
       <div class="card" id="toolsPingCard">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Ping</h3>
-            <span id="pingBadge" class="card-badge" title="Replies shown">0</span>
+            <h3 class="card-title mb-0" data-i18n="pages.tools.ping">Ping</h3>
+            <span id="pingBadge" class="card-badge" title="Replies shown" data-i18n-attr="title:pages.tools.repliesShown">0</span>
           </div>
         </div>
         <div class="card-body">
           <form class="ff-inline mb-3" id="pingForm">
             <div class="ff">
-              <label class="sform-label" for="pingAddress">Address</label>
+              <label class="sform-label" for="pingAddress" data-i18n="pages.tools.address">Address</label>
               <input class="sform-input" id="pingAddress" type="text" maxlength="253"
-                placeholder="IP address, host name or MAC" autocomplete="off" spellcheck="false" required>
+                placeholder="IP address, host name or MAC" autocomplete="off" spellcheck="false" required data-i18n-attr="placeholder:pages.tools.ipAddressHostName">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="pingCount">Packets</label>
+              <label class="sform-label" for="pingCount" data-i18n="pages.tools.packets">Packets</label>
               <select class="sform-input" id="pingCount">
                 <option selected>10</option><option>20</option><option>30</option><option>40</option>
                 <option>50</option><option>60</option><option>70</option><option>80</option>
                 <option>90</option><option>100</option>
-                <option value="continuous">Continuous ping</option>
+                <option value="continuous" data-i18n="pages.tools.continuousPing">Continuous ping</option>
               </select>
               <div class="ff-help"></div>
             </div>
-            <button class="sbtn sbtn-primary" id="pingRun" type="submit">Ping</button>
+            <button class="sbtn sbtn-primary" id="pingRun" type="submit" data-i18n="pages.tools.ping">Ping</button>
             <span class="muted-note" id="pingStatus"></span>
           </form>
           <!-- The run's live cards. tools-ping-cards.ts fills them; the Score is
@@ -39,27 +39,27 @@
                 <circle class="tool-ring-bg" cx="40" cy="40" r="34"></circle>
                 <circle class="tool-ring-val" id="pingScoreRing" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="213.6"></circle>
               </svg>
-              <div class="tool-card-body"><div class="tool-card-label">Score</div>
+              <div class="tool-card-body"><div class="tool-card-label" data-i18n="pages.tools.score">Score</div>
                 <div class="tool-card-value"><span id="pingScoreVal">-</span><small>/100</small></div></div>
             </div>
             <div class="tool-card" id="pingCardLast">
-              <div class="tool-card-label">Latency</div>
+              <div class="tool-card-label" data-i18n="pages.tools.latency">Latency</div>
               <div class="tool-card-value"><span id="pingLastVal">-</span><small>ms</small></div>
               <svg class="tool-spark" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><polyline id="pingSpark" points=""></polyline></svg>
             </div>
-            <div class="tool-card"><div class="tool-card-label">Min</div>
+            <div class="tool-card"><div class="tool-card-label" data-i18n="pages.tools.min">Min</div>
               <div class="tool-card-value"><span id="pingMinVal">-</span><small>ms</small></div></div>
-            <div class="tool-card"><div class="tool-card-label">Max</div>
+            <div class="tool-card"><div class="tool-card-label" data-i18n="pages.tools.max">Max</div>
               <div class="tool-card-value"><span id="pingMaxVal">-</span><small>ms</small></div></div>
-            <div class="tool-card" id="pingCardLoss"><div class="tool-card-label">Loss</div>
+            <div class="tool-card" id="pingCardLoss"><div class="tool-card-label" data-i18n="pages.tools.loss">Loss</div>
               <div class="tool-card-value"><span id="pingLossVal">-</span><small>%</small></div></div>
           </div>
           <div id="pingSummary" class="muted-note mb-2"></div>
           <div class="tool-panel">
             <div class="data-scroll" id="pingScroll">
               <table class="table table-vcenter mb-0">
-                <thead><tr><th>Seq</th><th>Host</th><th>Time</th><th>TTL</th><th>Size</th><th>Status</th></tr></thead>
-                <tbody id="pingRows"><tr><td colspan="6" class="empty-state">Not run yet</td></tr></tbody>
+                <thead><tr><th data-i18n="pages.tools.seq">Seq</th><th data-i18n="common.host">Host</th><th data-i18n="pages.tools.time">Time</th><th data-i18n="pages.tools.ttl">TTL</th><th data-i18n="pages.tools.size">Size</th><th data-i18n="common.status">Status</th></tr></thead>
+                <tbody id="pingRows"><tr><td colspan="6" class="empty-state" data-i18n="pages.tools.notRunYet">Not run yet</td></tr></tbody>
               </table>
             </div>
           </div>

@@ -49,6 +49,7 @@
 import { fmtTs } from '../timefmt';
 import { esc, el, fmtBytes } from '../dom';
 import { confirmAction } from '../confirm';
+import { t } from '../i18n';
 
 export interface ScheduleRun {
   ran_at: number;
@@ -117,6 +118,31 @@ export interface MailChannel {
 
 /** The row being edited, or null for a new schedule. */
 let editing: ScheduleRow | null = null;
+// What is drawn, kept so a language change can draw it again without asking.
+let schedulesLoaded = false;
+let runsShown: ScheduleRun[] | null = null;
+
+/** A report section's name as the page words it; an id this build does not know stays as sent. */
+function sectionName(sec: string): string {
+  switch (sec) {
+    case 'ping': return t('pages.reports.secPing');
+    case 'traffic': return t('pages.reports.secTraffic');
+    case 'bandwidth': return t('pages.reports.secBandwidth');
+    case 'alerts': return t('pages.reports.secAlerts');
+    case 'connectivity': return t('pages.reports.secConnectivity');
+    default: return sec;
+  }
+}
+
+/** A schedule's frequency in words. */
+function frequencyName(freq: string): string {
+  switch (freq) {
+    case 'daily': return t('pages.reports.freqDaily');
+    case 'weekly': return t('pages.reports.freqWeekly');
+    case 'monthly': return t('pages.reports.freqMonthly');
+    default: return freq;
+  }
+}
 
 /** A last-run summary: when, and how it went. */
 function fmtRun(r: ScheduleRun | null | undefined): string {
@@ -135,14 +161,13 @@ export function renderSchedules(): void {
     notice.style.display = state.smtpReady ? 'none' : '';
     const nt = el('rptSchedNoticeText');
     if (nt) {
-      nt.textContent = 'SMTP is not configured, so these reports cannot be sent. ' +
-        'Set a mail server under Settings → Notifications.';
+      nt.textContent = t('pages.reports.smtpNotConfigured');
     }
   }
 
   if (actions) {
     actions.innerHTML = state.permitted
-      ? '<button class="sbtn sbtn-primary" id="rptSchedNew">+ New scheduled report</button>' : '';
+      ? '<button class="sbtn sbtn-primary" id="rptSchedNew">' + esc(t('pages.reports.newScheduled')) + '</button>' : '';
   }
 
   if (!state.rows.length) {
@@ -150,26 +175,26 @@ export function renderSchedules(): void {
     // implies the reader could add one, and saying that to somebody who cannot is
     // an invitation to hunt for a button that is not there.
     body.innerHTML = '<tr><td colspan="6" class="tbl-empty">' +
-      (state.permitted ? 'No scheduled reports for this router yet.'
-        : 'No scheduled reports for this router.') + '</td></tr>';
+      esc(state.permitted ? t('pages.reports.noSchedulesYet')
+        : t('pages.reports.noSchedules')) + '</td></tr>';
     return;
   }
 
   body.innerHTML = state.rows.map((r) => {
     const acts: string[] = [];
     if (state.permitted) {
-      acts.push('<button class="sbtn sbtn-ghost" data-rs-edit="' + esc(r.id) + '">Edit</button>');
-      acts.push('<button class="sbtn sbtn-ghost" data-rs-run="' + esc(r.id) + '">Send now</button>');
-      acts.push('<button class="sbtn sbtn-ghost" data-rs-del="' + esc(r.id) + '">Remove</button>');
+      acts.push('<button class="sbtn sbtn-ghost" data-rs-edit="' + esc(r.id) + '">' + esc(t('common.edit')) + '</button>');
+      acts.push('<button class="sbtn sbtn-ghost" data-rs-run="' + esc(r.id) + '">' + esc(t('pages.reports.sendNow')) + '</button>');
+      acts.push('<button class="sbtn sbtn-ghost" data-rs-del="' + esc(r.id) + '">' + esc(t('pages.reports.remove')) + '</button>');
     }
-    acts.push('<button class="sbtn sbtn-ghost" data-rs-runs="' + esc(r.id) + '">History</button>');
+    acts.push('<button class="sbtn sbtn-ghost" data-rs-runs="' + esc(r.id) + '">' + esc(t('pages.reports.history')) + '</button>');
     const why = r.disabledReason
       ? '<div class="bw-mac">' + esc(r.disabledReason) + '</div>' : '';
     return '<tr>' +
       '<td>' + esc(r.name) +
-      (r.enabled ? '' : ' <span class="pill pill-muted">off</span>') + why + '</td>' +
-      '<td>' + esc(r.frequency) + ' at ' + String(r.sendHour).padStart(2, '0') + ':00</td>' +
-      '<td>' + esc(r.sections.join(', ')) +
+      (r.enabled ? '' : ' <span class="pill pill-muted">' + esc(t('pages.reports.off')) + '</span>') + why + '</td>' +
+      '<td>' + esc(t('pages.reports.frequencyAt', { frequency: frequencyName(r.frequency), time: String(r.sendHour).padStart(2, '0') + ':00' })) + '</td>' +
+      '<td>' + esc(r.sections.map(sectionName).join(', ')) +
       (r.iface ? '<div class="bw-mac">' + esc(r.iface) + '</div>' : '') + '</td>' +
       // THE CHANNEL'S NAME, where a count of addresses used to be. The count
       // answered "how many" and never "who", which is the question an operator
@@ -201,6 +226,7 @@ export function loadSchedules(): void {
       state.smtpReady = d.smtpReady !== false;
       state.sections = d.sections || [];
       state.needsInterface = d.needsInterface || [];
+      schedulesLoaded = true;
       renderSchedules();
     })
     .catch(() => { /* the rest of the page is unaffected */ });
@@ -240,10 +266,10 @@ function loadMailChannels(): void {
  * cell is how that goes unnoticed for a month.
  */
 function channelName(id: string): string {
-  if (!id) return 'no channel';
+  if (!id) return t('pages.reports.noChannel');
   const c = state.channels.find((x) => x.id === id);
-  if (!c) return 'channel deleted';
-  return c.enabled ? c.name : c.name + ' (off)';
+  if (!c) return t('pages.reports.channelDeleted');
+  return c.enabled ? c.name : t('pages.reports.nameOff', { name: c.name });
 }
 
 /**
@@ -258,15 +284,15 @@ function renderChannelPicker(chosen: string): void {
   const sel = el<HTMLSelectElement>('rs_channel');
   if (!sel) return;
   const opts = state.channels.map((c) =>
-    '<option value="' + esc(c.id) + '">' + esc(c.enabled ? c.name : c.name + ' (off)')
+    '<option value="' + esc(c.id) + '">' + esc(c.enabled ? c.name : t('pages.reports.nameOff', { name: c.name }))
     + '</option>');
   if (chosen && !state.channels.some((c) => c.id === chosen)) {
-    opts.unshift('<option value="' + esc(chosen) + '">(the channel this used, now deleted)</option>');
+    opts.unshift('<option value="' + esc(chosen) + '">' + esc(t('pages.reports.channelGone')) + '</option>');
   }
   if (opts.length === 0) {
     // NOT AN EMPTY SELECT. An empty control reads as "still loading"; this says
     // what is missing and where to fix it, and the save refuses it anyway.
-    opts.push('<option value="">No mail channel yet - add one in Settings → Notifications</option>');
+    opts.push('<option value="">' + esc(t('pages.reports.noMailChannel')) + '</option>');
   }
   sel.innerHTML = opts.join('');
   // ── A NEW SCHEDULE TAKES THE FIRST CHANNEL, NOT NOTHING ───────────────
@@ -317,8 +343,8 @@ export function wireScheduleActions(): void {
       // a Node-era check (since deleted) rather than quietly diverging.
       if (!row || !router?.value) return;
       const routerId = router.value;
-      if (!(await confirmAction({ title: 'Remove the scheduled report?', message: 'This scheduled report stops being sent.',
-        subject: row.name, confirmLabel: 'Remove', danger: true }))) return;
+      if (!(await confirmAction({ title: t('pages.reports.removeTitle'), message: t('pages.reports.removeMessage'),
+        subject: row.name, confirmLabel: t('pages.reports.remove'), danger: true }))) return;
       void fetch(API + '/' + encodeURIComponent(id) + '?routerId=' +
         encodeURIComponent(routerId), { method: 'DELETE', credentials: 'same-origin' })
         // RELOADS ONLY ON SUCCESS, which is the live app's shape. An earlier
@@ -350,7 +376,7 @@ export function wireScheduleActions(): void {
       // so it is the slowest button on the page, and without this an impatient
       // operator sends the same report three times.
       run.disabled = true;
-      run.textContent = 'Sending…';
+      run.textContent = t('pages.reports.sending');
       // THE ID IS NOT GUARDED, and the neighbouring Remove branch's guard is
       // not a precedent for one here. There, an id nothing matches means no row
       // to name in the confirmation, so BOTH sides return; here the live app
@@ -393,25 +419,40 @@ export function wireScheduleActions(): void {
       .then((d) => {
         const box = el('rptSchedRuns');
         if (!d || !d.ok || !box) return;
-        const runs = d.runs || [];
-        box.innerHTML = '<div class="bw-table-wrap"><table class="bw-table">' +
-          '<thead><tr><th>When</th><th>Result</th><th>Recipients</th><th>Size</th>' +
-          '<th>Detail</th></tr></thead><tbody>' +
-          (runs.length
-            ? runs.map((r) =>
-              '<tr><td class="bw-mac">' + esc(fmtTs(r.ran_at, false)) + '</td>' +
-              '<td>' + esc(r.outcome) + '</td>' +
-              '<td>' + esc(String(r.recipients_n ?? 0)) + '</td>' +
-              // A zero size shows a dash rather than "0 B": a run that sent
-              // nothing and one with no size recorded read the same to anybody
-              // looking, and an absence says that better than a number.
-              '<td>' + esc(r.bytes ? fmtBytes(r.bytes) : '-') + '</td>' +
-              '<td class="bw-mac">' + esc(r.error || '') + '</td></tr>').join('')
-            : '<tr><td colspan="5" class="tbl-empty">No runs yet.</td></tr>') +
-          '</tbody></table></div>';
+        runsShown = d.runs || [];
+        drawRuns();
       })
       .catch(() => { /* leave whatever history is already shown */ });
   });
+}
+
+/** The run history under the table: drawn again on a language change. */
+function drawRuns(): void {
+  const box = el('rptSchedRuns');
+  const runs = runsShown;
+  if (!box || !runs) return;
+  box.innerHTML = '<div class="bw-table-wrap"><table class="bw-table">' +
+    '<thead><tr><th>' + esc(t('pages.reports.when')) + '</th><th>' + esc(t('pages.reports.result')) + '</th><th>' + esc(t('pages.reports.recipients')) + '</th><th>' + esc(t('pages.reports.size')) + '</th>' +
+    '<th>' + esc(t('pages.reports.detail')) + '</th></tr></thead><tbody>' +
+    (runs.length
+      ? runs.map((r) =>
+        '<tr><td class="bw-mac">' + esc(fmtTs(r.ran_at, false)) + '</td>' +
+        '<td>' + esc(r.outcome) + '</td>' +
+        '<td>' + esc(String(r.recipients_n ?? 0)) + '</td>' +
+        // A zero size shows a dash rather than "0 B": a run that sent
+        // nothing and one with no size recorded read the same to anybody
+        // looking, and an absence says that better than a number.
+        '<td>' + esc(r.bytes ? fmtBytes(r.bytes) : '-') + '</td>' +
+        '<td class="bw-mac">' + esc(r.error || '') + '</td></tr>').join('')
+      : '<tr><td colspan="5" class="tbl-empty">' + esc(t('pages.reports.noRuns')) + '</td></tr>') +
+    '</tbody></table></div>';
+}
+
+/** Draws the schedules table and the history again, after a language change. */
+export function relabelSchedules(): void {
+  if (!schedulesLoaded) return;
+  renderSchedules();
+  drawRuns();
 }
 
 // ── The schedule form ───────────────────────────────────────────────────────
@@ -455,7 +496,7 @@ function syncIfaceVisibility(): void {
 export function openSchedModal(row: ScheduleRow | null): void {
   editing = row;
   const title = el('rptSchedTitle');
-  if (title) title.textContent = row ? 'Edit scheduled report' : 'New scheduled report';
+  if (title) title.textContent = row ? t('pages.reports.editScheduledReport') : t('pages.reports.newScheduledReport');
 
   const name = el<HTMLInputElement>('rs_name');
   if (name) name.value = row ? row.name : '';
@@ -491,7 +532,7 @@ export function openSchedModal(row: ScheduleRow | null): void {
     // control (app.css, FORM FIELDS).
     secs.innerHTML = state.sections.map((sec) =>
       '<label><input type="checkbox" data-rs-sec="' + esc(sec) + '"' +
-      (chosen.indexOf(sec) !== -1 ? ' checked' : '') + '>' + esc(sec) + '</label>').join('');
+      (chosen.indexOf(sec) !== -1 ? ' checked' : '') + '>' + esc(sectionName(sec)) + '</label>').join('');
   }
   syncIfaceVisibility();
   el('rptSchedModal')?.classList.add('open');
@@ -539,19 +580,19 @@ function saveSchedule(): void {
       // The server's message where there is one: the validator writes for an
       // operator to read, and replacing it with a generic line would throw away
       // the only thing that says which field is wrong.
-      schedError((d && d.error) || 'Could not save the schedule.');
+      schedError((d && d.error) || t('pages.reports.saveFailed'));
     })
-    .catch(() => { schedError('Could not save the schedule.'); });
+    .catch(() => { schedError(t('pages.reports.saveFailed')); });
 }
 
 /** New, Edit, Save, and the section toggles that reveal the interface picker. */
 export function wireScheduleForm(): void {
   document.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement | null;
-    if (!t?.closest) return;
-    if (t.closest('#rptSchedNew')) { openSchedModal(null); return; }
-    if (t.closest('#rs_save')) { saveSchedule(); return; }
-    const edit = t.closest('[data-rs-edit]') as HTMLElement | null;
+    const target = e.target as HTMLElement | null;
+    if (!target?.closest) return;
+    if (target.closest('#rptSchedNew')) { openSchedModal(null); return; }
+    if (target.closest('#rs_save')) { saveSchedule(); return; }
+    const edit = target.closest('[data-rs-edit]') as HTMLElement | null;
     if (edit) {
       const id = edit.getAttribute('data-rs-edit') || '';
       const row = state.rows.find((r) => r.id === id);
@@ -562,7 +603,7 @@ export function wireScheduleForm(): void {
   // DELEGATED on `change`, because the toggles are rebuilt every time the form
   // opens and a listener bound to them would be lost with the markup.
   document.addEventListener('change', (e) => {
-    const t = e.target as HTMLElement | null;
-    if (t?.hasAttribute?.('data-rs-sec')) syncIfaceVisibility();
+    const target = e.target as HTMLElement | null;
+    if (target?.hasAttribute?.('data-rs-sec')) syncIfaceVisibility();
   });
 }

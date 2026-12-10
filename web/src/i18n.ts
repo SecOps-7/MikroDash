@@ -125,7 +125,7 @@ export async function initI18n(english: Catalog, root: Base, files: readonly str
   });
   ready = true;
   await setup;
-  const want = matchLanguage(lsGet(KEYS.lang), typeof navigator === 'undefined' ? [] : navigator.languages);
+  const want = matchLanguage(lsGet(KEYS.lang), (typeof navigator === 'undefined' ? [] : navigator.languages) ?? []);
   if (!(await activate(want, token)) && token === request) console.warn(`i18n: could not load ${want}, staying in English`);
   markLang();
   return active;

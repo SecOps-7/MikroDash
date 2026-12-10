@@ -24,6 +24,7 @@ import {
 } from '../dom';
 import { fmtTs, statCard, utilPct } from './reports';
 import { renderTrafficChart, renderBandwidthChart } from './reports-charts';
+import { t } from '../i18n';
 
 export interface TrafficRow {
   ts: number;
@@ -95,14 +96,19 @@ const mbpsOrDash = (v: number | null | undefined): string => (v == null ? '-' : 
  * would have had, which is a minute.
  */
 export function peakNoun(resolution: string | undefined): string {
-  return resolution === 'hour' ? 'Hour' : 'Minute';
+  return resolution === 'hour' ? t('pages.reports.hour') : t('pages.reports.peakMinute');
+}
+
+/** The same noun in the middle of a sentence (a chart legend). */
+export function peakNounLower(resolution: string | undefined): string {
+  return resolution === 'hour' ? t('pages.reports.peakHourLower') : t('pages.reports.peakMinuteLower');
 }
 
 // ── Traffic ─────────────────────────────────────────────────────────────────
 
 const TRAFFIC_COLS: SortCol[] = [
-  { key: 'ts', label: 'Time', style: '' },
-  { key: 'interface', label: 'Interface', style: '' },
+  { key: 'ts', label: () => t('pages.reports.time'), style: '' },
+  { key: 'interface', label: () => t('common.interface'), style: '' },
   { key: 'rx_mbps', label: 'RX (Mbps)', style: 'text-align:right' },
   { key: 'tx_mbps', label: 'TX (Mbps)', style: 'text-align:right' },
 ];
@@ -125,7 +131,7 @@ function applyTrafficSort(): void {
         esc((+r.rx_mbps).toFixed(3)) + '</td>' +
         '<td style="text-align:right;color:var(--accent-tx)">' +
         esc((+r.tx_mbps).toFixed(3)) + '</td></tr>').join('')
-      : '<tr><td colspan="4" class="tbl-empty">No data for this range.</td></tr>';
+      : '<tr><td colspan="4" class="tbl-empty">' + esc(t('pages.reports.noData')) + '</td></tr>';
   }
   renderSortHeader('rptTrafficThead', TRAFFIC_COLS, trafficSort, applyTrafficSort);
 }
@@ -133,7 +139,7 @@ function applyTrafficSort(): void {
 /** The Traffic History tab. `agg` is the aggregate dropdown's current value. */
 export function renderTraffic(rows: TrafficRow[], summary: IfaceSummary | null, agg: string): void {
   const s = summary || {};
-  const sampleLabel = agg ? 'Buckets' : 'Samples';
+  const sampleLabel = agg ? t('pages.reports.buckets') : t('pages.reports.samples');
   // OVER 100% IS A SIGNAL, NOT AN ERROR. The utilisation is deliberately
   // unclamped - see UtilPct on the server - so a link reporting 177% is telling
   // you the configured capacity is wrong. The warning triangle says so without
@@ -143,14 +149,14 @@ export function renderTraffic(rows: TrafficRow[], summary: IfaceSummary | null, 
   const stats = el('rptTrafficStats');
   if (stats) {
     stats.innerHTML =
-      statCard(mbpsOrDash(s.rxMaxMbps), 'Peak RX') +
-      statCard(mbpsOrDash(s.txMaxMbps), 'Peak TX') +
-      statCard(mbpsOrDash(s.rxAvgMbps), 'Avg RX') +
-      statCard(mbpsOrDash(s.txAvgMbps), 'Avg TX') +
-      statCard(mbpsOrDash(s.rxP95Mbps), '95th %ile RX') +
-      statCard(mbpsOrDash(s.txP95Mbps), '95th %ile TX') +
+      statCard(mbpsOrDash(s.rxMaxMbps), t('pages.reports.peakRx')) +
+      statCard(mbpsOrDash(s.txMaxMbps), t('pages.reports.peakTx')) +
+      statCard(mbpsOrDash(s.rxAvgMbps), t('pages.reports.avgRx')) +
+      statCard(mbpsOrDash(s.txAvgMbps), t('pages.reports.avgTx')) +
+      statCard(mbpsOrDash(s.rxP95Mbps), t('pages.reports.n95thIleRx')) +
+      statCard(mbpsOrDash(s.txP95Mbps), t('pages.reports.n95thIleTx')) +
       statCard(utilPct(s.rxPeakPct ?? null) + ' / ' + utilPct(s.txPeakPct ?? null),
-        'Peak Util RX/TX' + (over ? ' ⚠' : '')) +
+        t('pages.reports.peakUtilRxTx') + (over ? ' ⚠' : '')) +
       // THE COUNT SWITCHES SOURCE with the aggregation: bucket count from the
       // rows, sample count from the summary. `rows.length` is the number of
       // buckets drawn, while the summary count is every sample behind them - and
@@ -171,10 +177,10 @@ export function renderTraffic(rows: TrafficRow[], summary: IfaceSummary | null, 
 // ── Bandwidth ───────────────────────────────────────────────────────────────
 
 const BW_COLS: SortCol[] = [
-  { key: 'ts', label: 'Time', style: '' },
-  { key: 'interface', label: 'Interface', style: '' },
-  { key: 'rx_mb', label: 'Download (MB)', style: 'text-align:right' },
-  { key: 'tx_mb', label: 'Upload (MB)', style: 'text-align:right' },
+  { key: 'ts', label: () => t('pages.reports.time'), style: '' },
+  { key: 'interface', label: () => t('common.interface'), style: '' },
+  { key: 'rx_mb', label: () => t('pages.reports.downloadMb'), style: 'text-align:right' },
+  { key: 'tx_mb', label: () => t('pages.reports.uploadMb'), style: 'text-align:right' },
 ];
 
 let bwRaw: BandwidthRow[] = [];
@@ -201,15 +207,14 @@ export function renderBwPage(): void {
         esc(fmtDataMB(+r.rx_mb)) + '</td>' +
         '<td style="text-align:right;color:var(--accent-tx)">' +
         esc(fmtDataMB(+r.tx_mb)) + '</td></tr>').join('')
-      : '<tr><td colspan="4" class="tbl-empty">No data for this range.</td></tr>';
+      : '<tr><td colspan="4" class="tbl-empty">' + esc(t('pages.reports.noData')) + '</td></tr>';
   }
 
   const pager = el('rptBwPager');
   if (pager) pager.style.display = total > BW_PAGE_SIZE ? '' : 'none';
   const info = el('rptBwPageInfo');
   if (info) {
-    info.textContent = 'Page ' + (bwPage + 1) + ' of ' + pages +
-      ' (' + total.toLocaleString() + ' rows)';
+    info.textContent = t('pages.reports.pageOf', { page: bwPage + 1, pages, rows: total.toLocaleString() });
   }
   const prev = el<HTMLButtonElement>('rptBwPrev');
   if (prev) prev.disabled = bwPage === 0;
@@ -229,17 +234,17 @@ export function renderBandwidth(
   rows: BandwidthRow[], summary: IfaceSummary | null, agg: string,
 ): void {
   const s = summary || {};
-  const countLabel = agg ? 'Buckets' : 'Samples';
+  const countLabel = agg ? t('pages.reports.buckets') : t('pages.reports.samples');
 
   const stats = el('rptBwStats');
   if (stats) {
     stats.innerHTML =
-      statCard(fmtDataMB(s.rxTotalMb), 'Total Download') +
-      statCard(fmtDataMB(s.txTotalMb), 'Total Upload') +
+      statCard(fmtDataMB(s.rxTotalMb), t('pages.reports.totalDownload')) +
+      statCard(fmtDataMB(s.txTotalMb), t('pages.reports.totalUpload')) +
       statCard(s.rxMaxMb == null ? '-' : fmtDataMB(s.rxMaxMb),
-        'Busiest ' + peakNoun(s.resolution) + ' ↓') +
+        t('pages.reports.busiestDown', { peak: peakNoun(s.resolution) })) +
       statCard(s.txMaxMb == null ? '-' : fmtDataMB(s.txMaxMb),
-        'Busiest ' + peakNoun(s.resolution) + ' ↑') +
+        t('pages.reports.busiestUp', { peak: peakNoun(s.resolution) })) +
       // `bandwidthSamples`: this card is under the VOLUME chart.
       statCard((agg ? rows.length : (s.bandwidthSamples || 0)).toLocaleString(), countLabel);
   }
@@ -254,10 +259,7 @@ export function renderBandwidth(
     const truncated = !agg && !!s.bandwidthSamples && s.bandwidthSamples > rows.length;
     hint.style.display = truncated ? '' : 'none';
     if (truncated) {
-      hint.textContent = 'Chart and table show ' + rows.length.toLocaleString() +
-        ' of ' + (s.bandwidthSamples as number).toLocaleString() +
-        ' samples - choose an aggregation to cover the full range. ' +
-        'Totals above are for the full range.';
+      hint.textContent = t('pages.reports.truncHint', { shown: rows.length.toLocaleString(), total: (s.bandwidthSamples as number).toLocaleString() });
     }
   }
 

@@ -8,6 +8,7 @@
 import { esc, el, maxOf, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
 import { fmtTs, fmtDuration, statCard } from './reports';
 import { renderPingChart } from './reports-charts';
+import { t } from '../i18n';
 
 /** One raw or aggregated ping row, as the endpoint sends it. */
 export interface PingRow {
@@ -36,10 +37,10 @@ const PING_PAGE_SIZE = 100;
 // ── Ping ────────────────────────────────────────────────────────────────────
 
 const PING_COLS: SortCol[] = [
-  { key: 'ts', label: 'Time', style: '' },
-  { key: 'target', label: 'Target', style: '' },
+  { key: 'ts', label: () => t('pages.reports.time'), style: '' },
+  { key: 'target', label: () => t('pages.reports.target'), style: '' },
   { key: 'rtt_ms', label: 'RTT (ms)', style: 'text-align:right' },
-  { key: 'loss_pct', label: 'Loss %', style: 'text-align:right' },
+  { key: 'loss_pct', label: () => t('pages.reports.loss'), style: 'text-align:right' },
 ];
 
 let pingRaw: PingRow[] = [];
@@ -79,7 +80,7 @@ export function renderPingPage(): void {
           '<td style="text-align:right"' + lossClass + '>' +
           esc((+r.loss_pct).toFixed(1)) + '%</td></tr>';
       }).join('')
-      : '<tr><td colspan="4" class="tbl-empty">No data for this range.</td></tr>';
+      : '<tr><td colspan="4" class="tbl-empty">' + esc(t('pages.reports.noData')) + '</td></tr>';
   }
 
   const pager = el('rptPingPager');
@@ -88,8 +89,7 @@ export function renderPingPage(): void {
   // `toLocaleString` on the count, so 12,345 rows reads as a number rather than
   // a serial. The original's, and it follows the browser's locale.
   if (info) {
-    info.textContent = 'Page ' + (pingPage + 1) + ' of ' + pages +
-      ' (' + total.toLocaleString() + ' rows)';
+    info.textContent = t('pages.reports.pageOf', { page: pingPage + 1, pages, rows: total.toLocaleString() });
   }
   const prev = el<HTMLButtonElement>('rptPingPrev');
   if (prev) prev.disabled = pingPage === 0;
@@ -135,11 +135,11 @@ export function renderPing(rows: PingRow[]): void {
   const stats = el('rptPingStats');
   if (stats) {
     stats.innerHTML =
-      statCard(uptime, 'Uptime') +
-      statCard(avgRtt !== '-' ? avgRtt + ' ms' : '-', 'Avg RTT') +
-      statCard(maxRtt !== '-' ? maxRtt + ' ms' : '-', 'Max RTT') +
-      statCard(avgLoss !== '-' ? avgLoss + '%' : '-', 'Avg Loss') +
-      statCard(rows.length.toLocaleString(), 'Samples');
+      statCard(uptime, t('common.uptime')) +
+      statCard(avgRtt !== '-' ? avgRtt + ' ms' : '-', t('pages.reports.avgRtt')) +
+      statCard(maxRtt !== '-' ? maxRtt + ' ms' : '-', t('pages.reports.maxRtt')) +
+      statCard(avgLoss !== '-' ? avgLoss + '%' : '-', t('pages.reports.avgLoss')) +
+      statCard(rows.length.toLocaleString(), t('pages.reports.samples'));
   }
 
   renderPingChart(rows);
@@ -170,17 +170,17 @@ export function wirePingPager(): void {
 // ── Connectivity ────────────────────────────────────────────────────────────
 
 const CONN_COLS_AGG: SortCol[] = [
-  { key: 'ts', label: 'Time', style: '' },
-  { key: 'total', label: 'Total', style: 'text-align:right' },
-  { key: 'online', label: 'Online', style: 'text-align:right' },
-  { key: 'offline', label: 'Offline', style: 'text-align:right' },
-  { key: 'uptime_pct', label: 'Uptime&nbsp;%', style: 'text-align:right' },
+  { key: 'ts', label: () => t('pages.reports.time'), style: '' },
+  { key: 'total', label: () => t('pages.reports.total'), style: 'text-align:right' },
+  { key: 'online', label: () => t('common.online'), style: 'text-align:right' },
+  { key: 'offline', label: () => t('common.offline'), style: 'text-align:right' },
+  { key: 'uptime_pct', label: () => t('pages.reports.uptimePct'), style: 'text-align:right' },
 ];
 
 const CONN_COLS_RAW: SortCol[] = [
-  { key: 'ts', label: 'Time', style: '' },
-  { key: 'connected', label: 'Status', style: '' },
-  { key: 'downtime_ms', label: 'Down Duration', style: 'text-align:right' },
+  { key: 'ts', label: () => t('pages.reports.time'), style: '' },
+  { key: 'connected', label: () => t('common.status'), style: '' },
+  { key: 'downtime_ms', label: () => t('pages.reports.downDuration'), style: 'text-align:right' },
 ];
 
 let connRaw: ConnRow[] = [];
@@ -211,7 +211,7 @@ function applyConnSort(): void {
   if (tbody) {
     if (!sorted.length) {
       tbody.innerHTML = '<tr><td colspan="' + (connAgg ? 5 : 3) +
-        '" class="tbl-empty">No connectivity events for this range.</td></tr>';
+        '" class="tbl-empty">' + esc(t('pages.reports.noConnEvents')) + '</td></tr>';
     } else if (connAgg) {
       tbody.innerHTML = sorted.map((r) =>
         '<tr>' +
@@ -228,8 +228,8 @@ function applyConnSort(): void {
     } else {
       tbody.innerHTML = sorted.map((r) => {
         const badge = r.connected
-          ? '<span class="pill pill-ok pill-dot">Online</span>'
-          : '<span class="pill pill-err pill-dot">Offline</span>';
+          ? '<span class="pill pill-ok pill-dot">' + esc(t('common.online')) + '</span>'
+          : '<span class="pill pill-err pill-dot">' + esc(t('common.offline')) + '</span>';
         // "ONGOING" IS NOT ZERO. A null duration on an offline row means the
         // outage has no end yet - the annotation walks backwards and finds no
         // online event after it - and showing 0s would report a router that is
@@ -237,7 +237,7 @@ function applyConnSort(): void {
         const dur = !r.connected
           ? (r.downtime_ms != null
             ? esc(fmtDuration(r.downtime_ms))
-            : '<span style="color:var(--accent-warn)">Ongoing</span>')
+            : '<span style="color:var(--accent-warn)">' + esc(t('pages.reports.ongoing')) + '</span>')
           : '<span style="color:var(--text-muted)">-</span>';
         return '<tr>' +
           '<td style="color:var(--text-muted)">' +
@@ -281,12 +281,12 @@ export function renderConn(rows: ConnRow[], agg: string): void {
     // count otherwise. A "Total Downtime: 0s" card on a healthy week reads as a
     // measurement that failed rather than a week with no outages.
     stats.innerHTML =
-      statCard(uptime, 'Connection Uptime') +
-      statCard(onlineN, 'Online Events') +
-      statCard(offlineN, 'Offline Events') +
+      statCard(uptime, t('pages.reports.connectionUptime')) +
+      statCard(onlineN, t('pages.reports.onlineEvents')) +
+      statCard(offlineN, t('pages.reports.offlineEvents')) +
       (!connAgg && totalDownMs
-        ? statCard(fmtDuration(totalDownMs), 'Total Downtime')
-        : statCard(rows.length, connAgg ? 'Buckets' : 'Total Events'));
+        ? statCard(fmtDuration(totalDownMs), t('pages.reports.totalDowntime'))
+        : statCard(rows.length, connAgg ? t('pages.reports.buckets') : t('pages.reports.totalEvents')));
   }
 
   connRaw = rows;

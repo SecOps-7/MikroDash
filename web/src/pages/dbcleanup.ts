@@ -36,7 +36,8 @@
  */
 
 import { fmtDate } from '../timefmt';
-import { el, esc, fmtBytes } from '../dom';
+import { el, esc, fmtBytes, marks } from '../dom';
+import { t } from '../i18n';
 import { confirmAction } from '../confirm';
 
 export interface DbRouter { id: string; label?: string | null; host?: string | null }
@@ -63,12 +64,16 @@ export interface DbPurgeReply {
 }
 
 /** The live `TYPE_LABELS`. The ORDER of a summary follows the checkbox order, not this. */
-export const TYPE_LABELS: Record<string, string> = {
-  traffic: 'Traffic graphs',
-  ping: 'Ping history',
-  bandwidth: 'Bandwidth usage',
-  events: 'Alerts & connectivity',
-};
+/** A data type's name in the language in force; a type this build does not know stays as sent. */
+export function typeLabel(type: string): string {
+  switch (type) {
+    case 'traffic': return t('pages.dbcleanup.trafficGraphs');
+    case 'ping': return t('pages.dbcleanup.pingHistory');
+    case 'bandwidth': return t('pages.dbcleanup.bandwidthUsage');
+    case 'events': return t('pages.dbcleanup.alertsConnectivity');
+    default: return type;
+  }
+}
 
 /**
  * The live `routerName`.
@@ -81,7 +86,7 @@ export const TYPE_LABELS: Record<string, string> = {
 export function routerName(id: string, known: DbRouter[]): string {
   const m = known.find((x) => x.id === id);
   if (m) return m.label || m.host || id;
-  return 'Removed router (' + String(id).slice(0, 8) + '…)';
+  return t('pages.dbcleanup.removedRouter', { id: String(id).slice(0, 8) });
 }
 
 /**
@@ -107,8 +112,8 @@ export function byRouterHtml(byRouter: DbRouterRows[], known: DbRouter[]): strin
         '<div class="dbc-router"><span>' +
         esc(routerName(r.routerId, known)) +
         '</span><b>' +
-        r.rows.toLocaleString() +
-        ' rows</b></div>',
+        esc(t('pages.dbcleanup.rows', { n: r.rows.toLocaleString() })) +
+        '</b></div>',
     )
     .join('');
 }
@@ -146,20 +151,16 @@ export function summaryHtml(
   if (!j.total) return null;
   const byType = j.byType || {};
   const parts = opts.types
-    .filter((t) => byType[t])
-    .map((t) => TYPE_LABELS[t] + ' <b>' + (byType[t] as number).toLocaleString() + '</b>');
-  const where = opts.routerId ? routerName(opts.routerId, known) : 'all routers';
+    .filter((type) => byType[type])
+    .map((type) => esc(typeLabel(type)) + ' <b>' + (byType[type] as number).toLocaleString() + '</b>');
+  const where = opts.routerId ? routerName(opts.routerId, known) : t('pages.dbcleanup.allRoutersLower');
   const when = opts.olderThanDays
-    ? 'older than ' + opts.olderThanDays + ' day' + (opts.olderThanDays === 1 ? '' : 's')
-    : 'of any age';
+    ? t('pages.dbcleanup.olderThan', { count: opts.olderThanDays })
+    : t('pages.dbcleanup.anyAge');
+  const m = marks({ open: '<b>', close: '</b>' });
   return (
-    'Will delete <b>' +
-    j.total.toLocaleString() +
-    '</b> rows from ' +
-    esc(where) +
-    ', ' +
-    when +
-    '.<br>' +
+    m.html(t('pages.dbcleanup.willDelete', { ...m.vars, total: j.total.toLocaleString(), where, when })) +
+    '<br>' +
     parts.join(' &middot; ')
   );
 }
@@ -172,15 +173,13 @@ export function summaryHtml(
  */
 export function deletedText(j: DbPurgeReply): string {
   const freed = Math.max(0, (j.bytesBefore || 0) - (j.bytesAfter || 0));
-  return '✓ Deleted ' + (j.deleted || 0).toLocaleString() + ' rows, freed ' + fmtBytes(freed) + '.';
+  return t('pages.dbcleanup.deleted', { n: (j.deleted || 0).toLocaleString(), freed: fmtBytes(freed) });
 }
 
 // ── The wiring ──────────────────────────────────────────────────────────────
 
 let known: DbRouter[] = [];
 let pendingCount = 0;
-let previewLabel = '';
-let deleteLabel = '';
 
 function nodes() {
   return {
@@ -237,8 +236,8 @@ function setBusy(on: boolean, which?: string, msg?: string): void {
   const n = nodes();
   n.prevBtn!.disabled = on;
   n.delBtn!.disabled = on || pendingCount === 0;
-  n.prevBtn!.textContent = on && which === 'preview' ? 'Checking…' : previewLabel;
-  n.delBtn!.textContent = on && which === 'delete' ? 'Deleting…' : deleteLabel;
+  n.prevBtn!.textContent = on && which === 'preview' ? t('common.checking') : t('common.preview');
+  n.delBtn!.textContent = on && which === 'delete' ? t('pages.dbcleanup.deleting') : t('pages.dbcleanup.deleteData');
   if (on) {
     n.result!.className = 'dbc-result busy';
     n.result!.innerHTML = '<span class="dbc-spin"></span>' + esc(msg || '');
@@ -252,7 +251,7 @@ function renderScope(byRouter: DbRouterRows[]): void {
   // back to "All routers" - the safe direction to fail, and what the live card
   // does.
   const keep = scope.value;
-  scope.innerHTML = '<option value="">All routers</option>';
+  scope.innerHTML = '<option value="">' + esc(t('pages.dbcleanup.allRouters')) + '</option>';
   scopeIds(known, byRouter).forEach((id) => {
     const o = document.createElement('option');
     o.value = id;
@@ -263,10 +262,10 @@ function renderScope(byRouter: DbRouterRows[]): void {
 }
 
 function renderStats(s: DbStats): void {
-  const t = statsText(s);
-  el('dbcSize')!.textContent = t.size;
-  el('dbcRows')!.textContent = t.rows;
-  el('dbcOldest')!.textContent = t.oldest;
+  const text = statsText(s);
+  el('dbcSize')!.textContent = text.size;
+  el('dbcRows')!.textContent = text.rows;
+  el('dbcOldest')!.textContent = text.oldest;
   el('dbcByRouter')!.innerHTML = byRouterHtml(s.byRouter || [], known);
   renderScope(s.byRouter || []);
 }
@@ -312,9 +311,6 @@ export function initDbCleanup(): void {
   // elements are simply absent.
   if (!n.scope || !n.prevBtn || !n.delBtn || !n.openBtn || !n.modal) return;
 
-  previewLabel = n.prevBtn.textContent || '';
-  deleteLabel = n.delBtn.textContent || '';
-
   n.scope.addEventListener('change', invalidate);
   n.age!.addEventListener('change', invalidate);
   n.types!.addEventListener('change', invalidate);
@@ -322,11 +318,11 @@ export function initDbCleanup(): void {
   n.prevBtn.addEventListener('click', () => {
     const opts = currentOpts();
     if (!opts.types.length) {
-      say('err', 'Select at least one data type.');
+      say('err', t('pages.dbcleanup.selectAtLeastOne'));
       return;
     }
     pendingCount = 0;
-    setBusy(true, 'preview', 'Counting matching rows…');
+    setBusy(true, 'preview', t('pages.dbcleanup.countingMatchingRows'));
     post({
       routerId: opts.routerId,
       types: opts.types,
@@ -336,13 +332,13 @@ export function initDbCleanup(): void {
       .then((j) => {
         setBusy(false);
         if (!j || !j.ok) {
-          say('err', (j && j.error) || 'Preview failed');
+          say('err', (j && j.error) || t('pages.dbcleanup.previewFailed'));
           return;
         }
         say('', '');
         const html = summaryHtml(j, opts, known);
         if (html === null) {
-          nodes().summary!.innerHTML = 'Nothing matches that selection.';
+          nodes().summary!.innerHTML = esc(t('pages.dbcleanup.nothingMatchesThatSelection'));
           return;
         }
         pendingCount = j.total || 0;
@@ -351,27 +347,27 @@ export function initDbCleanup(): void {
       })
       .catch(() => {
         setBusy(false);
-        say('err', 'Preview failed');
+        say('err', t('pages.dbcleanup.previewFailed'));
       });
   });
 
   n.delBtn.addEventListener('click', async () => {
     const opts = currentOpts();
     if (!opts.types.length) return;
-    if (!(await confirmAction({ title: 'Delete the data?', message: 'Delete this data permanently? This cannot be undone.',
-      confirmLabel: 'Delete', danger: true }))) return;
+    if (!(await confirmAction({ title: t('pages.dbcleanup.deleteTitle'), message: t('pages.dbcleanup.deleteMessage'),
+      confirmLabel: t('common.delete'), danger: true }))) return;
     const count = pendingCount;
     pendingCount = 0; // the preview is spent either way
     setBusy(
       true,
       'delete',
-      'Deleting ' + count.toLocaleString() + ' rows and compacting the database…',
+      t('pages.dbcleanup.deletingRows', { n: count.toLocaleString() }),
     );
     post({ routerId: opts.routerId, types: opts.types, olderThanDays: opts.olderThanDays })
       .then((j) => {
         setBusy(false);
         if (!j || !j.ok) {
-          say('err', (j && j.error) || 'Delete failed');
+          say('err', (j && j.error) || t('pages.dbcleanup.deleteFailed'));
           return;
         }
         say('ok', deletedText(j));
@@ -380,7 +376,7 @@ export function initDbCleanup(): void {
       })
       .catch(() => {
         setBusy(false);
-        say('err', 'Delete failed');
+        say('err', t('pages.dbcleanup.deleteFailed'));
       });
   });
 

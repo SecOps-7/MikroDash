@@ -2,35 +2,35 @@
     <div class="container-fluid px-0" style="width:100%">
 
       <div class="wl-summary-row wl-summary-row-4">
-        <div class="wl-summary-card"><div class="wl-summary-title">Events</div><div class="fa-stat-val" id="auSumTotal">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Refused</div><div class="fa-stat-val" id="auSumDenied">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Actors</div><div class="fa-stat-val" id="auSumActors">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Newest</div><div class="fa-stat-val" id="auSumNewest">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title" data-i18n="pages.audit.events">Events</div><div class="fa-stat-val" id="auSumTotal">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title" data-i18n="pages.audit.refused">Refused</div><div class="fa-stat-val" id="auSumDenied">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title" data-i18n="pages.audit.actors">Actors</div><div class="fa-stat-val" id="auSumActors">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title" data-i18n="pages.audit.newest">Newest</div><div class="fa-stat-val" id="auSumNewest">-</div></div>
       </div>
 
       <div class="card" id="auditCard">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Audit Trail</h3>
+            <h3 class="card-title mb-0" data-i18n="pages.audit.auditTrail">Audit Trail</h3>
             <span id="auditBadge" class="card-badge">0</span>
             <span id="auditNote" class="muted-note"></span>
           </div>
           <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
-            <select class="sform-input sform-sm" id="auActor" style="width:150px;flex:0 0 auto" aria-label="Actor filter">
-              <option value="">All actors</option>
+            <select class="sform-input sform-sm" id="auActor" style="width:150px;flex:0 0 auto" aria-label="Actor filter" data-i18n-attr="aria-label:pages.audit.actorFilter">
+              <option value="" data-i18n="pages.audit.allActors">All actors</option>
             </select>
-            <select class="sform-input sform-sm" id="auAction" style="width:170px;flex:0 0 auto" aria-label="Action filter">
-              <option value="">All actions</option>
+            <select class="sform-input sform-sm" id="auAction" style="width:170px;flex:0 0 auto" aria-label="Action filter" data-i18n-attr="aria-label:pages.audit.actionFilter">
+              <option value="" data-i18n="pages.audit.allActions">All actions</option>
             </select>
-            <select class="sform-input sform-sm" id="auOutcome" style="width:130px;flex:0 0 auto" aria-label="Outcome filter">
-              <option value="">All outcomes</option>
-              <option value="ok">Succeeded</option>
-              <option value="denied">Refused</option>
-              <option value="failed">Failed</option>
+            <select class="sform-input sform-sm" id="auOutcome" style="width:130px;flex:0 0 auto" aria-label="Outcome filter" data-i18n-attr="aria-label:pages.audit.outcomeFilter">
+              <option value="" data-i18n="pages.audit.allOutcomes">All outcomes</option>
+              <option value="ok" data-i18n="pages.audit.succeeded">Succeeded</option>
+              <option value="denied" data-i18n="pages.audit.refused">Refused</option>
+              <option value="failed" data-i18n="pages.audit.failed">Failed</option>
             </select>
-            <input id="auSearch" class="sform-input sform-sm" placeholder="Search target or detail&hellip;" style="flex:0 1 220px;width:220px"/>
-            <a id="auCsvLink" class="sbtn sbtn-outline is-sm" href="#">CSV</a>
-            <a id="auPdfLink" class="sbtn sbtn-outline is-sm" href="#">PDF</a>
+            <input id="auSearch" class="sform-input sform-sm" placeholder="Search target or detail&hellip;" style="flex:0 1 220px;width:220px"/ data-i18n-attr="placeholder:pages.audit.searchTargetOrDetail">
+            <a id="auCsvLink" class="sbtn sbtn-outline is-sm" href="#" data-i18n="pages.audit.csv">CSV</a>
+            <a id="auPdfLink" class="sbtn sbtn-outline is-sm" href="#" data-i18n="pages.audit.pdf">PDF</a>
           </div>
         </div>
         <div class="card-body p-0">
@@ -40,7 +40,7 @@
                         <col style="width:16%"><col style="width:9%"><col style="width:25%"></colgroup>
               <thead><tr id="auditThead"></tr></thead>
               <tbody id="auditTable">
-                <tr><td colspan="7" class="empty-state">Waiting for audit data&hellip;</td></tr>
+                <tr><td colspan="7" class="empty-state" data-i18n="pages.audit.waitingForAuditData">Waiting for audit data&hellip;</td></tr>
               </tbody>
             </table>
           </div>
@@ -48,9 +48,9 @@
       </div>
 
       <div class="d-flex align-items-center gap-2" style="margin-top:.6rem">
-        <button id="auPrev" class="sbtn sbtn-outline is-sm">&larr; Newer</button>
+        <button id="auPrev" class="sbtn sbtn-outline is-sm" data-i18n="pages.audit.newer">&larr; Newer</button>
         <span id="auPageLbl" class="muted-note"></span>
-        <button id="auNext" class="sbtn sbtn-outline is-sm">Older &rarr;</button>
+        <button id="auNext" class="sbtn sbtn-outline is-sm" data-i18n="pages.audit.older">Older &rarr;</button>
       </div>
 
     </div>

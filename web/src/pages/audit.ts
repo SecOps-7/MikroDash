@@ -19,6 +19,7 @@
 import { esc, el, debounce, renderSortHeader, sortMul,
          type SortCol, type SortState } from '../dom';
 import { fmtTs } from '../timefmt';
+import { t, onLangChange } from '../i18n';
 
 /** The audit trail's endpoints. See internal/server/audit_api.go. */
 const API = '/api/audit';
@@ -54,21 +55,21 @@ interface FlatRow {
 const PAGE = 200;
 
 const COLS: SortCol[] = [
-  { key: 'ts', label: 'When' },
-  { key: 'actor', label: 'Who' },
-  { key: 'ip', label: 'From' },
-  { key: 'action', label: 'Action' },
-  { key: 'target', label: 'Target' },
-  { key: 'outcome', label: 'Result' },
-  { key: 'detail', label: 'Detail' },
+  { key: 'ts', label: () => t('pages.audit.when') },
+  { key: 'actor', label: () => t('pages.audit.who') },
+  { key: 'ip', label: () => t('pages.audit.from') },
+  { key: 'action', label: () => t('pages.audit.action') },
+  { key: 'target', label: () => t('pages.audit.target') },
+  { key: 'outcome', label: () => t('pages.audit.result') },
+  { key: 'detail', label: () => t('pages.audit.detail') },
 ];
 
 const MUTED = '<span style="color:var(--text-muted)">-</span>';
 
 function outcomeCell(o: string): string {
-  if (o === 'denied') return '<span class="pill pill-warn">refused</span>';
-  if (o === 'failed') return '<span class="pill pill-err">failed</span>';
-  return '<span class="pill pill-ok">ok</span>';
+  if (o === 'denied') return '<span class="pill pill-warn">' + esc(t('pages.audit.refused2')) + '</span>';
+  if (o === 'failed') return '<span class="pill pill-err">' + esc(t('pages.audit.failed2')) + '</span>';
+  return '<span class="pill pill-ok">' + esc(t('pages.audit.outcomeOk')) + '</span>';
 }
 
 /** A value, shortened. Not a string becomes its JSON, as `String(v)` would not. */
@@ -127,7 +128,7 @@ function detailCell(raw: unknown): string {
     bits.push('<span style="color:var(--text-muted)">' + esc(c.field) + '</span> ' +
       esc(short(c.from)) + ' &rarr; ' + esc(short(c.to)));
   });
-  if (changes.length > 4) bits.push('+' + (changes.length - 4) + ' more');
+  if (changes.length > 4) bits.push(t('pages.audit.more', { count: changes.length - 4 }));
   Object.keys(d).forEach((k) => {
     if (k === 'changes' || k === 'note') return;
     bits.push('<span style="color:var(--text-muted)">' + esc(k) + '</span> ' + esc(short(d[k])));
@@ -160,6 +161,7 @@ export function initAuditPage(): void {
   let offset = 0;
   let facets: Facets = { actors: [], actions: [] };
   const sort: SortState = { col: 'ts', dir: 'desc' };
+  let loadedOnce = false;
 
   function render(): void {
     renderSortHeader('auditThead', COLS, sort, () => render());
@@ -185,7 +187,7 @@ export function initAuditPage(): void {
       '<tr>' +
       '<td>' + esc(fmtTs(r.ts)) + '</td>' +
       '<td>' + (r.actor === 'system'
-        ? '<span style="color:var(--text-muted)">system</span>' : esc(r.actor)) + '</td>' +
+        ? '<span style="color:var(--text-muted)">' + esc(t('pages.audit.actorSystem')) + '</span>' : esc(r.actor)) + '</td>' +
       '<td class="mono" style="color:var(--text-muted)">' + esc(r.ip || '-') + '</td>' +
       '<td>' + esc(r.action) + '</td>' +
       '<td>' + (r.target ? esc(r.target) : MUTED) +
@@ -194,19 +196,19 @@ export function initAuditPage(): void {
         // A router deleted since the event was recorded has no name left, so it
         // falls back to that old generic marker rather than to a bare uuid.
         (r.router_id
-          ? ' <span class="pill pill-rx">' + esc(r.router_name || 'router') + '</span>'
+          ? ' <span class="pill pill-rx">' + esc(r.router_name || t('pages.audit.router')) + '</span>'
           : '') + '</td>' +
       '<td>' + outcomeCell(r.outcome) + '</td>' +
       '<td>' + detailCell(r.detail) + '</td>' +
       '</tr>').join('')
       : '<tr><td colspan="7" class="empty-state">' +
-        (offset ? 'No more events.' : 'No audit events visible to you yet.') + '</td></tr>';
+        esc(offset ? t('pages.audit.noMoreEvents') : t('pages.audit.noEvents')) + '</td></tr>';
 
     const lbl = el('auPageLbl');
     if (lbl) {
       const first = total ? offset + 1 : 0;
       lbl.textContent = total
-        ? (first + '–' + Math.min(offset + PAGE, total) + ' of ' + total) : '';
+        ? t('pages.audit.range', { from: first, to: Math.min(offset + PAGE, total), total }) : '';
     }
     const prev = el<HTMLButtonElement>('auPrev');
     const next = el<HTMLButtonElement>('auNext');
@@ -240,8 +242,8 @@ export function initAuditPage(): void {
   }
 
   function fillFacets(): void {
-    ([['auActor', facets.actors, 'All actors'],
-      ['auAction', facets.actions, 'All actions']] as const).forEach(([id, values, all]) => {
+    ([['auActor', facets.actors, t('pages.audit.allActors')],
+      ['auAction', facets.actions, t('pages.audit.allActions')]] as const).forEach(([id, values, all]) => {
       const sel = el<HTMLSelectElement>(id);
       if (!sel) return;
       // The current choice is restored after the rebuild. A facet list that no
@@ -249,7 +251,7 @@ export function initAuditPage(): void {
       // "all" entry - the filter clears rather than silently keeping a value the
       // dropdown no longer shows.
       const keep = sel.value;
-      sel.innerHTML = '<option value="">' + all + '</option>' +
+      sel.innerHTML = '<option value="">' + esc(all) + '</option>' +
         values.map((x) => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('');
       sel.value = keep;
     });
@@ -260,13 +262,14 @@ export function initAuditPage(): void {
       .then((r) => r.json())
       .then((d) => {
         if (!d || !d.ok) return;
+        loadedOnce = true;
         rows = d.rows || [];
         total = d.total || 0;
         if (d.facets) { facets = d.facets; fillFacets(); }
         const note = el('auditNote');
         // Say plainly that the view is partial rather than letting a paged list
         // look like the whole trail.
-        if (note) note.textContent = total > PAGE ? 'showing ' + PAGE + ' at a time' : '';
+        if (note) note.textContent = total > PAGE ? t('pages.audit.atATime', { count: PAGE }) : '';
         renderSummary();
         render();
         // The export links carry the FILTERS but not the paging, so a download
@@ -288,6 +291,8 @@ export function initAuditPage(): void {
   el('auSearch')?.addEventListener('input', debounce(() => { offset = 0; load(); }, 250));
   el('auPrev')?.addEventListener('click', () => { offset = Math.max(0, offset - PAGE); load(); });
   el('auNext')?.addEventListener('click', () => { offset = offset + PAGE; load(); });
+
+  onLangChange(() => { if (loadedOnce) { fillFacets(); render(); } });
 
   document.addEventListener('mikrodash:pagechange', (e) => {
     if ((e as CustomEvent).detail === 'audit-trail') { offset = 0; load(); }

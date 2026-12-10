@@ -29,6 +29,7 @@ import { el } from '../dom';
 import { paletteCss } from '../palette';
 import { renderMarkdown } from '../markdown';
 import { warningText } from '../resource';
+import { t, onLangChange } from '../i18n';
 
 type Role = 'you' | 'assistant' | 'error';
 
@@ -39,26 +40,80 @@ type Role = 'you' | 'assistant' | 'error';
  * reads as work in progress rather than as a page that has stopped. They are
  * jokes about networking because that is what the person reading them does.
  */
-const PUNS: readonly string[] = [
-  'Wiring bits', 'Sorting Frames', 'Handling Packets', 'Hauling Bytes', 'Routing Crumbs',
-  'Counting Collisions', 'Bending Light', 'Surfing Radio Waves', 'Chasing Broadcasts',
-  'Flooding Unknowns', 'Aging MAC Tables', 'Poisoning Routes', 'Splitting Horizons',
-  'Summarizing Prefixes', 'Electing Root Bridges', 'Converging Topology',
-  'Reconverging Anyway', 'Trunking VLANs', 'Untagging Frames', 'Decrementing TTL',
-  'Fragmenting Packets', 'Reassembling Packets', 'Shaping Traffic', 'Dropping Tail',
-  'Queueing Politely', 'Buffering Bloat', 'Herding Datagrams', 'Draining Buckets',
-  'Marking DSCP', 'Hopping Channels', 'Dodging Interference', 'Negotiating Beacons',
-  'Roaming Aimlessly', 'Measuring RSSI', 'Blaming Microwaves', 'Surviving 2.4GHz',
-  'Steering Bands', 'Counting Retries', 'Deauthing Nobody', 'Polishing Fiber',
-  'Terminating Cables', 'Untangling Patch Leads', 'Crimping RJ45s', 'Reversing Polarity',
-  'Warming Transceivers', 'Wiggling SFPs', 'Blowing Dust', 'Chasing Attenuation',
-  'Blaming DNS', 'Asking Upstream', 'Leasing Addresses', 'Renewing Leases', 'Shouting ARP',
-  'Resolving Eventually', 'Caching Negatively', 'Expiring TTLs', 'Doing Kessel Runs',
-  'Pinging the Void', 'Consulting the Oracle', 'Rerouting Auxiliary Power',
-  'Engaging Warp Cores', 'Finding the Way', 'Dividing by Zero Safely', 'Turning It Off And On',
-  'Waiting on SNMP', 'Politely Polling', 'Counting Octets', 'Averaging Nonsense',
-  'Interpolating Gaps', 'Arguing With RouterOS', 'Reading Winbox Tea Leaves', 'Tailing Logs',
-  'Ignoring Warnings',
+const PUNS: readonly (() => string)[] = [
+  () => t('pages.aiAgent.pun.wiringBits'),
+  () => t('pages.aiAgent.pun.sortingFrames'),
+  () => t('pages.aiAgent.pun.handlingPackets'),
+  () => t('pages.aiAgent.pun.haulingBytes'),
+  () => t('pages.aiAgent.pun.routingCrumbs'),
+  () => t('pages.aiAgent.pun.countingCollisions'),
+  () => t('pages.aiAgent.pun.bendingLight'),
+  () => t('pages.aiAgent.pun.surfingRadioWaves'),
+  () => t('pages.aiAgent.pun.chasingBroadcasts'),
+  () => t('pages.aiAgent.pun.floodingUnknowns'),
+  () => t('pages.aiAgent.pun.agingMacTables'),
+  () => t('pages.aiAgent.pun.poisoningRoutes'),
+  () => t('pages.aiAgent.pun.splittingHorizons'),
+  () => t('pages.aiAgent.pun.summarizingPrefixes'),
+  () => t('pages.aiAgent.pun.electingRootBridges'),
+  () => t('pages.aiAgent.pun.convergingTopology'),
+  () => t('pages.aiAgent.pun.reconvergingAnyway'),
+  () => t('pages.aiAgent.pun.trunkingVlans'),
+  () => t('pages.aiAgent.pun.untaggingFrames'),
+  () => t('pages.aiAgent.pun.decrementingTtl'),
+  () => t('pages.aiAgent.pun.fragmentingPackets'),
+  () => t('pages.aiAgent.pun.reassemblingPackets'),
+  () => t('pages.aiAgent.pun.shapingTraffic'),
+  () => t('pages.aiAgent.pun.droppingTail'),
+  () => t('pages.aiAgent.pun.queueingPolitely'),
+  () => t('pages.aiAgent.pun.bufferingBloat'),
+  () => t('pages.aiAgent.pun.herdingDatagrams'),
+  () => t('pages.aiAgent.pun.drainingBuckets'),
+  () => t('pages.aiAgent.pun.markingDscp'),
+  () => t('pages.aiAgent.pun.hoppingChannels'),
+  () => t('pages.aiAgent.pun.dodgingInterference'),
+  () => t('pages.aiAgent.pun.negotiatingBeacons'),
+  () => t('pages.aiAgent.pun.roamingAimlessly'),
+  () => t('pages.aiAgent.pun.measuringRssi'),
+  () => t('pages.aiAgent.pun.blamingMicrowaves'),
+  () => t('pages.aiAgent.pun.surviving24ghz'),
+  () => t('pages.aiAgent.pun.steeringBands'),
+  () => t('pages.aiAgent.pun.countingRetries'),
+  () => t('pages.aiAgent.pun.deauthingNobody'),
+  () => t('pages.aiAgent.pun.polishingFiber'),
+  () => t('pages.aiAgent.pun.terminatingCables'),
+  () => t('pages.aiAgent.pun.untanglingPatchLeads'),
+  () => t('pages.aiAgent.pun.crimpingRj45s'),
+  () => t('pages.aiAgent.pun.reversingPolarity'),
+  () => t('pages.aiAgent.pun.warmingTransceivers'),
+  () => t('pages.aiAgent.pun.wigglingSfps'),
+  () => t('pages.aiAgent.pun.blowingDust'),
+  () => t('pages.aiAgent.pun.chasingAttenuation'),
+  () => t('pages.aiAgent.pun.blamingDns'),
+  () => t('pages.aiAgent.pun.askingUpstream'),
+  () => t('pages.aiAgent.pun.leasingAddresses'),
+  () => t('pages.aiAgent.pun.renewingLeases'),
+  () => t('pages.aiAgent.pun.shoutingArp'),
+  () => t('pages.aiAgent.pun.resolvingEventually'),
+  () => t('pages.aiAgent.pun.cachingNegatively'),
+  () => t('pages.aiAgent.pun.expiringTtls'),
+  () => t('pages.aiAgent.pun.doingKesselRuns'),
+  () => t('pages.aiAgent.pun.pingingTheVoid'),
+  () => t('pages.aiAgent.pun.consultingTheOracle'),
+  () => t('pages.aiAgent.pun.reroutingAuxiliaryPower'),
+  () => t('pages.aiAgent.pun.engagingWarpCores'),
+  () => t('pages.aiAgent.pun.findingTheWay'),
+  () => t('pages.aiAgent.pun.dividingByZeroSafely'),
+  () => t('pages.aiAgent.pun.turningItOffAnd'),
+  () => t('pages.aiAgent.pun.waitingOnSnmp'),
+  () => t('pages.aiAgent.pun.politelyPolling'),
+  () => t('pages.aiAgent.pun.countingOctets'),
+  () => t('pages.aiAgent.pun.averagingNonsense'),
+  () => t('pages.aiAgent.pun.interpolatingGaps'),
+  () => t('pages.aiAgent.pun.arguingWithRouteros'),
+  () => t('pages.aiAgent.pun.readingWinboxTeaLeaves'),
+  () => t('pages.aiAgent.pun.tailingLogs'),
+  () => t('pages.aiAgent.pun.ignoringWarnings'),
 ];
 
 
@@ -82,7 +137,7 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
     let n = Math.floor(Math.random() * PUNS.length);
     if (n === lastPun) n = (n + 1) % PUNS.length;
     lastPun = n;
-    label.textContent = PUNS[n]!;
+    label.textContent = PUNS[n]!();
   }
 
   function setWaiting(on: boolean): void {
@@ -115,7 +170,7 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
     who.style.fontSize = '.68rem';
     who.style.color = 'var(--text-muted)';
     who.style.marginBottom = '.2rem';
-    who.textContent = role === 'you' ? 'You' : role === 'assistant' ? 'Assistant' : 'Error';
+    who.textContent = role === 'you' ? t('pages.aiAgent.you') : role === 'assistant' ? t('pages.aiAgent.assistant') : t('pages.aiAgent.error');
     wrap.appendChild(who);
 
     const body = document.createElement('div');
@@ -146,7 +201,7 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
     if (empty) empty.style.display = turns.length ? 'none' : '';
     // Remove previous turns, leaving the empty-state node in place.
     box.querySelectorAll('.ai-turn').forEach((n) => n.remove());
-    for (const t of turns) box.appendChild(bubble(t.role, t.text));
+    for (const turn of turns) box.appendChild(bubble(turn.role, turn.text));
     box.scrollTop = box.scrollHeight;
   }
 
@@ -252,7 +307,7 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
     // Whatever streamed before the failure stays on screen, and the error
     // follows it; it is simply no longer being written to.
     endStream();
-    add('error', d.error || 'The request failed.');
+    add('error', d.error || t('pages.aiAgent.requestFailed'));
   });
 
   // ── A CHANGE THE ASSISTANT WANTS TO MAKE ──────────────────────────────────
@@ -311,25 +366,27 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
       // is where it sits, and in an ordered table that is the configuration.
       // "Change the Filter Rule" for a reorder is exactly the sentence that
       // makes a position edit read as a field edit.
-      const verb = d.action === 'create' ? 'Create a '
-        : d.action === 'delete' ? 'Delete the '
-        : d.action === 'move' ? 'Move the '
-        : 'Change the ';
+      const label = d.label;
+      const named = d.name ? { label, name: d.name } : null;
+      const verbed = d.action === 'create' ? (named ? t('pages.aiAgent.createNamed', named) : t('pages.aiAgent.create', { label }))
+        : d.action === 'delete' ? (named ? t('pages.aiAgent.deleteNamed', named) : t('pages.aiAgent.delete', { label }))
+        : d.action === 'move' ? (named ? t('pages.aiAgent.moveNamed', named) : t('pages.aiAgent.move', { label }))
+        : (named ? t('pages.aiAgent.changeNamed', named) : t('pages.aiAgent.change', { label }));
       // AN UNDO names what it takes back ("edit of 192.0.2.10"), the page's
       // own Undo tooltip, with the kind of row after it.
       what.textContent = isAction
         ? d.label + (d.name ? ' \u2014 ' + d.name : '')
-        : d.action === 'undo' ? 'Undo the ' + d.name + ' (' + d.label + ')'
-        : d.kind === 'plan' ? 'Plan: ' + d.label + ' \u2014 ' + d.name
+        : d.action === 'undo' ? t('pages.aiAgent.undo', { name: d.name, label: d.label })
+        : d.kind === 'plan' ? t('pages.aiAgent.plan', { label: d.label, name: d.name })
         // A RAW COMMAND is not a row either: it is run, not "changed", and a
         // read is said to be one.
         : d.kind === 'command' ? (d.action === 'plan' ? d.label
-          : (d.action === 'read' ? 'Read with a RouterOS command' : 'Run a RouterOS command') +
+          : (d.action === 'read' ? t('pages.aiAgent.readCommand') : t('pages.aiAgent.runCommand')) +
             (d.name ? ' \u2014 ' + d.name : ''))
-        : verb + d.label + (d.name ? ' \u201c' + d.name + '\u201d' : '');
+        : verbed;
     }
     const cmd = el('aiProposeCmd');
-    if (cmd) cmd.textContent = d.command || '(no command could be built)';
+    if (cmd) cmd.textContent = d.command || t('pages.aiAgent.noCommand');
 
     const vals = el('aiProposeValues');
     if (vals) {
@@ -365,15 +422,15 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
     // so does it for an action that reboots a router.
     const approve = el('aiProposeApprove');
     if (approve) {
-      approve.textContent = d.action === 'delete' ? 'Delete it'
-        : d.action === 'move' ? 'Move it'
-        : d.action === 'undo' ? 'Undo it'
-        : d.kind === 'plan' ? 'Apply the plan'
-        : d.typedReason === 'code' ? 'Apply this code change'
-        : d.typedReason === 'run' ? 'Run the script'
-        : d.typedReason === 'command' ? (d.action === 'plan' ? 'Run the commands' : 'Run the command')
-        : d.typedName ? 'Run it and reboot'
-        : isAction ? 'Run it' : 'Apply this change';
+      approve.textContent = d.action === 'delete' ? t('pages.aiAgent.deleteIt')
+        : d.action === 'move' ? t('pages.aiAgent.moveIt')
+        : d.action === 'undo' ? t('pages.aiAgent.undoIt')
+        : d.kind === 'plan' ? t('pages.aiAgent.applyThePlan')
+        : d.typedReason === 'code' ? t('pages.aiAgent.applyThisCodeChange')
+        : d.typedReason === 'run' ? t('pages.aiAgent.runTheScript')
+        : d.typedReason === 'command' ? (d.action === 'plan' ? t('pages.aiAgent.runTheCommands') : t('pages.aiAgent.runTheCommand'))
+        : d.typedName ? t('pages.aiAgent.runItAndReboot')
+        : isAction ? t('pages.aiAgent.runIt') : t('pages.aiAgent.applyThisChange');
     }
 
     // ── THE SECOND GATE, FOR AN ACTION THAT REBOOTS ────────────────────────
@@ -389,13 +446,14 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
     if (label && proposalTyped) {
       // WHY a name is asked for is part of the prompt: a code change does not
       // reboot anything, and saying it does would train people to skim both.
-      label.textContent = (d.typedReason === 'code'
-        ? 'This changes code the router runs. Type its name \u2014 '
+      const vars = { name: proposalTyped };
+      label.textContent = d.typedReason === 'code'
+        ? t('pages.aiAgent.typeCode', vars)
         : d.typedReason === 'run'
-          ? 'This runs code on the router. Type its name \u2014 '
+          ? t('pages.aiAgent.typeRun', vars)
           : d.typedReason === 'command'
-          ? 'This runs a RouterOS command that MikroDash does not check. Type its name \u2014 '
-          : 'This reboots the router. Type its name \u2014 ') + proposalTyped + ' \u2014 to confirm.';
+          ? t('pages.aiAgent.typeCommand', vars)
+          : t('pages.aiAgent.typeReboot', vars);
     }
     syncApprove();
 
@@ -488,8 +546,8 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
     // bubble that answer belongs under; the reply arrives and is appended.
     if (waiting) return;
     turns.length = 0;
-    for (const t of d.turns) {
-      turns.push({ role: t.role === 'user' ? 'you' : 'assistant', text: t.text });
+    for (const turn of d.turns) {
+      turns.push({ role: turn.role === 'user' ? 'you' : 'assistant', text: turn.text });
     }
     redraw();
   });
@@ -513,5 +571,7 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
   document.addEventListener('mikrodash:pagechange', (e) => {
     if ((e as CustomEvent).detail === 'ai-agent') redraw();
   });
+  // The speaker labels and the thinking line are words from code.
+  onLangChange(() => { redraw(); if (waiting) rollPun(); });
   if (isVisible('ai-agent')) redraw();
 }

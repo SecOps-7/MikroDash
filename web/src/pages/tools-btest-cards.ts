@@ -15,6 +15,7 @@
 
 import { el, fmtMbps } from '../dom';
 import type { BtestResult } from '../gen/payloads';
+import { t } from '../i18n';
 
 /** The dial's full scale, in Mbit/s: the next 1-2-5 step at or above `peak`. */
 export function niceMax(peakMbps: number): number {
@@ -39,7 +40,7 @@ function setGauge(key: 'Rx' | 'Tx', mbps: number, avgMbps: number, scale: number
   const val = el('btestVal' + key);
   if (val) val.textContent = fmtMbps(mbps);
   const avg = el('btestAvg' + key);
-  if (avg) avg.textContent = 'avg ' + fmtMbps(avgMbps);
+  if (avg) avg.textContent = t('pages.tools.avgRate', { rate: fmtMbps(avgMbps) });
 }
 
 /** Draws the gauges for a test so far; null resets them for a new one. */

@@ -6,40 +6,40 @@
       <div class="card" id="toolsTraceCard">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Traceroute</h3>
-            <span id="traceBadge" class="card-badge" title="Hops found">0</span>
+            <h3 class="card-title mb-0" data-i18n="pages.tools.traceroute">Traceroute</h3>
+            <span id="traceBadge" class="card-badge" title="Hops found" data-i18n-attr="title:pages.tools.hopsFound">0</span>
           </div>
         </div>
         <div class="card-body">
           <form class="ff-inline mb-3" id="traceForm">
             <div class="ff">
-              <label class="sform-label" for="traceAddress">Address</label>
+              <label class="sform-label" for="traceAddress" data-i18n="pages.tools.address">Address</label>
               <input class="sform-input" id="traceAddress" type="text" maxlength="253"
-                placeholder="IP address or host name" autocomplete="off" spellcheck="false" required>
+                placeholder="IP address or host name" autocomplete="off" spellcheck="false" required data-i18n-attr="placeholder:pages.tools.ipAddressOrHost">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="traceHops">Max hops</label>
+              <label class="sform-label" for="traceHops" data-i18n="pages.tools.maxHops">Max hops</label>
               <select class="sform-input" id="traceHops">
                 <option>5</option><option>10</option><option selected>15</option>
                 <option>20</option><option>25</option><option>30</option>
               </select>
               <div class="ff-help"></div>
             </div>
-            <button class="sbtn sbtn-primary" id="traceRun" type="submit">Trace</button>
+            <button class="sbtn sbtn-primary" id="traceRun" type="submit" data-i18n="pages.tools.trace">Trace</button>
             <span class="muted-note" id="traceStatus"></span>
           </form>
           <!-- The route on a map, drawn as it is found: tools-trace-map.ts. -->
           <div class="trace-card" id="traceMapCard">
             <div class="trace-map-wrap" id="traceMapWrap">
-              <svg class="trace-map" id="traceMap" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" aria-label="The route on a world map"></svg>
-              <div class="trace-map-empty" id="traceMapEmpty">Run a trace to draw its route</div>
+              <svg class="trace-map" id="traceMap" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" aria-label="The route on a world map" data-i18n-attr="aria-label:pages.tools.theRouteOnA"></svg>
+              <div class="trace-map-empty" id="traceMapEmpty" data-i18n="pages.tools.runATraceTo">Run a trace to draw its route</div>
               <!-- Wheel, drag and these: the Connections map's zoom. Fit hands the
                    view back to the route. -->
               <div class="trace-map-ctrls">
-                <button class="sbtn sbtn-outline is-sm" id="traceZoomIn" type="button" title="Zoom in" aria-label="Zoom in">+</button>
-                <button class="sbtn sbtn-outline is-sm" id="traceZoomOut" type="button" title="Zoom out" aria-label="Zoom out">−</button>
-                <button class="sbtn sbtn-outline is-sm" id="traceZoomFit" type="button" title="Fit the route" aria-label="Fit the route">⤢</button>
+                <button class="sbtn sbtn-outline is-sm" id="traceZoomIn" type="button" title="Zoom in" aria-label="Zoom in" data-i18n-attr="title:pages.tools.zoomIn;aria-label:pages.tools.zoomIn">+</button>
+                <button class="sbtn sbtn-outline is-sm" id="traceZoomOut" type="button" title="Zoom out" aria-label="Zoom out" data-i18n-attr="title:pages.tools.zoomOut;aria-label:pages.tools.zoomOut">−</button>
+                <button class="sbtn sbtn-outline is-sm" id="traceZoomFit" type="button" title="Fit the route" aria-label="Fit the route" data-i18n-attr="title:pages.tools.fitTheRoute;aria-label:pages.tools.fitTheRoute">⤢</button>
               </div>
               <div class="trace-tip" id="traceTip"></div>
             </div>
@@ -49,8 +49,8 @@
           <div class="tool-panel">
             <div class="data-scroll">
               <table class="table table-vcenter mb-0">
-                <thead><tr><th>Hop</th><th>Address</th><th>Loss</th><th>Last</th><th>Best</th><th>Worst</th><th>Status</th></tr></thead>
-                <tbody id="traceRows"><tr><td colspan="7" class="empty-state">Not run yet</td></tr></tbody>
+                <thead><tr><th data-i18n="pages.tools.hop">Hop</th><th data-i18n="pages.tools.address">Address</th><th data-i18n="pages.tools.loss">Loss</th><th data-i18n="pages.tools.last">Last</th><th data-i18n="pages.tools.best">Best</th><th data-i18n="pages.tools.worst">Worst</th><th data-i18n="common.status">Status</th></tr></thead>
+                <tbody id="traceRows"><tr><td colspan="7" class="empty-state" data-i18n="pages.tools.notRunYet">Not run yet</td></tr></tbody>
               </table>
             </div>
           </div>

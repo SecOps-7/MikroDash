@@ -1,7 +1,8 @@
 // The Deploy tab's markup, as pure functions: the router picker, the settings
 // grid, each router's preview, and the rollout's tiles.
 
-import { esc } from '../dom';
+import { esc, marks } from '../dom';
+import { t } from '../i18n';
 import type { CfgDeployPayload, CfgDeployTarget } from '../gen/payloads';
 import { findingRow, highlight, varLabel } from './config-management-cards';
 import type { VarDef } from './config-management-editor';
@@ -57,8 +58,8 @@ export function defaultsFromValues(defs: VarDef[], values: Record<string, string
  *  that fills them all. Passwords are hidden unless `reveal`. */
 export function valuesGrid(defs: VarDef[], routers: RouterOpt[], values: Record<string, Record<string, string>>,
   reveal = false, tplId = ''): string {
-  if (!defs.length) return '<div class="cfg-meta">This template asks for no settings.</div>';
-  if (!routers.length) return '<div class="cfg-meta">Pick routers first.</div>';
+  if (!defs.length) return '<div class="cfg-meta">' + esc(t('pages.config.thisTemplateAsksFor')) + '</div>';
+  if (!routers.length) return '<div class="cfg-meta">' + esc(t('pages.config.pickRoutersFirst')) + '</div>';
   const kind = (d: VarDef): string => (d.type === 'secret' && !reveal ? 'password' : 'text');
   const secrets = defs.some((d) => d.type === 'secret');
   const cell = (rid: string, d: VarDef): string => {
@@ -67,14 +68,13 @@ export function valuesGrid(defs: VarDef[], routers: RouterOpt[], values: Record<
       esc(d.name) + '" type="' + kind(d) + '" value="' + esc(v) + '" placeholder="' + esc(d.type) + '" autocomplete="off"></td>';
   };
   return (secrets ? '<label class="cfg-reveal"><input type="checkbox" data-dep-reveal' + (reveal ? ' checked' : '') +
-    '> Show passwords <span class="cfg-meta">(each was generated for this deploy; change it, or note it for ' +
-    'whatever will use it)</span></label>' : '') +
-    '<div class="cfg-scroll"><table class="table cfg-grid-vals"><thead><tr><th>Router</th>' +
+    '> ' + esc(t('pages.config.showPasswords')) + ' <span class="cfg-meta">(' + esc(t('pages.config.showPwNote')) + ')</span></label>' : '') +
+    '<div class="cfg-scroll"><table class="table cfg-grid-vals"><thead><tr><th>' + esc(t('pages.config.router')) + '</th>' +
     defs.map((d) => '<th><span class="cfg-var">{{' + esc(d.name) + '}}</span>' +
       (d.label ? '<div class="cfg-meta">' + esc(varLabel(tplId, d)) + '</div>' : '') + '</th>').join('') +
-    '</tr></thead><tbody><tr class="cfg-grid-all"><td>All routers</td>' +
+    '</tr></thead><tbody><tr class="cfg-grid-all"><td>' + esc(t('pages.config.allRouters')) + '</td>' +
     defs.map((d) => '<td><input class="sform-input" data-dep-all-var="' + esc(d.name) + '" type="' +
-      kind(d) + '" placeholder="fill every row" autocomplete="off"></td>').join('') +
+      kind(d) + '" placeholder="' + esc(t('pages.config.fillEveryRow')) + '" autocomplete="off"></td>').join('') +
     '</tr>' + routers.map((r) => '<tr><td>' + esc(r.label) + '</td>' + defs.map((d) => cell(r.id, d)).join('') + '</tr>').join('') +
     '</tbody></table></div>';
 }
@@ -86,7 +86,7 @@ export function previewCard(label: string, p: RouterPreview, acked: Set<string>)
     const fields = p.fields ? Object.entries(p.fields).map(([k, v]) => '<li><span class="cfg-var">{{' + esc(k) + '}}</span> ' +
       esc(v) + '</li>').join('') : '';
     return '<div class="cfg-prev is-bad"><div class="cfg-prev-head"><strong>' + esc(label) + '</strong>' +
-      '<span class="pill pill-err">Cannot deploy</span></div><div class="cfg-prev-msg">' + esc(p.error) +
+      '<span class="pill pill-err">' + esc(t('pages.config.cannotDeploy')) + '</span></div><div class="cfg-prev-msg">' + esc(p.error) +
       '</div>' + (fields ? '<ul class="cfg-prev-fields">' + fields + '</ul>' : '') + '</div>';
   }
   const findings = p.findings ?? [];
@@ -109,87 +109,83 @@ export function previewCard(label: string, p: RouterPreview, acked: Set<string>)
     msgs.delete(k);
     const key = p.routerId + '|' + k;
     return '<li class="cfg-finding cfg-lvl-ack"><label class="cfg-ack"><input type="checkbox" data-dep-ack="' +
-      esc(p.routerId) + '" data-key="' + esc(k) + '"' + (acked.has(key) ? ' checked' : '') + '> OK</label>' +
-      '<span class="cfg-meta">line ' + (f.line ?? 0) + '</span><span class="cfg-finding-msg">' +
+      esc(p.routerId) + '" data-key="' + esc(k) + '"' + (acked.has(key) ? ' checked' : '') + '> ' + esc(t('common.ok')) + '</label>' +
+      '<span class="cfg-meta">' + esc(t('pages.config.line', { n: f.line ?? 0 })) + '</span><span class="cfg-finding-msg">' +
       all.map(esc).join('<br>') + '</span></li>';
   }).join('');
-  const t = p.target;
+  const tg = p.target;
   return '<div class="cfg-prev' + (refused ? ' is-bad' : '') + '"><div class="cfg-prev-head"><strong>' + esc(label) + '</strong>' +
-    (t ? '<span class="cfg-meta">' + esc(t.board) + ' · RouterOS ' + esc(t.osVersion) + '</span>' : '') +
-    (p.lockClass ? '<span class="pill pill-warn">Auto-revert armed</span>' : '') +
-    (refused ? '<span class="pill pill-err">Refused</span>' : '') + '</div>' +
-    (findings.length ? '<ul class="cfg-findings">' + checks + '</ul>' : '<div class="cfg-meta">Nothing to flag.</div>') +
-    '<details class="cfg-prev-text"><summary>What this router will receive</summary><pre class="cfg-code md-ros">' +
+    (tg ? '<span class="cfg-meta">' + esc(tg.board) + ' · RouterOS ' + esc(tg.osVersion) + '</span>' : '') +
+    (p.lockClass ? '<span class="pill pill-warn">' + esc(t('pages.config.autoRevertArmed')) + '</span>' : '') +
+    (refused ? '<span class="pill pill-err">' + esc(t('pages.config.refused')) + '</span>' : '') + '</div>' +
+    (findings.length ? '<ul class="cfg-findings">' + checks + '</ul>' : '<div class="cfg-meta">' + esc(t('pages.config.nothingToFlag')) + '</div>') +
+    '<details class="cfg-prev-text"><summary>' + esc(t('pages.config.whatThisRouterWill')) + '</summary><pre class="cfg-code md-ros">' +
     highlight(p.rendered ?? '') + '</pre></details></div>';
 }
 
 /** Why the deploy may not start yet, or '' when it may: every router previewed,
  *  nothing refused, every acknowledgement ticked. */
 export function readyToStart(ids: string[], previews: Record<string, RouterPreview>, acked: Set<string>): string {
-  if (!ids.length) return 'Pick at least one router';
+  if (!ids.length) return t('pages.config.pickAtLeastOne');
   for (const id of ids) {
     const p = previews[id];
-    if (!p || !p.hash) return p?.error ? 'A router cannot take this template' : 'Preview every router first';
+    if (!p || !p.hash) return p?.error ? t('pages.config.aRouterCannotTake') : t('pages.config.previewEveryRouterFirst');
     for (const f of p.findings ?? []) {
-      if (f.level === 'refuse') return 'A check refuses this template on a router';
-      if (f.level === 'ack' && !acked.has(id + '|' + findingKey(f))) return 'Tick OK on every check that needs it';
+      if (f.level === 'refuse') return t('pages.config.aCheckRefusesThis');
+      if (f.level === 'ack' && !acked.has(id + '|' + findingKey(f))) return t('pages.ztp.tickOk');
     }
   }
   return '';
 }
 
-const TILE: Record<string, { cls: string; word: string }> = {
-  pending: { cls: 'is-queued', word: 'Waiting' },
-  applying: { cls: 'is-active', word: 'Working' },
-  applied: { cls: 'is-ok', word: 'Applied' },
-  failed: { cls: 'is-bad', word: 'Failed' },
-  'failed-partial': { cls: 'is-part', word: 'Partly applied' },
-  unknown: { cls: 'is-part', word: 'Unknown' },
-  'preflight-failed': { cls: 'is-bad', word: 'Not started' },
-  'not-attempted': { cls: 'is-skip', word: 'Skipped' },
+const TILE: Record<string, { cls: string; word: () => string }> = {
+  pending: { cls: 'is-queued', word: () => t('pages.config.tileWaiting') },
+  applying: { cls: 'is-active', word: () => t('pages.config.tileWorking') },
+  applied: { cls: 'is-ok', word: () => t('pages.config.tileApplied') },
+  failed: { cls: 'is-bad', word: () => t('pages.config.tileFailed') },
+  'failed-partial': { cls: 'is-part', word: () => t('pages.config.tilePartly applied') },
+  unknown: { cls: 'is-part', word: () => t('pages.config.tileUnknown') },
+  'preflight-failed': { cls: 'is-bad', word: () => t('pages.config.tileNot started') },
+  'not-attempted': { cls: 'is-skip', word: () => t('pages.config.tileSkipped') },
 };
 
-const STEP: Record<string, string> = {
-  sweep: 'Tidying old files', backup: 'Taking a restore point', upload: 'Uploading', 'dry-run': 'Checking syntax on the router',
-  recheck: 'Checking nothing moved', arm: 'Arming the auto-revert', import: 'Applying', reconnect: 'Logging in afresh',
-  disarm: 'Disarming the auto-revert', baseline: 'Recording the baseline', reverting: 'Waiting for the revert',
-  reset: 'Resetting', reboot: 'Waiting for the reboot',
+const STEP: Record<string, () => string> = {
+  sweep: () => t('pages.config.stepTidying old files'), backup: () => t('pages.config.stepTaking a restore point'), upload: () => t('pages.config.stepUploading'), 'dry-run': () => t('pages.config.stepChecking syntax on the router'),
+  recheck: () => t('pages.config.stepChecking nothing moved'), arm: () => t('pages.config.stepArming the auto-revert'), import: () => t('pages.config.stepApplying'), reconnect: () => t('pages.config.stepLogging in afresh'),
+  disarm: () => t('pages.config.stepDisarming the auto-revert'), baseline: () => t('pages.config.stepRecording the baseline'), reverting: () => t('pages.config.stepWaiting for the revert'),
+  reset: () => t('pages.config.stepResetting'), reboot: () => t('pages.config.stepWaiting for the reboot'),
 };
 
-/** One router in the rollout. */
-export function deployTile(t: CfgDeployTarget): string {
-  const k = TILE[t.state] ?? { cls: 'is-queued', word: t.state };
-  const detail = t.state === 'applying' ? STEP[t.step] ?? t.step
-    : t.message || (t.state === 'applied' && t.reconnectMs ? 'Back in ' + (t.reconnectMs / 1000).toFixed(1) + ' s' : '');
+export function deployTile(tg: CfgDeployTarget): string {
+  const k = TILE[tg.state] ?? { cls: 'is-queued', word: () => tg.state };
+  const detail = tg.state === 'applying' ? STEP[tg.step]?.() ?? tg.step
+    : tg.message || (tg.state === 'applied' && tg.reconnectMs ? t('pages.config.backIn', { s: (tg.reconnectMs / 1000).toFixed(1) }) : '');
   return '<div class="cfg-tile ' + k.cls + '"><div class="cfg-tile-ring"></div><div class="cfg-tile-body">' +
-    '<div class="cfg-tile-name">' + esc(t.label) + (t.canary ? '<span class="pill pill-alt">Canary</span>' : '') +
-    '</div><div class="cfg-tile-state">' + esc(k.word) + (t.reverted ? ' · reverted' : '') + '</div>' +
+    '<div class="cfg-tile-name">' + esc(tg.label) + (tg.canary ? '<span class="pill pill-alt">' + esc(t('pages.config.canary')) + '</span>' : '') +
+    '</div><div class="cfg-tile-state">' + esc(k.word()) + (tg.reverted ? ' · ' + esc(t('pages.config.reverted')) : '') + '</div>' +
     (detail ? '<div class="cfg-tile-detail">' + esc(detail) + '</div>' : '') +
-    (t.backupId ? '<div class="cfg-meta">Restore point #' + t.backupId + '</div>' : '') + '</div></div>';
+    (tg.backupId ? '<div class="cfg-meta">' + esc(t('pages.config.restorePoint', { id: tg.backupId })) + '</div>' : '') + '</div></div>';
 }
 
-const RUN_WORD: Record<string, string> = {
-  canary: 'Deploying to the canary', 'awaiting-canary': 'The canary is done: your call', rolling: 'Rolling out',
-  done: 'Deployed', halted: 'Stopped', cancelled: 'Cancelled', interrupted: 'Interrupted by a restart',
+const RUN_WORD: Record<string, () => string> = {
+  canary: () => t('pages.config.runDeploying to the canary'), 'awaiting-canary': () => t('pages.config.runThe canary is done: your call'), rolling: () => t('pages.config.runRolling out'),
+  done: () => t('pages.config.runDeployed'), halted: () => t('pages.config.runStopped'), cancelled: () => t('pages.config.runCancelled'), interrupted: () => t('pages.config.runInterrupted by a restart'),
 };
 
-/** The rollout: a headline, the decision the canary needs, and the tiles. */
 export function rolloutView(p: CfgDeployPayload): string {
   if (!p.runId) return '';
   const live = p.state === 'canary' || p.state === 'rolling' || p.state === 'awaiting-canary';
   const ask = p.state === 'awaiting-canary'
-    ? '<div class="cfg-decide"><span>Check the canary, then type <strong>' + p.targets.length +
-      '</strong> to deploy to every router.</span><input class="sform-input sform-sm" id="cfgDepCount" ' +
+    ? '<div class="cfg-decide"><span>' + marks({ n: '<strong>' + p.targets.length + '</strong>' }).html(t('pages.config.canaryAsk', marks({ n: '<strong>' + p.targets.length + '</strong>' }).vars)) + '</span><input class="sform-input sform-sm" id="cfgDepCount" ' +
       'autocomplete="off" placeholder="' + p.targets.length + '"><button class="sbtn sbtn-primary is-sm" type="button" ' +
-      'id="cfgDepContinue">Continue</button></div>'
+      'id="cfgDepContinue">' + esc(t('pages.config.continue')) + '</button></div>'
     : '';
   const reset = p.kind === 'full-export'
-    ? '<div class="cfg-banner is-warn">A full replacement resets each router and reboots it; MikroDash cannot see it ' +
-      'until it returns.</div>'
+    ? '<div class="cfg-banner is-warn">' + esc(t('pages.config.fullReset')) + '</div>'
     : '';
   return '<div class="cfg-roll-head state-' + esc(p.state) + '"><div><div class="cfg-roll-title">' +
-    esc(RUN_WORD[p.state] ?? p.state) + '</div><div class="cfg-meta">' + esc(p.templateName) + ' · started by ' +
-    esc(p.startedBy) + '</div></div>' + (live ? '<button class="sbtn sbtn-outline is-sm" type="button" id="cfgDepCancel">Cancel</button>' : '') +
+    esc(RUN_WORD[p.state]?.() ?? p.state) + '</div><div class="cfg-meta">' + esc(p.templateName) + ' · ' +
+    esc(t('pages.config.startedBy', { who: p.startedBy })) + '</div></div>' + (live ? '<button class="sbtn sbtn-outline is-sm" type="button" id="cfgDepCancel">' + esc(t('common.cancel')) + '</button>' : '') +
     '</div>' + (p.error ? '<div class="cfg-banner is-bad">' + esc(p.error) + '</div>' : '') + reset + ask +
     '<div class="cfg-tiles">' + p.targets.map(deployTile).join('') + '</div>';
 }

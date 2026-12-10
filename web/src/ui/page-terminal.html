@@ -19,14 +19,14 @@
       <div class="card" id="terminalCard">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Terminal</h3>
+            <h3 class="card-title mb-0" data-i18n="pages.terminal.terminal">Terminal</h3>
           </div>
           <div class="hdr-actions">
             <span class="term-status" id="terminalStatus"></span>
             <button id="terminalStop" class="sbtn sbtn-danger" type="button" hidden
-                    title="Stop waiting for this command. Ctrl-C does the same.">Stop</button>
+                    title="Stop waiting for this command. Ctrl-C does the same." data-i18n-attr="title:pages.terminal.stopWaitingForThis" data-i18n="pages.terminal.stop">Stop</button>
             <button id="terminalClear" class="sbtn sbtn-ghost" type="button"
-                    title="Clear the pane. The device is not touched.">Clear</button>
+                    title="Clear the pane. The device is not touched." data-i18n-attr="title:pages.terminal.clearThePaneThe" data-i18n="common.clear">Clear</button>
           </div>
         </div>
         <div class="card-body p-0">
@@ -34,12 +34,12 @@
                text is the device's, and an interface name could otherwise
                inject markup (0.7.35). -->
           <div id="terminalScroll" class="term-scroll data-scroll"
-               role="log" aria-live="polite" aria-label="Device console output">
+               role="log" aria-live="polite" aria-label="Device console output" data-i18n-attr="aria-label:pages.terminal.deviceConsoleOutput">
             <div class="term-live" id="terminalLive">
               <span class="term-prompt" id="terminalPrompt">&gt;</span>
               <input id="terminalInput" class="term-input" type="text" autocomplete="off"
                      autocapitalize="off" autocorrect="off" spellcheck="false"
-                     aria-label="RouterOS command" disabled>
+                     aria-label="RouterOS command" disabled data-i18n-attr="aria-label:pages.terminal.routerosCommand">
             </div>
           </div>
         </div>

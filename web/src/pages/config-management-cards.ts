@@ -3,7 +3,7 @@
 // socket, a fetch or a page.
 
 import { esc } from '../dom';
-import { tGo } from '../i18n';
+import { t, tGo } from '../i18n';
 import type { PillTone } from '../palette';
 import { tokenizeRouterOS } from '../markdown';
 
@@ -27,9 +27,9 @@ export interface LibTemplate {
 
 /** A shipped template's words in the language in force: `tpl.<canned id>.name|description`
  *  in the Go catalog. A template an operator wrote is theirs and is shown as typed. */
-function tplWords(t: LibTemplate, part: 'name' | 'description'): string {
-  const english = t[part];
-  return t.canned && english ? tGo('tpl.' + t.id.slice('canned:'.length) + '.' + part, english) : english;
+function tplWords(tpl: LibTemplate, part: 'name' | 'description'): string {
+  const english = tpl[part];
+  return tpl.canned && english ? tGo('tpl.' + tpl.id.slice('canned:'.length) + '.' + part, english) : english;
 }
 /** The settings MikroDash fills in itself, which no template declares: their
  *  labels are one set (`tpl.server.var.<name>`), whatever the template. */
@@ -45,17 +45,18 @@ export function varLabel(tplId: string, d: { name: string; label?: string }): st
   return tplId.startsWith('canned:') ? tGo('tpl.' + tplId.slice('canned:'.length) + '.var.' + d.name, english) : english;
 }
 
-export const tplName = (t: LibTemplate): string => tplWords(t, 'name');
-export const tplDescription = (t: LibTemplate): string => tplWords(t, 'description');
+export const tplName = (tpl: LibTemplate): string => tplWords(tpl, 'name');
+export const tplDescription = (tpl: LibTemplate): string => tplWords(tpl, 'description');
 
-export const CATEGORIES: { key: string; label: string }[] = [
-  { key: 'all', label: 'All' },
-  { key: 'home', label: 'Home' },
-  { key: 'office', label: 'Office' },
-  { key: 'security', label: 'Security' },
-  { key: 'monitoring', label: 'Monitoring' },
-  { key: 'network', label: 'Network' },
-  { key: 'custom', label: 'Custom' },
+// The key is the machine value a template's category carries; the label is its display name.
+export const CATEGORIES: { key: string; label: () => string }[] = [
+  { key: 'all', label: () => t('common.all') },
+  { key: 'home', label: () => t('pages.config.catHome') },
+  { key: 'office', label: () => t('pages.config.catOffice') },
+  { key: 'security', label: () => t('pages.config.catSecurity') },
+  { key: 'monitoring', label: () => t('pages.config.catMonitoring') },
+  { key: 'network', label: () => t('pages.config.catNetwork') },
+  { key: 'custom', label: () => t('pages.config.catCustom') },
 ];
 
 /** The external generator. A plain link that never carries data. */
@@ -81,8 +82,8 @@ export function highlight(src: string): string {
   const re = /\{\{[a-z][a-z0-9_]*\}\}/g;
   let last = 0;
   const plain = (s: string): void => {
-    for (const t of tokenizeRouterOS(s)) {
-      out.push(t.cls ? '<span class="' + t.cls + '">' + esc(t.text) + '</span>' : esc(t.text));
+    for (const tk of tokenizeRouterOS(s)) {
+      out.push(tk.cls ? '<span class="' + tk.cls + '">' + esc(tk.text) + '</span>' : esc(tk.text));
     }
   };
   for (let m = re.exec(src); m; m = re.exec(src)) {
@@ -94,40 +95,39 @@ export function highlight(src: string): string {
   return out.join('');
 }
 
-function kindPill(t: LibTemplate): string {
-  if (t.canned) return '<span class="pill pill-rx">Canned</span>';
-  if (t.kind === 'full-export') return '<span class="pill pill-alt">Full export</span>';
-  if (t.kind === 'full-binary') return '<span class="pill pill-alt">Binary clone</span>';
-  return '<span class="pill pill-pink">Custom</span>';
+function kindPill(tpl: LibTemplate): string {
+  if (tpl.canned) return '<span class="pill pill-rx">' + esc(t('pages.config.canned')) + '</span>';
+  if (tpl.kind === 'full-export') return '<span class="pill pill-alt">' + esc(t('pages.config.fullExport')) + '</span>';
+  if (tpl.kind === 'full-binary') return '<span class="pill pill-alt">' + esc(t('pages.config.binaryClone')) + '</span>';
+  return '<span class="pill pill-pink">' + esc(t('pages.config.catCustom')) + '</span>';
 }
 
 /** One Library card. */
-export function templateCard(t: LibTemplate): string {
-  const scope = t.scope.slice(0, 3).map((m) => '<span class="pill pill-muted">' + esc(m) + '</span>').join('') +
-    (t.scope.length > 3 ? '<span class="pill pill-muted">+' + (t.scope.length - 3) + '</span>' : '');
-  const lock = t.lockClass
-    ? '<span class="pill pill-warn" title="Deploying it arms an automatic revert: if MikroDash cannot ' +
-      'log back in, the router puts itself back.">May cut MikroDash off · auto-revert</span>'
+export function templateCard(tpl: LibTemplate): string {
+  const scope = tpl.scope.slice(0, 3).map((m) => '<span class="pill pill-muted">' + esc(m) + '</span>').join('') +
+    (tpl.scope.length > 3 ? '<span class="pill pill-muted">+' + (tpl.scope.length - 3) + '</span>' : '');
+  const lock = tpl.lockClass
+    ? '<span class="pill pill-warn" title="' + esc(t('pages.config.lockTitle')) + '">' + esc(t('pages.config.lockPill')) + '</span>'
     : '';
-  const vars = t.variables
-    ? '<span class="cfg-meta">' + t.variables + (t.variables === 1 ? ' setting' : ' settings') + '</span>'
-    : '<span class="cfg-meta">No settings</span>';
-  return '<article class="cfg-tpl cfg-cat-' + esc(t.category) + '" data-cfg-id="' + esc(t.id) + '">' +
+  const vars = tpl.variables
+    ? '<span class="cfg-meta">' + esc(t('pages.config.nSettings', { count: tpl.variables })) + '</span>'
+    : '<span class="cfg-meta">' + esc(t('pages.config.noSettings')) + '</span>';
+  return '<article class="cfg-tpl cfg-cat-' + esc(tpl.category) + '" data-cfg-id="' + esc(tpl.id) + '">' +
     '<div class="cfg-tpl-rail"></div>' +
-    '<header class="cfg-tpl-head"><span class="cfg-glyph">' + glyph(t.category) + '</span>' +
-    '<div class="cfg-tpl-titles"><h4 class="cfg-tpl-name">' + esc(tplName(t)) + '</h4>' +
-    '<div class="cfg-tpl-pills">' + kindPill(t) + (t.canned ? '<span class="cfg-meta">v' + t.version + '</span>' : '') +
+    '<header class="cfg-tpl-head"><span class="cfg-glyph">' + glyph(tpl.category) + '</span>' +
+    '<div class="cfg-tpl-titles"><h4 class="cfg-tpl-name">' + esc(tplName(tpl)) + '</h4>' +
+    '<div class="cfg-tpl-pills">' + kindPill(tpl) + (tpl.canned ? '<span class="cfg-meta">v' + tpl.version + '</span>' : '') +
     '</div></div></header>' +
-    '<p class="cfg-tpl-desc">' + esc(tplDescription(t) || 'No description.') + '</p>' +
+    '<p class="cfg-tpl-desc">' + esc(tplDescription(tpl) || t('pages.config.noDescription')) + '</p>' +
     (lock ? '<div class="cfg-tpl-lock">' + lock + '</div>' : '') +
     '<div class="cfg-tpl-scope">' + scope + '</div>' +
     '<footer class="cfg-tpl-foot">' + vars +
     '<span class="cfg-tpl-actions">' +
-    (t.canned ? '<button class="sbtn sbtn-outline is-sm" type="button" data-cfg-act="preview">Preview</button>' +
-      '<button class="sbtn sbtn-outline is-sm" type="button" data-cfg-act="clone">Customise</button>'
-      : '<button class="sbtn sbtn-outline is-sm" type="button" data-cfg-act="edit">Edit</button>' +
-      '<button class="sbtn sbtn-outline is-sm" type="button" data-cfg-act="clone">Duplicate</button>') +
-    '<button class="sbtn sbtn-primary is-sm" type="button" data-cfg-act="deploy">Deploy</button>' +
+    (tpl.canned ? '<button class="sbtn sbtn-outline is-sm" type="button" data-cfg-act="preview">' + esc(t('common.preview')) + '</button>' +
+      '<button class="sbtn sbtn-outline is-sm" type="button" data-cfg-act="clone">' + esc(t('pages.config.customise')) + '</button>'
+      : '<button class="sbtn sbtn-outline is-sm" type="button" data-cfg-act="edit">' + esc(t('common.edit')) + '</button>' +
+      '<button class="sbtn sbtn-outline is-sm" type="button" data-cfg-act="clone">' + esc(t('pages.config.duplicate')) + '</button>') +
+    '<button class="sbtn sbtn-primary is-sm" type="button" data-cfg-act="deploy">' + esc(t('pages.config.deploy')) + '</button>' +
     '</span></footer></article>';
 }
 
@@ -137,44 +137,41 @@ export function generatorCard(): string {
     '<header class="cfg-tpl-head"><span class="cfg-glyph">' +
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/>' +
     '<path d="M18 14v5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 19V7.5A1.5 1.5 0 0 1 5.5 6H10"/></svg></span>' +
-    '<div class="cfg-tpl-titles"><h4 class="cfg-tpl-name">MikroTik config generator</h4>' +
-    '<div class="cfg-tpl-pills"><span class="pill pill-pink">External site</span></div></div></header>' +
-    '<p class="cfg-tpl-desc">Describe a setup in plain words and get a RouterOS configuration to start from. ' +
-    'It opens in a new tab and needs internet access. MikroDash has not reviewed it: paste what it gives you ' +
-    'into a new template, and the editor checks every line before anything reaches a router.</p>' +
-    '<footer class="cfg-tpl-foot"><span class="cfg-meta">Nothing is sent to it from here</span>' +
+    '<div class="cfg-tpl-titles"><h4 class="cfg-tpl-name">' + esc(t('pages.config.mikrotikConfigGenerator')) + '</h4>' +
+    '<div class="cfg-tpl-pills"><span class="pill pill-pink">' + esc(t('pages.config.externalSite')) + '</span></div></div></header>' +
+    '<p class="cfg-tpl-desc">' + esc(t('pages.config.generatorText')) + '</p>' +
+    '<footer class="cfg-tpl-foot"><span class="cfg-meta">' + esc(t('pages.config.nothingIsSentTo')) + '</span>' +
     '<span class="cfg-tpl-actions"><a class="sbtn sbtn-primary is-sm" href="' + GENERATOR_URL + '" target="_blank" ' +
-    'rel="noopener noreferrer">Open generator</a></span></footer></article>';
+    'rel="noopener noreferrer">' + esc(t('pages.config.openGenerator')) + '</a></span></footer></article>';
 }
 
 /** The Library grid for one category and search. */
 export function libraryGrid(all: LibTemplate[], category: string, query: string): string {
   const q = query.trim().toLowerCase();
-  const shown = all.filter((t) => (category === 'all' || t.category === category) &&
-    (!q || (tplName(t) + ' ' + tplDescription(t) + ' ' + t.tags.join(' ') + ' ' + t.scope.join(' ')).toLowerCase().includes(q)));
+  const shown = all.filter((tpl) => (category === 'all' || tpl.category === category) &&
+    (!q || (tplName(tpl) + ' ' + tplDescription(tpl) + ' ' + tpl.tags.join(' ') + ' ' + tpl.scope.join(' ')).toLowerCase().includes(q)));
   const cards = shown.map(templateCard).join('');
   const empty = shown.length ? '' : '<div class="cfg-empty">' +
-    (category === 'custom' && !q ? 'No custom templates yet. Customise a canned one, capture one from a router, ' +
-      'or start a new one.' : 'Nothing matches.') + '</div>';
+    esc(category === 'custom' && !q ? t('pages.config.noCustom') : t('pages.config.nothingMatches')) + '</div>';
   return '<div class="cfg-grid">' + cards + generatorCard() + '</div>' + empty;
 }
 
 /** The segmented control, the active one marked. */
 export function categoryBar(active: string, counts: Record<string, number>): string {
   return CATEGORIES.map((c) => '<button type="button" class="cfg-seg' + (c.key === active ? ' active' : '') +
-    '" data-cfg-cat="' + c.key + '" aria-pressed="' + (c.key === active) + '">' + esc(c.label) +
+    '" data-cfg-cat="' + c.key + '" aria-pressed="' + (c.key === active) + '">' + esc(c.label()) +
     '<span class="cfg-seg-n">' + (counts[c.key] ?? 0) + '</span></button>').join('');
 }
 
 /** The stat strip's tiles. */
 export function statStrip(all: LibTemplate[]): string {
-  const canned = all.filter((t) => t.canned).length;
+  const canned = all.filter((tpl) => tpl.canned).length;
   const tile = (n: number | string, label: string, cls = ''): string =>
     '<div class="cfg-stat ' + cls + '"><div class="cfg-stat-n">' + n + '</div><div class="cfg-stat-l">' +
     esc(label) + '</div></div>';
-  return tile(canned, 'Canned', 'cfg-stat-canned') + tile(all.length - canned, 'Custom', 'cfg-stat-custom') +
-    tile(all.filter((t) => t.lockClass).length, 'With auto-revert', 'cfg-stat-lock') +
-    tile(new Set(all.map((t) => t.category)).size, 'Categories');
+  return tile(canned, t('pages.config.canned'), 'cfg-stat-canned') + tile(all.length - canned, t('pages.config.catCustom'), 'cfg-stat-custom') +
+    tile(all.filter((tpl) => tpl.lockClass).length, t('pages.config.withAutoRevert'), 'cfg-stat-lock') +
+    tile(new Set(all.map((tpl) => tpl.category)).size, t('pages.config.categories'));
 }
 
 /** A template read in full, as the preview drawer shows it. */
@@ -185,30 +182,32 @@ export interface TemplateDetail {
   findings: { level: string; code: string; line?: number; message: string }[];
 }
 
-const LEVEL_LABEL: Record<string, string> = { refuse: 'Refused', ack: 'Needs your OK', warn: 'Note' };
+const LEVEL_LABEL: Record<string, () => string> = {
+  refuse: () => t('pages.config.refused'), ack: () => t('pages.config.needsYourOk'), warn: () => t('pages.config.note'),
+};
 const LEVEL_TONE: Record<string, PillTone> = { refuse: 'err', ack: 'warn', warn: 'rx' };
 
 /** One finding: its level as a pill, its line, and what it means. */
 export function findingRow(f: TemplateDetail['findings'][number]): string {
   return '<li class="cfg-finding cfg-lvl-' + esc(f.level) + '"><span class="pill pill-' + (LEVEL_TONE[f.level] ?? 'muted') + '">' +
-    esc(LEVEL_LABEL[f.level] ?? f.level) + '</span>' + (f.line ? '<span class="cfg-meta">line ' + esc(f.line) + '</span>' : '') +
+    esc(LEVEL_LABEL[f.level]?.() ?? f.level) + '</span>' + (f.line ? '<span class="cfg-meta">' + esc(t('pages.config.line', { n: f.line })) + '</span>' : '') +
     '<span class="cfg-finding-msg">' + esc(f.message) + '</span></li>';
 }
 
 export function drawerBody(d: TemplateDetail, tplId = ''): string {
   const vars = d.variables.length
-    ? '<table class="table cfg-vars"><thead><tr><th>Setting</th><th>Type</th><th>Default</th></tr></thead><tbody>' +
+    ? '<table class="table cfg-vars"><thead><tr><th>' + esc(t('pages.config.setting')) + '</th><th>' + esc(t('pages.config.type')) + '</th><th>' + esc(t('pages.config.default')) + '</th></tr></thead><tbody>' +
       d.variables.map((v) => '<tr><td><span class="cfg-var">{{' + esc(v.name) + '}}</span>' +
         (v.label ? '<div class="cfg-meta">' + esc(varLabel(tplId, v)) + '</div>' : '') + '</td><td>' + esc(v.type) +
-        (v.required ? ' <span class="cfg-meta">required</span>' : '') + '</td><td>' +
+        (v.required ? ' <span class="cfg-meta">' + esc(t('pages.config.required')) + '</span>' : '') + '</td><td>' +
         (v.default ? '<code>' + esc(v.default) + '</code>' : '<span class="cfg-meta">-</span>') + '</td></tr>').join('') +
       '</tbody></table>'
-    : '<div class="cfg-meta">This template has no settings.</div>';
+    : '<div class="cfg-meta">' + esc(t('pages.config.thisTemplateHasNo')) + '</div>';
   const findings = d.findings.length
     ? '<ul class="cfg-findings">' + d.findings.map(findingRow).join('') + '</ul>'
-    : '<div class="cfg-meta">Nothing to flag.</div>';
+    : '<div class="cfg-meta">' + esc(t('pages.config.nothingToFlag')) + '</div>';
   return '<p class="cfg-drawer-desc">' + esc(d.description) + '</p>' +
-    '<h5 class="cfg-drawer-h">Settings</h5>' + vars +
-    '<h5 class="cfg-drawer-h">Checks</h5>' + findings +
-    '<h5 class="cfg-drawer-h">Template</h5><pre class="cfg-code md-ros">' + highlight(d.body) + '</pre>';
+    '<h5 class="cfg-drawer-h">' + esc(t('pages.config.settings')) + '</h5>' + vars +
+    '<h5 class="cfg-drawer-h">' + esc(t('pages.config.checks')) + '</h5>' + findings +
+    '<h5 class="cfg-drawer-h">' + esc(t('pages.config.template')) + '</h5><pre class="cfg-code md-ros">' + highlight(d.body) + '</pre>';
 }

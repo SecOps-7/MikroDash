@@ -4,8 +4,9 @@
 // is no collector behind it, so nothing is fetched while it is not shown.
 // The markup is built by config-management-cards.ts and -editor.ts.
 
-import { el, esc, renderSortHeader, sortRows, type SortState } from '../dom';
+import { el, esc, marks, renderSortHeader, sortRows, type SortState } from '../dom';
 import { confirmAction, notice } from '../confirm';
+import { t, onLangChange } from '../i18n';
 import type { Socket } from '../socket';
 import type { CfgDeployPayload, Hunk } from '../gen/payloads';
 import {
@@ -24,7 +25,7 @@ import {
   type RouterOpt, type RouterPreview,
 } from './config-management-deploy';
 import {
-  drawProfiles, linkDiff, stateKind,
+  drawProfiles, linkDiff, stateKind, stateWord,
   type CredLink, type CredProfile, type LinkDiff,
 } from './config-management-credentials';
 import { mountLoginProfiles } from './config-management-logins';
@@ -85,7 +86,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   if (!r.ok || body.ok === false) {
     // The line is the server's, so it is checked here rather than trusted:
     // anything but a positive whole number is no line at all.
-    throw new ApiError(String(body.error || 'The request failed (' + r.status + ')'), r.status, lineNumber(body.line));
+    throw new ApiError(String(body.error || t('pages.ztp.requestFailed', { status: r.status })), r.status, lineNumber(body.line));
   }
   return body;
 }
@@ -171,7 +172,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       serverVars = r.serverVars ?? [];
     } catch (e) {
       const grid = el('cfgLibrary');
-      if (grid) grid.innerHTML = '<div class="cfg-empty">' + esc(e instanceof Error ? e.message : 'The library could not be read') + '</div>';
+      if (grid) grid.innerHTML = '<div class="cfg-empty">' + esc(e instanceof Error ? e.message : t('pages.config.theLibraryCouldNot')) + '</div>';
       return;
     }
     drawLibrary();
@@ -193,23 +194,23 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
   const varsOf = (v: string | VarDef[]): VarDef[] => (typeof v === 'string' ? parseList(v) as VarDef[] : v);
 
   async function preview(id: string): Promise<void> {
-    const t = lib.find((x) => x.id === id);
+    const tpl = lib.find((x) => x.id === id);
     const d = el('cfgDrawer');
     const title = el('cfgDrawerTitle');
     const meta = el('cfgDrawerMeta');
     const body = el('cfgDrawerBody');
-    if (!t || !d || !title || !meta || !body) return;
-    title.textContent = tplName(t);
-    meta.textContent = (t.canned ? 'Canned · v' + t.version : 'Custom · revision ' + t.version) +
-      ' · ' + t.scope.length + (t.scope.length === 1 ? ' menu' : ' menus');
-    body.innerHTML = '<div class="cfg-empty">Loading…</div>';
+    if (!tpl || !d || !title || !meta || !body) return;
+    title.textContent = tplName(tpl);
+    meta.textContent = (tpl.canned ? t('pages.config.cannedVersion', { v: tpl.version }) : t('pages.config.customRevision', { n: tpl.version })) +
+      ' · ' + t('pages.config.nMenus', { count: tpl.scope.length });
+    body.innerHTML = '<div class="cfg-empty">' + esc(t('common.loading')) + '</div>';
     d.classList.add('open');
     d.setAttribute('aria-hidden', 'false');
     try {
       const r = await fetchTemplate(id);
-      body.innerHTML = drawerBody({ ...r, description: t.canned ? tplDescription(t) : r.description, variables: varsOf(r.variables) }, t.id);
+      body.innerHTML = drawerBody({ ...r, description: tpl.canned ? tplDescription(tpl) : r.description, variables: varsOf(r.variables) }, tpl.id);
     } catch (e) {
-      body.innerHTML = '<div class="cfg-empty">' + esc(e instanceof Error ? e.message : 'Could not open it') + '</div>';
+      body.innerHTML = '<div class="cfg-empty">' + esc(e instanceof Error ? e.message : t('pages.config.couldNotOpenIt')) + '</div>';
     }
   }
 
@@ -219,15 +220,15 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       await load();
       await openEditor(r.id);
     } catch (e) {
-      void notice('Could not customise', e instanceof Error ? e.message : 'The copy could not be made');
+      void notice(t('pages.config.couldNotCustomise'), e instanceof Error ? e.message : t('pages.config.theCopyCouldNot'));
     }
   }
 
   // ── The Editor ───────────────────────────────────────────────────────────
 
   async function leaveDraft(): Promise<boolean> {
-    return !dirty || confirmAction({ title: 'Leave without saving?',
-      message: 'Leave this template without saving your changes?', confirmLabel: 'Leave', danger: true });
+    return !dirty || confirmAction({ title: t('pages.config.leaveWithoutSaving'),
+      message: t('pages.config.leaveThisTemplateWithout'), confirmLabel: t('pages.config.leave'), danger: true });
   }
 
   async function openEditor(id: string | null): Promise<void> {
@@ -242,7 +243,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
         draft = { id: r.id, revision: r.revision, kind: r.kind, name: r.name, description: r.description,
           body: r.body, vars: varsOf(r.variables) };
       } catch (e) {
-        void notice('Could not open', e instanceof Error ? e.message : 'The template could not be opened');
+        void notice(t('pages.config.couldNotOpen'), e instanceof Error ? e.message : t('pages.config.theTemplateCouldNot'));
         return;
       }
     }
@@ -271,8 +272,8 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     (el('cfgEdBody') as HTMLTextAreaElement).value = draft.body;
     const meta = el('cfgEdMeta');
     if (meta) {
-      meta.textContent = draft.id ? (draft.kind === 'fragment' ? 'Custom template' : 'Full export') +
-        ' · revision ' + draft.revision : 'New template, not saved yet';
+      meta.textContent = draft.id ? (draft.kind === 'fragment' ? t('pages.config.customTemplate') : t('pages.config.fullExport')) +
+        ' \u00b7 ' + t('pages.config.revisionN', { n: draft.revision }) : t('pages.config.newTemplateNotSaved');
     }
     const del = el('cfgEdDelete');
     if (del) del.hidden = !draft.id;
@@ -297,7 +298,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     const box = el('cfgEdVars');
     if (box) {
       box.innerHTML = draft.vars.length ? draft.vars.map((d) => varRow(d, varTypes, synced.unused.includes(d.name))).join('')
-        : '<div class="cfg-meta">Write <span class="cfg-var">{{name}}</span> in the template to ask for a setting.</div>';
+        : '<div class="cfg-meta">' + marks({ v: '<span class="cfg-var">{{name}}</span>' }).html(t('pages.config.writeVar', marks({ v: '<span class="cfg-var">{{name}}</span>' }).vars)) + '</div>';
     }
     const sv = el('cfgEdServerVars');
     if (sv) sv.innerHTML = serverVarRows(serverVars.filter((n) => draft?.body.includes('{{' + n + '}}')));
@@ -331,8 +332,8 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     drawBody(line);
     // The last checks were of text that no longer reads; do not let them stand.
     const checks = el('cfgEdChecks');
-    if (checks) checks.innerHTML = '<div class="cfg-meta">Fix the refused line to see the checks.</div>';
-    setStatus('is-bad', e instanceof Error ? e.message : 'The template could not be checked', line);
+    if (checks) checks.innerHTML = '<div class="cfg-meta">' + esc(t('pages.config.fixTheRefusedLine')) + '</div>';
+    setStatus('is-bad', e instanceof Error ? e.message : t('pages.config.theTemplateCouldNot2'), line);
   }
 
   async function check(): Promise<void> {
@@ -346,9 +347,9 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       const checks = el('cfgEdChecks');
       if (checks) {
         checks.innerHTML = r.findings.length ? '<ul class="cfg-findings">' + r.findings.map(findingRow).join('') + '</ul>'
-          : '<div class="cfg-meta">Nothing to flag.</div>';
+          : '<div class="cfg-meta">' + esc(t('pages.config.nothingToFlag')) + '</div>';
       }
-      setStatus('is-ok', 'Every line reads as RouterOS configuration.');
+      setStatus('is-ok', t('pages.config.everyLineReadsAs'));
     } catch (e) {
       if (draft && draft.body === at) refused(e);
     }
@@ -367,7 +368,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       dirty = false;
       draft.revision = (await fetchTemplate(draft.id)).revision;
       drawEditor();
-      setStatus('is-ok', 'Saved.');
+      setStatus('is-ok', t('pages.config.saved'));
       void load();
     } catch (e) {
       refused(e);
@@ -376,8 +377,8 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
 
   async function remove(): Promise<void> {
     const id = draft?.id;
-    if (!draft || !id || !(await confirmAction({ title: 'Delete the template?', message: 'Its deploy history is kept.',
-      subject: draft.name, confirmLabel: 'Delete', danger: true }))) return;
+    if (!draft || !id || !(await confirmAction({ title: t('pages.config.deleteTheTemplate'), message: t('pages.config.itsDeployHistoryIs'),
+      subject: draft.name, confirmLabel: t('common.delete'), danger: true }))) return;
     try {
       await api('templates/' + encodeURIComponent(id), { method: 'DELETE' });
       draft = null;
@@ -385,7 +386,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       drawEditor();
       void load();
     } catch (e) {
-      void notice('Could not delete', e instanceof Error ? e.message : 'The template could not be deleted');
+      void notice(t('pages.config.couldNotDelete'), e instanceof Error ? e.message : t('pages.config.theTemplateCouldNot3'));
     }
   }
 
@@ -398,16 +399,16 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     const box = el('cfgCaptureBox');
     if (!box) return;
     box.hidden = false;
-    box.innerHTML = '<div class="cfg-meta">Loading routers…</div>';
+    box.innerHTML = '<div class="cfg-meta">' + esc(t('pages.config.loadingRouters')) + '</div>';
     try {
       const r = await fetch('/api/routers', { credentials: 'same-origin' });
       const b = (await r.json()) as { routers?: { id: string; label?: string; host?: string; disabled?: boolean }[] };
       const routers = (b.routers ?? []).filter((x) => !x.disabled)
         .map((x) => ({ id: x.id, label: x.label || x.host || x.id }));
       box.innerHTML = routers.length ? captureForm(routers, captureMenus)
-        : '<div class="cfg-meta">No routers to capture from.</div>';
+        : '<div class="cfg-meta">' + esc(t('pages.config.noRoutersToCapture')) + '</div>';
     } catch {
-      box.innerHTML = '<div class="cfg-meta">The routers could not be listed.</div>';
+      box.innerHTML = '<div class="cfg-meta">' + esc(t('pages.config.theRoutersCouldNot')) + '</div>';
     }
   }
 
@@ -416,7 +417,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     const go = el('cfgCapGo') as HTMLButtonElement | null;
     if (go) {
       go.disabled = true;
-      go.textContent = 'Capturing…';
+      go.textContent = t('pages.config.capturing');
     }
     try {
       const kind = value(el('cfgCapKind'));
@@ -427,11 +428,11 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       await load();
       await openEditor(r.id);
     } catch (e) {
-      void notice('Capture failed', e instanceof Error ? e.message : 'The capture failed');
+      void notice(t('pages.config.captureFailed'), e instanceof Error ? e.message : t('pages.config.theCaptureFailed'));
     } finally {
       if (go) {
         go.disabled = false;
-        go.textContent = 'Capture';
+        go.textContent = t('pages.config.capture');
       }
     }
   }
@@ -485,7 +486,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     const r = await fetch('/api/credentials/' + path, { credentials: 'same-origin', ...init });
     const body = (await r.json().catch(() => ({}))) as T & { ok?: boolean; error?: string };
     if (!r.ok || body.ok === false) {
-      throw new ApiError(body.error || 'The request failed (' + r.status + ')', r.status);
+      throw new ApiError(body.error || t('pages.ztp.requestFailed', { status: r.status }), r.status);
     }
     return body;
   }
@@ -559,7 +560,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     cpEditing = p;
     cpShowError('');
     const title = el('cpModalTitle');
-    if (title) title.textContent = p ? 'Edit credential profile' : 'New credential profile';
+    if (title) title.textContent = p ? t('pages.config.editCredentialProfile') : t('pages.config.newCredentialProfile');
     const set = (id: string, v: string): void => {
       const n = el<HTMLInputElement>(id);
       if (n) n.value = v;
@@ -580,8 +581,8 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     const note = el('cpPassNote');
     if (note) {
       note.textContent = p
-        ? 'Leave blank to keep the current password. A new one is applied to every linked router.'
-        : 'Required for a new profile.';
+        ? t('pages.config.cpKeepPass')
+        : t('pages.config.requiredForANew');
     }
     cpDrawPolicies(p ? p.policies : (cpPresets.read ?? []));
     cpOpen('cpModal', true);
@@ -603,7 +604,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       cpOpen('cpModal', false);
       await loadCredentials();
     } catch (e) {
-      cpShowError(e instanceof ApiError ? e.message : 'The profile could not be saved');
+      cpShowError(e instanceof ApiError ? e.message : t('pages.config.theProfileCouldNot'));
     }
   }
 
@@ -633,11 +634,11 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
         const l = cpLinks.find((x) => x.profileId === cpLinksFor && x.routerId === id);
         if (!l) return undefined;
         const retry = l.state === 'refused' || l.state === 'conflict'
-          ? `<button class="dp-act" type="button" data-cp-retry="${esc(id)}">Retry</button>` : '';
-        return { kind: stateKind(l.state), text: l.state, title: l.error || '', action: retry };
+          ? `<button class="dp-act" type="button" data-cp-retry="${esc(id)}">${esc(t('pages.config.retry'))}</button>` : '';
+        return { kind: stateKind(l.state), text: stateWord(l.state), title: l.error || '', action: retry };
       },
-      emptyText: 'Not on any router. Search for a router or a site to add it.',
-      placeholder: 'Search routers or sites',
+      emptyText: t('pages.config.notOnAnyRouter'),
+      placeholder: t('pages.config.searchRoutersOrSites'),
       onChange: () => {
         const sel = cpPicker!.get();
         cpWantSites = new Set(sel.sites);
@@ -669,17 +670,15 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     const p = cps.find((x) => x.id === id);
     if (!p) return;
     const msg = p.links > 0
-      ? `The account "${p.username}" will be removed from `
-        + `${p.links} router${p.links === 1 ? '' : 's'} first. The profile goes when they have `
-        + 'all confirmed, so a router that is switched off holds it open.'
-      : 'It is not on any router, so nothing is changed on a device.';
-    if (!(await confirmAction({ title: 'Delete the login profile?', message: msg, subject: p.name,
-      confirmLabel: 'Delete', danger: true }))) return;
+      ? t('pages.config.deleteLinked', { user: p.username, count: p.links })
+      : t('pages.config.itIsNotOn');
+    if (!(await confirmAction({ title: t('pages.config.deleteTheLoginProfile'), message: msg, subject: p.name,
+      confirmLabel: t('common.delete'), danger: true }))) return;
     try {
       await credApi('profiles/' + id, { method: 'DELETE' });
       await loadCredentials();
     } catch (err) {
-      void notice('Could not delete', err instanceof ApiError ? err.message : 'The profile could not be deleted');
+      void notice(t('pages.config.couldNotDelete'), err instanceof ApiError ? err.message : t('pages.config.theProfileCouldNot2'));
     }
   }
 
@@ -709,7 +708,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     const d = cpDiff();
     const n = d.addSites.length + d.dropSites.length + d.addRouters.length + d.dropRouters.length;
     btn.disabled = n === 0;
-    btn.textContent = n === 0 ? 'Apply' : `Apply (${n} change${n === 1 ? '' : 's'})`;
+    btn.textContent = n === 0 ? t('pages.config.apply') : t('pages.config.applyN', { count: n });
   }
 
   /**
@@ -744,7 +743,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       cpOpen('cpLinksModal', false);
       await loadCredentials();
     } catch (e) {
-      cpLinksError(e instanceof ApiError ? e.message : 'The changes could not be applied');
+      cpLinksError(e instanceof ApiError ? e.message : t('pages.config.theChangesCouldNot'));
       await cpReloadLinks();
     }
   }
@@ -787,7 +786,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     const title = el('cpLinksTitle');
     // NOT "Routers": the dialog decides sites too, and a heading naming only
     // half of it is how the two dropdowns read as one choice in the first place.
-    if (title) title.textContent = p ? 'Where "' + p.name + '" applies' : 'Where this profile applies';
+    if (title) title.textContent = p ? t('pages.config.whereApplies', { name: p.name }) : t('pages.config.whereThisProfileApplies');
     // ── THE ROUTER LIST IS RE-READ EVERY TIME, AND THAT IS NOT WASTE ────────
     //
     // `loadRouters` returns early once `dep.routers` is populated, which is
@@ -925,7 +924,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     dirty = true;
     drawBody(0);
     drawVars();
-    setStatus('', 'Checking…');
+    setStatus('', t('common.checking'));
     scheduleCheck();
   });
   // The highlighted layer and the gutter follow the text area's scroll.
@@ -1014,13 +1013,13 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     dep.defs = [];
     if (id) {
       try {
-        const t = await fetchTemplate(id);
-        dep.defs = varsOf(t.variables);
-        dep.kind = t.kind;
+        const tpl = await fetchTemplate(id);
+        dep.defs = varsOf(tpl.variables);
+        dep.kind = tpl.kind;
         dep.secrets = {};
         for (const d of dep.defs) if (d.type === 'secret') dep.secrets[d.name] = newSecret();
       } catch (e) {
-        showWhy(e instanceof Error ? e.message : 'The template could not be read');
+        showWhy(e instanceof Error ? e.message : t('pages.config.templateNotRead'));
       }
     }
     drawDeploy();
@@ -1041,8 +1040,8 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       sites: () => cpAllSites,
       siteMode: 'shortcut',
       ordered: true,
-      placeholder: 'Search routers or sites',
-      emptyText: 'No routers picked. The first you pick goes first, as the canary; the rest wait for your OK.',
+      placeholder: t('pages.config.searchRoutersSites'),
+      emptyText: t('pages.config.noRoutersPickedThe'),
       onChange: () => {
         dep.picked = depPicker!.get().items;
         invalidate();
@@ -1055,15 +1054,15 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
   function drawDeploy(): void {
     const sel = el('cfgDepTpl') as HTMLSelectElement | null;
     if (sel) {
-      sel.innerHTML = '<option value="">Choose a template</option>' + lib.map((t) => '<option value="' + esc(t.id) + '"' +
-        (t.id === dep.tplId ? ' selected' : '') + '>' + esc(tplName(t)) + (t.canned ? '' : ' (custom)') + '</option>').join('');
+      sel.innerHTML = '<option value="">' + esc(t('pages.config.chooseATemplate')) + '</option>' + lib.map((tp) => '<option value="' + esc(tp.id) + '"' +
+        (tp.id === dep.tplId ? ' selected' : '') + '>' + esc(tplName(tp)) + (tp.canned ? '' : ' (' + esc(t('pages.config.customLower')) + ')') + '</option>').join('');
     }
-    const t = lib.find((x) => x.id === dep.tplId);
+    const tpl = lib.find((x) => x.id === dep.tplId);
     const meta = el('cfgDepTplMeta');
     if (meta) {
-      meta.textContent = !t ? '' : (t.kind === 'full-export' ? 'Full replacement: each router is reset and rebuilt. '
-        : 'An addition: merged into what each router already has. ') +
-        (t.lockClass ? 'It can cut MikroDash off, so each router arms an automatic revert first.' : '');
+      meta.textContent = !tpl ? '' : (tpl.kind === 'full-export' ? t('pages.config.depFull') + ' '
+        : t('pages.config.depAdd') + ' ') +
+        (tpl.lockClass ? t('pages.config.depLock') : '');
     }
     // THE SHARED PICKER, kept in step with `dep.picked`: something other than
     // the picker (a template change, Re-apply from Drift) may have set it.
@@ -1093,8 +1092,8 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     }
     const canary = dep.picked[0];
     const confirm = el('cfgDepConfirm') as HTMLInputElement | null;
-    if (confirm) confirm.placeholder = canary ? 'Type ' + labelOf(canary) + ' to deploy' : 'Pick routers first';
-    showWhy(dep.tplId ? readyToStart(dep.picked, dep.previews, dep.acked) : 'Choose a template');
+    if (confirm) confirm.placeholder = canary ? t('pages.config.typeToDeploy', { name: labelOf(canary) }) : t('pages.config.pickRoutersPh');
+    showWhy(dep.tplId ? readyToStart(dep.picked, dep.previews, dep.acked) : t('pages.config.chooseATemplate'));
   }
 
   function showWhy(msg: string): void {
@@ -1110,10 +1109,13 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     drawPreviews();
   }
 
+  // The button's second wording is set from code, so a language change has to know which one it wears.
+  let previewedOnce = false;
+
   async function previewAll(): Promise<void> {
     if (!dep.tplId || !dep.picked.length) return;
     const btn = el('cfgDepPreview') as HTMLButtonElement | null;
-    if (btn) { btn.disabled = true; btn.textContent = 'Reading each router…'; }
+    if (btn) { btn.disabled = true; btn.textContent = t('pages.config.readingEachRouter'); }
     dep.previews = {};
     dep.acked.clear();
     await Promise.all(dep.picked.map(async (rid) => {
@@ -1126,10 +1128,11 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
             : '# Phase A, the bootstrap after the reset\n' + (r.reset?.bootstrap ?? []).join('\n') +
               '\n\n# Phase B, imported once MikroDash is back\n' + (r.reset?.rest ?? '') };
       } catch (e) {
-        dep.previews[rid] = { routerId: rid, error: e instanceof Error ? e.message : 'The preview failed' };
+        dep.previews[rid] = { routerId: rid, error: e instanceof Error ? e.message : t('pages.config.thePreviewFailed') };
       }
     }));
-    if (btn) { btn.disabled = false; btn.textContent = 'Preview again'; }
+    previewedOnce = true;
+    if (btn) { btn.disabled = false; btn.textContent = t('pages.config.previewAgain'); }
     drawPreviews();
   }
 
@@ -1149,13 +1152,13 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     };
     const rid = dep.picked[0];
     if (!dep.tplId || !rid) return;
-    const t = lib.find((x) => x.id === dep.tplId);
+    const tpl = lib.find((x) => x.id === dep.tplId);
     let id = dep.tplId;
     try {
-      if (t?.canned) {
-        if (!(await confirmAction({ title: 'Save in a custom copy?',
-          message: 'Canned templates cannot be changed. Save these settings in a new custom copy of this template?',
-          subject: t.name, confirmLabel: 'Save copy' }))) return;
+      if (tpl?.canned) {
+        if (!(await confirmAction({ title: t('pages.config.saveInACustom'),
+          message: t('pages.config.cannedTemplatesCannotBe'),
+          subject: tpl.name, confirmLabel: t('pages.config.saveCopy') }))) return;
         id = (await api<{ id: string }>('templates/' + encodeURIComponent(id) + '/clone', { method: 'POST' })).id;
       }
       const d = await fetchTemplate(id);
@@ -1164,10 +1167,10 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
         revision: d.revision }), method: 'PUT' });
       await load();
       if (id !== dep.tplId) await pickTemplate(id);
-      say(id === dep.tplId && !t?.canned ? 'Saved as this template\'s defaults.'
-        : 'Saved in the custom template "' + d.name + '", now selected.', true);
+      say(id === dep.tplId && !tpl?.canned ? t('pages.config.savedDefaults')
+        : t('pages.config.savedCopy', { name: d.name }), true);
     } catch (e) {
-      say(e instanceof Error ? e.message : 'The defaults were not saved');
+      say(e instanceof Error ? e.message : t('pages.config.theDefaultsWereNot'));
     }
   }
 
@@ -1235,12 +1238,12 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
   });
   el('cfgDepStart')?.addEventListener('click', start);
   el('cfgRollout')?.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement;
-    if (t.closest('#cfgDepCancel')) {
-      void confirmAction({ title: 'Stop the deploy?',
-        message: 'Stop the deploy before its next router? A router being changed is finished first.',
-        confirmLabel: 'Stop', danger: true }).then((yes) => { if (yes) socket.emit('cfgdeploy:cancel', {}); });
-    } else if (t.closest('#cfgDepContinue')) {
+    const tgt = e.target as HTMLElement;
+    if (tgt.closest('#cfgDepCancel')) {
+      void confirmAction({ title: t('pages.config.stopTheDeploy'),
+        message: t('pages.config.stopTheDeployBefore'),
+        confirmLabel: t('pages.config.stop'), danger: true }).then((yes) => { if (yes) socket.emit('cfgdeploy:cancel', {}); });
+    } else if (tgt.closest('#cfgDepContinue')) {
       socket.emit('cfgdeploy:continue', { confirm: (el('cfgDepCount') as HTMLInputElement | null)?.value ?? '' });
     }
   });
@@ -1331,7 +1334,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
         hunks: r.diff.hunks, truncated: r.diff.truncated };
       if (r.drifted) openDrift = key;
     } catch (e) {
-      checks[key] = { state: 'error', message: e instanceof Error ? e.message : 'The check failed' };
+      checks[key] = { state: 'error', message: e instanceof Error ? e.message : t('pages.config.theCheckFailed') };
     }
     drawDrift();
   }
@@ -1340,16 +1343,15 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     const key = driftKey(row);
     const c = checks[key];
     if (c?.state !== 'done') return;
-    if (!(await confirmAction({ title: 'Accept the drift?',
-      message: 'Make what ' + row.routerLabel + ' holds now the baseline for ' + row.templateName +
-        '? Later checks compare against it.', confirmLabel: 'Accept' }))) return;
+    if (!(await confirmAction({ title: t('pages.config.acceptTheDrift'),
+      message: t('pages.config.acceptDrift', { router: row.routerLabel, template: row.templateName }), confirmLabel: t('pages.config.accept') }))) return;
     try {
       await api('drift/accept', json({ templateId: row.templateId, routerId: row.routerId, fingerprint: c.fingerprint }));
       checks[key] = { ...c, drifted: false, hunks: [] };
       openDrift = '';
       await loadDrift();
     } catch (e) {
-      checks[key] = { state: 'error', message: e instanceof Error ? e.message : 'The baseline was not changed', accept: true };
+      checks[key] = { state: 'error', message: e instanceof Error ? e.message : t('pages.config.theBaselineWasNot'), accept: true };
       drawDrift();
     }
   }
@@ -1375,4 +1377,29 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     else if (act === 'reapply') void reapply(row);
   });
   el('cfgDriftRefresh')?.addEventListener('click', () => void loadDrift());
+
+  // The pinned-login sentence carries markup, so it is built here rather than in the page.
+  function fillPinnedNote(): void {
+    const n = el('cpPinnedNote');
+    if (!n) return;
+    const m = marks({ name: '<strong>' + esc(t('pages.config.mikrodashLogin')) + '</strong>' });
+    n.innerHTML = m.html(t('pages.config.pinnedNote', m.vars));
+  }
+  fillPinnedNote();
+
+  // Everything below is drawn from code, so a language change redraws it from the data already held.
+  onLangChange(() => {
+    fillPinnedNote();
+    if (!visible()) return;
+    drawLibrary();
+    if (draft) { drawEditor(); scheduleCheck(0); }
+    drawDeploy();
+    drawRun();
+    const pv = el('cfgDepPreview');
+    if (pv && previewedOnce) pv.textContent = t('pages.config.previewAgain');
+    drawHistory();
+    drawDrift();
+    drawProfiles(cps, cpLinks, pinnedLogin);
+    cpDrawApply();
+  });
 }

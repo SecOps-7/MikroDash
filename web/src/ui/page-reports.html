@@ -3,88 +3,88 @@
 
       <!-- Toolbar -->
       <div class="rpt-bar">
-        <select id="rptRouter" class="sform-input sform-sm" style="width:auto" title="Router"></select>
-        <select id="rptPreset" class="sform-input sform-sm" style="width:auto" title="Quick date range">
+        <select id="rptRouter" class="sform-input sform-sm" style="width:auto" title="Router" data-i18n-attr="title:pages.reports.router"></select>
+        <select id="rptPreset" class="sform-input sform-sm" style="width:auto" title="Quick date range" data-i18n-attr="title:pages.reports.quickDateRange">
           <optgroup label="Relative">
-            <option value="last1h">Last 1 Hour</option>
-            <option value="last3h">Last 3 Hours</option>
-            <option value="last6h">Last 6 Hours</option>
-            <option value="last12h">Last 12 Hours</option>
-            <option value="last24h">Last 24 Hours</option>
-            <option value="last2d">Last 2 Days</option>
-            <option value="last7d" selected>Last 7 Days</option>
-            <option value="last30d">Last 30 Days</option>
-            <option value="last90d">Last 90 Days</option>
-            <option value="last6mo">Last 6 Months</option>
-            <option value="last1y">Last 1 Year</option>
+            <option value="last1h" data-i18n="pages.reports.last1Hour">Last 1 Hour</option>
+            <option value="last3h" data-i18n="pages.reports.last3Hours">Last 3 Hours</option>
+            <option value="last6h" data-i18n="pages.reports.last6Hours">Last 6 Hours</option>
+            <option value="last12h" data-i18n="pages.reports.last12Hours">Last 12 Hours</option>
+            <option value="last24h" data-i18n="pages.reports.last24Hours">Last 24 Hours</option>
+            <option value="last2d" data-i18n="pages.reports.last2Days">Last 2 Days</option>
+            <option value="last7d" selected data-i18n="pages.reports.last7Days">Last 7 Days</option>
+            <option value="last30d" data-i18n="pages.reports.last30Days">Last 30 Days</option>
+            <option value="last90d" data-i18n="pages.reports.last90Days">Last 90 Days</option>
+            <option value="last6mo" data-i18n="pages.reports.last6Months">Last 6 Months</option>
+            <option value="last1y" data-i18n="pages.reports.last1Year">Last 1 Year</option>
           </optgroup>
           <optgroup label="Specific Days">
-            <option value="dayBeforeYesterday">Day Before Yesterday</option>
-            <option value="thisDayLastWeek">This Day Last Week</option>
+            <option value="dayBeforeYesterday" data-i18n="pages.reports.dayBeforeYesterday">Day Before Yesterday</option>
+            <option value="thisDayLastWeek" data-i18n="pages.reports.thisDayLastWeek">This Day Last Week</option>
           </optgroup>
           <optgroup label="Previous Periods">
-            <option value="prevWeek">Previous Week</option>
-            <option value="prevMonth">Previous Month</option>
-            <option value="prevYear">Previous Year</option>
+            <option value="prevWeek" data-i18n="pages.reports.previousWeek">Previous Week</option>
+            <option value="prevMonth" data-i18n="pages.reports.previousMonth">Previous Month</option>
+            <option value="prevYear" data-i18n="pages.reports.previousYear">Previous Year</option>
           </optgroup>
           <optgroup label="Current Periods">
-            <option value="today">Today</option>
-            <option value="thisWeek">This Week</option>
-            <option value="thisMonth">This Month</option>
-            <option value="thisYear">This Year</option>
+            <option value="today" data-i18n="pages.reports.today">Today</option>
+            <option value="thisWeek" data-i18n="pages.reports.thisWeek">This Week</option>
+            <option value="thisMonth" data-i18n="pages.reports.thisMonth">This Month</option>
+            <option value="thisYear" data-i18n="pages.reports.thisYear">This Year</option>
           </optgroup>
           <optgroup label="So Far">
-            <option value="todaySoFar">Today So Far</option>
-            <option value="thisWeekSoFar">This Week So Far</option>
-            <option value="thisMonthSoFar">This Month So Far</option>
-            <option value="thisYearSoFar">This Year So Far</option>
+            <option value="todaySoFar" data-i18n="pages.reports.todaySoFar">Today So Far</option>
+            <option value="thisWeekSoFar" data-i18n="pages.reports.thisWeekSoFar">This Week So Far</option>
+            <option value="thisMonthSoFar" data-i18n="pages.reports.thisMonthSoFar">This Month So Far</option>
+            <option value="thisYearSoFar" data-i18n="pages.reports.thisYearSoFar">This Year So Far</option>
           </optgroup>
         </select>
-        <input type="datetime-local" id="rptFrom" class="sform-input sform-sm" style="width:auto" title="From date/time"/>
-        <span style="color:var(--text-muted);font-size:.75rem;flex-shrink:0">to</span>
-        <input type="datetime-local" id="rptTo" class="sform-input sform-sm" style="width:auto" title="To date/time"/>
-        <span style="color:var(--text-muted);font-size:.75rem;flex-shrink:0">Group by</span>
-        <select id="rptAggregate" class="sform-input sform-sm" style="width:auto" title="Aggregation period">
-          <option value="">Default</option>
-          <option value="hour">Hour</option>
-          <option value="day">Day</option>
-          <option value="week">Week</option>
-          <option value="month">Month</option>
+        <input type="datetime-local" id="rptFrom" class="sform-input sform-sm" style="width:auto" title="From date/time"/ data-i18n-attr="title:pages.reports.fromDateTime">
+        <span style="color:var(--text-muted);font-size:.75rem;flex-shrink:0" data-i18n="pages.reports.to">to</span>
+        <input type="datetime-local" id="rptTo" class="sform-input sform-sm" style="width:auto" title="To date/time"/ data-i18n-attr="title:pages.reports.toDateTime">
+        <span style="color:var(--text-muted);font-size:.75rem;flex-shrink:0" data-i18n="pages.reports.groupBy">Group by</span>
+        <select id="rptAggregate" class="sform-input sform-sm" style="width:auto" title="Aggregation period" data-i18n-attr="title:pages.reports.aggregationPeriod">
+          <option value="" data-i18n="pages.reports.default">Default</option>
+          <option value="hour" data-i18n="pages.reports.hour">Hour</option>
+          <option value="day" data-i18n="pages.reports.day">Day</option>
+          <option value="week" data-i18n="pages.reports.week">Week</option>
+          <option value="month" data-i18n="pages.reports.month">Month</option>
         </select>
-        <button class="sbtn sbtn-primary is-sm" id="rptLoadBtn">Load</button>
-        <span id="rptSpinner" style="display:none;font-family:var(--font-mono);font-size:.7rem;color:var(--text-muted)">Loading…</span>
+        <button class="sbtn sbtn-primary is-sm" id="rptLoadBtn" data-i18n="pages.reports.load">Load</button>
+        <span id="rptSpinner" style="display:none;font-family:var(--font-mono);font-size:.7rem;color:var(--text-muted)" data-i18n="common.loading">Loading…</span>
       </div>
 
       <!-- Tab bar -->
       <div class="stab-bar" id="rptTabBar">
-        <button class="stab active" data-rtab="ping">Ping Stability</button>
-        <button class="stab" data-rtab="traffic">Traffic History</button>
-        <button class="stab" data-rtab="bandwidth">Bandwidth Usage</button>
-        <button class="stab" data-rtab="alerts">Alert Events</button>
-        <button class="stab" data-rtab="connectivity">Connectivity</button>
-        <button class="stab" data-rtab="scheduled">Scheduled</button>
+        <button class="stab active" data-rtab="ping" data-i18n="pages.reports.pingStability">Ping Stability</button>
+        <button class="stab" data-rtab="traffic" data-i18n="pages.reports.trafficHistory">Traffic History</button>
+        <button class="stab" data-rtab="bandwidth" data-i18n="pages.reports.bandwidthUsage">Bandwidth Usage</button>
+        <button class="stab" data-rtab="alerts" data-i18n="pages.reports.alertEvents">Alert Events</button>
+        <button class="stab" data-rtab="connectivity" data-i18n="pages.reports.connectivity">Connectivity</button>
+        <button class="stab" data-rtab="scheduled" data-i18n="pages.reports.scheduled">Scheduled</button>
       </div>
 
       <!-- ── Ping Stability tab ─────────────────────────────────────────── -->
       <div id="rtab-ping" class="rtab-panel active">
         <div class="rpt-stat-row" id="rptPingStats"></div>
         <div class="rpt-chart-wrap">
-          <div class="rpt-chart-title">RTT Trend (ms)</div>
+          <div class="rpt-chart-title" data-i18n="pages.reports.rttTrendMs">RTT Trend (ms)</div>
           <canvas id="rptPingChart" style="width:100%;height:140px"></canvas>
         </div>
         <div class="rpt-export-row">
-          <a id="rptPingCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none">Export CSV</a>
-          <a id="rptPingPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none">Export PDF</a>
+          <a id="rptPingCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none" data-i18n="pages.reports.exportCsv">Export CSV</a>
+          <a id="rptPingPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none" data-i18n="pages.reports.exportPdf">Export PDF</a>
         </div>
         <div class="bw-table-wrap">
           <table class="bw-table">
-            <thead><tr id="rptPingThead"><th>Time</th><th>Target</th><th style="text-align:right">RTT (ms)</th><th style="text-align:right">Loss %</th></tr></thead>
-            <tbody id="rptPingTbody"><tr><td colspan="4" class="tbl-empty">Select a router and date range, then click Load.</td></tr></tbody>
+            <thead><tr id="rptPingThead"><th data-i18n="pages.reports.time">Time</th><th data-i18n="pages.reports.target">Target</th><th style="text-align:right" data-i18n="pages.reports.rttMs">RTT (ms)</th><th style="text-align:right" data-i18n="pages.reports.loss">Loss %</th></tr></thead>
+            <tbody id="rptPingTbody"><tr><td colspan="4" class="tbl-empty" data-i18n="pages.reports.selectARouterAnd">Select a router and date range, then click Load.</td></tr></tbody>
           </table>
           <div class="rpt-pager" id="rptPingPager" style="display:none">
             <span class="rpt-pager-info" id="rptPingPageInfo"></span>
-            <button class="sbtn sbtn-outline is-sm" id="rptPingPrev">&#8592; Prev</button>
-            <button class="sbtn sbtn-outline is-sm" id="rptPingNext">Next &#8594;</button>
+            <button class="sbtn sbtn-outline is-sm" id="rptPingPrev" data-i18n="pages.reports.prev">&#8592; Prev</button>
+            <button class="sbtn sbtn-outline is-sm" id="rptPingNext" data-i18n="pages.reports.next">Next &#8594;</button>
           </div>
         </div>
       </div>
@@ -97,21 +97,21 @@
           <canvas id="rptTrafficChart" style="width:100%;height:140px"></canvas>
         </div>
         <div class="rpt-iface-row">
-          <span class="rpt-iface-label">Interface:</span>
-          <select id="rptTrafficIface" class="sform-input sform-sm" style="width:auto" aria-label="Interface"></select>
+          <span class="rpt-iface-label" data-i18n="pages.reports.interface">Interface:</span>
+          <select id="rptTrafficIface" class="sform-input sform-sm" style="width:auto" aria-label="Interface" data-i18n-attr="aria-label:common.interface"></select>
           <label class="stoggle stoggle-bare tb-switch">
-            <span class="stoggle-label">Show link capacity</span>
+            <span class="stoggle-label" data-i18n="pages.reports.showLinkCapacity">Show link capacity</span>
             <span class="stoggle-switch"><input type="checkbox" id="rptShowCapacity"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span>
           </label>
         </div>
         <div class="rpt-export-row">
-          <a id="rptTrafficCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none">Export CSV</a>
-          <a id="rptTrafficPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none">Export PDF</a>
+          <a id="rptTrafficCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none" data-i18n="pages.reports.exportCsv">Export CSV</a>
+          <a id="rptTrafficPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none" data-i18n="pages.reports.exportPdf">Export PDF</a>
         </div>
         <div class="bw-table-wrap">
           <table class="bw-table">
-            <thead><tr id="rptTrafficThead"><th>Time</th><th>Interface</th><th style="text-align:right">RX (Mbps)</th><th style="text-align:right">TX (Mbps)</th></tr></thead>
-            <tbody id="rptTrafficTbody"><tr><td colspan="4" class="tbl-empty">Select a router and date range, then click Load.</td></tr></tbody>
+            <thead><tr id="rptTrafficThead"><th data-i18n="pages.reports.time">Time</th><th data-i18n="common.interface">Interface</th><th style="text-align:right">RX (Mbps)</th><th style="text-align:right">TX (Mbps)</th></tr></thead>
+            <tbody id="rptTrafficTbody"><tr><td colspan="4" class="tbl-empty" data-i18n="pages.reports.selectARouterAnd">Select a router and date range, then click Load.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -121,27 +121,27 @@
         <div class="rpt-stat-row" id="rptBwStats"></div>
         <div id="rptBwTruncHint" style="display:none;font-size:.7rem;color:var(--text-muted);margin:-.4rem 0 .6rem"></div>
         <div class="rpt-chart-wrap">
-          <div class="rpt-chart-title" id="rptBwChartTitle">Download / Upload (MB/min)</div>
+          <div class="rpt-chart-title" id="rptBwChartTitle" data-i18n="pages.reports.downloadUploadMbMin">Download / Upload (MB/min)</div>
           <canvas id="rptBandwidthChart" style="width:100%;height:140px"></canvas>
         </div>
         <div class="rpt-iface-row">
-          <span class="rpt-iface-label">Interface:</span>
-          <select id="rptBwIface" class="sform-input sform-sm" style="width:auto" aria-label="Interface"></select>
+          <span class="rpt-iface-label" data-i18n="pages.reports.interface">Interface:</span>
+          <select id="rptBwIface" class="sform-input sform-sm" style="width:auto" aria-label="Interface" data-i18n-attr="aria-label:common.interface"></select>
         </div>
         <div class="rpt-export-row">
-          <a id="rptBwCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none">Export CSV</a>
-          <a id="rptBwPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none">Export PDF</a>
+          <a id="rptBwCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none" data-i18n="pages.reports.exportCsv">Export CSV</a>
+          <a id="rptBwPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none" data-i18n="pages.reports.exportPdf">Export PDF</a>
         </div>
         <div class="bw-table-wrap">
           <table class="bw-table">
-            <thead><tr id="rptBwThead"><th>Time</th><th>Interface</th><th style="text-align:right">Download (MB)</th><th style="text-align:right">Upload (MB)</th></tr></thead>
-            <tbody id="rptBwTbody"><tr><td colspan="4" class="tbl-empty">Select a router and date range, then click Load.</td></tr></tbody>
+            <thead><tr id="rptBwThead"><th data-i18n="pages.reports.time">Time</th><th data-i18n="common.interface">Interface</th><th style="text-align:right" data-i18n="pages.reports.downloadMb">Download (MB)</th><th style="text-align:right" data-i18n="pages.reports.uploadMb">Upload (MB)</th></tr></thead>
+            <tbody id="rptBwTbody"><tr><td colspan="4" class="tbl-empty" data-i18n="pages.reports.selectARouterAnd">Select a router and date range, then click Load.</td></tr></tbody>
           </table>
         </div>
         <div class="rpt-pager" id="rptBwPager" style="display:none">
           <span class="rpt-pager-info" id="rptBwPageInfo"></span>
-          <button class="sbtn sbtn-outline is-sm" id="rptBwPrev">&#8592; Prev</button>
-          <button class="sbtn sbtn-outline is-sm" id="rptBwNext">Next &#8594;</button>
+          <button class="sbtn sbtn-outline is-sm" id="rptBwPrev" data-i18n="pages.reports.prev">&#8592; Prev</button>
+          <button class="sbtn sbtn-outline is-sm" id="rptBwNext" data-i18n="pages.reports.next">Next &#8594;</button>
         </div>
       </div>
 
@@ -149,16 +149,16 @@
       <div id="rtab-alerts" class="rtab-panel">
         <div class="rpt-stat-row" id="rptAlertStats"></div>
         <div class="rpt-export-row">
-          <a id="rptAlertCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none">Export CSV</a>
-          <a id="rptAlertPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none">Export PDF</a>
+          <a id="rptAlertCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none" data-i18n="pages.reports.exportCsv">Export CSV</a>
+          <a id="rptAlertPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none" data-i18n="pages.reports.exportPdf">Export PDF</a>
         </div>
         <div class="bw-table-wrap">
           <table class="bw-table">
             <!-- Six columns, matching what _applyAlertSort renders. The static
                  markup declared five, so the header and the empty-state colspan
                  disagreed with the rendered table until the first Load. -->
-            <thead><tr id="rptAlertThead"><th>Fired At</th><th>Type</th><th>Subject</th><th>Detail</th><th>Resolved At</th><th>Acknowledged</th><th style="text-align:right">Down Time</th></tr></thead>
-            <tbody id="rptAlertTbody"><tr><td colspan="7" class="tbl-empty">Select a router and date range, then click Load.</td></tr></tbody>
+            <thead><tr id="rptAlertThead"><th data-i18n="pages.reports.firedAt">Fired At</th><th data-i18n="pages.reports.type">Type</th><th data-i18n="pages.reports.subject">Subject</th><th data-i18n="pages.reports.detail">Detail</th><th data-i18n="pages.reports.resolvedAt">Resolved At</th><th data-i18n="pages.reports.acknowledged">Acknowledged</th><th style="text-align:right" data-i18n="pages.reports.downTime">Down Time</th></tr></thead>
+            <tbody id="rptAlertTbody"><tr><td colspan="7" class="tbl-empty" data-i18n="pages.reports.selectARouterAnd">Select a router and date range, then click Load.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -167,13 +167,13 @@
       <div id="rtab-connectivity" class="rtab-panel">
         <div class="rpt-stat-row" id="rptConnStats"></div>
         <div class="rpt-export-row">
-          <a id="rptConnCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none">Export CSV</a>
-          <a id="rptConnPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none">Export PDF</a>
+          <a id="rptConnCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none" data-i18n="pages.reports.exportCsv">Export CSV</a>
+          <a id="rptConnPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none" data-i18n="pages.reports.exportPdf">Export PDF</a>
         </div>
         <div class="bw-table-wrap">
           <table class="bw-table">
-            <thead><tr id="rptConnThead"><th>Time</th><th>Status</th></tr></thead>
-            <tbody id="rptConnTbody"><tr><td colspan="2" class="tbl-empty">Select a router and date range, then click Load.</td></tr></tbody>
+            <thead><tr id="rptConnThead"><th data-i18n="pages.reports.time">Time</th><th data-i18n="common.status">Status</th></tr></thead>
+            <tbody id="rptConnTbody"><tr><td colspan="2" class="tbl-empty" data-i18n="pages.reports.selectARouterAnd">Select a router and date range, then click Load.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -191,11 +191,11 @@
         <div class="bw-table-wrap">
           <table class="bw-table">
             <thead><tr>
-              <th>Name</th><th>Frequency</th><th>Sections</th><th>Channel</th>
-              <th>Last run</th><th class="text-end">Actions</th>
+              <th data-i18n="common.name">Name</th><th data-i18n="pages.reports.frequency">Frequency</th><th data-i18n="pages.reports.sections">Sections</th><th data-i18n="pages.reports.channel">Channel</th>
+              <th data-i18n="pages.reports.lastRun">Last run</th><th class="text-end" data-i18n="pages.reports.actions">Actions</th>
             </tr></thead>
             <tbody id="rptSchedTbody">
-              <tr><td colspan="6" class="tbl-empty">Select a router to see its scheduled reports.</td></tr>
+              <tr><td colspan="6" class="tbl-empty" data-i18n="pages.reports.selectARouterTo">Select a router to see its scheduled reports.</td></tr>
             </tbody>
           </table>
         </div>

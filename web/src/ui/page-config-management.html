@@ -7,20 +7,20 @@
       <div class="card" id="cfgCard">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Config Management</h3>
-            <span id="cfgBadge" class="card-badge active-blue" title="Templates">0</span>
+            <h3 class="card-title mb-0" data-i18n="pages.config.configManagement">Config Management</h3>
+            <span id="cfgBadge" class="card-badge active-blue" title="Templates" data-i18n-attr="title:pages.config.templates">0</span>
             <span id="cfgTabs" class="stab-bar rttab-bar" role="tablist">
-              <button class="stab active" type="button" role="tab" aria-selected="true" data-cfgtab="library">Library</button>
-              <button class="stab" type="button" role="tab" aria-selected="false" data-cfgtab="editor">Editor</button>
-              <button class="stab" type="button" role="tab" aria-selected="false" data-cfgtab="deploy">Deploy</button>
-              <button class="stab" type="button" role="tab" aria-selected="false" data-cfgtab="history">History</button>
-              <button class="stab" type="button" role="tab" aria-selected="false" data-cfgtab="drift">Drift</button>
-              <button class="stab" type="button" role="tab" aria-selected="false" data-cfgtab="credentials">Credentials</button>
+              <button class="stab active" type="button" role="tab" aria-selected="true" data-cfgtab="library" data-i18n="pages.config.library">Library</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" data-cfgtab="editor" data-i18n="pages.config.editor">Editor</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" data-cfgtab="deploy" data-i18n="pages.config.deploy">Deploy</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" data-cfgtab="history" data-i18n="pages.config.history">History</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" data-cfgtab="drift" data-i18n="pages.config.drift">Drift</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" data-cfgtab="credentials" data-i18n="pages.config.credentials">Credentials</button>
             </span>
           </div>
           <div class="hdr-actions d-flex align-items-center gap-2" id="cfgActions">
-            <button class="sbtn sbtn-outline is-sm" type="button" id="cfgNew">New template</button>
-            <button class="sbtn sbtn-primary is-sm" type="button" id="cfgCapture">Capture from a router</button>
+            <button class="sbtn sbtn-outline is-sm" type="button" id="cfgNew" data-i18n="pages.config.newTemplate">New template</button>
+            <button class="sbtn sbtn-primary is-sm" type="button" id="cfgCapture" data-i18n="pages.config.captureFromARouter">Capture from a router</button>
           </div>
         </div>
         <div class="card-body" id="cfgBody">
@@ -28,34 +28,34 @@
             <div class="cfg-stats" id="cfgStats"></div>
             <section class="cfg-hero">
               <div class="cfg-hero-text">
-                <h4 class="cfg-hero-title">Configuration library</h4>
-                <p class="cfg-hero-sub">Tested setups for home and office, and the templates you make. Every one is
+                <h4 class="cfg-hero-title" data-i18n="pages.config.configurationLibrary">Configuration library</h4>
+                <p class="cfg-hero-sub" data-i18n="pages.config.testedSetupsForHome">Tested setups for home and office, and the templates you make. Every one is
                   checked line by line, dry-run on the router, and backed up before it is applied.</p>
               </div>
               <div class="cfg-hero-controls">
-                <div class="cfg-segs" id="cfgCats" role="group" aria-label="Category"></div>
+                <div class="cfg-segs" id="cfgCats" role="group" aria-label="Category" data-i18n-attr="aria-label:pages.config.category"></div>
                 <input class="sform-input sform-sm cfg-search" id="cfgSearch" type="search"
-                  placeholder="Search templates" aria-label="Search templates">
+                  placeholder="Search templates" aria-label="Search templates" data-i18n-attr="placeholder:pages.config.searchTemplates;aria-label:pages.config.searchTemplates">
               </div>
             </section>
-            <div id="cfgLibrary"><div class="cfg-empty">Loading the library…</div></div>
+            <div id="cfgLibrary"><div class="cfg-empty" data-i18n="pages.config.loadingTheLibrary">Loading the library…</div></div>
           </div>
           <div class="cfg-panel" id="cfgPanel-editor" hidden>
             <div class="cfg-ed-empty" id="cfgEdEmpty">
-              <h4 class="cfg-hero-title">Start a template</h4>
-              <p class="cfg-hero-sub">Write one in RouterOS's own export syntax, customise a canned one from the
+              <h4 class="cfg-hero-title" data-i18n="pages.config.startATemplate">Start a template</h4>
+              <p class="cfg-hero-sub" data-i18n="pages.config.writeOneInRouteros">Write one in RouterOS's own export syntax, customise a canned one from the
                 Library, or capture a menu or a whole router as it is configured today.</p>
               <div class="cfg-tpl-actions">
-                <button class="sbtn sbtn-primary" type="button" id="cfgEdNew">New template</button>
-                <button class="sbtn sbtn-outline" type="button" id="cfgEdCapture">Capture from a router</button>
+                <button class="sbtn sbtn-primary" type="button" id="cfgEdNew" data-i18n="pages.config.newTemplate">New template</button>
+                <button class="sbtn sbtn-outline" type="button" id="cfgEdCapture" data-i18n="pages.config.captureFromARouter">Capture from a router</button>
               </div>
               <div id="cfgCaptureBox" hidden></div>
             </div>
             <div class="cfg-ed" id="cfgEd" hidden>
               <div class="cfg-ed-main">
                 <div class="cfg-ed-head">
-                  <input class="sform-input cfg-ed-name" id="cfgEdName" placeholder="Template name" maxlength="80" aria-label="Template name">
-                  <input class="sform-input" id="cfgEdDesc" placeholder="What it does, in a sentence" maxlength="500" aria-label="Description">
+                  <input class="sform-input cfg-ed-name" id="cfgEdName" placeholder="Template name" maxlength="80" aria-label="Template name" data-i18n-attr="placeholder:pages.config.templateName;aria-label:pages.config.templateName">
+                  <input class="sform-input" id="cfgEdDesc" placeholder="What it does, in a sentence" maxlength="500" aria-label="Description" data-i18n-attr="placeholder:pages.config.whatItDoesIn;aria-label:pages.config.description">
                   <div class="cfg-meta" id="cfgEdMeta"></div>
                 </div>
                 <div class="cfg-ed-code">
@@ -63,18 +63,18 @@
                   <div class="cfg-ed-stack">
                     <pre class="cfg-ed-hl md-ros" id="cfgEdHl" aria-hidden="true"></pre>
                     <textarea class="cfg-ed-text" id="cfgEdBody" spellcheck="false" autocapitalize="off" autocomplete="off"
-                      wrap="off" aria-label="Template text"></textarea>
+                      wrap="off" aria-label="Template text" data-i18n-attr="aria-label:pages.config.templateText"></textarea>
                   </div>
                 </div>
                 <div class="cfg-ed-status" id="cfgEdStatus"></div>
               </div>
               <aside class="cfg-ed-side">
-                <section><h5 class="cfg-drawer-h">Settings</h5><div id="cfgEdVars"></div><div id="cfgEdServerVars"></div></section>
-                <section><h5 class="cfg-drawer-h">Checks</h5><div id="cfgEdChecks"></div></section>
+                <section><h5 class="cfg-drawer-h" data-i18n="pages.config.settings">Settings</h5><div id="cfgEdVars"></div><div id="cfgEdServerVars"></div></section>
+                <section><h5 class="cfg-drawer-h" data-i18n="pages.config.checks">Checks</h5><div id="cfgEdChecks"></div></section>
                 <div class="cfg-ed-acts">
-                  <button class="sbtn sbtn-danger" type="button" id="cfgEdDelete">Delete</button>
-                  <button class="sbtn sbtn-outline" type="button" id="cfgEdClose">Close</button>
-                  <button class="sbtn sbtn-primary" type="button" id="cfgEdSave">Save</button>
+                  <button class="sbtn sbtn-danger" type="button" id="cfgEdDelete" data-i18n="common.delete">Delete</button>
+                  <button class="sbtn sbtn-outline" type="button" id="cfgEdClose" data-i18n="common.close">Close</button>
+                  <button class="sbtn sbtn-primary" type="button" id="cfgEdSave" data-i18n="common.save">Save</button>
                 </div>
               </aside>
             </div>
@@ -83,70 +83,68 @@
             <div id="cfgRollout"></div>
             <div class="cfg-dep" id="cfgDep">
               <section class="cfg-step"><div class="cfg-step-n">1</div><div class="cfg-step-body">
-                <h5 class="cfg-step-title">Template</h5>
-                <select class="sform-input cfg-dep-tpl" id="cfgDepTpl" aria-label="Template"></select>
+                <h5 class="cfg-step-title" data-i18n="pages.config.template">Template</h5>
+                <select class="sform-input cfg-dep-tpl" id="cfgDepTpl" aria-label="Template" data-i18n-attr="aria-label:pages.config.template"></select>
                 <div class="cfg-meta" id="cfgDepTplMeta"></div></div></section>
               <section class="cfg-step"><div class="cfg-step-n">2</div><div class="cfg-step-body">
-                <h5 class="cfg-step-title">Routers</h5><div id="cfgDepRouters"></div></div></section>
+                <h5 class="cfg-step-title" data-i18n="pages.config.routers">Routers</h5><div id="cfgDepRouters"></div></div></section>
               <section class="cfg-step"><div class="cfg-step-n">3</div><div class="cfg-step-body">
-                <h5 class="cfg-step-title">Settings</h5>
-                <p class="cfg-meta">Each setting starts at the template's default, ready to deploy as it is; change
+                <h5 class="cfg-step-title" data-i18n="pages.config.settings">Settings</h5>
+                <p class="cfg-meta" data-i18n="pages.config.eachSettingStartsAt">Each setting starts at the template's default, ready to deploy as it is; change
                   any of them first if they do not fit this network.</p>
                 <div id="cfgDepValues"></div>
-                <div class="cfg-dep-save"><button class="sbtn sbtn-outline" type="button" id="cfgDepSaveDefaults">Save these
+                <div class="cfg-dep-save"><button class="sbtn sbtn-outline" type="button" id="cfgDepSaveDefaults" data-i18n="pages.config.saveTheseSettingsAs">Save these
                   settings as the template's defaults</button><span class="cfg-meta" id="cfgDepSaveWhy"></span></div>
                 </div></section>
               <section class="cfg-step"><div class="cfg-step-n">4</div><div class="cfg-step-body">
-                <h5 class="cfg-step-title">Preview and checks</h5>
-                <p class="cfg-meta">Each router is read as it is now: its interfaces, its rules, and where it sees
+                <h5 class="cfg-step-title" data-i18n="pages.config.previewAndChecks">Preview and checks</h5>
+                <p class="cfg-meta" data-i18n="pages.config.eachRouterIsRead">Each router is read as it is now: its interfaces, its rules, and where it sees
                   MikroDash from. What it will receive, and anything that needs your OK, appears below.</p>
-                <button class="sbtn sbtn-primary" type="button" id="cfgDepPreview">Preview on each router</button>
+                <button class="sbtn sbtn-primary" type="button" id="cfgDepPreview" data-i18n="pages.config.previewOnEachRouter">Preview on each router</button>
                 <div class="cfg-prevs" id="cfgDepPreviews"></div></div></section>
               <section class="cfg-step"><div class="cfg-step-n">5</div><div class="cfg-step-body">
-                <h5 class="cfg-step-title">Deploy</h5>
-                <p class="cfg-meta">Each router gets a restore point first, the syntax is checked on the router, and
+                <h5 class="cfg-step-title" data-i18n="pages.config.deploy">Deploy</h5>
+                <p class="cfg-meta" data-i18n="pages.config.eachRouterGetsA">Each router gets a restore point first, the syntax is checked on the router, and
                   MikroDash logs in afresh afterwards to prove it still can.</p>
                 <div class="cfg-dep-go">
-                  <input class="sform-input" id="cfgDepConfirm" autocomplete="off" aria-label="Confirm">
-                  <button class="sbtn sbtn-primary" type="button" id="cfgDepStart">Deploy</button>
+                  <input class="sform-input" id="cfgDepConfirm" autocomplete="off" aria-label="Confirm" data-i18n-attr="aria-label:pages.config.confirm">
+                  <button class="sbtn sbtn-primary" type="button" id="cfgDepStart" data-i18n="pages.config.deploy">Deploy</button>
                 </div>
                 <div class="cfg-meta cfg-dep-why" id="cfgDepWhy"></div></div></section>
             </div>
           </div>
           <div class="cfg-panel" id="cfgPanel-history" hidden>
-            <div class="cfg-hist-bar"><span class="cfg-meta">Every deploy, newest first. Open one for what each router
+            <div class="cfg-hist-bar"><span class="cfg-meta" data-i18n="pages.config.everyDeployNewestFirst">Every deploy, newest first. Open one for what each router
               said, in RouterOS's own words, and its restore point.</span>
-              <button class="sbtn sbtn-outline is-sm" type="button" id="cfgHistRefresh">Refresh</button></div>
+              <button class="sbtn sbtn-outline is-sm" type="button" id="cfgHistRefresh" data-i18n="pages.config.refresh">Refresh</button></div>
             <div class="cfg-scroll"><table class="table cfg-hist">
               <thead><tr id="cfgHistHead"></tr></thead><tbody id="cfgHistBody"></tbody></table></div>
-            <div class="cfg-empty" id="cfgHistEmpty" hidden>No deploys yet. Deploy a template and it is recorded here.</div>
+            <div class="cfg-empty" id="cfgHistEmpty" hidden data-i18n="pages.config.noDeploysYetDeploy">No deploys yet. Deploy a template and it is recorded here.</div>
           </div>
           <div class="cfg-panel" id="cfgPanel-drift" hidden>
-            <div class="cfg-hist-bar"><span class="cfg-meta">What each router held in a template's menus when its last
+            <div class="cfg-hist-bar"><span class="cfg-meta" data-i18n="pages.config.whatEachRouterHeld">What each router held in a template's menus when its last
               deploy finished. Checking reads that router now; nothing is checked on its own.</span>
-              <button class="sbtn sbtn-outline is-sm" type="button" id="cfgDriftRefresh">Refresh</button></div>
+              <button class="sbtn sbtn-outline is-sm" type="button" id="cfgDriftRefresh" data-i18n="pages.config.refresh">Refresh</button></div>
             <div class="cfg-scroll"><table class="table cfg-hist">
               <thead><tr id="cfgDriftHead"></tr></thead><tbody id="cfgDriftBody"></tbody></table></div>
-            <div class="cfg-empty" id="cfgDriftEmpty" hidden>No baselines yet. Each successful deploy records one for
+            <div class="cfg-empty" id="cfgDriftEmpty" hidden data-i18n="pages.config.noBaselinesYetEach">No baselines yet. Each successful deploy records one for
               every router it reached.</div>
           </div>
           <!-- Credential profiles (#143): RouterOS accounts MikroDash puts on
                routers and keeps up to date. NOT MikroDash's own login, which is
                refused per router by internal/guard/selfguard.go. -->
           <div class="cfg-panel" id="cfgPanel-credentials" hidden>
-            <div class="ztp-sub">Credential Profiles</div>
+            <div class="ztp-sub" data-i18n="pages.config.credentialProfiles">Credential Profiles</div>
             <!-- The pinned first row is the MikroDash login (#143): the account
                  MikroDash itself signs in with, user and group `mikrodash`, one
                  password for every linked device. config-management-logins.ts. -->
-            <div class="cfg-hist-bar"><span class="cfg-meta">Accounts created on every router a profile is linked to
-              and kept in step with it. The pinned <strong>MikroDash login</strong> is the account MikroDash itself
-              signs in with; no other profile can take its account or its group.</span>
-              <button class="sbtn sbtn-primary is-sm" type="button" id="cpNew">New profile</button></div>
+            <div class="cfg-hist-bar"><span class="cfg-meta"><span data-i18n="pages.config.profilesIntro">Accounts created on every router a profile is linked to and kept in step with it.</span> <span id="cpPinnedNote"></span></span>
+              <button class="sbtn sbtn-primary is-sm" type="button" id="cpNew" data-i18n="pages.config.newProfile">New profile</button></div>
             <div class="cfg-scroll"><table class="table cfg-hist">
               <thead><tr>
-                <th>Name</th><th>RouterOS user</th><th>Permissions</th><th>Devices</th><th>State</th><th></th>
+                <th data-i18n="common.name">Name</th><th data-i18n="pages.config.routerosUser">RouterOS user</th><th data-i18n="pages.config.permissions">Permissions</th><th data-i18n="pages.config.devices">Devices</th><th data-i18n="common.state">State</th><th></th>
               </tr></thead><tbody id="cpBody"></tbody></table></div>
-            <div class="cfg-empty" id="cpEmpty" hidden>No credential profiles yet. One defines an account - a name, a
+            <div class="cfg-empty" id="cpEmpty" hidden data-i18n="pages.config.noCredentialProfilesYet">No credential profiles yet. One defines an account - a name, a
               password and a permission level - and every router you link it to gets that account.</div>
           </div>
         </div>
@@ -160,7 +158,7 @@
           <h4 class="cfg-drawer-title" id="cfgDrawerTitle"></h4>
           <div class="cfg-drawer-meta" id="cfgDrawerMeta"></div>
         </div>
-        <button class="sbtn sbtn-outline is-sm" type="button" id="cfgDrawerClose" aria-label="Close">✕</button>
+        <button class="sbtn sbtn-outline is-sm" type="button" id="cfgDrawerClose" aria-label="Close" data-i18n-attr="aria-label:common.close">✕</button>
       </header>
       <div class="cfg-drawer-body" id="cfgDrawerBody"></div>
     </aside>

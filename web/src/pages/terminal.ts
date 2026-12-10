@@ -1,5 +1,6 @@
 import type { Socket } from '../socket';
 import { el } from '../dom';
+import { t } from '../i18n';
 import type { TermCompletePayload, TermCompletion, TermEntry, TermOutputPayload,
   TermScrollbackPayload } from '../gen/payloads';
 
@@ -38,15 +39,15 @@ import type { TermCompletePayload, TermCompletion, TermEntry, TermOutputPayload,
 
 /** A refusal code from the server, as a sentence. The server sends codes, not
  *  prose, so the wording lives on the side that renders it. */
-const REFUSED: Record<string, string> = {
-  denied: 'The Terminal is not available to you on this device.',
-  unavailable: 'No device is selected.',
-  busy: 'A command is still running.',
-  toolong: 'That line is too long to send.',
-  limited: 'Too many commands in the last minute. Wait a moment.',
-  timeout: 'The device did not answer in time, so the command was cancelled.',
-  failed: 'The command did not run.',
-  stopped: 'Stopped.',
+const REFUSED: Record<string, () => string> = {
+  denied: () => t('pages.terminal.refusedDenied'),
+  unavailable: () => t('pages.terminal.refusedUnavailable'),
+  busy: () => t('pages.terminal.refusedBusy'),
+  toolong: () => t('pages.terminal.refusedToolong'),
+  limited: () => t('pages.terminal.refusedLimited'),
+  timeout: () => t('pages.terminal.refusedTimeout'),
+  failed: () => t('pages.terminal.refusedFailed'),
+  stopped: () => t('pages.terminal.refusedStopped'),
 };
 
 const HISTORY_MAX = 200;
@@ -110,15 +111,15 @@ export function initTerminalPage(socket: Socket, isVisible: (page: string) => bo
       wrap.appendChild(body);
     }
     if (e.truncated) {
-      const t = document.createElement('div');
-      t.className = 'term-trim';
-      t.textContent = 'Output was longer than this page keeps and was cut short.';
-      wrap.appendChild(t);
+      const trim = document.createElement('div');
+      trim.className = 'term-trim';
+      trim.textContent = t('pages.terminal.outputCut');
+      wrap.appendChild(trim);
     }
     if (e.code) {
       const err = document.createElement('div');
       err.className = 'term-error';
-      err.textContent = e.message || REFUSED[e.code] || REFUSED.failed!;
+      err.textContent = e.message || REFUSED[e.code]?.() || REFUSED.failed!();
       wrap.appendChild(err);
     }
     return wrap;
@@ -317,13 +318,13 @@ export function initTerminalPage(socket: Socket, isVisible: (page: string) => bo
     if (box) box.value = '';
     pushHistory(text);
     setRunning(true);
-    note('Running…');
+    note(t('pages.terminal.running'));
     socket.emit('term:run', { line: text });
   }
 
   function stop(): void {
     if (!running) return;
-    note('Stopping…');
+    note(t('pages.terminal.stopping'));
     socket.emit('term:stop', {});
   }
 
@@ -408,7 +409,7 @@ export function initTerminalPage(socket: Socket, isVisible: (page: string) => bo
   function copyText(text: string): boolean {
     const c = (navigator as Navigator & { clipboard?: Clipboard }).clipboard;
     if (c && typeof c.writeText === 'function') {
-      c.writeText(text).then(() => note('Copied.'), () => note('Could not copy.'));
+      c.writeText(text).then(() => note(t('pages.terminal.copied')), () => note(t('pages.terminal.couldNotCopy')));
       return true;
     }
     try {
@@ -485,9 +486,9 @@ export function initTerminalPage(socket: Socket, isVisible: (page: string) => bo
         // Collapse it, so the next right-click pastes rather than copying the
         // same thing again - the console's own behaviour.
         window.getSelection()?.removeAllRanges();
-        note('Copied.');
+        note(t('pages.terminal.copied'));
       } else {
-        note('Could not copy. Use Ctrl-C.');
+        note(t('pages.terminal.couldNotCopyUse'));
       }
       return;
     }
@@ -696,7 +697,7 @@ export function initTerminalPage(socket: Socket, isVisible: (page: string) => bo
     // cannot draw anything twice.
     clearScreen();
     for (const e of d.entries) draw(e);
-    if (d.trimmed) note('Older commands were dropped from this pane.');
+    if (d.trimmed) note(t('pages.terminal.olderCommandsWereDropped'));
     else note(d.mayRun ? '' : d.why || '');
     setRunning(d.running);
     if (mayRun && !d.running) el<HTMLInputElement>('terminalInput')?.focus();

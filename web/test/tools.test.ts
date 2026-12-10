@@ -33,7 +33,7 @@ const ENTRY = path.join(ROOT, 'testdata', '.tools-entry.ts');
 fs.writeFileSync(ENTRY, "export { initToolsPage, filenameOf, readWithProgress } from '../web/src/pages/tools.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.tools.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
-  [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+  [ENTRY, '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 fs.rmSync(ENTRY, { force: true });
 

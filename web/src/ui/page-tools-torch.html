@@ -6,28 +6,28 @@
       <div class="card" id="toolsTorchCard">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Torch</h3>
-            <span id="torchBadge" class="card-badge" title="Flows shown">0</span>
+            <h3 class="card-title mb-0" data-i18n="pages.tools.torch">Torch</h3>
+            <span id="torchBadge" class="card-badge" title="Flows shown" data-i18n-attr="title:pages.tools.flowsShown">0</span>
           </div>
         </div>
         <div class="card-body">
           <form class="ff-inline mb-3" id="torchForm">
             <div class="ff">
-              <label class="sform-label" for="torchInterface">Interface</label>
+              <label class="sform-label" for="torchInterface" data-i18n="common.interface">Interface</label>
               <select class="sform-input" id="torchInterface" required></select>
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="torchSeconds">Seconds</label>
+              <label class="sform-label" for="torchSeconds" data-i18n="pages.tools.seconds">Seconds</label>
               <select class="sform-input" id="torchSeconds">
                 <option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option>
                 <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
                 <option>15</option><option>20</option><option>30</option><option>45</option><option>60</option>
-                <option value="continuous">Continuous torch</option>
+                <option value="continuous" data-i18n="pages.tools.continuousTorch">Continuous torch</option>
               </select>
               <div class="ff-help"></div>
             </div>
-            <button class="sbtn sbtn-primary" id="torchRun" type="submit">Watch</button>
+            <button class="sbtn sbtn-primary" id="torchRun" type="submit" data-i18n="pages.tools.watch">Watch</button>
             <span class="muted-note" id="torchStatus"></span>
           </form>
           <!-- ── THE FIVE CARDS (tools-torch-cards.ts) ────────────────────
@@ -46,13 +46,13 @@
             <div class="tool-card tool-card-tx"><div class="tool-card-label">Tx</div>
               <div class="tool-card-value"><span id="torchTxVal">-</span></div>
               <div class="tool-card-foot" id="torchTxFoot"></div></div>
-            <div class="tool-card tool-card-text"><div class="tool-card-label">Top protocol</div>
+            <div class="tool-card tool-card-text"><div class="tool-card-label" data-i18n="pages.tools.topProtocol">Top protocol</div>
               <div class="tool-card-value"><span id="torchProtoVal">-</span></div>
               <div class="tool-card-foot" id="torchProtoFoot"></div></div>
-            <div class="tool-card"><div class="tool-card-label">Flows</div>
+            <div class="tool-card"><div class="tool-card-label" data-i18n="pages.tools.flows">Flows</div>
               <div class="tool-card-value"><span id="torchFlowsVal">-</span></div>
               <div class="tool-card-foot" id="torchFlowsFoot"></div></div>
-            <div class="tool-card tool-card-text"><div class="tool-card-label">Top talker</div>
+            <div class="tool-card tool-card-text"><div class="tool-card-label" data-i18n="pages.tools.topTalker">Top talker</div>
               <div class="tool-card-value"><span id="torchTalkerVal">-</span></div>
               <div class="tool-card-foot" id="torchTalkerFoot"></div></div>
           </div>
@@ -60,8 +60,8 @@
           <div class="tool-panel">
             <div class="data-scroll" id="torchScroll">
               <table class="table table-vcenter mb-0">
-                <thead><tr><th>Protocol</th><th>Source</th><th>Destination</th><th>Rx</th><th>Tx</th></tr></thead>
-                <tbody id="torchRows"><tr><td colspan="5" class="empty-state">Not run yet</td></tr></tbody>
+                <thead><tr><th data-i18n="pages.tools.protocol">Protocol</th><th data-i18n="pages.tools.source">Source</th><th data-i18n="pages.tools.destination">Destination</th><th>Rx</th><th>Tx</th></tr></thead>
+                <tbody id="torchRows"><tr><td colspan="5" class="empty-state" data-i18n="pages.tools.notRunYet">Not run yet</td></tr></tbody>
               </table>
             </div>
           </div>

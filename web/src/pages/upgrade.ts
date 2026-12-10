@@ -24,6 +24,7 @@ import { el, esc } from '../dom';
 import type { Socket } from '../socket';
 
 import type { HandEvents } from '../events-hand';
+import { t, onLangChange } from '../i18n';
 // The producer's type, not a copy of it - see the note beside the declaration
 // in `dashboard-system.ts`. The cast below still cannot be checked (detail is
 // `any`), but the two modules can no longer drift to different shapes in silence.
@@ -33,11 +34,11 @@ import type { UpdInfo } from './dashboard-system';
 export function upgradeErrorText(code: string | undefined, routerName: string): string {
   // The page sends the name of the router it was opened for; a mismatch is a
   // dialog left open across a router switch.
-  if (code === 'confirm-mismatch') return 'This dialog was opened for another router than ' + routerName + '. Close it and open it again.';
-  if (code === 'nothing-to-update') return 'This router is already on the newest version it knows about.';
-  if (code === 'denied') return 'You do not have permission to update this router.';
-  if (code === 'router-write-policy') return 'The RouterOS user MikroDash connects with lacks the write policy.';
-  return 'The router refused the upgrade.';
+  if (code === 'confirm-mismatch') return t('pages.upgrade.confirmMismatch', { router: routerName });
+  if (code === 'nothing-to-update') return t('pages.upgrade.nothingToUpdate');
+  if (code === 'denied') return t('pages.upgrade.denied');
+  if (code === 'router-write-policy') return t('pages.upgrade.writePolicy');
+  return t('pages.upgrade.refused');
 }
 
 /**
@@ -49,7 +50,7 @@ export function upgradeErrorText(code: string | undefined, routerName: string): 
  */
 export function updateSlotHtml(permitted: boolean, latest: string): string {
   return (permitted && latest)
-    ? '<button class="sbtn sbtn-warn is-sm" id="sysUpdateBtn" data-upgrade-open>Update</button>'
+    ? '<button class="sbtn sbtn-warn is-sm" id="sysUpdateBtn" data-upgrade-open>' + esc(t('pages.upgrade.update')) + '</button>'
     : '';
 }
 
@@ -89,15 +90,15 @@ export interface UpdView {
 export function updView(state: 'idle' | 'issuing' | 'rebooting'): UpdView {
   if (state === 'idle') {
     return {
-      goDisabled: false, goText: 'Update & Reboot', goIsHtml: false,
-      cancelText: 'Cancel',
+      goDisabled: false, goText: t('pages.upgrade.updateReboot'), goIsHtml: false,
+      cancelText: t('common.cancel'),
       pendingText: '', pendingHidden: true,
     };
   }
   if (state === 'issuing') {
     return {
       goDisabled: true,
-      goText: '<span class="sbtn-spin"></span>Issuing&hellip;',
+      goText: '<span class="sbtn-spin"></span>' + esc(t('pages.upgrade.issuing')),
       goIsHtml: true,
       // Untouched - see the interface.
       cancelText: null, pendingText: null, pendingHidden: null,
@@ -105,13 +106,12 @@ export function updView(state: 'idle' | 'issuing' | 'rebooting'): UpdView {
   }
   return {
     goDisabled: true,
-    goText: '<span class="sbtn-spin"></span>Rebooting&hellip;',
+    goText: '<span class="sbtn-spin"></span>' + esc(t('pages.upgrade.rebooting')),
     goIsHtml: true,
     // Once the command is out there is nothing left to confirm, and "Cancel"
     // would imply the upgrade could still be called off. It cannot.
-    cancelText: 'Close',
-    pendingText: 'The router is downloading the packages and restarting. It will be unreachable '
-      + 'for a minute or two, and MikroDash reconnects on its own. This closes when it is back.',
+    cancelText: t('common.close'),
+    pendingText: t('pages.upgrade.rebootingNote'),
     pendingHidden: false,
   };
 }
@@ -164,6 +164,9 @@ export function initUpgrade(socket: Socket): void {
     if (pending && v.pendingHidden !== null) pending.style.display = v.pendingHidden ? 'none' : '';
   }
 
+  // The Update button is drawn in code; the dialog is shut while the language is changed.
+  onLangChange(draw);
+
   socket.on('packages:caps', (d) => {
     caps = d || { permitted: false, routerName: '' };
     draw();
@@ -210,29 +213,29 @@ export function initUpgrade(socket: Socket): void {
     // Two shapes: `notes` on success, `error` on failure. Asked with `in`
     // because the failure shape has no `notes` key at all.
     if ('notes' in reply && reply.notes) setNotes(reply.notes, false);
-    else setNotes('Release notes unavailable', true);
+    else setNotes(t('pages.upgrade.notesUnavailable'), true);
   });
 
   document.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement | null;
-    if (!t?.closest) return;
+    const target = e.target as HTMLElement | null;
+    if (!target?.closest) return;
     // ANY CONTROL THAT ASKS, not one id. The System card's slot button is the
     // original and keeps its id; the Packages page draws a second one in its
     // Firmware & Update card, and both open THIS dialog rather than a copy of
     // it. Matching on the id would have meant duplicating the id or the dialog.
-    if (t.closest('[data-upgrade-open]')) {
+    if (target.closest('[data-upgrade-open]')) {
       const set = (id: string, v: string): void => { const n = el(id); if (n) n.textContent = v; };
       set('upd_from', upd.installed || '-');
       set('upd_to', upd.latest || '-');
-      set('upd_channel', upd.channel ? 'channel: ' + upd.channel : '');
+      set('upd_channel', upd.channel ? t('pages.upgrade.channel', { channel: upd.channel }) : '');
       // ASKED FOR HERE, ON OPEN, and never on the update-available path: that
       // fires on every poll tick, and the unconditional rebuild is what made the
       // update strip flash before `lastUpdateRowHtml` was added. Nobody who
       // never opens the dialog should cost a fetch of a third-party URL.
       notesFor = upd.latest || '';
-      setNotes('Loading release notes…', true);
+      setNotes(t('pages.upgrade.loadingNotes'), true);
       if (notesFor) socket.emit('packages:notes', { version: notesFor });
-      else setNotes('Release notes unavailable', true);
+      else setNotes(t('pages.upgrade.notesUnavailable'), true);
 
       // The dialog IS the confirmation (the operator, 2026-11-23: typing a long
       // router name took too long). It names the router, and Update & Reboot
@@ -248,7 +251,7 @@ export function initUpgrade(socket: Socket): void {
       el('updModal')?.classList.add('open');
       return;
     }
-    if (t.closest('#upd_go')) {
+    if (target.closest('#upd_go')) {
       // One command per dialog, not one per click. The disabled check is the
       // guard: a second click while `issuing` would send a second install.
       if (el<HTMLButtonElement>('upd_go')?.disabled) return;

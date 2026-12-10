@@ -24,6 +24,7 @@
  */
 
 import { el, esc } from '../dom';
+import { t, onLangChange } from '../i18n';
 import { confirmAction } from '../confirm';
 import { mountPicker, type Picker } from '../device-picker';
 
@@ -56,18 +57,19 @@ export function opStatus(op: LoginOp | null, devices = 0): string {
   // NO JOB IN MEMORY (none run yet, or the server restarted): the device
   // records are the truth, in the words the other rows use.
   if (!op) {
-    return devices ? '<span class="pill pill-ok">applied</span>' : '<span class="pill pill-muted">not linked</span>';
+    return devices ? '<span class="pill pill-ok">' + esc(t('pages.config.stateWord_applied')) + '</span>'
+      : '<span class="pill pill-muted">' + esc(t('pages.config.stateWord_not_linked')) + '</span>';
   }
   const vals = Object.values(op.results);
   const failed = vals.filter((r) => r.state === 'failed').length;
   if (op.running) {
     const done = vals.filter((r) => r.state === 'done' || r.state === 'failed').length;
-    const what = op.kind === 'password' ? 'Changing password' : 'Linking';
-    return `<span class="pill pill-rx">${what} ${done}/${vals.length}</span>`;
+    const what = op.kind === 'password' ? t('pages.config.changingPassword') : t('pages.config.linking');
+    return `<span class="pill pill-rx">${esc(what)} ${done}/${vals.length}</span>`;
   }
   // SHORT, in the table's own state words; the sentence is the tooltip. The
   // whole summary in the cell pushed the row's buttons out of the table.
-  const word = failed ? `${failed} failed` : 'applied';
+  const word = failed ? t('pages.config.nFailed', { n: failed }) : t('pages.config.stateWord_applied');
   return `<span class="pill pill-${failed ? 'warn' : 'ok'}" title="${esc(op.summary)}">${esc(word)}</span>`;
 }
 
@@ -82,17 +84,17 @@ export const MIKRODASH_LOGIN = 'MikroDash login';
 export function pinnedRow(p: LoginProfileView | null): string {
   const busy = !!(p && p.op && p.op.running);
   const actions = p
-    ? `<button class="sbtn sbtn-outline is-sm" type="button" data-lp-edit="${esc(p.id)}"${busy ? ' disabled' : ''}>Edit</button> `
-      + `<button class="sbtn sbtn-outline is-sm" type="button" data-lp-devices="${esc(p.id)}">Devices</button>`
-    : '<button class="sbtn sbtn-primary is-sm" type="button" data-lp-new="1">Set password</button>';
+    ? `<button class="sbtn sbtn-outline is-sm" type="button" data-lp-edit="${esc(p.id)}"${busy ? ' disabled' : ''}>${esc(t('common.edit'))}</button> `
+      + `<button class="sbtn sbtn-outline is-sm" type="button" data-lp-devices="${esc(p.id)}">${esc(t('pages.config.devices'))}</button>`
+    : '<button class="sbtn sbtn-primary is-sm" type="button" data-lp-new="1">' + esc(t('pages.config.setPassword')) + '</button>';
   return '<tr class="lp-pinned">'
     + `<td><strong>${esc(p ? p.name : MIKRODASH_LOGIN)}</strong> `
-    + '<span class="pill pill-rx" title="The account MikroDash itself signs in with. Always first, never deleted.">'
-    + 'pinned</span></td>'
+    + `<span class="pill pill-rx" title="${esc(t('pages.config.pinnedTitle'))}">`
+    + esc(t('pages.config.pinned')) + '</span></td>'
     + `<td><span class="pill pill-alt">${esc(p ? p.username : 'mikrodash')}</span></td>`
-    + `<td><span class="cp-perms">${esc(p ? p.group : 'mikrodash')}: every permission</span></td>`
+    + `<td><span class="cp-perms">${esc(t('pages.config.everyPermission', { group: p ? p.group : 'mikrodash' }))}</span></td>`
     + `<td>${p ? p.devices.length : 0}</td>`
-    + `<td>${p ? opStatus(p.op, p.devices.length) : '<span class="pill pill-muted">not set</span>'}</td>`
+    + `<td>${p ? opStatus(p.op, p.devices.length) : '<span class="pill pill-muted">' + esc(t('pages.config.notSet')) + '</span>'}</td>`
     + `<td class="text-end cp-actions">${actions}</td></tr>`;
 }
 
@@ -109,16 +111,16 @@ export function linkTargets(picked: readonly string[], devices: readonly Pick<De
 
 /** Checks the form before anything is sent. "" when it is fine. */
 export function formError(pass: string, pass2: string, creating: boolean): string {
-  if (creating && !pass) return 'A password is required.';
-  if (pass && pass.length < 12) return 'The password needs at least 12 characters.';
-  if (pass !== pass2) return 'The two passwords differ.';
+  if (creating && !pass) return t('pages.config.aPasswordIsRequired');
+  if (pass && pass.length < 12) return t('pages.config.thePasswordNeedsAt');
+  if (pass !== pass2) return t('pages.config.theTwoPasswordsDiffer');
   return '';
 }
 
 async function lpApi<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch('/api/credentials/logins' + path, { credentials: 'same-origin', ...init });
   const body = (await r.json().catch(() => ({}))) as T & { error?: string };
-  if (!r.ok) throw new Error(body.error || 'The request failed (' + r.status + ')');
+  if (!r.ok) throw new Error(body.error || t('pages.ztp.requestFailed', { status: r.status }));
   return body;
 }
 
@@ -183,17 +185,20 @@ export function mountLoginProfiles(redraw: (row: string) => void): { load: () =>
     const set = (id: string, v: string): void => { const n = el<HTMLInputElement>(id); if (n) n.value = v; };
     set('lpPass', '');
     set('lpPass2', '');
+    syncPassText();
+    open('lpModal', true);
+  }
+
+  // The label and the note are set from code, so a language change has to set them again.
+  function syncPassText(): void {
     const lbl = el('lpPassLabel');
-    if (lbl) lbl.textContent = p ? 'New password' : 'Password';
+    if (lbl) lbl.textContent = editing ? t('pages.config.newPassword') : t('common.password');
     const note = el('lpPassNote');
     if (note) {
-      note.textContent = p && p.devices.length
-        ? `A new password is changed on all ${p.devices.length} linked device(s) at once, or on none: if any `
-          + 'device is offline or refuses it, nothing changes.'
-        : 'At least 12 characters. It signs in to every linked device with every permission, so treat it '
-          + "like the devices' admin password.";
+      note.textContent = editing && editing.devices.length
+        ? t('pages.config.passChangeAll', { count: editing.devices.length })
+        : t('pages.config.passNote');
     }
-    open('lpModal', true);
   }
 
   async function save(): Promise<void> {
@@ -210,7 +215,7 @@ export function mountLoginProfiles(redraw: (row: string) => void): { load: () =>
       open('lpModal', false);
       await load();
     } catch (e) {
-      showErr('lpError', e instanceof Error ? e.message : 'The password could not be saved');
+      showErr('lpError', e instanceof Error ? e.message : t('pages.config.thePasswordCouldNot'));
     }
   }
 
@@ -231,19 +236,19 @@ export function mountLoginProfiles(redraw: (row: string) => void): { load: () =>
       info: (id) => {
         const d = devices.find((x) => x.id === id);
         if (d && d.loginProfileId === devFor) {
-          return { kind: 'ok', text: 'linked', locked: true,
-            action: `<button class="dp-act" type="button" data-lp-own="${esc(id)}">Use own login</button>` };
+          return { kind: 'ok', text: t('pages.config.linked'), locked: true,
+            action: `<button class="dp-act" type="button" data-lp-own="${esc(id)}">${esc(t('pages.config.useOwnLogin'))}</button>` };
         }
         const r = list.find((x) => x.id === devFor)?.op?.results[id];
         if (r) {
           const kind = r.state === 'failed' ? 'bad' : r.state === 'done' ? 'ok' : 'wait';
           return { kind, text: r.state, title: r.message };
         }
-        if (d && d.loginProfileId) return { kind: 'wait', text: 'other login', title: 'Signs in with another login; linking moves it' };
+        if (d && d.loginProfileId) return { kind: 'wait', text: t('pages.config.otherLogin'), title: t('pages.config.otherLoginTitle') };
         return undefined;
       },
-      placeholder: 'Search devices or sites',
-      emptyText: 'No devices sign in with this login yet. Search to add some.',
+      placeholder: t('pages.config.searchDevicesOrSites'),
+      emptyText: t('pages.config.noDevicesSignIn'),
       onChange: drawDevices,
     });
     return picker;
@@ -251,14 +256,14 @@ export function mountLoginProfiles(redraw: (row: string) => void): { load: () =>
 
   function drawDevices(): void {
     const p = list.find((x) => x.id === devFor);
-    const t = el('lpDevTitle');
-    if (t) t.textContent = 'Devices signing in with the MikroDash login';
+    const title = el('lpDevTitle');
+    if (title) title.textContent = t('pages.config.devicesSigningInWith');
     const n = linkTargets(picker?.get().items ?? [], devices, devFor).length;
     const btn = el<HTMLButtonElement>('lpDevApply');
     const running = !!(p && p.op && p.op.running);
     if (btn) {
       btn.disabled = n === 0 || running;
-      btn.textContent = running ? 'Working…' : n ? `Link ${n} device${n === 1 ? '' : 's'}` : 'Link';
+      btn.textContent = running ? t('common.working') : n ? t('pages.config.linkN', { count: n }) : t('pages.config.link');
     }
   }
 
@@ -282,16 +287,14 @@ export function mountLoginProfiles(redraw: (row: string) => void): { load: () =>
     const p = list.find((x) => x.id === devFor);
     if (!ids.length || !p) return;
     const forId = devFor;
-    const msg = `Link ${ids.length} device(s) to this profile? On each one this creates user mikrodash in group `
-      + 'mikrodash (every permission, if the group is new) with the profile\'s password, checks it signs in, and switches MikroDash '
-      + 'over. A device where that fails is put back as it was.';
-    if (!(await confirmAction({ title: 'Link the devices?', message: msg, subject: p.name, confirmLabel: 'Link' }))) return;
+    const msg = t('pages.config.linkConfirm', { count: ids.length });
+    if (!(await confirmAction({ title: t('pages.config.linkTheDevices'), message: msg, subject: p.name, confirmLabel: t('pages.config.link') }))) return;
     try {
       await lpApi('/' + forId + '/devices', send('POST', { routerIds: ids }));
       picker?.set({ items: [], sites: [] });
       await load();
     } catch (e) {
-      showErr('lpDevError', e instanceof Error ? e.message : 'Linking could not start');
+      showErr('lpDevError', e instanceof Error ? e.message : t('pages.config.linkingCouldNotStart'));
     }
   }
 
@@ -308,14 +311,14 @@ export function mountLoginProfiles(redraw: (row: string) => void): { load: () =>
   async function saveOwn(): Promise<void> {
     const username = el<HTMLInputElement>('lpOwnUser')?.value.trim() ?? '';
     const password = el<HTMLInputElement>('lpOwnPass')?.value ?? '';
-    if (!username || !password) { showErr('lpOwnError', 'A username and password are required.'); return; }
+    if (!username || !password) { showErr('lpOwnError', t('pages.config.aUsernameAndPassword')); return; }
     try {
       await lpApi('/' + devFor + '/devices/' + encodeURIComponent(ownFor) + '/own',
         send('POST', { username, password }));
       open('lpOwnModal', false);
       await load();
     } catch (e) {
-      showErr('lpOwnError', e instanceof Error ? e.message : 'The device could not be switched');
+      showErr('lpOwnError', e instanceof Error ? e.message : t('pages.config.theDeviceCouldNot'));
     }
   }
 
@@ -324,8 +327,8 @@ export function mountLoginProfiles(redraw: (row: string) => void): { load: () =>
   el('lpSave')?.addEventListener('click', () => void save());
   // THE PINNED ROW LIVES IN THE PROFILES TABLE, so its buttons are found there.
   el('cpBody')?.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement | null;
-    const b = t?.closest?.('button') as HTMLElement | null;
+    const tgt = e.target as HTMLElement | null;
+    const b = tgt?.closest?.('button') as HTMLElement | null;
     if (!b) return;
     if (b.dataset.lpNew) openForm(null);
     if (b.dataset.lpEdit) openForm(list.find((p) => p.id === b.dataset.lpEdit) ?? null);
@@ -341,6 +344,12 @@ export function mountLoginProfiles(redraw: (row: string) => void): { load: () =>
   });
   el('lpOwnCancel')?.addEventListener('click', () => open('lpOwnModal', false));
   el('lpOwnSave')?.addEventListener('click', () => void saveOwn());
+  // The pinned row is drawn by load(); the form text and the devices dialog are set from code.
+  onLangChange(() => {
+    if (list.length) redraw(pinnedRow(list[0] ?? null));
+    syncPassText();
+    if (devFor) drawDevices();
+  });
 
   return { load };
 }

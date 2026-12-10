@@ -14,6 +14,7 @@
 import { alertName } from '../alert-names';
 import { esc, el, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
 import { fmtTs, fmtDuration, statCard } from './reports';
+import { t } from '../i18n';
 
 export interface AlertRow {
   id: number | string;
@@ -30,13 +31,13 @@ export interface AlertRow {
 }
 
 const ALERT_COLS: SortCol[] = [
-  { key: 'fired_at', label: 'Fired At', style: '' },
-  { key: 'alert_type', label: 'Type', style: '' },
-  { key: 'subject', label: 'Subject', style: '' },
-  { key: 'detail', label: 'Detail', style: '' },
-  { key: 'resolved_at', label: 'Resolved At', style: '' },
-  { key: 'acknowledged_at', label: 'Acknowledged', style: '' },
-  { key: 'downtime_ms', label: 'Down Time', style: 'text-align:right' },
+  { key: 'fired_at', label: () => t('pages.reports.firedAt'), style: '' },
+  { key: 'alert_type', label: () => t('pages.reports.type'), style: '' },
+  { key: 'subject', label: () => t('pages.reports.subject'), style: '' },
+  { key: 'detail', label: () => t('pages.reports.detail'), style: '' },
+  { key: 'resolved_at', label: () => t('pages.reports.resolvedAt'), style: '' },
+  { key: 'acknowledged_at', label: () => t('pages.reports.acknowledged'), style: '' },
+  { key: 'downtime_ms', label: () => t('pages.reports.downTime'), style: 'text-align:right' },
 ];
 
 let alertRaw: AlertRow[] = [];
@@ -50,7 +51,7 @@ function applyAlertSort(): void {
       ? sorted.map((r) => {
         const res = r.resolved_at
           ? esc(fmtTs(r.resolved_at))
-          : '<span style="color:var(--accent-warn)">Open</span>';
+          : '<span style="color:var(--accent-warn)">' + esc(t('pages.reports.open')) + '</span>';
         const dt = r.resolved_at ? fmtDuration(r.resolved_at - r.fired_at) : '-';
         // An open alert offers the button; a resolved one that was never
         // acknowledged shows a dash, because acknowledging something already
@@ -60,7 +61,7 @@ function applyAlertSort(): void {
             (r.acknowledged_by ? ' · ' + esc(r.acknowledged_by) : '')
           : (r.resolved_at ? '-'
             : '<button class="sbtn sbtn-ghost is-sm"' +
-              ' data-ack-id="' + esc(String(r.id)) + '">Acknowledge</button>');
+              ' data-ack-id="' + esc(String(r.id)) + '">' + esc(t('pages.reports.acknowledge')) + '</button>');
         return '<tr>' +
           '<td style="color:var(--text-muted)">' +
           esc(fmtTs(r.fired_at)) + '</td>' +
@@ -74,7 +75,7 @@ function applyAlertSort(): void {
           '<td style="text-align:right">' +
           esc(dt) + '</td></tr>';
       }).join('')
-      : '<tr><td colspan="7" class="tbl-empty">No alerts for this range.</td></tr>';
+      : '<tr><td colspan="7" class="tbl-empty">' + esc(t('pages.reports.noAlerts')) + '</td></tr>';
   }
   renderSortHeader('rptAlertThead', ALERT_COLS, alertSort, applyAlertSort);
 }
@@ -111,10 +112,10 @@ export function renderAlerts(rows: AlertRow[]): void {
   const stats = el('rptAlertStats');
   if (stats) {
     stats.innerHTML =
-      statCard(rows.length, 'Total') +
-      statCard(open, 'Open') +
-      statCard(resolved, 'Resolved') +
-      statCard(topType, 'Top Type');
+      statCard(rows.length, t('pages.reports.total')) +
+      statCard(open, t('pages.reports.open')) +
+      statCard(resolved, t('pages.reports.resolved')) +
+      statCard(topType, t('pages.reports.topType'));
   }
 
   alertRaw = (rows || []).map((r) => ({

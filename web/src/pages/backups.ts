@@ -29,24 +29,36 @@ import type { StatePayload } from '../gen/payloads';
 import type { HandEvents } from '../events-hand';
 import { hunksHTML } from '../diffview';
 import { askText, confirmAction } from '../confirm';
+import { t, onLangChange } from '../i18n';
 
 /** Every outcome the runner can record. An unknown one still renders. */
-const OUTCOME: Record<string, { label: string; tone: PillTone }> = {
-  changed: { label: 'Stored', tone: 'ok' },
-  unchanged: { label: 'No change', tone: 'rx' },
-  skipped: { label: 'Skipped', tone: 'warn' },
-  failed: { label: 'Failed', tone: 'err' },
+const OUTCOME: Record<string, { label: () => string; tone: PillTone }> = {
+  changed: { label: () => t('pages.backups.stored'), tone: 'ok' },
+  unchanged: { label: () => t('pages.backups.noChange'), tone: 'rx' },
+  skipped: { label: () => t('pages.backups.skipped'), tone: 'warn' },
+  failed: { label: () => t('pages.backups.failed'), tone: 'err' },
 };
+
+/** The schedule's word, from the Frequency options' own keys. */
+function scheduleWord(s: string): string {
+  switch (s) {
+    case 'hourly': return t('pages.backups.hourly');
+    case 'daily': return t('pages.backups.daily');
+    case 'weekly': return t('pages.backups.weekly');
+    case 'monthly': return t('pages.backups.monthly');
+    default: return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+}
 
 const BTN = 'padding:.3125rem .5rem;font-size:.75rem;line-height:1.3333333333';
 
-const ERRORS: Record<string, string> = {
-  denied: 'You do not have permission to do that.',
-  'not-configured': 'Enable backups for this router first, so a password can be generated.',
-  'not-found': 'That backup is no longer available.',
-  'confirm-mismatch': 'The name you typed did not match the router name.',
-  'no-route-back': 'The router has no address it can reach MikroDash on. Set a backup base URL in Settings.',
-  unavailable: 'The router is not connected.',
+const ERRORS: Record<string, () => string> = {
+  denied: () => t('pages.backups.errDenied'),
+  'not-configured': () => t('pages.backups.errNotConfigured'),
+  'not-found': () => t('pages.backups.errNotFound'),
+  'confirm-mismatch': () => t('pages.backups.errConfirmMismatch'),
+  'no-route-back': () => t('pages.backups.errNoRouteBack'),
+  unavailable: () => t('pages.backups.errUnavailable'),
 };
 
 /** When a backup was taken, to the minute, in the display timezone. */
@@ -70,8 +82,8 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
   const restorable = new Set<number>();
 
   const pickBoxes = (): HTMLInputElement[] => {
-    const t = el('bkTable');
-    return t ? Array.from(t.querySelectorAll<HTMLInputElement>('[data-bk-pick]:not([disabled])')) : [];
+    const table = el('bkTable');
+    return table ? Array.from(table.querySelectorAll<HTMLInputElement>('[data-bk-pick]:not([disabled])')) : [];
   };
 
   /** Drop ids that have left the table entirely - deleted, or a router switch. */
@@ -87,8 +99,8 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
     set('bkSumStored', String(st.summary?.stored || 0));
     set('bkSumBytes', fmtBytes(st.summary?.bytes || 0));
     set('bkSumSchedule', st.settings.enabled
-      ? st.settings.schedule.charAt(0).toUpperCase() + st.settings.schedule.slice(1)
-      : 'Off');
+      ? scheduleWord(st.settings.schedule)
+      : t('pages.backups.off'));
     set('bkRouterName', st.label || '');
   }
 
@@ -106,10 +118,10 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
     if (!input || !hint) return;
     const hourly = el<HTMLSelectElement>('bkSchedule')?.value === 'hourly';
     input.disabled = hourly || !st?.permitted;
-    if (hourly) { hint.textContent = 'not used for hourly'; return; }
-    if (!input.value) { hint.textContent = 'any time'; return; }
+    if (hourly) { hint.textContent = t('pages.backups.notUsedHourly'); return; }
+    if (!input.value) { hint.textContent = t('pages.backups.anyTime'); return; }
     const tz = st?.settings?.timezone;
-    hint.textContent = tz ? tz + ' time' : 'server time';
+    hint.textContent = tz ? t('pages.backups.tzTime', { tz }) : t('pages.backups.serverTime');
   }
 
   function renderSettings(st: StatePayload): void {
@@ -136,7 +148,7 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
     const actions = el('bkSettingsActions');
     if (actions) {
       actions.innerHTML = st.permitted
-        ? '<button class="sbtn sbtn-primary" style="' + BTN + '" id="bkSave">Save</button>' : '';
+        ? '<button class="sbtn sbtn-primary" style="' + BTN + '" id="bkSave">' + esc(t('common.save')) + '</button>' : '';
       if (st.permitted) el('bkSave')?.addEventListener('click', saveSettings);
     }
 
@@ -145,10 +157,10 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
       // Restore and Delete lead; Back Up Now anchors the right-hand end, so the
       // button that needs no selection never changes state as rows are ticked.
       hist.innerHTML = st.permitted
-        ? '<button class="sbtn sbtn-purple" style="' + BTN + '" id="bkRestore" disabled>Restore</button>' +
-          '<button class="sbtn sbtn-danger" style="' + BTN + '" id="bkDelete" disabled>Delete</button>' +
+        ? '<button class="sbtn sbtn-purple" style="' + BTN + '" id="bkRestore" disabled>' + esc(t('pages.backups.restore')) + '</button>' +
+          '<button class="sbtn sbtn-danger" style="' + BTN + '" id="bkDelete" disabled>' + esc(t('common.delete')) + '</button>' +
           '<button class="sbtn sbtn-primary" style="' + BTN + '" id="bkRun"' + (busy ? ' disabled' : '') + '>' +
-          (busy ? 'Backing up&hellip;' : '+ Back Up Now') + '</button>' : '';
+          esc(busy ? t('pages.backups.backingUp') : t('pages.backups.backUpNow')) + '</button>' : '';
       if (st.permitted) {
         el('bkRun')?.addEventListener('click', runNow);
         el('bkDelete')?.addEventListener('click', deleteSelected);
@@ -163,18 +175,18 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
     if (badge) badge.textContent = String(rows.length);
     const note = el('bkNote');
     if (note) {
-      note.textContent = rows.length ? '' : 'No backups have been taken yet.';
+      note.textContent = rows.length ? '' : t('pages.backups.noBackups');
       note.style.color = '';
     }
 
     const tbody = el('bkTable');
     if (!tbody) return;
     tbody.innerHTML = rows.map((r) => {
-      const o = OUTCOME[r.outcome] || { label: r.outcome, tone: 'muted' as PillTone };
+      const o = OUTCOME[r.outcome] || { label: () => r.outcome, tone: 'muted' as PillTone };
       const actions: string[] = [];
       if (r.stem && !r.pruned) {
         actions.push('<button class="sbtn sbtn-ghost" style="' + BTN +
-          '" data-bk-diff="' + r.id + '">Changes</button>');
+          '" data-bk-diff="' + r.id + '">' + esc(t('pages.backups.changes')) + '</button>');
         if (st.permitted) {
           // PLAIN LINKS, so the browser saves the file rather than the page
           // having to hold several MB in memory to hand it over.
@@ -188,15 +200,14 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
           // router's setting would 404 on every older row.
           if (r.hasSecrets) {
             actions.push('<a class="sbtn sbtn-ghost" style="' + BTN +
-              '" title="Full export INCLUDING passwords and keys - for rebuilding ' +
-              'on a different device" href="/api/backups/' + r.id + '/secrets' + q +
+              '" title="' + esc(t('pages.backups.secretsTip')) + '" href="/api/backups/' + r.id + '/secrets' + q +
               '">.rsc (secrets)</a>');
           }
           actions.push('<a class="sbtn sbtn-ghost" style="' + BTN +
             '" href="/api/backups/' + r.id + '/backup' + q + '">.backup</a>');
         }
       } else if (r.pruned) {
-        actions.push('<span class="muted-note">pruned</span>');
+        actions.push('<span class="muted-note">' + esc(t('pages.backups.pruned')) + '</span>');
       }
 
       const detail = r.error ? esc(r.error) : (r.stem ? esc(r.stem) : '');
@@ -213,7 +224,7 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
         '<td class="text-center tbl-pick">' +
           '<input type="checkbox" class="bk-pick" data-bk-pick="' + r.id + '"' +
           (isPicked ? ' checked' : '') + (pickable ? '' : ' disabled') +
-          ' aria-label="Select this restore point">' +
+          ' aria-label="' + esc(t('pages.backups.selectThisRestorePoint')) + '">' +
         '</td>' +
         // The row id is what an audit entry names and what a support question
         // quotes - so it needs to be readable, not dug out of the DOM.
@@ -239,9 +250,9 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
         // OUTCOME, because they answer different questions and both are worth
         // keeping: the run DID store something, and that something is gone now.
         '<td><span class="pill pill-' + (r.pruned ? 'muted' : o.tone) + '"' +
-          (r.pruned ? ' title="Stored at the time, then removed by retention"' : '') +
-          '>' + esc(r.pruned ? 'Pruned' : o.label) + '</span></td>' +
-        '<td>' + esc(r.source === 'manual' ? ('Manual' + (r.actor ? ' · ' + r.actor : '')) : 'Schedule') + '</td>' +
+          (r.pruned ? ' title="' + esc(t('pages.backups.prunedTip')) + '"' : '') +
+          '>' + esc(r.pruned ? t('pages.backups.pruned2') : o.label()) + '</span></td>' +
+        '<td>' + esc(r.source === 'manual' ? (t('pages.backups.manual') + (r.actor ? ' · ' + r.actor : '')) : t('pages.backups.schedule')) + '</td>' +
         '<td>' + esc(r.osVersion || '-') + '</td>' +
         // NO SIZE ON A PRUNED ROW. The bytes are still in the record and are
         // still true of the past, but printing them here claims disk that has
@@ -262,8 +273,8 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
     const del = el<HTMLButtonElement>('bkDelete');
     if (del) {
       del.disabled = n === 0 || busy;
-      del.textContent = n > 1 ? 'Delete (' + n + ')' : 'Delete';
-      del.title = n === 0 ? 'Select one or more restore points to delete' : '';
+      del.textContent = n > 1 ? t('pages.backups.deleteCount', { count: n }) : t('common.delete');
+      del.title = n === 0 ? t('pages.backups.selectToDelete') : '';
     }
     const rst = el<HTMLButtonElement>('bkRestore');
     if (rst) {
@@ -273,9 +284,9 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
       const only = n === 1 ? Array.from(picked)[0]! : null;
       const ok = only !== null && restorable.has(only);
       rst.disabled = !ok || busy;
-      rst.title = n === 0 ? 'Select a restore point to restore from'
-        : n > 1 ? 'Restore takes a single restore point - select just one'
-        : !ok ? 'That row has no stored backup to restore from'
+      rst.title = n === 0 ? t('pages.backups.selectToRestore')
+        : n > 1 ? t('pages.backups.restoreOne')
+        : !ok ? t('pages.backups.noStoredBackup')
         : '';
     }
     const all = el<HTMLInputElement>('bkPickAll');
@@ -324,15 +335,14 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
     if (!state || !picked.size) return;
     const ids = Array.from(picked);
     const msg = ids.length === 1
-      ? 'Delete this restore point?'
-      : 'Delete these ' + ids.length + ' restore points?';
+      ? t('pages.backups.deleteOneQ')
+      : t('pages.backups.deleteManyQ', { count: ids.length });
     // BOTH HALVES GO - the files and the row listing them - so say so, and say
     // where the record does survive rather than implying nothing is kept.
     void confirmAction({
-      title: ids.length === 1 ? 'Delete the restore point?' : 'Delete the restore points?',
-      message: msg + ' The stored files and their history rows are removed, ' +
-        'and cannot be recovered. The Audit page keeps the record.',
-      confirmLabel: 'Delete', danger: true,
+      title: ids.length === 1 ? t('pages.backups.deleteOneTitle') : t('pages.backups.deleteManyTitle'),
+      message: msg + ' ' + t('pages.backups.deleteWarning'),
+      confirmLabel: t('common.delete'), danger: true,
     }).then((yes) => {
       if (!yes) return;
       socket.emit('backups:delete', { ids });
@@ -358,17 +368,15 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
   function askRestore(id: number, acceptVersion: boolean, versionNote?: string): void {
     if (!state) return;
     const lines = [
-      'Restore ' + state.label + ' from this backup?',
-      'This REPLACES the entire configuration and reboots the router.',
-      'Everything configured since this backup is lost.',
-      'The API user MikroDash connects as is part of what gets replaced - if',
-      'that user did not exist when this backup was taken, MikroDash will lose',
-      'access to this router.',
+      t('pages.backups.restoreQ', { label: state.label }),
+      t('pages.backups.restoreReplaces'),
+      t('pages.backups.restoreLost'),
+      t('pages.backups.restoreApiUser'),
     ];
     if (versionNote) lines.push(versionNote);
     void askText({
-      title: 'Restore the router?', message: lines.join(' '),
-      label: 'Type the router name to confirm', value: '', confirmLabel: 'Restore',
+      title: t('pages.backups.restoreTitle'), message: lines.join(' '),
+      label: t('pages.backups.typeName'), value: '', confirmLabel: t('pages.backups.restore'),
     }).then((answer) => {
       if (answer === null) return;
       socket.emit('backups:restore', { id, confirm: answer, acceptVersion: !!acceptVersion });
@@ -383,20 +391,20 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
     if (!title || !summary || !body) return;
 
     if (d.baseline) {
-      title.textContent = 'First backup';
-      summary.textContent = 'This is the earliest stored configuration, so there is nothing to compare it against.';
-      body.innerHTML = '<div class="bk-diff-empty">No earlier backup.</div>';
+      title.textContent = t('pages.backups.firstBackup');
+      summary.textContent = t('pages.backups.firstBackupNote');
+      body.innerHTML = '<div class="bk-diff-empty">' + esc(t('pages.backups.noEarlierBackup')) + '</div>';
     } else if (d.truncated) {
-      title.textContent = 'Changes';
+      title.textContent = t('pages.backups.changes');
       summary.textContent = '';
-      body.innerHTML = '<div class="bk-diff-empty">These two configurations differ too widely to show as a line-by-line diff.</div>';
+      body.innerHTML = '<div class="bk-diff-empty">' + esc(t('pages.backups.tooWide')) + '</div>';
     } else if (!d.hunks.length) {
-      title.textContent = 'Changes';
+      title.textContent = t('pages.backups.changes');
       summary.textContent = '';
-      body.innerHTML = '<div class="bk-diff-empty">No differences.</div>';
+      body.innerHTML = '<div class="bk-diff-empty">' + esc(t('pages.backups.noDifferences')) + '</div>';
     } else {
-      title.textContent = 'Changes';
-      summary.textContent = d.added + ' added, ' + d.removed + ' removed';
+      title.textContent = t('pages.backups.changes');
+      summary.textContent = t('pages.backups.addedRemoved', { added: d.added ?? 0, removed: d.removed ?? 0 });
       body.innerHTML = hunksHTML(d.hunks);
     }
     el('bkDiffModal')?.classList.add('open');
@@ -421,14 +429,14 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
 
   socket.on('backups:restoring', () => {
     const n = el('bkNote');
-    if (n) { n.textContent = 'Sending the backup to the router…'; n.style.color = ''; }
+    if (n) { n.textContent = t('pages.backups.sending'); n.style.color = ''; }
   });
 
   socket.on('backups:restored', () => {
     pendingRestore = null;
     const n = el('bkNote');
     if (n) {
-      n.textContent = 'Restore started. The router is rebooting and will be unreachable for a minute or two.';
+      n.textContent = t('pages.backups.restoreStarted');
       n.style.color = '';
     }
   });
@@ -440,15 +448,13 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
       // Asked once, then answered by re-submitting. The server refuses the first
       // attempt precisely so this sentence can name both versions.
       askRestore(pendingRestore, true,
-        'WARNING: this backup was taken on RouterOS ' + e.was +
-        ' and the router now runs ' + e.now + '. MikroTik recommend matching versions.');
+        t('pages.backups.versionWarning', { was: e.was ?? '', now: e.now ?? '' }));
       return;
     }
     const note = el('bkNote');
     if (e?.code === 'serial-mismatch') {
       if (note) {
-        note.textContent = 'Refused: this backup was taken from serial ' + e.was +
-          ', but this router reports ' + e.now + '. A backup belongs to one device.';
+        note.textContent = t('pages.backups.serialMismatch', { was: e.was ?? '', now: e.now ?? '' });
         note.style.color = 'var(--accent-warn)';
       }
       pendingRestore = null;
@@ -458,7 +464,7 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
     // The page's own note line is the sink: there is no global toast, and each
     // page surfaces its errors where the thing that failed is on screen.
     if (note) {
-      note.textContent = (e?.code ? ERRORS[e.code] : '') || e?.message || 'Backup request failed';
+      note.textContent = (e?.code ? ERRORS[e.code]?.() : '') || e?.message || t('pages.backups.requestFailed');
       note.style.color = 'var(--accent-warn)';
     }
   });
@@ -466,13 +472,13 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
   // Frequency drives whether the time applies at all, so re-evaluate as it
   // changes rather than only on the next payload from the server.
   document.addEventListener('change', (ev) => {
-    const t = ev.target as HTMLElement | null;
-    if (!t) return;
-    if (t.id === 'bkSchedule' || t.id === 'bkTime') { syncTime(state); return; }
+    const target = ev.target as HTMLElement | null;
+    if (!target) return;
+    if (target.id === 'bkSchedule' || target.id === 'bkTime') { syncTime(state); return; }
 
     // CHANGE, not click: a checkbox toggled by keyboard has to count too.
-    if (t.id === 'bkPickAll') {
-      const on = (t as HTMLInputElement).checked;
+    if (target.id === 'bkPickAll') {
+      const on = (target as HTMLInputElement).checked;
       pickBoxes().forEach((b) => {
         b.checked = on;
         const id = Number(b.getAttribute('data-bk-pick'));
@@ -482,11 +488,11 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
       syncBulk();
       return;
     }
-    if (t.hasAttribute?.('data-bk-pick')) {
-      const id = Number(t.getAttribute('data-bk-pick'));
-      const on = (t as HTMLInputElement).checked;
+    if (target.hasAttribute?.('data-bk-pick')) {
+      const id = Number(target.getAttribute('data-bk-pick'));
+      const on = (target as HTMLInputElement).checked;
       if (on) picked.add(id); else picked.delete(id);
-      t.closest('tr')?.classList.toggle('bk-row-picked', on);
+      target.closest('tr')?.classList.toggle('bk-row-picked', on);
       syncBulk();
     }
   });
@@ -503,6 +509,10 @@ export function initBackupsPage(socket: Socket, isVisible: (page: string) => boo
   });
 
   // A router switch makes every row on screen belong to the wrong device.
+  // The table, buttons and notes are drawn in code, and applyI18n has just put
+  // the template's own wording back on the hint beside Backup time.
+  onLangChange(() => { if (state) render(); else syncTime(null); });
+
   socket.on('router:switched', () => {
     state = null;
     busy = false;

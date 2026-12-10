@@ -1,6 +1,7 @@
 // The History and Drift tabs' markup, as pure functions: rows in, HTML out.
 
 import { esc, type SortCol } from '../dom';
+import { t } from '../i18n';
 import type { PillTone } from '../palette';
 import { hunksHTML } from '../diffview';
 import type { Hunk } from '../gen/payloads';
@@ -63,44 +64,44 @@ export type DriftCheck =
 /** The key a baseline is held under: a template on a router. */
 export const driftKey = (r: { templateId: string; routerId: string }): string => r.templateId + '|' + r.routerId;
 
-const RUN_STATE: Record<string, { word: string; tone: PillTone }> = {
-  done: { word: 'Deployed', tone: 'ok' },
-  halted: { word: 'Stopped', tone: 'err' },
-  cancelled: { word: 'Cancelled', tone: 'muted' },
-  interrupted: { word: 'Interrupted', tone: 'warn' },
-  expired: { word: 'Expired', tone: 'muted' },
-  canary: { word: 'On the canary', tone: 'rx' },
-  'awaiting-canary': { word: 'Awaiting your OK', tone: 'rx' },
-  rolling: { word: 'Rolling out', tone: 'rx' },
+const RUN_STATE: Record<string, { word: () => string; tone: PillTone }> = {
+  done: { word: () => t('pages.config.runDeployed'), tone: 'ok' },
+  halted: { word: () => t('pages.config.runStopped'), tone: 'err' },
+  cancelled: { word: () => t('pages.config.runCancelled'), tone: 'muted' },
+  interrupted: { word: () => t('pages.config.rsInterrupted'), tone: 'warn' },
+  expired: { word: () => t('pages.config.rsExpired'), tone: 'muted' },
+  canary: { word: () => t('pages.config.rsOn the canary'), tone: 'rx' },
+  'awaiting-canary': { word: () => t('pages.config.rsAwaiting your OK'), tone: 'rx' },
+  rolling: { word: () => t('pages.config.runRolling out'), tone: 'rx' },
 };
 
-const TARGET_STATE: Record<string, { word: string; tone: PillTone }> = {
-  applied: { word: 'Applied', tone: 'ok' },
-  failed: { word: 'Failed', tone: 'err' },
-  'failed-partial': { word: 'Partly applied', tone: 'warn' },
-  unknown: { word: 'Unknown', tone: 'warn' },
-  'preflight-failed': { word: 'Not started', tone: 'err' },
-  'not-attempted': { word: 'Skipped', tone: 'muted' },
-  pending: { word: 'Waiting', tone: 'muted' },
-  applying: { word: 'Working', tone: 'rx' },
+const TARGET_STATE: Record<string, { word: () => string; tone: PillTone }> = {
+  applied: { word: () => t('pages.config.tileApplied'), tone: 'ok' },
+  failed: { word: () => t('pages.config.tileFailed'), tone: 'err' },
+  'failed-partial': { word: () => t('pages.config.tilePartly applied'), tone: 'warn' },
+  unknown: { word: () => t('pages.config.tileUnknown'), tone: 'warn' },
+  'preflight-failed': { word: () => t('pages.config.tileNot started'), tone: 'err' },
+  'not-attempted': { word: () => t('pages.config.tileSkipped'), tone: 'muted' },
+  pending: { word: () => t('pages.config.tileWaiting'), tone: 'muted' },
+  applying: { word: () => t('pages.config.tileWorking'), tone: 'rx' },
 };
 
-function pill(map: Record<string, { word: string; tone: PillTone }>, state: string): string {
-  const k = map[state] ?? { word: state, tone: 'muted' };
-  return '<span class="pill pill-' + k.tone + '">' + esc(k.word) + '</span>';
+function pill(map: Record<string, { word: () => string; tone: PillTone }>, state: string): string {
+  const k = map[state] ?? { word: () => state, tone: 'muted' as PillTone };
+  return '<span class="pill pill-' + k.tone + '">' + esc(k.word()) + '</span>';
 }
 
-const METHOD: Record<string, string> = {
-  additions: 'Addition', 'full-export': 'Full replacement', 'full-binary': 'Binary clone',
+const METHOD: Record<string, () => string> = {
+  additions: () => t('pages.config.addition'), 'full-export': () => t('pages.config.fullReplacement'), 'full-binary': () => t('pages.config.binaryClone'),
 };
 
 export const HISTORY_COLS: SortCol[] = [
-  { key: 'createdAt', label: 'Started' },
-  { key: 'templateName', label: 'Template' },
-  { key: 'method', label: 'Method' },
-  { key: 'state', label: 'Outcome' },
-  { key: 'total', label: 'Routers' },
-  { key: 'startedBy', label: 'By' },
+  { key: 'createdAt', label: () => t('pages.config.started') },
+  { key: 'templateName', label: () => t('pages.config.template') },
+  { key: 'method', label: () => t('pages.config.method') },
+  { key: 'state', label: () => t('pages.config.outcome') },
+  { key: 'total', label: () => t('pages.config.routers') },
+  { key: 'startedBy', label: () => t('pages.config.by') },
 ];
 
 /** A run with the fields its sortable columns read. */
@@ -114,7 +115,7 @@ function routersCell(r: SortableRun): string {
   const ok = r.routers.applied ?? 0;
   const bad = r.total - ok - (r.routers['not-attempted'] ?? 0);
   return '<span class="cfg-hist-n">' + ok + '/' + r.total + '</span>' +
-    (bad > 0 ? ' <span class="cfg-meta">' + bad + ' not applied</span>' : '');
+    (bad > 0 ? ' <span class="cfg-meta">' + esc(t('pages.config.notApplied', { n: bad })) + '</span>' : '');
 }
 
 /** The History table's body; the open run is followed by its detail row. */
@@ -123,13 +124,13 @@ export function historyRows(rows: SortableRun[], open: string, detail: RunDetail
     const tr = '<tr class="cfg-hist-row' + (r.id === open ? ' is-open' : '') + '" data-run="' + esc(r.id) + '">' +
       '<td>' + esc(fmtTs(r.createdAt, false)) + '</td>' +
       '<td><strong>' + esc(r.templateName) + '</strong>' +
-      (r.revision ? ' <span class="cfg-meta">rev ' + r.revision + '</span>' : '') + '</td>' +
-      '<td>' + esc(METHOD[r.method] ?? r.method) + '</td>' +
+      (r.revision ? ' <span class="cfg-meta">' + esc(t('pages.config.rev', { n: r.revision })) + '</span>' : '') + '</td>' +
+      '<td>' + esc(METHOD[r.method]?.() ?? r.method) + '</td>' +
       '<td>' + pill(RUN_STATE, r.state) + '</td>' +
       '<td>' + routersCell(r) + '</td>' +
       '<td>' + esc(r.startedBy) + '</td></tr>';
     if (r.id !== open) return tr;
-    const inner = detail ? runDetail(r, detail) : '<div class="cfg-meta">Reading the run…</div>';
+    const inner = detail ? runDetail(r, detail) : '<div class="cfg-meta">' + esc(t('pages.config.readingTheRun')) + '</div>';
     return tr + '<tr class="cfg-hist-open"><td colspan="' + HISTORY_COLS.length + '">' + inner + '</td></tr>';
   }).join('');
 }
@@ -145,46 +146,46 @@ function output(title: string, text: string | null, failedLine: number | null): 
 
 /** One run opened: each router and what it said, then what was sent. */
 export function runDetail(r: RunRow, d: RunDetail): string {
-  const targets = d.targets.map((t) => {
+  const targets = d.targets.map((tg) => {
     const facts = [
-      t.backupId ? 'Restore point #' + t.backupId + ' (Backups page)' : '',
-      t.reconnectMs ? 'back in ' + (t.reconnectMs / 1000).toFixed(1) + ' s' : '',
-      t.failedLine ? 'stopped at line ' + t.failedLine : '',
-      t.state === 'applying' && t.step ? 'step: ' + t.step : '',
+      tg.backupId ? t('pages.config.restoreBackups', { id: tg.backupId }) : '',
+      tg.reconnectMs ? t('pages.config.backInLower', { s: (tg.reconnectMs / 1000).toFixed(1) }) : '',
+      tg.failedLine ? t('pages.config.stoppedAt', { n: tg.failedLine }) : '',
+      tg.state === 'applying' && tg.step ? t('pages.config.stepIs', { step: tg.step }) : '',
     ].filter(Boolean);
-    return '<div class="cfg-hist-target"><div class="cfg-prev-head"><strong>' + esc(t.label) + '</strong>' +
-      pill(TARGET_STATE, t.state) + (facts.length ? '<span class="cfg-meta">' + esc(facts.join(' · ')) + '</span>' : '') +
-      '</div>' + (t.error ? '<div class="cfg-banner is-bad">' + esc(t.error) + '</div>' : '') +
-      (t.warning ? '<div class="cfg-banner is-warn">' + esc(t.warning) + '</div>' : '') +
-      output('The syntax check, in RouterOS\'s words', t.dryRunOutput, null) +
-      output('The import, in RouterOS\'s words', t.importOutput, t.failedLine) + '</div>';
+    return '<div class="cfg-hist-target"><div class="cfg-prev-head"><strong>' + esc(tg.label) + '</strong>' +
+      pill(TARGET_STATE, tg.state) + (facts.length ? '<span class="cfg-meta">' + esc(facts.join(' · ')) + '</span>' : '') +
+      '</div>' + (tg.error ? '<div class="cfg-banner is-bad">' + esc(tg.error) + '</div>' : '') +
+      (tg.warning ? '<div class="cfg-banner is-warn">' + esc(tg.warning) + '</div>' : '') +
+      output(t('pages.config.syntaxOut'), tg.dryRunOutput, null) +
+      output(t('pages.config.importOut'), tg.importOutput, tg.failedLine) + '</div>';
   }).join('');
   // The run's error is usually one router's, named ("CHR Test: …"): shown
   // with that router already, it is not said twice.
-  const own = !!r.error && !d.targets.some((t) => t.error && r.error?.endsWith(t.error));
+  const own = !!r.error && !d.targets.some((tg) => tg.error && r.error?.endsWith(tg.error));
   return '<div class="cfg-hist-detail">' +
     (own ? '<div class="cfg-banner is-bad">' + esc(r.error) + '</div>' : '') +
-    (targets || '<div class="cfg-meta">No routers were recorded for this run.</div>') +
-    '<details class="cfg-prev-text"><summary>What was sent (settings as placeholders)</summary>' +
+    (targets || '<div class="cfg-meta">' + esc(t('pages.config.noRoutersWereRecorded')) + '</div>') +
+    '<details class="cfg-prev-text"><summary>' + esc(t('pages.config.whatSent')) + '</summary>' +
     '<pre class="cfg-code md-ros">' + highlight(d.run.bodyMasked) + '</pre></details></div>';
 }
 
 export const DRIFT_COLS: SortCol[] = [
-  { key: 'templateName', label: 'Template' },
-  { key: 'routerLabel', label: 'Router' },
-  { key: 'takenAt', label: 'Baseline' },
-  { label: 'Status' },
-  { label: '' },
+  { key: 'templateName', label: () => t('pages.config.template') },
+  { key: 'routerLabel', label: () => t('pages.config.router') },
+  { key: 'takenAt', label: () => t('pages.config.baseline') },
+  { label: () => t('common.status') },
+  { label: () => '' },
 ];
 
 function driftStatus(c: DriftCheck | undefined): string {
-  if (!c) return '<span class="pill pill-muted">Not checked</span>';
-  if (c.state === 'checking') return '<span class="pill pill-rx">Reading the router…</span>';
+  if (!c) return '<span class="pill pill-muted">' + esc(t('pages.config.notChecked')) + '</span>';
+  if (c.state === 'checking') return '<span class="pill pill-rx">' + esc(t('pages.config.readingTheRouter')) + '</span>';
   if (c.state === 'error') {
-    return '<span class="pill pill-err">' + (c.accept ? 'Not accepted' : 'Could not check') + '</span>';
+    return '<span class="pill pill-err">' + esc(c.accept ? t('pages.config.notAccepted') : t('pages.config.couldNotCheck')) + '</span>';
   }
-  return c.drifted ? '<span class="pill pill-warn">Drifted</span>'
-    : '<span class="pill pill-ok">As deployed</span>';
+  return c.drifted ? '<span class="pill pill-warn">' + esc(t('pages.config.drifted')) + '</span>'
+    : '<span class="pill pill-ok">' + esc(t('pages.config.asDeployed')) + '</span>';
 }
 
 /** The Drift table's body; a checked baseline that drifted can show its diff. */
@@ -195,9 +196,9 @@ export function driftRows(rows: DriftRow[], checks: Record<string, DriftCheck>, 
     const busy = c?.state === 'checking';
     const drifted = c?.state === 'done' && c.drifted;
     const acts = '<button class="sbtn sbtn-outline is-sm" type="button" data-drift-act="check"' + (busy ? ' disabled' : '') + '>' +
-      (c ? 'Check again' : 'Check') + '</button>' +
+      esc(c ? t('pages.config.checkAgain') : t('pages.config.check')) + '</button>' +
       (drifted ? '<button class="sbtn sbtn-outline is-sm" type="button" data-drift-act="diff">' +
-        (open === key ? 'Hide changes' : 'Show changes') + '</button>' : '');
+        esc(open === key ? t('pages.config.hideChanges') : t('pages.config.showChanges')) + '</button>' : '');
     const tr = '<tr data-drift="' + esc(key) + '"><td><strong>' + esc(r.templateName) + '</strong></td>' +
       '<td>' + esc(r.routerLabel) + '</td><td>' + esc(fmtTs(r.takenAt, false)) + '</td>' +
       '<td>' + driftStatus(c) + (c?.state === 'done' ? ' <span class="cfg-meta">' +
@@ -215,11 +216,10 @@ export function driftRows(rows: DriftRow[], checks: Record<string, DriftCheck>, 
 
 /** A drifted baseline: what changed since the deploy, and the two ways on. */
 export function driftDiff(hunks: Hunk[], truncated: boolean): string {
-  return '<div class="cfg-hist-detail"><p class="cfg-meta">Lines marked − were there after the deploy and are ' +
-    'gone; lines marked + are on the router now and were not.</p>' +
-    (truncated ? '<div class="cfg-banner is-warn">The difference is too large to show in full.</div>' : '') +
+  return '<div class="cfg-hist-detail"><p class="cfg-meta">' + esc(t('pages.config.diffLegend')) + '</p>' +
+    (truncated ? '<div class="cfg-banner is-warn">' + esc(t('pages.config.theDifferenceIsToo')) + '</div>' : '') +
     '<div class="bk-diff cfg-drift-diff">' + hunksHTML(hunks) + '</div>' +
-    '<div class="cfg-drift-go"><button class="sbtn sbtn-primary is-sm" type="button" data-drift-act="reapply">Re-apply ' +
-    'the template</button><button class="sbtn sbtn-outline is-sm" type="button" data-drift-act="accept">Accept as the new baseline' +
+    '<div class="cfg-drift-go"><button class="sbtn sbtn-primary is-sm" type="button" data-drift-act="reapply">' + esc(t('pages.config.reApplyTheTemplate')) +
+    '</button><button class="sbtn sbtn-outline is-sm" type="button" data-drift-act="accept">' + esc(t('pages.config.acceptAsTheNew')) +
     '</button></div></div>';
 }

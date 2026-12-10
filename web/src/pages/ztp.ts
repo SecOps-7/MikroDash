@@ -11,7 +11,8 @@
 // reconnect starts in no rooms.
 
 import { chooseDeviceType } from './switch-form';
-import { copyText, el, esc } from '../dom';
+import { copyText, el, esc, marks } from '../dom';
+import { t, onLangChange } from '../i18n';
 import { confirmAction } from '../confirm';
 import type { Socket } from '../socket';
 import type { ZTPDeviceView, ZTPPayload } from '../gen/payloads';
@@ -27,7 +28,7 @@ async function api<T>(method: string, path: string, body?: unknown): Promise<T> 
     ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
   });
   const j = (await r.json().catch(() => ({}))) as T & { ok?: boolean; error?: string };
-  if (!r.ok || j.ok === false) throw new Error(j.error || 'The request failed (' + r.status + ')');
+  if (!r.ok || j.ok === false) throw new Error(j.error || t('pages.ztp.requestFailed', { status: r.status }));
   return j;
 }
 const errText = (e: unknown): string => (e instanceof Error ? e.message : String(e));
@@ -90,7 +91,7 @@ async function loadCreds(): Promise<V.CredOpt[]> {
 function configStep(c: ConfigState, label: () => string, next: string,
   leave: () => Promise<string>): WizardStep {
   return {
-    title: 'Configuration',
+    title: t('pages.ztp.configuration'),
     next,
     render: () => V.configStep(c.templates, c.chosen, c.tpl, label(), c.values, c.acked, c.reveal,
       c.creds, c.cred),
@@ -105,12 +106,12 @@ function configStep(c: ConfigState, label: () => string, next: string,
         redraw();
         if (!c.chosen) return;
         const want = c.chosen;
-        void openTemplate(want).then((t) => {
+        void openTemplate(want).then((tp) => {
           if (c.chosen !== want) return;
-          c.tpl = t;
+          c.tpl = tp;
           // Defaults filled in, and every password a fresh one, as the Deploy
           // tab fills them: a secret has no default on purpose.
-          for (const d of t.defs) c.values[d.name] = d.type === 'secret' ? newSecret() : d.default ?? '';
+          for (const d of tp.defs) c.values[d.name] = d.type === 'secret' ? newSecret() : d.default ?? '';
           redraw();
         }, () => {
           c.chosen = '';
@@ -141,7 +142,7 @@ function configStep(c: ConfigState, label: () => string, next: string,
 
 function scriptStep(get: () => V.ScriptResult | null, what: string): WizardStep {
   return {
-    title: 'Script',
+    title: t('pages.ztp.script'),
     noBack: true,
     render: () => { const r = get(); return r ? V.scriptPanel(r, Date.now(), what) : ''; },
     bind(body) {
@@ -155,7 +156,7 @@ function scriptStep(get: () => V.ScriptResult | null, what: string): WizardStep 
         // short-circuits the whole chain, so neither callback ran and the
         // button looked dead.
         copyText(r.script, (ok) => {
-          copy.textContent = ok ? 'Copied' : 'Select the text and copy it';
+          copy.textContent = ok ? t('common.copied') : t('pages.ztp.selectCopy');
         });
       });
       body.querySelector('[data-ztp-download]')?.addEventListener('click', () => {
@@ -185,7 +186,7 @@ function openAddDevice(): void {
   const c = newConfig();
   let sites: V.SiteOpt[] = [];
   let result: V.ScriptResult | null = null;
-  void loadTemplates().then((t) => { c.templates = t; }, () => { /* the picker offers nothing but None */ });
+  void loadTemplates().then((tpls) => { c.templates = tpls; }, () => { /* the picker offers nothing but None */ });
   // THE DEFAULT IS PRE-SELECTED, so the common case needs no thought - and it
   // is a visible select, not something applied silently.
   void loadCreds().then((cs) => {
@@ -195,12 +196,12 @@ function openAddDevice(): void {
   void loadSites().then((s) => { sites = s; });
 
   openWizard({
-    title: 'Add a device',
+    title: t('pages.ztp.addADevice'),
     steps: [
       {
-        title: 'Where',
+        title: t('pages.ztp.where'),
         render: () => V.whereStep(mode, ztpState()?.status ?? p.status),
-        check: () => (mode ? '' : 'Choose where it will be'),
+        check: () => (mode ? '' : t('pages.ztp.chooseWhereItWill')),
         bind(body, redraw) {
           body.querySelectorAll<HTMLInputElement>('input[name="ztpMode"]').forEach((i) => i.addEventListener('change', () => {
             mode = i.value;
@@ -209,7 +210,7 @@ function openAddDevice(): void {
         },
       },
       deviceFormStep(form, () => mode, () => sites),
-      configStep(c, () => form.label, 'Make the script', async () => {
+      configStep(c, () => form.label, t('pages.ztp.makeTheScript'), async () => {
         try {
           result = await api<V.ScriptResult>('POST', '/api/ztp/devices', {
             mode, label: form.label.trim(), serial: form.serial.trim(), siteIds: form.siteIds, days: form.days,
@@ -222,7 +223,7 @@ function openAddDevice(): void {
           return errText(e);
         }
       }),
-      scriptStep(() => result, 'Run it on ' + (form.label.trim() || 'the router') + '.'),
+      scriptStep(() => result, t('pages.ztp.runOn', { name: form.label.trim() || t('pages.ztp.theRouter') })),
     ],
   });
 }
@@ -230,7 +231,7 @@ function openAddDevice(): void {
 function deviceFormStep(form: V.DeviceForm, mode: () => string, sites: () => V.SiteOpt[],
   facts?: ZTPDeviceView): WizardStep {
   return {
-    title: 'Device',
+    title: t('pages.ztp.deviceTitle'),
     render: () => V.deviceStep(form, mode(), sites(), facts),
     check: () => V.deviceProblem(form, mode()),
     bind(body, _redraw, recheck) {
@@ -258,13 +259,13 @@ function openOnboard(d: ZTPDeviceView): void {
     lanUrl: '' };
   const c = newConfig();
   let sites: V.SiteOpt[] = [];
-  void loadTemplates().then((t) => { c.templates = t; }, () => { /* None only */ });
+  void loadTemplates().then((tpls) => { c.templates = tpls; }, () => { /* None only */ });
   void loadSites().then((s) => { sites = s; });
   openWizard({
-    title: 'Onboard a device',
+    title: t('pages.ztp.onboardADevice'),
     steps: [
       deviceFormStep(form, () => 'generic', () => sites, d),
-      configStep(c, () => form.label, 'Onboard', async () => {
+      configStep(c, () => form.label, t('pages.ztp.onboard'), async () => {
         try {
           await api('POST', '/api/ztp/devices/' + encodeURIComponent(d.id) + '/approve', {
             label: form.label.trim(), siteIds: form.siteIds, templateId: c.chosen,
@@ -277,12 +278,13 @@ function openOnboard(d: ZTPDeviceView): void {
         }
       }),
       {
-        title: 'Done',
+        title: t('common.done'),
         noBack: true,
-        render: () => '<p class="ztp-lead">Onboarding <strong>' + esc(form.label) + '</strong>.</p>' +
-          '<p class="ztp-help">MikroDash is logging in through its tunnel. It joins the Devices grid as soon as it ' +
-          'answers' + (c.chosen ? ', and its template is then previewed on it and applied' : '') + '. Its progress ' +
-          'shows on its card in the meantime.</p>',
+        render: () => {
+          const m = marks({ name: '<strong>' + esc(form.label) + '</strong>' });
+          return '<p class="ztp-lead">' + m.html(t('pages.ztp.onboarding', m.vars)) + '</p>' +
+            '<p class="ztp-help">' + esc(c.chosen ? t('pages.ztp.doneWithTemplate') : t('pages.ztp.doneNoTemplate')) + '</p>';
+        },
       },
     ],
   });
@@ -304,7 +306,7 @@ function renderSection(): void {
 }
 
 async function act(action: string, d: ZTPDeviceView): Promise<void> {
-  const name = d.label || d.identity || d.serial || 'this device';
+  const name = d.label || d.identity || d.serial || t('pages.ztp.thisDevice2');
   const base = '/api/ztp/devices/' + encodeURIComponent(d.id);
   message = '';
   try {
@@ -313,27 +315,27 @@ async function act(action: string, d: ZTPDeviceView): Promise<void> {
         openOnboard(d);
         return;
       case 'reject':
-        if (!(await confirmAction({ title: 'Reject the device?',
-          message: 'Its tunnel is closed and it can no longer reach this MikroDash.',
-          subject: name, confirmLabel: 'Reject', danger: true }))) return;
+        if (!(await confirmAction({ title: t('pages.ztp.rejectTitle'),
+          message: t('pages.ztp.rejectMessage'),
+          subject: name, confirmLabel: t('pages.ztp.reject'), danger: true }))) return;
         await api('POST', base + '/reject');
         return;
       case 'retry':
         await api('POST', base + '/retry');
         return;
       case 'delete':
-        if (!(await confirmAction({ title: 'Remove from provisioning?',
-          message: 'Remove this device from provisioning?' + (d.state === 'awaiting'
-            ? ' Its script stops working.' : ''),
-          subject: name, confirmLabel: 'Remove', danger: true }))) return;
+        if (!(await confirmAction({ title: t('pages.ztp.removeTitle'),
+          message: t('pages.ztp.removeMessage') + (d.state === 'awaiting'
+            ? ' ' + t('pages.ztp.scriptStops') : ''),
+          subject: name, confirmLabel: t('pages.ztp.remove'), danger: true }))) return;
         await api('DELETE', base);
         return;
       case 'regenerate': {
-        if (!(await confirmAction({ title: 'Make a new script?',
-          message: 'Make a new script for this device? The old one stops working.',
-          subject: name, confirmLabel: 'Make new script', danger: true }))) return;
+        if (!(await confirmAction({ title: t('pages.ztp.regenTitle'),
+          message: t('pages.ztp.regenMessage'),
+          subject: name, confirmLabel: t('pages.ztp.regenConfirm'), danger: true }))) return;
         const r = await api<V.ScriptResult>('POST', base + '/regenerate', {});
-        showScript('New script for ' + name, r, 'Run it on ' + name + '.');
+        showScript(t('pages.ztp.newScriptFor', { name }), r, t('pages.ztp.runOn', { name }));
         return;
       }
     }
@@ -350,7 +352,7 @@ function renderSettings(p: ZTPPayload): void {
   const status = el('ztpStatusLine');
   if (status) status.innerHTML = V.statusLine(s);
   const inst = el('ztpInstanceId');
-  if (inst) inst.textContent = s.instanceId || 'Made when provisioning is first switched on';
+  if (inst) inst.textContent = s.instanceId || t('pages.ztp.instanceHint');
   const key = el('ztpPublicKey');
   if (key) key.textContent = s.publicKey || '-';
   const body = el('ztpBatchBody');
@@ -367,20 +369,18 @@ function mountSettings(): void {
     const name = nameIn?.value.trim() ?? '';
     const msg = el('ztpBatchMsg');
     if (msg) msg.textContent = '';
-    if (!name) { if (msg) msg.textContent = 'Name the script first, for example the rollout it is for.'; return; }
+    if (!name) { if (msg) msg.textContent = t('pages.ztp.nameFirst'); return; }
     void api<V.ScriptResult>('POST', '/api/ztp/batches', { name, days }).then((r) => {
       if (nameIn) nameIn.value = '';
-      showScript('Generic script: ' + name, r, 'Run it on any number of routers; each waits on the Devices page ' +
-        'to be onboarded.');
+      showScript(t('pages.ztp.genericScript', { name }), r, t('pages.ztp.genericWhat'));
     }, (e) => { if (msg) msg.textContent = errText(e); });
   });
   el('ztpBatchBody')?.addEventListener('click', async (e) => {
     const b = (e.target as HTMLElement).closest?.('[data-ztp-revoke]') as HTMLElement | null;
     if (!b) return;
-    if (!(await confirmAction({ title: 'Revoke the generic script?',
-      message: 'Routers that have not called home yet can no longer use it. ' +
-        'Devices it already brought in are not affected.',
-      confirmLabel: 'Revoke', danger: true }))) return;
+    if (!(await confirmAction({ title: t('pages.ztp.revokeTitle'),
+      message: t('pages.ztp.revokeMessage'),
+      confirmLabel: t('pages.ztp.revoke'), danger: true }))) return;
     void api('POST', '/api/ztp/batches/' + encodeURIComponent(b.dataset.ztpRevoke ?? '') + '/revoke')
       .catch((err) => { const m = el('ztpBatchMsg'); if (m) m.textContent = errText(err); });
   });
@@ -394,8 +394,7 @@ function renderNotice(p: ZTPPayload): void {
   const pending = p.devices.filter((d) => d.state === 'pending').length;
   n.hidden = !pending;
   const text = el('ztpNoticeText');
-  if (text) text.textContent = pending + (pending === 1 ? ' device has' : ' devices have') +
-    ' called home and ' + (pending === 1 ? 'is' : 'are') + ' waiting to be onboarded.';
+  if (text) text.textContent = t('pages.ztp.noticeText', { count: pending });
 }
 
 export function mountZtp(socket: Socket): void {
@@ -410,6 +409,14 @@ export function mountZtp(socket: Socket): void {
   });
   // Relative times ("expires in 3 days") move while nothing else does.
   setInterval(renderSection, 60e3);
+  // The device cards, the status line and the notice are drawn in code.
+  onLangChange(() => {
+    const p = ztpState();
+    if (!p) return;
+    renderSection();
+    renderSettings(p);
+    renderNotice(p);
+  });
 
   // A type choice first (#142): a RouterOS router goes on to the provisioning
   // script as before, a SwOS switch to the switch form.

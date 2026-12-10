@@ -2,16 +2,16 @@
     <div class="container-fluid px-0" style="width:100%">
 
       <div class="wl-summary-row wl-summary-row-4">
-        <div class="wl-summary-card"><div class="wl-summary-title">Last backup</div><div class="fa-stat-val" id="bkSumLast">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Restore points</div><div class="fa-stat-val" id="bkSumStored">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Disk used</div><div class="fa-stat-val" id="bkSumBytes">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Schedule</div><div class="fa-stat-val" id="bkSumSchedule">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title" data-i18n="pages.backups.lastBackup">Last backup</div><div class="fa-stat-val" id="bkSumLast">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title" data-i18n="pages.backups.restorePoints">Restore points</div><div class="fa-stat-val" id="bkSumStored">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title" data-i18n="pages.backups.diskUsed">Disk used</div><div class="fa-stat-val" id="bkSumBytes">-</div></div>
+        <div class="wl-summary-card"><div class="wl-summary-title" data-i18n="pages.backups.schedule">Schedule</div><div class="fa-stat-val" id="bkSumSchedule">-</div></div>
       </div>
 
       <div class="card" id="bkSettingsCard">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Backup Schedule</h3>
+            <h3 class="card-title mb-0" data-i18n="pages.backups.backupSchedule">Backup Schedule</h3>
             <span id="bkRouterName" class="muted-note"></span>
           </div>
           <div class="hdr-actions" id="bkSettingsActions"></div>
@@ -23,53 +23,53 @@
                no limit - is the note under the row, as the stylesheet says. -->
           <div class="ff-inline">
             <div class="ff">
-              <label class="sform-label" for="bkEnabled">Automatic backups</label>
+              <label class="sform-label" for="bkEnabled" data-i18n="pages.backups.automaticBackups">Automatic backups</label>
               <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="bkEnabled"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="bkSchedule">Frequency</label>
+              <label class="sform-label" for="bkSchedule" data-i18n="pages.backups.frequency">Frequency</label>
               <select class="sform-input" id="bkSchedule">
-                <option value="hourly">Hourly</option>
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-                <option value="monthly">Monthly</option>
+                <option value="hourly" data-i18n="pages.backups.hourly">Hourly</option>
+                <option value="daily" data-i18n="pages.backups.daily">Daily</option>
+                <option value="weekly" data-i18n="pages.backups.weekly">Weekly</option>
+                <option value="monthly" data-i18n="pages.backups.monthly">Monthly</option>
               </select>
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="bkTime">Backup time</label>
+              <label class="sform-label" for="bkTime" data-i18n="pages.backups.backupTime">Backup time</label>
               <input type="time" class="sform-input" id="bkTime">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="bkKeepCount">Restore points to keep</label>
+              <label class="sform-label" for="bkKeepCount" data-i18n="pages.backups.restorePointsToKeep">Restore points to keep</label>
               <input type="number" min="0" max="1000" class="sform-input" id="bkKeepCount">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="bkKeepDays">Days to keep</label>
+              <label class="sform-label" for="bkKeepDays" data-i18n="pages.backups.daysToKeep">Days to keep</label>
               <input type="number" min="0" max="3650" class="sform-input" id="bkKeepDays">
               <div class="ff-help"></div>
             </div>
             <div class="ff">
-              <label class="sform-label" for="bkSecrets">Include credentials</label>
+              <label class="sform-label" for="bkSecrets" data-i18n="pages.backups.includeCredentials">Include credentials</label>
               <label class="ff-toggle"><span class="ff-toggle-state"></span><span class="stoggle-switch"><input type="checkbox" id="bkSecrets"><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>
               <div class="ff-help"></div>
             </div>
           </div>
           <div class="form-hint mt-2">
-            Backup time: <span id="bkTimeHint">any time</span>. 0 restore points or 0 days means no limit.
+            <span data-i18n="pages.backups.backupTimeColon">Backup time:</span> <span id="bkTimeHint" data-i18n="pages.backups.anyTime">any time</span>. <span data-i18n="pages.backups.noLimit">0 restore points or 0 days means no limit.</span>
           </div>
           <!-- AMBER, AND ONE LINE. It names the consequence an operator is
                accepting by including credentials in the migration export - this
                server starts holding that router's credentials - rather than
                explaining the feature, which the label already does. The colour is
                the app's own `--accent-warn`, as the open-access warning uses. -->
-          <div class="form-hint" style="color:var(--accent-warn)">
+          <div class="form-hint" style="color:var(--accent-warn)" data-i18n="pages.backups.includeCredentialsStoresThis">
             &#9888; Include credentials stores this router&#8217;s passwords and keys on this server, encrypted at rest.
           </div>
-          <div class="form-hint mt-3" id="bkExplain">
+          <div class="form-hint mt-3" id="bkExplain" data-i18n="pages.backups.aBackupIsStored">
             A backup is stored only when the configuration actually changed, so a
             frequent schedule costs a short check rather than disk. Each restore point
             is a pair: an export for the diff, and an encrypted binary for the restore.
@@ -83,7 +83,7 @@
       <div class="card" id="bkHistoryCard" style="margin-top:.85rem">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">History</h3>
+            <h3 class="card-title mb-0" data-i18n="pages.backups.history">History</h3>
             <span id="bkBadge" class="card-badge">0</span>
             <span id="bkNote" class="muted-note"></span>
           </div>
@@ -95,10 +95,10 @@
               <colgroup><col style="width:2.6rem"><col style="width:4.5rem"><col style="width:18%"><col style="width:13%"><col style="width:12%"><col style="width:13%"><col style="width:13%"><col style="width:21%"></colgroup>
               <thead><tr>
                 <th class="text-center tbl-pick">
-                  <input type="checkbox" class="bk-pick" id="bkPickAll" title="Select all restore points" aria-label="Select all restore points">
+                  <input type="checkbox" class="bk-pick" id="bkPickAll" title="Select all restore points" aria-label="Select all restore points" data-i18n-attr="title:pages.backups.selectAllRestorePoints;aria-label:pages.backups.selectAllRestorePoints">
                 </th>
-                <th>ID</th>
-                <th>When</th><th>Result</th><th>Trigger</th><th>RouterOS</th><th>Size</th><th class="text-end">Actions</th>
+                <th data-i18n="pages.backups.id">ID</th>
+                <th data-i18n="pages.backups.when">When</th><th data-i18n="pages.backups.result">Result</th><th data-i18n="pages.backups.trigger">Trigger</th><th>RouterOS</th><th data-i18n="pages.backups.size">Size</th><th class="text-end" data-i18n="pages.backups.actions">Actions</th>
               </tr></thead>
               <tbody id="bkTable"></tbody>
             </table>

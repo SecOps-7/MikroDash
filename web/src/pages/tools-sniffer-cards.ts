@@ -17,6 +17,7 @@
 
 import { el, fmtBytes, protoPill } from '../dom';
 import type { SnifferResult } from '../gen/payloads';
+import { t } from '../i18n';
 
 function setText(id: string, text: string): void {
   const node = el(id);
@@ -55,7 +56,7 @@ export function renderSnifferCards(r: SnifferResult | null): void {
   // THE PROTOCOL PILL, not a second colour scheme: protoPill is what every
   // other protocol column in the app uses.
   setPill('snifferProtoVal', r.topProtocol ? protoPill(r.topProtocol) : '-');
-  setText('snifferProtoFoot', r.topProtocol ? r.topProtocolShare + '% of bytes' : '');
+  setText('snifferProtoFoot', r.topProtocol ? t('pages.tools.shareOfBytes', { share: r.topProtocolShare }) : '');
   setAddr('snifferTalkerVal', r.topTalker || '-');
-  setText('snifferTalkerFoot', r.topTalker ? fmtBytes(r.topTalkerBytes) + ' both ways' : '');
+  setText('snifferTalkerFoot', r.topTalker ? t('pages.tools.rateBothWays', { rate: fmtBytes(r.topTalkerBytes) }) : '');
 }

@@ -6,17 +6,17 @@
       <div class="card" id="secScanCard">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Security Scan</h3>
-            <span id="secScanBadge" class="card-badge" title="Findings">0</span>
+            <h3 class="card-title mb-0" data-i18n="pages.securityScan.securityScan">Security Scan</h3>
+            <span id="secScanBadge" class="card-badge" title="Findings" data-i18n-attr="title:pages.securityScan.findings">0</span>
             <span id="secScanTabs" class="stab-bar rttab-bar" role="tablist">
-              <button class="stab active" type="button" role="tab" aria-selected="true" data-sectab="overview">Overview</button>
-              <button class="stab" type="button" role="tab" aria-selected="false" data-sectab="findings">Findings</button>
-              <button class="stab" type="button" role="tab" aria-selected="false" data-sectab="passed">Passed</button>
+              <button class="stab active" type="button" role="tab" aria-selected="true" data-sectab="overview" data-i18n="pages.securityScan.overview">Overview</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" data-sectab="findings" data-i18n="pages.securityScan.findings">Findings</button>
+              <button class="stab" type="button" role="tab" aria-selected="false" data-sectab="passed" data-i18n="pages.securityScan.passed">Passed</button>
             </span>
           </div>
           <div class="hdr-actions d-flex align-items-center gap-2">
             <span class="muted-note" id="secScanAge"></span>
-            <button class="sbtn sbtn-primary" id="secScanRun" type="button">Rescan</button>
+            <button class="sbtn sbtn-primary" id="secScanRun" type="button" data-i18n="pages.securityScan.rescan">Rescan</button>
           </div>
         </div>
         <div class="card-body" id="secScanBody">
@@ -34,44 +34,44 @@
                   </svg>
                   <div class="sec-score-num"><span id="secScoreVal">-</span><small>/100</small></div>
                 </div>
-                <div class="sec-score-label" id="secScoreLabel">Not scanned yet</div>
+                <div class="sec-score-label" id="secScoreLabel" data-i18n="pages.securityScan.notScannedYet">Not scanned yet</div>
                 <div class="sec-score-sub" id="secScoreSub"></div>
               </div>
               <div class="sec-card sec-sevs">
-                <div class="sec-card-title">Findings by severity</div>
+                <div class="sec-card-title" data-i18n="pages.securityScan.findingsBySeverity">Findings by severity</div>
                 <div class="sec-sev-grid">
-                  <button class="sec-sev sev-critical" type="button" data-secsev="critical"><span class="sec-sev-n" id="secSevCritical">0</span><span>Critical</span></button>
-                  <button class="sec-sev sev-high" type="button" data-secsev="high"><span class="sec-sev-n" id="secSevHigh">0</span><span>High</span></button>
-                  <button class="sec-sev sev-medium" type="button" data-secsev="medium"><span class="sec-sev-n" id="secSevMedium">0</span><span>Medium</span></button>
-                  <button class="sec-sev sev-low" type="button" data-secsev="low"><span class="sec-sev-n" id="secSevLow">0</span><span>Low</span></button>
+                  <button class="sec-sev sev-critical" type="button" data-secsev="critical"><span class="sec-sev-n" id="secSevCritical">0</span><span data-i18n="pages.securityScan.critical">Critical</span></button>
+                  <button class="sec-sev sev-high" type="button" data-secsev="high"><span class="sec-sev-n" id="secSevHigh">0</span><span data-i18n="pages.securityScan.high">High</span></button>
+                  <button class="sec-sev sev-medium" type="button" data-secsev="medium"><span class="sec-sev-n" id="secSevMedium">0</span><span data-i18n="pages.securityScan.medium">Medium</span></button>
+                  <button class="sec-sev sev-low" type="button" data-secsev="low"><span class="sec-sev-n" id="secSevLow">0</span><span data-i18n="pages.securityScan.low">Low</span></button>
                 </div>
               </div>
               <div class="sec-card sec-wide">
-                <div class="sec-card-title">Categories</div>
+                <div class="sec-card-title" data-i18n="pages.securityScan.categories">Categories</div>
                 <div class="sec-cats" id="secCats"></div>
               </div>
               <div class="sec-card sec-wide">
-                <div class="sec-card-title">Most urgent</div>
+                <div class="sec-card-title" data-i18n="pages.securityScan.mostUrgent">Most urgent</div>
                 <div class="sec-top" id="secTop"></div>
               </div>
               <div class="sec-card">
-                <div class="sec-card-title">Attack surface</div>
+                <div class="sec-card-title" data-i18n="pages.securityScan.attackSurface">Attack surface</div>
                 <div class="sec-surface" id="secSurface"></div>
               </div>
               <div class="sec-card">
-                <div class="sec-card-title">Firewall posture</div>
+                <div class="sec-card-title" data-i18n="pages.securityScan.firewallPosture">Firewall posture</div>
                 <div class="sec-checklist" id="secFirewall"></div>
               </div>
               <div class="sec-card">
-                <div class="sec-card-title">Accounts</div>
+                <div class="sec-card-title" data-i18n="pages.securityScan.accounts">Accounts</div>
                 <div class="sec-facts" id="secAccounts"></div>
               </div>
               <div class="sec-card">
-                <div class="sec-card-title">Updates</div>
+                <div class="sec-card-title" data-i18n="pages.securityScan.updates">Updates</div>
                 <div class="sec-facts" id="secUpdates"></div>
               </div>
               <div class="sec-card">
-                <div class="sec-card-title">Coverage</div>
+                <div class="sec-card-title" data-i18n="pages.securityScan.coverage">Coverage</div>
                 <div class="sec-facts" id="secCoverage"></div>
               </div>
             </div>
@@ -79,17 +79,17 @@
 
           <div class="sec-panel" id="secPanel-findings" style="display:none">
             <div class="sec-filters" id="secFilters">
-              <button class="chip is-on" type="button" data-filter="all">All</button>
-              <button class="chip" type="button" data-filter="critical">Critical</button>
-              <button class="chip" type="button" data-filter="high">High</button>
-              <button class="chip" type="button" data-filter="medium">Medium</button>
-              <button class="chip" type="button" data-filter="low">Low</button>
-              <button class="chip" type="button" data-filter="info">Info</button>
+              <button class="chip is-on" type="button" data-filter="all" data-i18n="common.all">All</button>
+              <button class="chip" type="button" data-filter="critical" data-i18n="pages.securityScan.critical">Critical</button>
+              <button class="chip" type="button" data-filter="high" data-i18n="pages.securityScan.high">High</button>
+              <button class="chip" type="button" data-filter="medium" data-i18n="pages.securityScan.medium">Medium</button>
+              <button class="chip" type="button" data-filter="low" data-i18n="pages.securityScan.low">Low</button>
+              <button class="chip" type="button" data-filter="info" data-i18n="pages.securityScan.info">Info</button>
             </div>
             <div class="data-scroll">
               <table class="table table-vcenter mb-0 sec-table">
                 <thead><tr id="secFindingsHead"></tr></thead>
-                <tbody id="secFindingsRows"><tr><td colspan="5" class="empty-state">Not scanned yet</td></tr></tbody>
+                <tbody id="secFindingsRows"><tr><td colspan="5" class="empty-state" data-i18n="pages.securityScan.notScannedYet">Not scanned yet</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -97,8 +97,8 @@
           <div class="sec-panel" id="secPanel-passed" style="display:none">
             <div class="data-scroll">
               <table class="table table-vcenter mb-0 sec-table">
-                <thead><tr><th>Check</th><th>Category</th><th>Severity</th></tr></thead>
-                <tbody id="secPassedRows"><tr><td colspan="3" class="empty-state">Not scanned yet</td></tr></tbody>
+                <thead><tr><th data-i18n="pages.securityScan.check">Check</th><th data-i18n="pages.securityScan.category">Category</th><th data-i18n="pages.securityScan.severity">Severity</th></tr></thead>
+                <tbody id="secPassedRows"><tr><td colspan="3" class="empty-state" data-i18n="pages.securityScan.notScannedYet">Not scanned yet</td></tr></tbody>
               </table>
             </div>
           </div>

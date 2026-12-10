@@ -31,7 +31,7 @@ fs.writeFileSync(ENTRY, [
 ].join('\n') + '\n');
 const OUT = path.join(ROOT, 'testdata', '.cfgmgmt.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
-  [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+  [ENTRY, '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 fs.rmSync(ENTRY, { force: true });
 const mod = require(OUT);
@@ -239,7 +239,7 @@ const doc = makeDoc(['cfgTabs', 'cfgBadge', 'cfgStats', 'cfgCats', 'cfgSearch', 
   // The Credentials tab (#143). Declared here rather than allowed, because the
   // module wires these at load: an id the page reaches for and the test does
   // not know about is exactly what this shim is strict in order to catch.
-  'cfgPanel-credentials', 'cpBody', 'cpEmpty', 'cpNew', 'cpPerm', 'cpCancel', 'cpSave',
+  'cfgPanel-credentials', 'cpBody', 'cpPinnedNote', 'cpEmpty', 'cpNew', 'cpPerm', 'cpCancel', 'cpSave',
   // The MikroDash login profiles share the tab (config-management-logins.ts).
   'lpCancel', 'lpSave', 'lpDevClose', 'lpDevApply', 'lpDevList',
   'lpOwnCancel', 'lpOwnSave',

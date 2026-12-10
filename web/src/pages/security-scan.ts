@@ -19,19 +19,20 @@
 import { el, esc, renderSortHeader, sortRows, type SortState } from '../dom';
 import type { Socket } from '../socket';
 import type { Report } from '../gen/payloads';
+import { t, onLangChange } from '../i18n';
 import { scoreGrade, tween } from './tools-ping-cards';
 import {
-  scoreLabel, categoryRow, topFindings, surfaceCard, firewallCard, accountsCard, updatesCard,
+  scoreLabel, sevWord, categoryRow, topFindings, surfaceCard, firewallCard, accountsCard, updatesCard,
   coverageCard, findingRow, passedRow, sortValue, ago, RING_C,
 } from './security-scan-cards';
 
 /** A report older than this is rescanned when the page opens. */
 const FRESH_MS = 30 * 60 * 1000;
 
-const REFUSED: Record<string, string> = {
-  denied: 'You may not scan this router.',
-  unavailable: 'No router is connected.',
-  busy: 'A scan of this router is already running; its result will appear here.',
+const REFUSED: Record<string, () => string> = {
+  denied: () => t('pages.dashboard.secscore.denied'),
+  unavailable: () => t('pages.dashboard.secscore.unavailable'),
+  busy: () => t('pages.securityScan.busy'),
 };
 
 export function initSecurityScanPage(socket: Socket, isVisible: (page: string) => boolean): void {
@@ -42,9 +43,9 @@ export function initSecurityScanPage(socket: Socket, isVisible: (page: string) =
   let filter = 'all';
   const sort: SortState = { col: 'severity', dir: 'asc' };
 
-  const setText = (id: string, t: string): void => {
+  const setText = (id: string, text: string): void => {
     const n = el(id);
-    if (n) n.textContent = t;
+    if (n) n.textContent = text;
   };
   const setHTML = (id: string, h: string): void => {
     const n = el(id);
@@ -56,12 +57,12 @@ export function initSecurityScanPage(socket: Socket, isVisible: (page: string) =
     const btn = el<HTMLButtonElement>('secScanRun');
     if (btn) {
       btn.disabled = on;
-      btn.textContent = on ? 'Scanning…' : 'Rescan';
+      btn.textContent = on ? t('pages.dashboard.secscore.scanning') : t('pages.securityScan.rescan');
     }
     el('secScanProgress')?.classList.toggle('is-on', on);
     const fill = el('secScanProgressBar');
     if (fill) fill.style.width = (on && total ? Math.round((done / total) * 100) : 0) + '%';
-    if (on) setText('secScanStatus', total ? 'Scanning… ' + done + ' of ' + total + ' settings read' : 'Scanning…');
+    if (on) setText('secScanStatus', total ? t('pages.securityScan.scanningProgress', { done, total }) : t('pages.dashboard.secscore.scanning'));
   }
 
   function run(): void {
@@ -74,10 +75,10 @@ export function initSecurityScanPage(socket: Socket, isVisible: (page: string) =
     if (!report) return;
     const rows = report.findings.filter((f) => f.status === 'fail' && (filter === 'all' || f.severity === filter));
     renderSortHeader('secFindingsHead', [
-      { key: 'severity', label: 'Severity' },
-      { key: 'title', label: 'Finding' },
-      { key: 'category', label: 'Category' },
-      { label: 'Fix' },
+      { key: 'severity', label: () => t('pages.securityScan.severity') },
+      { key: 'title', label: () => t('pages.securityScan.finding') },
+      { key: 'category', label: () => t('pages.securityScan.category') },
+      { label: () => t('pages.securityScan.fix') },
       { label: '' },
     ], sort, drawFindings);
     const keyed = rows.map((f) => ({ f, severity: sortValue(f, 'severity'), title: sortValue(f, 'title'),
@@ -87,7 +88,7 @@ export function initSecurityScanPage(socket: Socket, isVisible: (page: string) =
     // it is DOM text going back into markup: escaped like any other value, so
     // the empty state cannot become markup whatever a chip is later made to say.
     setHTML('secFindingsRows', sorted.length ? sorted.map(findingRow).join('')
-      : '<tr><td colspan="5" class="empty-state">' + (filter === 'all' ? 'No issues found' : 'No ' + esc(filter) + ' issues') + '</td></tr>');
+      : '<tr><td colspan="5" class="empty-state">' + esc(filter === 'all' ? t('pages.securityScan.noIssuesFound') : t('pages.securityScan.noSevIssues', { severity: sevWord(filter) })) + '</td></tr>');
     document.querySelectorAll('#secFilters [data-filter]').forEach((b) =>
       b.classList.toggle('is-on', b.getAttribute('data-filter') === filter));
   }
@@ -107,7 +108,7 @@ export function initSecurityScanPage(socket: Socket, isVisible: (page: string) =
     const whole = (x: number): string => String(Math.round(x));
     tween(el('secScoreVal'), r.score, whole);
     setText('secScoreLabel', scoreLabel(r));
-    setText('secScoreSub', r.passed + ' of ' + r.findings.length + ' checks passed');
+    setText('secScoreSub', t('pages.dashboard.secscore.passed', { passed: r.passed, checks: r.findings.length }));
     tween(el('secSevCritical'), r.failed?.critical ?? 0, whole);
     tween(el('secSevHigh'), r.failed?.high ?? 0, whole);
     tween(el('secSevMedium'), r.failed?.medium ?? 0, whole);
@@ -129,7 +130,7 @@ export function initSecurityScanPage(socket: Socket, isVisible: (page: string) =
     }
     const passed = r.findings.filter((f) => f.status === 'pass');
     setHTML('secPassedRows', passed.length ? passed.map(passedRow).join('')
-      : '<tr><td colspan="3" class="empty-state">No check passed</td></tr>');
+      : '<tr><td colspan="3" class="empty-state">' + esc(t('pages.securityScan.noCheckPassed')) + '</td></tr>');
     drawFindings();
     el('secPanel-overview')?.classList.add('sec-in');
     setText('secScanAge', scannedAt ? ago(scannedAt) : '');
@@ -146,21 +147,26 @@ export function initSecurityScanPage(socket: Socket, isVisible: (page: string) =
       val.textContent = '-';
       delete val.dataset.v;
     }
-    setText('secScoreLabel', 'Not scanned yet');
+    setText('secScoreLabel', t('pages.securityScan.notScannedYet'));
     setText('secScoreSub', '');
     el('secScoreRing')?.setAttribute('stroke-dashoffset', RING_C.toFixed(1));
     for (const id of ['secCats', 'secTop', 'secSurface', 'secFirewall', 'secAccounts', 'secUpdates', 'secCoverage']) setHTML(id, '');
-    setHTML('secFindingsRows', '<tr><td colspan="5" class="empty-state">Not scanned yet</td></tr>');
-    setHTML('secPassedRows', '<tr><td colspan="3" class="empty-state">Not scanned yet</td></tr>');
+    setHTML('secFindingsRows', '<tr><td colspan="5" class="empty-state" data-i18n="pages.securityScan.notScannedYet">' + esc(t('pages.securityScan.notScannedYet')) + '</td></tr>');
+    setHTML('secPassedRows', '<tr><td colspan="3" class="empty-state" data-i18n="pages.securityScan.notScannedYet">' + esc(t('pages.securityScan.notScannedYet')) + '</td></tr>');
     el('secPanel-overview')?.classList.remove('sec-in');
   }
+
+  // Everything the report draws is words from code: draw it again.
+  onLangChange(() => {
+    if (report) { draw(); setRunning(running); } else if (!running) setText('secScoreLabel', t('pages.securityScan.notScannedYet'));
+  });
 
   socket.on('secscan:result', (d) => {
     if (routerId && d.routerId && d.routerId !== routerId) return; // about the router just left
     if (d.code === 'stopped') return;
     if (d.code) {
       setRunning(false);
-      setText('secScanStatus', REFUSED[d.code] || d.message || 'The scan did not finish.');
+      setText('secScanStatus', REFUSED[d.code]?.() || d.message || t('pages.securityScan.didNotFinish'));
       // Another viewer's scan of this router: its result is asked for shortly.
       if (d.code === 'busy') {
         setTimeout(() => { if (isVisible('security-scan')) socket.emit('secscan:get', {}); }, 3000);
@@ -222,21 +228,21 @@ export function initSecurityScanPage(socket: Socket, isVisible: (page: string) =
   // A severity tile opens the findings at that severity; the chips filter
   // them; Open › goes to the page a finding is fixed on, as its nav item would.
   el('secScanBody')?.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement | null;
-    const sev = t?.closest?.('[data-secsev]')?.getAttribute('data-secsev');
+    const target = e.target as HTMLElement | null;
+    const sev = target?.closest?.('[data-secsev]')?.getAttribute('data-secsev');
     if (sev) {
       filter = sev;
       showTab('findings');
       drawFindings();
       return;
     }
-    const f = t?.closest?.('[data-filter]')?.getAttribute('data-filter');
+    const f = target?.closest?.('[data-filter]')?.getAttribute('data-filter');
     if (f) {
       filter = f;
       drawFindings();
       return;
     }
-    const go = t?.closest?.('[data-goto]')?.getAttribute('data-goto');
+    const go = target?.closest?.('[data-goto]')?.getAttribute('data-goto');
     if (go) {
       e.preventDefault();
       document.querySelector<HTMLElement>('.nav-item[data-page="' + go + '"]')?.click();

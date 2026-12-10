@@ -19,7 +19,7 @@ import type { Socket } from '../socket';
 import type { SecScorePayload } from '../gen/payloads';
 import { el, esc } from '../dom';
 import { scoreGrade } from './tools-ping-cards';
-import { GRADE_WORD, RING_C, ago } from './security-scan-cards';
+import { gradeWord, RING_C, ago } from './security-scan-cards';
 import { onLangChange, t } from '../i18n';
 
 const SEVS = ['critical', 'high', 'medium', 'low'] as const;
@@ -62,7 +62,7 @@ function setText(id: string, v: string): void {
 /** The label beside the ring: the grade and the issues, as the page words it. */
 export function secScoreLabel(d: SecScorePayload): string {
   if (!d.has) return d.running ? t('pages.dashboard.secscore.scanning') : t('pages.dashboard.secscore.notScanned');
-  return GRADE_WORD[scoreGrade(d.score)] + ' · ' + t('pages.dashboard.secscore.issues', { count: d.issues });
+  return gradeWord(scoreGrade(d.score)) + ' · ' + t('pages.dashboard.secscore.issues', { count: d.issues });
 }
 
 /** The four severity tiles; a tile with issues is lit. */

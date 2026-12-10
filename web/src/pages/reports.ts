@@ -19,6 +19,7 @@
 
 import { fmtTs, fmtTime, fmtMonthDay } from '../timefmt';
 import { esc, el } from '../dom';
+import { onLangChange } from '../i18n';
 import { renderPing, renderConn, wirePingPager, type PingRow, type ConnRow } from './reports-ping';
 import {
   renderTraffic, renderBandwidth, wireBwPager,
@@ -26,7 +27,7 @@ import {
 } from './reports-traffic';
 import { renderAlerts, wireAlertAck, type AlertRow } from './reports-alerts';
 import { wireCapacityToggle } from './reports-charts';
-import { loadSchedules, wireScheduleActions, wireScheduleForm } from './reports-schedules';
+import { loadSchedules, relabelSchedules, wireScheduleActions, wireScheduleForm } from './reports-schedules';
 
 
 /** The saved preset survives a reload, so a range does not have to be re-picked. */
@@ -105,15 +106,6 @@ export function dateToTs(dateStr: string, endOfDay: boolean): number {
 export function utilPct(v: number | null): string {
   if (v == null) return '-';
   return (v < 10 ? v.toFixed(1) : String(Math.round(v))) + '%';
-}
-
-/** What one aggregated row covers, for a column heading. */
-export function bucketNoun(agg: string): string {
-  if (agg === 'hour') return 'hour';
-  if (agg === 'day') return 'day';
-  if (agg === 'week') return 'week';
-  if (agg === 'month') return 'month';
-  return 'sample';
 }
 
 // ── The date presets ────────────────────────────────────────────────────────
@@ -283,6 +275,10 @@ interface Envelope<T> {
   summary?: IfaceSummary;
 }
 
+// True once the page has loaded a report, so a language change draws it again
+// (the stat labels, empty states and chart legends are words from code).
+let loaded = false;
+
 function getJSON<T>(url: string): Promise<Envelope<T>> {
   return fetch(url, { credentials: 'same-origin' }).then((r) => r.json() as Promise<Envelope<T>>);
 }
@@ -391,6 +387,7 @@ export function loadReports(): void {
   const toInput = el<HTMLInputElement>('rptTo');
   if (toInput && !toIsManual) toInput.value = dtVal(new Date());
 
+  loaded = true;
   const routerId = routerSel.value;
   const fromInput = el<HTMLInputElement>('rptFrom');
   const from = dateToTs(fromInput ? fromInput.value : '', false);
@@ -557,4 +554,5 @@ export function mountReports(routers: ReportRouter[] = []): void {
   // auto-loads when Reports becomes active; doing it here means the first visit
   // shows data rather than five empty tables and a Load button.
   if (el<HTMLSelectElement>('rptRouter')?.value) loadReports();
+  onLangChange(() => { if (loaded) loadReports(); relabelSchedules(); });
 }

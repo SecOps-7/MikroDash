@@ -3,6 +3,7 @@
 // wires them to the page.
 
 import { esc } from '../dom';
+import { t } from '../i18n';
 import { fieldHtml, toggleHtml } from '../form';
 import { highlight } from './config-management-cards';
 
@@ -68,7 +69,7 @@ export function lineNumber(v: unknown): number {
  */
 export function statusHtml(text: string, line: unknown = 0): string {
   const n = lineNumber(line);
-  return (n ? '<span class="pill pill-err">line ' + esc(n) + '</span>' : '') + esc(text);
+  return (n ? '<span class="pill pill-err">' + esc(t('pages.config.line', { n })) + '</span>' : '') + esc(text);
 }
 
 export function gutter(body: string, badLine: number): string {
@@ -85,54 +86,53 @@ export function gutter(body: string, badLine: number): string {
  * apart, locked.
  */
 export function varRow(d: VarDef, types: string[], unused: boolean): string {
-  const opt = (t: string): string => '<option value="' + esc(t) + '"' + (t === d.type ? ' selected' : '') + '>' +
-    esc(t) + '</option>';
+  const opt = (ty: string): string => '<option value="' + esc(ty) + '"' + (ty === d.type ? ' selected' : '') + '>' +
+    esc(ty) + '</option>';
   const id = (f: string): string => 'cfgVar-' + d.name + '-' + f;
   const secret = d.type === 'secret';
   return '<div class="cfg-var-row ff-grid' + (unused ? ' is-unused' : '') + '" data-var="' + esc(d.name) + '">' +
     '<div class="cfg-var-name"><span class="cfg-var">{{' + esc(d.name) + '}}</span>' +
-    (unused ? '<span class="cfg-meta">not used</span>' : '') + '</div>' +
-    fieldHtml({ id: id('type'), label: 'Type' }, '<select class="sform-input" id="' + esc(id('type')) +
+    (unused ? '<span class="cfg-meta">' + esc(t('pages.config.notUsed')) + '</span>' : '') + '</div>' +
+    fieldHtml({ id: id('type'), label: t('pages.config.type') }, '<select class="sform-input" id="' + esc(id('type')) +
       '" data-var-field="type">' + types.map(opt).join('') + '</select>') +
-    fieldHtml({ id: id('label'), label: 'Label' }, '<input class="sform-input" id="' + esc(id('label')) +
+    fieldHtml({ id: id('label'), label: t('pages.config.label') }, '<input class="sform-input" id="' + esc(id('label')) +
       '" data-var-field="label" value="' + esc(d.label ?? '') + '">') +
-    fieldHtml({ id: id('default'), label: 'Default' }, '<input class="sform-input" id="' + esc(id('default')) +
+    fieldHtml({ id: id('default'), label: t('pages.config.default') }, '<input class="sform-input" id="' + esc(id('default')) +
       '" data-var-field="default" value="' + esc(secret ? '' : d.default ?? '') + '"' +
-      (secret ? ' disabled title="A secret has no default: it would be stored with the template"' : '') + '>') +
-    (d.type === 'enum' ? fieldHtml({ id: id('options'), label: 'Options' }, '<input class="sform-input" id="' +
-      esc(id('options')) + '" data-var-field="options" placeholder="Comma separated" value="' +
+      (secret ? ' disabled title="' + esc(t('pages.config.secretNoDefault')) + '"' : '') + '>') +
+    (d.type === 'enum' ? fieldHtml({ id: id('options'), label: t('pages.config.options') }, '<input class="sform-input" id="' +
+      esc(id('options')) + '" data-var-field="options" placeholder="' + esc(t('pages.config.commaSeparated')) + '" value="' +
       esc((d.options ?? []).join(',')) + '">') : '') +
-    fieldHtml({ id: id('required'), label: 'Required' }, toggleHtml(id('required'), !!d.required, 'data-var-field="required"')) +
+    fieldHtml({ id: id('required'), label: t('pages.config.required2') }, toggleHtml(id('required'), !!d.required, 'data-var-field="required"')) +
     '</div>';
 }
 
 export function serverVarRows(names: string[]): string {
-  const what: Record<string, string> = {
-    mgmt_src: "MikroDash's address, as each router sees it",
-    api_service: 'The API service MikroDash uses (api or api-ssl)',
-    api_user: 'The account MikroDash logs in as',
+  const what: Record<string, () => string> = {
+    mgmt_src: () => t('pages.config.whatMgmtSrc'),
+    api_service: () => t('pages.config.whatApiService'),
+    api_user: () => t('pages.config.whatApiUser'),
   };
   return names.map((n) => '<div class="cfg-var-row is-locked"><div class="cfg-var-name"><span class="cfg-var">{{' +
-    esc(n) + '}}</span><span class="cfg-meta">filled by MikroDash</span></div><div class="cfg-meta">' +
-    esc(what[n] ?? '') + '</div></div>').join('');
+    esc(n) + '}}</span><span class="cfg-meta">' + esc(t('pages.config.filledByMikrodash')) + '</span></div><div class="cfg-meta">' +
+    esc(what[n]?.() ?? '') + '</div></div>').join('');
 }
 
 /** The capture form: which router, the whole of it or one menu, and a name. */
 export function captureForm(routers: { id: string; label: string }[], menus: string[]): string {
   return '<div class="cfg-capture">' +
     '<div class="ff-inline">' +
-    fieldHtml({ id: 'cfgCapRouter', label: 'Router' }, '<select class="sform-input" id="cfgCapRouter">' +
+    fieldHtml({ id: 'cfgCapRouter', label: t('pages.config.router') }, '<select class="sform-input" id="cfgCapRouter">' +
       routers.map((r) => '<option value="' + esc(r.id) + '">' + esc(r.label) + '</option>').join('') + '</select>') +
-    fieldHtml({ id: 'cfgCapKind', label: 'What' }, '<select class="sform-input" id="cfgCapKind">' +
-      '<option value="fragment">One menu (for additions)</option>' +
-      '<option value="full-export">The whole router (for full replacement)</option></select>') +
+    fieldHtml({ id: 'cfgCapKind', label: t('pages.config.what') }, '<select class="sform-input" id="cfgCapKind">' +
+      '<option value="fragment">' + esc(t('pages.config.oneMenuForAdditions')) + '</option>' +
+      '<option value="full-export">' + esc(t('pages.config.theWholeRouterFor')) + '</option></select>') +
     // The wrapper's id is what config-management.ts hides for a whole-router
     // capture: the whole field goes, never just its box.
-    fieldHtml({ id: 'cfgCapMenu', label: 'Menu', attrs: 'id="cfgCapMenuWrap"' }, '<select class="sform-input" id="cfgCapMenu">' +
+    fieldHtml({ id: 'cfgCapMenu', label: t('pages.config.menu'), attrs: 'id="cfgCapMenuWrap"' }, '<select class="sform-input" id="cfgCapMenu">' +
       menus.map((m) => '<option value="' + esc(m) + '"' + (m === '/ip/firewall/filter' ? ' selected' : '') + '>' +
         esc(m) + '</option>').join('') + '</select>') +
-    fieldHtml({ id: 'cfgCapName', label: 'Name' }, '<input class="sform-input" id="cfgCapName" placeholder="e.g. Branch firewall">') +
-    '<button class="sbtn sbtn-primary" type="button" id="cfgCapGo">Capture</button></div>' +
-    '<p class="cfg-meta">A menu is captured without its secrets. The whole router is captured with them, for a faithful ' +
-    'replacement, and stored encrypted.</p></div>';
+    fieldHtml({ id: 'cfgCapName', label: t('common.name') }, '<input class="sform-input" id="cfgCapName" placeholder="' + esc(t('pages.config.eGBranchFirewall')) + '">') +
+    '<button class="sbtn sbtn-primary" type="button" id="cfgCapGo">' + esc(t('pages.config.capture')) + '</button></div>' +
+    '<p class="cfg-meta">' + esc(t('pages.config.captureNote')) + '</p></div>';
 }

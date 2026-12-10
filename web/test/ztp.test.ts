@@ -22,7 +22,7 @@ const ENTRY = path.join(ROOT, 'testdata', '.ztp-entry.ts');
 fs.writeFileSync(ENTRY, "export * from '../web/src/pages/ztp-views.js';\nexport { railHtml } from '../web/src/wizard.js';\nexport { initI18n } from '../web/src/i18n.js';\n");
 const OUT = path.join(ROOT, 'testdata', '.ztp.cjs');
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
-  [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+  [ENTRY, '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 fs.rmSync(ENTRY, { force: true });
 const V = require(OUT);

@@ -59,7 +59,7 @@ const OUT = path.join(ROOT, 'web', 'dist', '_compare', 'port-peak-noun.cjs');
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
   [path.join(ROOT, 'web', 'src', 'pages', 'reports-traffic.ts'),
-    '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+    '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 
 function mount() {
@@ -149,7 +149,7 @@ check('the chart overlay label is not hardcoded to a minute', () => {
     path.join(ROOT, 'web', 'src', 'pages', 'reports-charts.ts'), 'utf8');
   assert.ok(!/label: 'Busiest minute/.test(src),
     'reports-charts.ts still hardcodes "Busiest minute" on the overlay');
-  assert.ok(/peakNoun\(resolution\)/.test(src),
+  assert.ok(/peakNoun(Lower)?\(resolution\)/.test(src),
     'the overlay label does not come from the resolution');
 });
 

@@ -42,6 +42,7 @@ import { loadCountries, attachMapZoom, bindZoomButtons } from './connections-wor
 import { project } from './connections-map';
 import { esc, iso2Flag } from '../dom';
 import type { TracerouteResult } from '../gen/payloads';
+import { t } from '../i18n';
 
 const NS = 'http://www.w3.org/2000/svg';
 const WORLD = { x: 0, y: 0, w: 1000, h: 500 };
@@ -138,6 +139,8 @@ function fmtMs(v: number | null | undefined): string {
 export interface TraceMap {
   update: (r: TracerouteResult) => void;
   clear: () => void;
+  /** Draws the words again, after a language change. */
+  relabel: () => void;
 }
 
 /** The card's elements: the map, its wrapper, the hop list, the empty note,
@@ -181,6 +184,7 @@ export function createTraceMap(els: TraceMapEls): TraceMap {
   let last: TracerouteResult | null = null;
   let view: Box = { ...WORLD };
   let manual = false;        // the operator zoomed: stop following the route
+  let homeText: SVGElement | null = null; // the origin's label, drawn again on a language change
   let userScale = 1;         // their zoom, read back from attachMapZoom's transform
 
   function setView(b: Box): void {
@@ -212,15 +216,15 @@ export function createTraceMap(els: TraceMapEls): TraceMap {
   function tipFor(at: Pt): string {
     const here = drawn.filter((d) => same(d.at, at));
     return here.map((d) => {
-      if (d.hop === 0) return '<div class="trace-tip-row"><b>This router</b> · ' + esc(last?.origin?.label || '') + '</div>';
+      if (d.hop === 0) return '<div class="trace-tip-row"><b>' + esc(t('pages.tools.thisRouter')) + '</b> · ' + esc(last?.origin?.label || '') + '</div>';
       const h = last?.hops.find((x) => x.hop === d.hop);
       if (!h) return '';
       const where = h.city || h.country
         ? (h.country ? iso2Flag(h.country) + ' ' : '') + esc([h.city, h.country].filter(Boolean).join(', '))
-        : 'private or unknown address';
-      return '<div class="trace-tip-row"><b>Hop ' + h.hop + '</b> · ' + where + '<br><span class="trace-tip-ip">' + esc(h.address) +
+        : esc(t('pages.tools.privateOrUnknownAddress'));
+      return '<div class="trace-tip-row"><b>' + esc(t('pages.tools.hopN', { n: h.hop })) + '</b> · ' + where + '<br><span class="trace-tip-ip">' + esc(h.address) +
         '</span> · ' + fmtMs(h.lastMs) + (h.bestMs != null && h.worstMs != null && h.bestMs !== h.worstMs
-          ? ' (best ' + fmtMs(h.bestMs) + ', worst ' + fmtMs(h.worstMs) + ')' : '') + ' · ' + h.lossPct + '% loss</div>';
+          ? ' (' + esc(t('pages.tools.bestWorst', { best: fmtMs(h.bestMs), worst: fmtMs(h.worstMs) })) + ')' : '') + ' · ' + esc(t('pages.tools.lossPct', { pct: h.lossPct })) + '</div>';
     }).join('');
   }
   svg.addEventListener('pointermove', (e) => {
@@ -259,7 +263,8 @@ export function createTraceMap(els: TraceMapEls): TraceMap {
       marks.appendChild(svgEl('circle', { cx: s.at[0], cy: s.at[1], class: s.hop === 0 ? 'trace-home' : 'trace-dot',
         'data-hop': s.hop, 'data-at': s.at[0] + ',' + s.at[1] }));
       const text = svgEl('text', { x: s.at[0], y: s.at[1], class: 'trace-label' });
-      text.textContent = s.hop === 0 ? (last?.origin?.label || 'This router') : String(s.hop);
+      text.textContent = s.hop === 0 ? (last?.origin?.label || t('pages.tools.thisRouter')) : String(s.hop);
+      if (s.hop === 0) homeText = text;
       labels.appendChild(text);
       points.push(s.at);
       if (hop?.country) {
@@ -322,13 +327,13 @@ export function createTraceMap(els: TraceMapEls): TraceMap {
     const rows: string[] = [];
     if (last.origin) {
       rows.push('<div class="trace-hop is-home' + (landed.has(0) ? ' is-landed' : '') + '"><span class="trace-hop-n">⌂</span>' +
-        '<span class="trace-hop-where">' + esc(last.origin.label || 'This router') + '</span><span></span><span></span></div>');
+        '<span class="trace-hop-where">' + esc(last.origin.label || t('pages.tools.thisRouter')) + '</span><span></span><span></span></div>');
     }
     for (const h of last.hops) {
-      const where = h.timedOut ? '<span class="muted-note">no reply</span>'
-        : !h.address ? '<span class="muted-note">probing…</span>'
+      const where = h.timedOut ? '<span class="muted-note">' + esc(t('pages.tools.noReply')) + '</span>'
+        : !h.address ? '<span class="muted-note">' + esc(t('pages.tools.probing')) + '</span>'
           : h.city || h.country ? (h.country ? iso2Flag(h.country) + ' ' : '') + esc(h.city || h.country)
-            : '<span class="muted-note">private</span>';
+            : '<span class="muted-note">' + esc(t('pages.tools.private')) + '</span>';
       rows.push('<div class="trace-hop' + (landed.has(h.hop) ? ' is-landed' : '') + (h.timedOut ? ' is-timeout' : '') + '">' +
         '<span class="trace-hop-n">' + h.hop + '</span><span class="trace-hop-where">' + where + '</span>' +
         '<span class="trace-hop-ip">' + (h.timedOut ? '?' : esc(h.address)) + '</span>' +
@@ -346,6 +351,10 @@ export function createTraceMap(els: TraceMapEls): TraceMap {
       queued = Math.max(queued, steps.length);
       renderList();
       play();
+    },
+    relabel() {
+      renderList();
+      if (homeText && !last?.origin?.label) homeText.textContent = t('pages.tools.thisRouter');
     },
     clear() {
       gen++;
@@ -365,6 +374,7 @@ export function createTraceMap(els: TraceMapEls): TraceMap {
       lines.replaceChildren();
       marks.replaceChildren();
       labels.replaceChildren();
+      homeText = null;
       list.innerHTML = '';
       if (empty) empty.style.display = '';
       setView(WORLD);
