@@ -34,15 +34,15 @@
           <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/></svg></span>
           <span data-i18n="nav.wan" class="nav-label">WAN</span>
         </a>
-        <a class="nav-item" data-page="interfaces" data-cat="network" href="#">
+        <a class="nav-item" data-page="interfaces" data-menu="/interface" data-cat="network" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="6" height="5" rx="1"/><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="16" y="3" width="6" height="5" rx="1"/><rect x="5" y="16" width="6" height="5" rx="1"/><rect x="13" y="16" width="6" height="5" rx="1"/><line x1="5" y1="8" x2="5" y2="13"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="19" y1="8" x2="19" y2="13"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="13" x2="8" y2="16"/><line x1="16" y1="13" x2="16" y2="16"/></svg></span>
           <span data-i18n="nav.interfaces" class="nav-label">Interfaces</span>
         </a>
-        <a class="nav-item" data-page="vlans" data-cat="network" href="#">
+        <a class="nav-item" data-page="vlans" data-menu="/interface/vlan" data-cat="network" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><rect x="3" y="15" width="18" height="5" rx="1"/><path d="M7 9v6"/><path d="M17 9v6"/></svg></span>
           <span data-i18n="nav.vlans" class="nav-label">VLANs</span>
         </a>
-        <a class="nav-item" data-page="bridges" data-cat="network" href="#">
+        <a class="nav-item" data-page="bridges" data-menu="/interface/bridge" data-cat="network" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 17V9"/><path d="M21 17V9"/><path d="M3 12h18"/><circle cx="8" cy="12" r="1.6"/><circle cx="16" cy="12" r="1.6"/></svg></span>
           <span data-i18n="nav.bridges" class="nav-label">Bridges</span>
         </a>
@@ -90,11 +90,11 @@
         <span class="nav-group-chev"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
       </button>
       <div class="nav-group-body" id="navgrp-ipsvc" role="group" aria-label="IP Services" data-i18n-attr="aria-label:nav.group.ipsvc">
-        <a class="nav-item" data-page="dhcp" data-cat="ipsvc" href="#">
+        <a class="nav-item" data-page="dhcp" data-menu="/ip/dhcp-server" data-cat="ipsvc" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
           <span class="nav-label">DHCP</span>
         </a>
-        <a class="nav-item" data-page="dns" data-cat="ipsvc" href="#">
+        <a class="nav-item" data-page="dns" data-menu="/ip/dns" data-cat="ipsvc" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.7 2.5 15.3 0 18"/><path d="M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg></span>
           <span class="nav-label">DNS</span>
         </a>
@@ -116,7 +116,7 @@
           <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h8"/><path d="M16 10v4"/><path d="M19 9v6"/></svg></span>
           <span data-i18n="nav.vpn" class="nav-label">VPN</span>
         </a>
-        <a class="nav-item" data-page="ppp" data-cat="tunnels" href="#">
+        <a class="nav-item" data-page="ppp" data-menu="/ppp" data-cat="tunnels" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 7h10a4 4 0 0 1 0 8H8"/><path d="M11 12l-3 3 3 3"/><circle cx="19" cy="7" r="2"/></svg></span>
           <span data-i18n="nav.ppp" class="nav-label">PPP</span>
         </a>
@@ -138,7 +138,7 @@
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></span>
           <span data-i18n="nav.apps" class="nav-label">Apps Usage</span>
         </a>
-        <a class="nav-item" data-page="connections" data-cat="traffic" href="#">
+        <a class="nav-item" data-page="connections" data-menu="/ip/firewall/connection" data-cat="traffic" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
           <span data-i18n="nav.connections" class="nav-label">Connections</span>
         </a>
@@ -146,7 +146,7 @@
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
           <span data-i18n="nav.bandwidth" class="nav-label">Bandwidth</span>
         </a>
-        <a class="nav-item" data-page="queues" data-cat="traffic" href="#">
+        <a class="nav-item" data-page="queues" data-menu="/queue" data-cat="traffic" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M3 12h12"/><path d="M3 18h6"/><path d="M19 15l3 3-3 3"/></svg></span>
           <span data-i18n="nav.queues" class="nav-label">Queues</span>
         </a>
@@ -164,11 +164,11 @@
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
           <span data-i18n="nav.securityScan" class="nav-label">Security Scan</span>
         </a>
-        <a class="nav-item" data-page="firewall" data-cat="security" href="#">
+        <a class="nav-item" data-page="firewall" data-menu="/ip/firewall" data-cat="security" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
           <span data-i18n="nav.firewall" class="nav-label">Firewall</span>
         </a>
-        <a class="nav-item" data-page="users" data-cat="security" href="#">
+        <a class="nav-item" data-page="users" data-menu="/user" data-cat="security" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11l-3 3-1.5-1.5"/></svg></span>
           <span data-i18n="nav.users" class="nav-label">Users</span>
         </a>
@@ -182,11 +182,11 @@
         <span class="nav-group-chev"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
       </button>
       <div class="nav-group-body" id="navgrp-system" role="group" aria-label="System" data-i18n-attr="aria-label:nav.group.system">
-        <a class="nav-item" data-page="logs" data-cat="system" href="#">
+        <a class="nav-item" data-page="logs" data-menu="/log" data-cat="system" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></span>
           <span data-i18n="nav.logs" class="nav-label">Logs</span>
         </a>
-        <a class="nav-item" data-page="packages" data-cat="system" href="#">
+        <a class="nav-item" data-page="packages" data-menu="/system/package" data-cat="system" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7.5 12 12.5l8.7-5"/><path d="M12 12.5V21"/></svg></span>
           <span data-i18n="nav.packages" class="nav-label">Packages</span>
         </a>
@@ -203,27 +203,27 @@
         <span class="nav-group-chev"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></span>
       </button>
       <div class="nav-group-body" id="navgrp-tools" role="group" aria-label="Tools" data-i18n-attr="aria-label:nav.group.tools">
-        <a class="nav-item" data-page="tools-ping" data-cat="tools" href="#">
+        <a class="nav-item" data-page="tools-ping" data-menu="/tool/ping" data-cat="tools" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M8.6 15.4a4.8 4.8 0 0 1 0-6.8"/><path d="M15.4 8.6a4.8 4.8 0 0 1 0 6.8"/><path d="M5.6 18.4a8.9 8.9 0 0 1 0-12.8"/><path d="M18.4 5.6a8.9 8.9 0 0 1 0 12.8"/></svg></span>
           <span data-i18n="nav.toolsPing" class="nav-label">Ping</span>
         </a>
-        <a class="nav-item" data-page="tools-traceroute" data-cat="tools" href="#">
+        <a class="nav-item" data-page="tools-traceroute" data-menu="/tool/traceroute" data-cat="tools" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><polyline points="3 20 9 20 9 12 15 12 15 4 21 4"/><circle cx="9" cy="20" r="1.5"/><circle cx="15" cy="12" r="1.5"/></svg></span>
           <span data-i18n="nav.toolsTraceroute" class="nav-label">Traceroute</span>
         </a>
-        <a class="nav-item" data-page="tools-torch" data-cat="tools" href="#">
+        <a class="nav-item" data-page="tools-torch" data-menu="/tool/torch" data-cat="tools" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="9" y="8" width="6" height="13" rx="1"/><path d="M8 8l2-5h4l2 5"/><line x1="10.5" y1="12" x2="13.5" y2="12"/></svg></span>
           <span data-i18n="nav.toolsTorch" class="nav-label">Torch</span>
         </a>
-        <a class="nav-item" data-page="tools-btest" data-cat="tools" href="#">
+        <a class="nav-item" data-page="tools-btest" data-menu="/tool/bandwidth-test" data-cat="tools" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M7 20V9"/><path d="M4 12l3-3 3 3"/><path d="M17 4v11"/><path d="M14 12l3 3 3-3"/><line x1="3" y1="22" x2="21" y2="22"/></svg></span>
           <span data-i18n="nav.toolsBtest" class="nav-label">Bandwidth Test</span>
         </a>
-        <a class="nav-item" data-page="tools-sniffer" data-cat="tools" href="#">
+        <a class="nav-item" data-page="tools-sniffer" data-menu="/tool/sniffer" data-cat="tools" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.2" y1="16.2" x2="21" y2="21"/><polyline points="7.5 11 9.5 11 10.5 8.5 12 13.5 13 11 14.5 11"/></svg></span>
           <span data-i18n="nav.toolsSniffer" class="nav-label">Packet Sniffer</span>
         </a>
-        <a class="nav-item" data-page="netwatch" data-cat="tools" href="#">
+        <a class="nav-item" data-page="netwatch" data-menu="/tool/netwatch" data-cat="tools" href="#">
           <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
           <span data-i18n="nav.netwatch" class="nav-label">NetWatch</span>
         </a>

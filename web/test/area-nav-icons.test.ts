@@ -43,6 +43,8 @@ global.document = {
   createElement() {
     return { attrs: {}, innerHTML: '', setAttribute(k, v) { this.attrs[k] = String(v); } };
   },
+  // titleNav's sweep at the end of mountAreaNav; the tooltips are area-language.test.ts's.
+  querySelectorAll() { return []; },
 };
 
 mod.mountAreaNav();

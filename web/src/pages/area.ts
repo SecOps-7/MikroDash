@@ -621,9 +621,29 @@ export function mountAreaNav(): void {
     // router sends ever reaches it. The title is data-shaped, so it is escaped.
     a.innerHTML = '<span class="nav-icon"><svg viewBox="0 0 24 24">' + area.icon +
       '</svg></span><span class="nav-label">' + esc(areaNavTitle(area)) + '</span>';
-    // The RouterOS menu on hover, for an area that has one menu.
-    if (area.menu) a.setAttribute('title', area.menu);
+    // The RouterOS menu on hover, for an area that has one menu: titleNav writes it.
+    if (area.menu) a.setAttribute('data-menu', area.menu);
     group.appendChild(a);
+  }
+  titleNav();
+}
+
+/**
+ * EVERY NAV ENTRY'S TOOLTIP: its label in the language in force, then the RouterOS
+ * menu the page is (`data-menu`), where it is one menu.
+ *
+ * The label because the open rail is 190px and a long translation ends in an
+ * ellipsis there ("Тест пропускной способности"); the menu so that a translated
+ * label can still be matched to WinBox's. Hand-built entries carry `data-menu` in
+ * shell.html, generated ones get it from mountAreaNav. Written after the labels:
+ * at mount, and on a language change from relabelAreaNav, which runs after
+ * applyI18n has rewritten the hand-built labels.
+ */
+export function titleNav(): void {
+  for (const item of document.querySelectorAll('.nav-item[data-page], .nav-group-hdr')) {
+    const label = item.querySelector('.nav-label')?.textContent?.trim() ?? '';
+    const text = [label, item.getAttribute('data-menu') ?? ''].filter(Boolean).join(' · ');
+    if (text) item.setAttribute('title', text);
   }
 }
 
@@ -650,6 +670,7 @@ export function relabelAreaNav(): void {
     // written again from the payload it already holds. A page not mounted returns early.
     render(area);
   }
+  titleNav();
 }
 
 export function initAreaPages(socket: Socket, isVisible: (page: string) => boolean): void {

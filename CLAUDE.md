@@ -336,7 +336,7 @@ move together:
 | | |
 |---|---|
 | `internal/verify/` | 121 Go tests. Static checks over the current source: credentials, cited paths, the WebSocket vocabulary both ways, endpoints, selectors, module reachability, identity columns, the blur-suspend guard, the fast/slow poll ledger, the shared-menu ledger, fixture schemas, that each geo database is fetched, shipped and credited, that every font family that ships is credited in the OFL notice, counted truthfully and offered by the branding picker, that every page-key literal names a real page, that the alert-type catalogue matches the rules that raise the alerts, that `docs/Collector-Architecture.md` describes the collector layer the code has, that every path writing a RouterOS account names the lockout guard, that every registration-table field list names only fields that menu has, that every caller of `store.Devices()` (the one fleet reader that includes SwOS switches) is recorded, and that the numbers in this file are true. Test-only, so nothing links them into the binary. |
-| `web/test/` | 134 test files that bundle the app's TypeScript with esbuild and run it against a DOM shim. See `web/test/README.md` for why they are executed rather than type-checked. |
+| `web/test/` | 135 test files that bundle the app's TypeScript with esbuild and run it against a DOM shim. See `web/test/README.md` for why they are executed rather than type-checked. |
 | package tests | `go test ./...`, standard library `testing` only. |
 
 **Two rules every check follows:**
@@ -364,7 +364,8 @@ write was executed against a router or a page was opened in a browser.
 
 The UI ships in English and nine beta languages (de, zh-CN, pt-BR, es, id, ru, it, uk, pl; `LANGS` in
 `web/src/i18n-langs.ts`), i18next at runtime (`web/src/i18n.ts`). Language is per browser
-(`mikrodash_lang`), chosen in Settings > Appearance, and a first visit follows Accept-Language.
+(`mikrodash_lang`), chosen in Settings > Appearance, and a first visit follows the browser's
+languages (`navigator.languages`).
 
 - **Three catalogs per language.** `web/locales/<lang>.json` is written by hand;
   `web/locales/<lang>-go.json` comes from labels declared in Go (page titles, resources, areas, cards,
@@ -378,8 +379,12 @@ The UI ships in English and nine beta languages (de, zh-CN, pt-BR, es, id, ru, i
   messages made at request time, the changelog. Dates and numbers are unchanged.
 - **The AI agent answers in the viewer's language**, in chat and on the dashboard overview card.
 - **Gates**, in `web/test/`: `i18n-catalog` (keys, placeholders, CLDR plural forms, every English key
-  used), `i18n-markup` (no raw English in markup), `i18n-go-text`, `i18n-public-pages`,
+  used), `i18n-markup` (no raw English in markup, and no translated `<option>` without its own
+  `value`, which would submit the translation), `i18n-go-text`, `i18n-public-pages`,
   `i18n-runtime`.
+- **A label that cannot wrap ends in an ellipsis and keeps its whole text on hover**: nav labels
+  (`titleNav` in `web/src/pages/area.ts`, which adds the RouterOS menu from `data-menu`), tabs and
+  count pills (`web/src/cut-title.ts`).
 - Hosted Weblate is planned and not connected.
 
 ## Versioning rule

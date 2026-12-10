@@ -26,7 +26,9 @@
     html[data-palette="github"][data-theme="light"]{--bg-deep:#e0e5e9;--bg-card:rgba(246,248,250,.95);--border:#b0b6bc;--accent-rx:#0969da;--accent-tx:#1a7f37;--text-muted:#666e78;--text-main:rgba(36,41,47,.9);--nav-bg:rgba(221,227,232,.97);--topbar-bg:rgba(221,227,232,.9)}
     /* The count pill's colours, from the palette, so every theme and palette has them. */
     :root{--card-badge-bg:rgb(from var(--border) r g b / .12);--card-badge-color:rgb(from var(--text-muted) r g b / .7);--card-badge-bg-active-blue:rgb(from var(--accent-rx) r g b / .15);--card-badge-color-active-blue:rgb(from var(--accent-rx) r g b / .9);--card-badge-bg-active-green:rgb(from var(--accent-tx) r g b / .15);--card-badge-color-active-green:rgb(from var(--accent-tx) r g b / .9)}
-    .card-badge{font-family:var(--font-mono);font-size:.68rem;font-weight:600;padding:.15em .55em;border-radius:4px;background:var(--card-badge-bg);color:var(--card-badge-color);border:none;line-height:1.5}
+    .card-badge{font-family:var(--font-mono);font-size:.68rem;font-weight:600;padding:.15em .55em;border-radius:4px;background:var(--card-badge-bg);color:var(--card-badge-color);border:none;line-height:1.5;
+      /* A translated pill never wider than its header: it ends in an ellipsis. */
+      max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .card-badge.active-blue{background:var(--card-badge-bg-active-blue);color:var(--card-badge-color-active-blue)}
     *,*::before,*::after{box-sizing:border-box}
 
@@ -113,7 +115,10 @@
     .nav-item.active{color:var(--accent-rx);background:rgb(from var(--accent-rx) r g b / .08);border-right:2px solid var(--accent-rx)}
     .nav-icon{width:24px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
     .nav-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-    .nav-label{font-family:var(--font-mono);font-size:.73rem;font-weight:600;letter-spacing:.04em;opacity:0;transition:opacity .15s .08s}
+    .nav-label{font-family:var(--font-mono);font-size:.73rem;font-weight:600;letter-spacing:.04em;opacity:0;transition:opacity .15s .08s;
+      /* A label longer than the 190px rail (ru, uk, es, pt-BR) ends in an ellipsis rather
+         than being cut mid-letter; the entry's title holds it whole (titleNav, area.ts). */
+      min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     #sidenav:hover .nav-label{opacity:1}
     #sidenav.mobile-open .nav-label{opacity:1}
 
@@ -581,7 +586,9 @@
     .srange-val{font-size:.75rem;font-family:var(--font-mono);color:var(--accent-rx);min-width:52px;text-align:right}
     .stab-bar{display:flex;gap:.15rem;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:0;overflow-x:auto;scrollbar-width:none}
     .stab-bar::-webkit-scrollbar{display:none}
-    .stab{background:transparent;border:none;border-bottom:2px solid transparent;padding:.5rem .95rem;font-size:.78rem;font-weight:600;color:var(--text-muted);cursor:pointer;border-radius:6px 6px 0 0;transition:color .15s,border-color .15s;margin-bottom:-1px;white-space:nowrap;flex-shrink:0}
+    .stab{background:transparent;border:none;border-bottom:2px solid transparent;padding:.5rem .95rem;font-size:.78rem;font-weight:600;color:var(--text-muted);cursor:pointer;border-radius:6px 6px 0 0;transition:color .15s,border-color .15s;margin-bottom:-1px;white-space:nowrap;flex-shrink:0;
+      /* The bar scrolls, so a tab is cut only when it alone is wider than the bar. */
+      max-width:100%;overflow:hidden;text-overflow:ellipsis}
     .stab:hover{color:var(--text-main)}
     .stab.active{color:var(--accent-rx);border-bottom-color:var(--accent-rx)}
     .stab-panel{display:none}

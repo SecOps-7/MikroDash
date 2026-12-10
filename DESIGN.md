@@ -531,8 +531,9 @@ rows below it, a select a few pixels off its neighbours, and placeholders in the
 
 Every word a user reads reaches the page through `t(key)`, or `tGo(key, english)` for text declared in
 Go; never a literal in a `.ts` file. Markup carries its text with `data-i18n="key"` and attributes
-with `data-i18n-attr="title:key;aria-label:key"`; `applyI18n(root)` fills them, and a page that
-builds markup at runtime calls it on what it builds.
+with `data-i18n-attr="title:key;aria-label:key"`; `applyI18n(root)` fills them. A page that
+builds markup at runtime writes its text with `t()` and draws it again on a language change
+(`onLangChange`).
 
 - **A sentence with markup inside it** keeps the markup out of the translation: the string holds
   `{{open}}`, `{{close}}` or similar, and the page passes `marks({...})` from `web/src/dom.ts`, which
@@ -540,6 +541,11 @@ builds markup at runtime calls it on what it builds.
 - **`translate="no"`** marks text that is never translated: router data, RouterOS names (shown with
   the RouterOS name on hover), acronyms and the lowercase flag pills.
 - **Leave room.** Translations run longer than English: no fixed widths on labels, buttons or tabs.
+- **A label that cannot wrap ends in an ellipsis, never mid-letter**, and keeps its whole text as a
+  title: nav labels, tabs (`.stab`) and count pills (`.card-badge`). Card titles and the buttons in
+  `.hdr-actions` wrap instead, so they are not cut.
+- **An `<option>` whose text is translated carries its own `value`**, or the select submits the
+  translation.
 - **Dates and numbers** are not localised and stay as they are.
 
 ## Do's and Don'ts

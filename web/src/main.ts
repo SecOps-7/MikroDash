@@ -10,6 +10,7 @@ import { initUpgrade } from './pages/upgrade';
 import { Socket, type AllEvents } from './socket';
 import { initAppearance, wireAppearance } from './appearance';
 import { initSelectWidths } from './select-width';
+import { initCutTitles } from './cut-title';
 import { initNav, navAutoExpand } from './nav';
 import { initKeyboard } from './keyboard';
 import { initCaps, applyPageVisibility, settingsAllowed, refreshCaps, mayManagePrincipals } from './caps';
@@ -483,6 +484,7 @@ async function main(): Promise<void> {
   // once, in the right colours, instead of flashing the defaults first.
   initAppearance();
   initSelectWidths();
+  initCutTitles();
   // The install's own name and icon in the wordmark, sidebar, tab title and
   // favicon (issue #131). Fetched, so the markup's MikroDash shows until it lands.
   void loadBranding();
