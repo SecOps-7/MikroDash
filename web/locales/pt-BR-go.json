@@ -1,0 +1,6131 @@
+{
+  "alert": {
+    "auth_lockout": {
+      "desc": "Alguém digitou códigos de verificação em duas etapas errados demais e a segunda etapa dessa conta foi bloqueada",
+      "label": "Bloqueio de login"
+    },
+    "backup_drift": {
+      "desc": "Um backup agendado encontrou a configuração alterada desde o anterior",
+      "label": "Desvio de backup"
+    },
+    "backup_fail": {
+      "desc": "Um backup agendado não foi concluído",
+      "label": "Falha no backup"
+    },
+    "bgp_hold_timer_warning": {
+      "desc": "O hold timer de uma sessão BGP chegou perto de expirar",
+      "label": "Hold timer do BGP",
+      "name": "Alerta de hold timer do BGP"
+    },
+    "bgp_peer_down": {
+      "desc": "Uma sessão BGP caiu ou voltou",
+      "label": "Peer BGP",
+      "name": "Peer BGP inativo"
+    },
+    "bgp_prefix_change": {
+      "desc": "A contagem de prefixos anunciados por um peer BGP mudou bruscamente",
+      "label": "Mudança de prefixos BGP",
+      "name": "Mudança de prefixos BGP"
+    },
+    "bgp_session_flapping": {
+      "desc": "Uma sessão BGP caiu e voltou repetidamente",
+      "label": "Oscilação de sessão BGP",
+      "name": "Oscilação de sessão BGP"
+    },
+    "connectivity": {
+      "name": "Conectividade do roteador"
+    },
+    "device_absent": {
+      "desc": "Um dispositivo monitorado saiu da rede por mais que o tempo de tolerância, ou voltou",
+      "label": "Dispositivo monitorado",
+      "name": "Dispositivo ausente"
+    },
+    "domain_routing_down": {
+      "desc": "A rota para a qual a lista de endereços com roteamento por domínio é marcada caiu ou voltou",
+      "label": "Roteamento por domínio",
+      "name": "Roteamento por domínio inativo"
+    },
+    "high_cpu": {
+      "desc": "A carga de CPU ultrapassou o limite",
+      "label": "CPU alta",
+      "name": "CPU alta"
+    },
+    "host_down": {
+      "desc": "Um host do NetWatch parou ou voltou a responder",
+      "label": "Host NetWatch",
+      "name": "Host inativo"
+    },
+    "interface_down": {
+      "desc": "Uma interface monitorada perdeu ou recuperou o link",
+      "label": "Interface ativa/inativa",
+      "name": "Interface inativa"
+    },
+    "ping_loss": {
+      "desc": "A perda de pacotes para o alvo de ping do roteador ultrapassou o limite",
+      "label": "Perda de ping",
+      "name": "Perda de ping"
+    },
+    "router_offline": {
+      "desc": "O MikroDash perdeu ou recuperou a conexão com o roteador",
+      "label": "Alcançabilidade do roteador",
+      "name": "Roteador offline"
+    },
+    "routeros_update": {
+      "desc": "Uma atualização do RouterOS ficou disponível ou foi aplicada",
+      "label": "Atualização do RouterOS",
+      "name": "Atualização disponível"
+    },
+    "routeros_updated": {
+      "name": "Atualizado"
+    },
+    "vpn_disconnected": {
+      "desc": "Um peer de VPN se desconectou ou se reconectou",
+      "label": "Peer de VPN",
+      "name": "VPN desconectada"
+    }
+  },
+  "area": {
+    "address-lists": {
+      "tab": {
+        "addressList": "IPv4",
+        "addressList6": "IPv6"
+      }
+    },
+    "arp": {
+      "tab": {
+        "arp": "ARP",
+        "ipv6Neighbor": "IPv6"
+      }
+    },
+    "certificates": {
+      "tab": {
+        "certificate": "Certificado"
+      }
+    },
+    "clock": {
+      "tab": {
+        "clock": "Relógio"
+      }
+    },
+    "containers": {
+      "tab": {
+        "apps": "Apps",
+        "container": "Contêineres",
+        "containerConfig": "Configurações",
+        "containerEnv": "Variáveis de ambiente",
+        "containerMount": "Montagens",
+        "veth": "VETH"
+      }
+    },
+    "dhcp-clients": {
+      "tab": {
+        "dhcpClient": "IPv4",
+        "dhcpv6Client": "IPv6"
+      }
+    },
+    "dhcp-servers": {
+      "tab": {
+        "dhcpNetwork": "Redes",
+        "dhcpServer": "Servidores",
+        "dhcpv6Binding": "Bindings DHCPv6",
+        "dhcpv6Server": "Servidores DHCPv6"
+      }
+    },
+    "files": {
+      "tab": {
+        "file": "Arquivo",
+        "transfer": "Transferência"
+      }
+    },
+    "interface-lists": {
+      "tab": {
+        "ifList": "Listas",
+        "ifListMember": "Membros"
+      }
+    },
+    "ip-addresses": {
+      "tab": {
+        "ipAddress": "IPv4",
+        "ipv6Address": "IPv6",
+        "ipv6Nd": "Anúncios de roteador",
+        "ipv6NdPrefix": "Prefixos anunciados"
+      }
+    },
+    "ip-pools": {
+      "tab": {
+        "ipPool": "IPv4",
+        "ipv6Pool": "IPv6",
+        "ipv6PoolUsed": "IPv6 em uso"
+      }
+    },
+    "ip-services": {
+      "tab": {
+        "ipService": "Serviço de IP"
+      }
+    },
+    "ipsec": {
+      "tab": {
+        "ipsecIdentity": "Identidades",
+        "ipsecPeer": "Peers",
+        "ipsecPolicy": "Políticas"
+      }
+    },
+    "logging": {
+      "tab": {
+        "logAction": "Ações",
+        "logRule": "Regras"
+      }
+    },
+    "ntp-client": {
+      "tab": {
+        "ntpClient": "Configurações",
+        "ntpServer": "Servidores"
+      }
+    },
+    "openvpn": {
+      "tab": {
+        "ovpnClient": "Clientes",
+        "ovpnServer": "Servidores"
+      }
+    },
+    "ospf": {
+      "tab": {
+        "ospfArea": "Áreas",
+        "ospfInstance": "Instâncias",
+        "ospfNeighbor": "Vizinhos",
+        "ospfTemplate": "Templates de interface"
+      }
+    },
+    "pppoe-clients": {
+      "tab": {
+        "pppoeClient": "Cliente PPPoE"
+      }
+    },
+    "routing-rules": {
+      "tab": {
+        "routingRule": "Regra de roteamento"
+      }
+    },
+    "routing-tables": {
+      "tab": {
+        "routingTable": "Tabela de roteamento"
+      }
+    },
+    "scheduler": {
+      "tab": {
+        "scheduler": "Tarefa agendada"
+      }
+    },
+    "scripts": {
+      "tab": {
+        "script": "Script"
+      }
+    },
+    "snmp": {
+      "tab": {
+        "snmp": "Configurações",
+        "snmpCommunity": "Comunidades"
+      }
+    },
+    "vrrp": {
+      "tab": {
+        "vrrp": "Interface VRRP"
+      }
+    },
+    "wireguard": {
+      "tab": {
+        "peers": "Peers",
+        "wgInterface": "Interfaces"
+      }
+    }
+  },
+  "card": {
+    "card-connections": {
+      "title": "Conexões"
+    },
+    "card-network": {
+      "title": "Rede"
+    },
+    "card-system": {
+      "title": "Sistema"
+    },
+    "card-toptalkers": {
+      "title": "Top Talkers"
+    },
+    "card-traffic": {
+      "title": "Tráfego"
+    },
+    "card-wireguard": {
+      "title": "WireGuard"
+    },
+    "dc-card-agent": {
+      "title": "Visão geral do agente"
+    },
+    "dc-card-apps": {
+      "title": "Uso de apps"
+    },
+    "dc-card-band": {
+      "title": "Divisão por banda"
+    },
+    "dc-card-bgp": {
+      "title": "Peers BGP"
+    },
+    "dc-card-bw": {
+      "title": "Largura de banda"
+    },
+    "dc-card-clients": {
+      "title": "Uso por clientes"
+    },
+    "dc-card-destcc": {
+      "title": "Mapa de conexões"
+    },
+    "dc-card-diagnostics": {
+      "title": "Diagnóstico da API"
+    },
+    "dc-card-domainroute": {
+      "title": "Roteamento por domínio"
+    },
+    "dc-card-flow": {
+      "title": "Fluxo de conex."
+    },
+    "dc-card-fwaction": {
+      "title": "Ações do FW"
+    },
+    "dc-card-iputil": {
+      "title": "Utilização de IP"
+    },
+    "dc-card-logs": {
+      "title": "Logs"
+    },
+    "dc-card-netflow": {
+      "title": "Fluxo de rede"
+    },
+    "dc-card-netwatch": {
+      "title": "NetWatch"
+    },
+    "dc-card-physports": {
+      "title": "Portas físicas"
+    },
+    "dc-card-ping": {
+      "title": "Ping"
+    },
+    "dc-card-routes": {
+      "title": "Rotas"
+    },
+    "dc-card-secscore": {
+      "title": "Pontuação de segurança"
+    },
+    "dc-card-signal": {
+      "title": "Qualidade do sinal"
+    },
+    "dc-card-topcc": {
+      "title": "Principais países"
+    },
+    "dc-card-topports": {
+      "title": "Principais portas"
+    },
+    "dc-card-wanflow": {
+      "title": "Fluxo da WAN"
+    }
+  },
+  "page": {
+    "address-lists": {
+      "title": "Listas de endereços"
+    },
+    "ai-agent": {
+      "title": "Agente de IA"
+    },
+    "apps": {
+      "title": "Uso de apps"
+    },
+    "arp": {
+      "title": "Vizinhos"
+    },
+    "audit-trail": {
+      "title": "Trilha de auditoria"
+    },
+    "backups": {
+      "title": "Backups"
+    },
+    "bandwidth": {
+      "title": "Largura de banda"
+    },
+    "bridges": {
+      "title": "Bridges"
+    },
+    "capsman": {
+      "title": "CAPsMAN"
+    },
+    "certificates": {
+      "title": "Certificados"
+    },
+    "clients": {
+      "title": "Clientes"
+    },
+    "clock": {
+      "title": "Relógio"
+    },
+    "config-management": {
+      "title": "Gerenciamento de configuração"
+    },
+    "connections": {
+      "title": "Conexões"
+    },
+    "containers": {
+      "title": "Contêineres"
+    },
+    "dashboard": {
+      "title": "Painel"
+    },
+    "devices": {
+      "title": "Dispositivos"
+    },
+    "dhcp": {
+      "title": "DHCP"
+    },
+    "dhcp-clients": {
+      "title": "Clientes DHCP"
+    },
+    "dhcp-servers": {
+      "title": "Servidores DHCP"
+    },
+    "dns": {
+      "title": "DNS"
+    },
+    "files": {
+      "title": "Arquivos"
+    },
+    "firewall": {
+      "title": "Firewall"
+    },
+    "interface-lists": {
+      "title": "Listas de interfaces"
+    },
+    "interfaces": {
+      "title": "Interfaces"
+    },
+    "ip-addresses": {
+      "title": "Endereços IP"
+    },
+    "ip-pools": {
+      "title": "Pools de IP"
+    },
+    "ip-services": {
+      "title": "Serviços"
+    },
+    "ipsec": {
+      "title": "IPsec"
+    },
+    "logging": {
+      "title": "Logging"
+    },
+    "logs": {
+      "title": "Logs"
+    },
+    "netwatch": {
+      "title": "NetWatch"
+    },
+    "network-topology": {
+      "title": "Topologia de rede"
+    },
+    "ntp-client": {
+      "title": "Cliente NTP"
+    },
+    "openvpn": {
+      "title": "OpenVPN"
+    },
+    "ospf": {
+      "title": "OSPF"
+    },
+    "packages": {
+      "title": "Pacotes"
+    },
+    "ppp": {
+      "title": "PPP"
+    },
+    "pppoe-clients": {
+      "title": "Clientes PPPoE"
+    },
+    "queues": {
+      "title": "Filas"
+    },
+    "reports": {
+      "title": "Relatórios"
+    },
+    "routing": {
+      "title": "Roteamento"
+    },
+    "routing-rules": {
+      "title": "Regras de roteamento"
+    },
+    "routing-tables": {
+      "title": "Tabelas de roteamento"
+    },
+    "scheduler": {
+      "title": "Agendador"
+    },
+    "scripts": {
+      "title": "Scripts"
+    },
+    "security-scan": {
+      "title": "Verificação de segurança"
+    },
+    "settings": {
+      "title": "Configurações"
+    },
+    "snmp": {
+      "title": "SNMP"
+    },
+    "terminal": {
+      "title": "Terminal"
+    },
+    "tools-btest": {
+      "title": "Teste de largura de banda"
+    },
+    "tools-ping": {
+      "title": "Ping"
+    },
+    "tools-sniffer": {
+      "title": "Sniffer de pacotes"
+    },
+    "tools-torch": {
+      "title": "Torch"
+    },
+    "tools-traceroute": {
+      "title": "Traceroute"
+    },
+    "users": {
+      "title": "Usuários"
+    },
+    "vlans": {
+      "title": "VLANs"
+    },
+    "vpn": {
+      "title": "VPN"
+    },
+    "vrrp": {
+      "title": "VRRP"
+    },
+    "wan": {
+      "title": "WAN"
+    },
+    "wifi-clients": {
+      "title": "Clientes Wi-Fi"
+    },
+    "wifi-map": {
+      "title": "Mapa Wi-Fi"
+    },
+    "wifi-networks": {
+      "title": "Redes Wi-Fi"
+    },
+    "wireguard": {
+      "title": "WireGuard"
+    }
+  },
+  "res": {
+    "addressList": {
+      "field": {
+        "address": {
+          "help": "Um host, um prefixo (192.0.2.0/24), um intervalo (192.0.2.10-192.0.2.20) ou um nome DNS.",
+          "label": "Endereço",
+          "placeholder": "192.0.2.10"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "creationTime": {
+          "label": "Criado em"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dynamic": {
+          "label": "Dinâmico"
+        },
+        "list": {
+          "label": "Lista",
+          "placeholder": "blocklist"
+        },
+        "timeout": {
+          "help": "Deixe vazio para uma entrada permanente. Uma entrada com timeout é dinâmica: é removida quando o timeout expira e não é salva na configuração.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        }
+      },
+      "label": "Entrada da lista de endereços",
+      "title": "Entrada da lista de endereços"
+    },
+    "addressList6": {
+      "field": {
+        "address": {
+          "help": "Um endereço IPv6, um prefixo (2001:db8::/48) ou um nome DNS.",
+          "label": "Endereço",
+          "placeholder": "2001:db8::10"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dynamic": {
+          "label": "Dinâmico"
+        },
+        "list": {
+          "label": "Lista",
+          "placeholder": "blocklist"
+        },
+        "timeout": {
+          "help": "Deixe vazio para uma entrada permanente. Uma entrada com timeout é dinâmica: é removida quando o timeout expira e não é salva na configuração.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        }
+      },
+      "label": "Entrada da lista de endereços IPv6",
+      "title": "Entrada da lista de endereços IPv6"
+    },
+    "arp": {
+      "field": {
+        "address": {
+          "label": "Endereço"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "complete": {
+          "label": "Completo"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dynamic": {
+          "label": "Dinâmico"
+        },
+        "interface": {
+          "label": "Interface"
+        },
+        "macAddress": {
+          "label": "Endereço MAC"
+        },
+        "published": {
+          "help": "Responder ao ARP deste endereço na interface (proxy ARP para um host).",
+          "label": "Publicado"
+        },
+        "status": {
+          "label": "Status"
+        }
+      },
+      "label": "Entrada ARP",
+      "title": "Entrada ARP"
+    },
+    "bridge": {
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "dhcpSnooping": {
+          "label": "Snooping de DHCP"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "igmpSnooping": {
+          "label": "Snooping de IGMP"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "bridge1"
+        },
+        "protocolMode": {
+          "label": "Modo de protocolo"
+        },
+        "vlanFiltering": {
+          "label": "Filtragem de VLAN"
+        }
+      },
+      "label": "Bridge",
+      "title": "Bridge"
+    },
+    "bridgePort": {
+      "field": {
+        "bridge": {
+          "label": "Bridge"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "frameTypes": {
+          "label": "Tipos de quadro"
+        },
+        "interface": {
+          "label": "Interface"
+        },
+        "pvid": {
+          "label": "PVID"
+        }
+      },
+      "label": "Porta de bridge",
+      "title": "Porta de bridge"
+    },
+    "capsChannel": {
+      "field": {
+        "band": {
+          "label": "Banda"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "frequency": {
+          "label": "Frequência",
+          "placeholder": "5180,5260 ou 5180-5730"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "5Ghz Channels"
+        },
+        "secondaryFrequency": {
+          "label": "Frequência secundária"
+        },
+        "skipDfsChannels": {
+          "label": "Ignorar canais DFS"
+        },
+        "width": {
+          "label": "Largura do canal"
+        }
+      },
+      "label": "Perfil de canal",
+      "title": "Perfil de canal do CAPsMAN"
+    },
+    "capsConfig": {
+      "field": {
+        "channel": {
+          "label": "Perfil de canal"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "country": {
+          "label": "País"
+        },
+        "datapath": {
+          "label": "Perfil de datapath"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "hideSsid": {
+          "label": "Ocultar SSID"
+        },
+        "mode": {
+          "label": "Modo"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "Guest WiFi 5Ghz"
+        },
+        "security": {
+          "label": "Perfil de segurança"
+        },
+        "ssid": {
+          "label": "SSID"
+        }
+      },
+      "label": "Perfil de configuração",
+      "title": "Perfil de configuração do CAPsMAN"
+    },
+    "capsDatapath": {
+      "field": {
+        "bridge": {
+          "label": "Bridge"
+        },
+        "clientIsolation": {
+          "label": "Isolamento de clientes"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "datapath"
+        },
+        "trafficProcessing": {
+          "label": "Processamento de tráfego"
+        },
+        "vlanId": {
+          "label": "ID da VLAN"
+        }
+      },
+      "label": "Perfil de datapath",
+      "title": "Perfil de datapath do CAPsMAN"
+    },
+    "capsProvisioning": {
+      "action": {
+        "disable": "Desativar",
+        "enable": "Ativar"
+      },
+      "field": {
+        "action": {
+          "label": "Ação"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "identityRegexp": {
+          "label": "Regexp de identidade"
+        },
+        "masterConfiguration": {
+          "label": "Configuração principal"
+        },
+        "nameFormat": {
+          "label": "Formato do nome",
+          "placeholder": "%I-%N"
+        },
+        "radioMac": {
+          "help": "corresponde a apenas um rádio; deixe em branco para corresponder a qualquer um",
+          "label": "MAC do rádio"
+        },
+        "slaveConfigurations": {
+          "help": "uma lista separada por vírgulas: os SSIDs extras provisionados no mesmo rádio",
+          "label": "Configurações escravas"
+        },
+        "supportedBands": {
+          "help": "uma lista separada por vírgulas: a regra corresponde a um rádio que ofereça qualquer uma delas",
+          "label": "Bandas suportadas"
+        }
+      },
+      "label": "Regra de provisionamento",
+      "title": "Regra de provisionamento do CAPsMAN"
+    },
+    "capsSecurity": {
+      "field": {
+        "authenticationTypes": {
+          "help": "em branco é uma rede aberta",
+          "label": "Autenticação"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "ft": {
+          "label": "Roaming rápido 802.11r"
+        },
+        "ftOverDs": {
+          "label": "FT sobre DS"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "Guest WiFi"
+        },
+        "passphrase": {
+          "help": "deixe em branco para manter a senha atual",
+          "label": "Senha"
+        },
+        "wps": {
+          "label": "WPS"
+        }
+      },
+      "label": "Perfil de segurança",
+      "title": "Perfil de segurança do CAPsMAN"
+    },
+    "certificate": {
+      "action": {
+        "sign": "Assinar"
+      },
+      "field": {
+        "authority": {
+          "label": "Autoridade"
+        },
+        "commonName": {
+          "label": "Common Name",
+          "placeholder": "router.lan"
+        },
+        "daysValid": {
+          "label": "Dias de validade"
+        },
+        "expiresAfter": {
+          "label": "Expira em"
+        },
+        "fingerprint": {
+          "label": "Fingerprint"
+        },
+        "invalidAfter": {
+          "label": "Inválido após"
+        },
+        "keySize": {
+          "label": "Tamanho da chave"
+        },
+        "keyType": {
+          "label": "Tipo de chave"
+        },
+        "keyUsage": {
+          "help": "Separados por vírgula, por exemplo key-cert-sign,crl-sign para uma CA. Vazio mantém o padrão do RouterOS.",
+          "label": "Uso da chave",
+          "placeholder": "digital-signature,key-encipherment,tls-server"
+        },
+        "name": {
+          "label": "Nome"
+        },
+        "privateKey": {
+          "label": "Chave privada"
+        },
+        "subjectAltName": {
+          "help": "Outros nomes para os quais o certificado é válido, cada um como DNS:, IP: ou email:.",
+          "label": "Nomes alternativos",
+          "placeholder": "DNS:router.lan,IP:192.168.88.1"
+        },
+        "trustStore": {
+          "help": "Quais recursos podem confiar neste certificado, separados por vírgula: all, ou por exemplo ipsec, fetch, dns.",
+          "label": "Repositório de confiança",
+          "placeholder": "all"
+        },
+        "trusted": {
+          "label": "Confiável"
+        }
+      },
+      "label": "Certificado",
+      "title": "Certificado"
+    },
+    "clock": {
+      "field": {
+        "date": {
+          "label": "Data"
+        },
+        "dstActive": {
+          "label": "Horário de verão"
+        },
+        "gmtOffset": {
+          "label": "Deslocamento GMT"
+        },
+        "time": {
+          "label": "Hora"
+        },
+        "timeZoneAutodetect": {
+          "label": "Detectar fuso horário"
+        },
+        "timeZoneName": {
+          "help": "Um nome de fuso horário IANA, ou manual.",
+          "label": "Fuso horário",
+          "placeholder": "Europe/Berlin"
+        }
+      },
+      "label": "Relógio",
+      "title": "Relógio"
+    },
+    "container": {
+      "action": {
+        "start": "Iniciar",
+        "stop": "Parar"
+      },
+      "field": {
+        "cmd": {
+          "label": "Comando"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "dns": {
+          "label": "DNS"
+        },
+        "entrypoint": {
+          "label": "Entrypoint"
+        },
+        "envlists": {
+          "label": "Listas de env"
+        },
+        "hostname": {
+          "label": "Hostname"
+        },
+        "interface": {
+          "label": "Interface"
+        },
+        "logging": {
+          "label": "Logging"
+        },
+        "memoryHigh": {
+          "label": "Memória alta",
+          "placeholder": "unlimited"
+        },
+        "mountlists": {
+          "label": "Listas de montagem"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "pihole"
+        },
+        "remoteImage": {
+          "label": "Imagem",
+          "placeholder": "library/alpine:latest"
+        },
+        "restartCount": {
+          "label": "Reinicializações"
+        },
+        "restartPolicy": {
+          "label": "Política de reinicialização"
+        },
+        "rootDir": {
+          "label": "Diretório raiz",
+          "placeholder": "disk1/pihole"
+        },
+        "running": {
+          "label": "Em execução"
+        },
+        "startOnBoot": {
+          "label": "Iniciar na inicialização"
+        },
+        "tag": {
+          "label": "Tag"
+        }
+      },
+      "label": "Contêiner",
+      "title": "Contêiner"
+    },
+    "containerConfig": {
+      "field": {
+        "layerDir": {
+          "label": "Diretório de camadas"
+        },
+        "memoryCurrent": {
+          "label": "Memória em uso"
+        },
+        "memoryHigh": {
+          "label": "Memória alta",
+          "placeholder": "unlimited"
+        },
+        "password": {
+          "label": "Senha do registry"
+        },
+        "registryUrl": {
+          "label": "Registry",
+          "placeholder": "https://registry-1.docker.io"
+        },
+        "tmpdir": {
+          "label": "Diretório de pull",
+          "placeholder": "disk1/pull"
+        },
+        "username": {
+          "label": "Usuário do registry"
+        }
+      },
+      "label": "Configurações do contêiner",
+      "title": "Configurações do contêiner"
+    },
+    "containerEnv": {
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "key": {
+          "label": "Chave",
+          "placeholder": "TZ"
+        },
+        "list": {
+          "label": "Lista",
+          "placeholder": "pihole-env"
+        },
+        "value": {
+          "help": "Nunca exibido depois de salvo: valores de variáveis de ambiente costumam conter senhas. Deixe em branco para mantê-lo.",
+          "label": "Valor"
+        }
+      },
+      "label": "Variável de ambiente do contêiner",
+      "title": "Variável de ambiente do contêiner"
+    },
+    "containerMount": {
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dst": {
+          "label": "Destino",
+          "placeholder": "/etc/pihole"
+        },
+        "list": {
+          "label": "Lista",
+          "placeholder": "pihole-mounts"
+        },
+        "mode": {
+          "label": "Modo"
+        },
+        "src": {
+          "label": "Origem",
+          "placeholder": "disk1/pihole-data"
+        }
+      },
+      "label": "Montagem do contêiner",
+      "title": "Montagem do contêiner"
+    },
+    "dhcpClient": {
+      "field": {
+        "addDefaultRoute": {
+          "label": "Adicionar rota padrão"
+        },
+        "address": {
+          "label": "Endereço"
+        },
+        "checkGateway": {
+          "label": "Verificar gateway"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "defaultRouteDistance": {
+          "label": "Distância da rota padrão"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "expiresAfter": {
+          "label": "Expira após"
+        },
+        "gateway": {
+          "label": "Gateway"
+        },
+        "interface": {
+          "label": "Interface"
+        },
+        "script": {
+          "label": "Script"
+        },
+        "status": {
+          "label": "Status"
+        },
+        "usePeerDns": {
+          "label": "Usar DNS do peer"
+        },
+        "usePeerNtp": {
+          "label": "Usar NTP do peer"
+        }
+      },
+      "label": "Cliente DHCP",
+      "title": "Cliente DHCP"
+    },
+    "dhcpLease": {
+      "action": {
+        "makeStatic": "Tornar estático"
+      },
+      "field": {
+        "address": {
+          "label": "Endereço"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "macAddress": {
+          "label": "Endereço MAC"
+        },
+        "server": {
+          "label": "Servidor",
+          "placeholder": "all"
+        }
+      },
+      "label": "Lease",
+      "title": "Lease DHCP"
+    },
+    "dhcpNetwork": {
+      "field": {
+        "address": {
+          "label": "Rede",
+          "placeholder": "192.168.88.0/24"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "dnsServer": {
+          "help": "Separados por vírgula.",
+          "label": "Servidores DNS",
+          "placeholder": "192.168.88.1"
+        },
+        "domain": {
+          "label": "Domínio"
+        },
+        "gateway": {
+          "label": "Gateway",
+          "placeholder": "192.168.88.1"
+        },
+        "netmask": {
+          "help": "Vazio usa o da própria rede.",
+          "label": "Máscara de rede"
+        },
+        "ntpServer": {
+          "label": "Servidores NTP"
+        }
+      },
+      "label": "Rede DHCP",
+      "title": "Rede DHCP"
+    },
+    "dhcpServer": {
+      "field": {
+        "addArp": {
+          "label": "Adicionar ARP para leases"
+        },
+        "addressPool": {
+          "help": "Um pool de Pools de IP, ou static-only para distribuir apenas leases estáticos.",
+          "label": "Pool de endereços"
+        },
+        "authoritative": {
+          "label": "Autoritativo"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "conflictDetection": {
+          "label": "Detecção de conflitos"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "interface": {
+          "label": "Interface"
+        },
+        "invalid": {
+          "label": "Inválido"
+        },
+        "ipv6OnlyPreferred": {
+          "help": "RouterOS 7.25 e posterior. Respeita a opção DHCP 108, para que um cliente capaz de operar só com IPv6 abra mão do lease IPv4. Deixe em branco para manter a configuração do roteador; um roteador mais antigo nunca a recebe.",
+          "label": "IPv6-only preferido"
+        },
+        "leaseScript": {
+          "label": "Script de lease"
+        },
+        "leaseTime": {
+          "label": "Tempo de lease",
+          "placeholder": "30m"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "dhcp1"
+        }
+      },
+      "label": "Servidor DHCP",
+      "title": "Servidor DHCP"
+    },
+    "dhcpv6Binding": {
+      "action": {
+        "makeStatic": "Tornar estático"
+      },
+      "field": {
+        "address": {
+          "help": "O prefixo (ou endereço) que este cliente recebe.",
+          "label": "Endereço",
+          "placeholder": "2001:db8:100:1::/64"
+        },
+        "clientAddress": {
+          "label": "Endereço do cliente"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "duid": {
+          "help": "O identificador único DHCP do cliente, como o RouterOS o mostra.",
+          "label": "DUID",
+          "placeholder": "0x00030001..."
+        },
+        "dynamic": {
+          "label": "Dinâmico"
+        },
+        "expiresAfter": {
+          "label": "Expira após"
+        },
+        "iaType": {
+          "label": "Tipo"
+        },
+        "iaid": {
+          "label": "IAID"
+        },
+        "lastSeen": {
+          "label": "Visto por último"
+        },
+        "server": {
+          "label": "Servidor"
+        },
+        "status": {
+          "label": "Status"
+        }
+      },
+      "label": "Binding DHCPv6",
+      "title": "Binding DHCPv6"
+    },
+    "dhcpv6Client": {
+      "field": {
+        "addDefaultRoute": {
+          "help": "Adiciona ::/0 pelo servidor DHCPv6.",
+          "label": "Adicionar rota padrão"
+        },
+        "address": {
+          "label": "Endereço"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "dhcpServerV6": {
+          "label": "Servidor"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dynamic": {
+          "label": "Dinâmico"
+        },
+        "interface": {
+          "label": "Interface"
+        },
+        "invalid": {
+          "label": "Inválido"
+        },
+        "poolName": {
+          "help": "O pool dinâmico em que o prefixo delegado é colocado.",
+          "label": "Pool",
+          "placeholder": "isp6"
+        },
+        "poolPrefixLength": {
+          "help": "O tamanho de cada parte que o pool distribui.",
+          "label": "Tamanho do prefixo do pool",
+          "placeholder": "64"
+        },
+        "prefix": {
+          "label": "Prefixo"
+        },
+        "request": {
+          "help": "address: um endereço para esta interface; prefix: um prefixo delegado, para o pool abaixo; info: apenas outras configurações.",
+          "label": "Solicitação"
+        },
+        "status": {
+          "label": "Status"
+        },
+        "usePeerDns": {
+          "label": "Usar DNS do peer"
+        }
+      },
+      "label": "Cliente DHCPv6",
+      "title": "Cliente DHCPv6"
+    },
+    "dhcpv6Server": {
+      "field": {
+        "addressPool": {
+          "help": "O pool do qual os endereços únicos são distribuídos, se houver.",
+          "label": "Pool de endereços"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dynamic": {
+          "label": "Dinâmico"
+        },
+        "interface": {
+          "label": "Interface"
+        },
+        "invalid": {
+          "label": "Inválido"
+        },
+        "leaseTime": {
+          "label": "Tempo de lease",
+          "placeholder": "30m"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "dhcp6-lan"
+        },
+        "prefixPool": {
+          "help": "O pool do qual os prefixos são delegados.",
+          "label": "Pool de prefixos"
+        }
+      },
+      "label": "Servidor DHCPv6",
+      "title": "Servidor DHCPv6"
+    },
+    "dnsAdlist": {
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "file": {
+          "help": "Uma lista que já está no roteador, em vez de uma URL. Definido quando a lista é adicionada.",
+          "label": "Arquivo"
+        },
+        "matchCount": {
+          "label": "Correspondências"
+        },
+        "nameCount": {
+          "label": "Nomes"
+        },
+        "sslVerify": {
+          "label": "Verificar certificado"
+        },
+        "url": {
+          "help": "Uma lista no formato hosts, relida a cada 4 horas. Definido quando a lista é adicionada; uma nova origem é uma nova lista.",
+          "label": "URL",
+          "placeholder": "https://example.com/hosts.txt"
+        }
+      },
+      "label": "Adlist",
+      "title": "Adlist de DNS"
+    },
+    "dnsForwarder": {
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dnsServers": {
+          "help": "Endereços ou nomes de host, separados por vírgula. As consultas vão para estes e para os servidores DoH, alternadamente, uma para cada.",
+          "label": "Servidores DNS",
+          "placeholder": "198.51.100.53,198.51.100.54",
+          "suggest": {
+            "1-1-1-1-1-0-0-1": "Cloudflare",
+            "208-67-222-222-208-67-220-220": "OpenDNS",
+            "77-88-8-8-77-88-8-1": "Yandex",
+            "8-8-8-8-8-8-4-4": "Google",
+            "9-9-9-9-149-112-112-112": "Quad9",
+            "94-140-14-14-94-140-15-15": "AdGuard"
+          }
+        },
+        "dohServers": {
+          "help": "URLs de DNS sobre HTTPS, separadas por vírgula. Os nomes de host delas são resolvidos pelos servidores do próprio resolvedor.",
+          "label": "Servidores DoH",
+          "placeholder": "https://dns.example/dns-query",
+          "suggest": {
+            "https-cloudflare-dns-com-dns-query": "Cloudflare",
+            "https-common-dot-dns-yandex-net-dns-query": "Yandex",
+            "https-dns-adguard-dns-com-dns-query": "AdGuard",
+            "https-dns-google-dns-query": "Google",
+            "https-dns-quad9-net-dns-query": "Quad9",
+            "https-doh-opendns-com-dns-query": "OpenDNS"
+          }
+        },
+        "name": {
+          "help": "O que uma entrada FWD escreve em Encaminhar para.",
+          "label": "Nome",
+          "placeholder": "corp"
+        },
+        "verifyDohCert": {
+          "label": "Verificar certificado DoH"
+        }
+      },
+      "label": "Encaminhador de DNS",
+      "title": "Encaminhador de DNS"
+    },
+    "dnsSettings": {
+      "action": {
+        "flushCache": "Limpar cache",
+        "reloadAdlists": "Recarregar adlists"
+      },
+      "field": {
+        "addressListExtraTime": {
+          "help": "Por quanto tempo um endereço que uma entrada estática colocou em uma lista de endereços sobrevive ao TTL da resposta.",
+          "label": "Tempo extra da lista de endereços",
+          "placeholder": "0s"
+        },
+        "allowRemoteRequests": {
+          "help": "Responder DNS para outros dispositivos. Mantenha-o protegido por firewall contra a internet.",
+          "label": "Allow Remote Requests"
+        },
+        "cacheMaxTtl": {
+          "label": "TTL máx. do cache",
+          "placeholder": "1w"
+        },
+        "cacheSize": {
+          "label": "Tamanho do cache (KiB)"
+        },
+        "cacheUsed": {
+          "label": "Cache em uso (KiB)"
+        },
+        "dohMaxConcurrentQueries": {
+          "label": "Máx. de consultas simultâneas",
+          "placeholder": "50"
+        },
+        "dohMaxServerConnections": {
+          "label": "Máx. de conexões com o servidor",
+          "placeholder": "5"
+        },
+        "dohTimeout": {
+          "label": "Timeout",
+          "placeholder": "5s"
+        },
+        "dynamicServers": {
+          "label": "Servidores dinâmicos"
+        },
+        "maxConcurrentQueries": {
+          "label": "Máx. de consultas simultâneas",
+          "placeholder": "100"
+        },
+        "maxConcurrentTcpSessions": {
+          "label": "Máx. de sessões TCP simultâneas",
+          "placeholder": "20"
+        },
+        "maxUdpPacketSize": {
+          "label": "Tamanho máx. de pacote UDP",
+          "placeholder": "4096"
+        },
+        "mdnsRepeatIfaces": {
+          "help": "Interfaces cujo mDNS é repetido entre si, separadas por vírgula. Somente IPv4, e a chain input deve aceitar UDP 5353 nelas.",
+          "label": "Interfaces de repetição mDNS"
+        },
+        "queryServerTimeout": {
+          "label": "Timeout do servidor de consulta",
+          "placeholder": "2s"
+        },
+        "queryTotalTimeout": {
+          "label": "Timeout total da consulta",
+          "placeholder": "10s"
+        },
+        "servers": {
+          "help": "Resolvedores upstream, separados por vírgula.",
+          "label": "Servidores",
+          "placeholder": "1.1.1.1,9.9.9.9",
+          "suggest": {
+            "1-1-1-1-1-0-0-1": "Cloudflare",
+            "208-67-222-222-208-67-220-220": "OpenDNS",
+            "77-88-8-8-77-88-8-1": "Yandex",
+            "8-8-8-8-8-8-4-4": "Google",
+            "9-9-9-9-149-112-112-112": "Quad9",
+            "94-140-14-14-94-140-15-15": "AdGuard"
+          }
+        },
+        "useDohServer": {
+          "help": "DNS sobre HTTPS. Vazio usa DNS simples. Não há fallback para DNS simples enquanto estiver definido; o nome de host dele é consultado por Servidores ou por uma entrada estática.",
+          "label": "Servidor DoH",
+          "placeholder": "https://cloudflare-dns.com/dns-query",
+          "suggest": {
+            "https-cloudflare-dns-com-dns-query": "Cloudflare",
+            "https-common-dot-dns-yandex-net-dns-query": "Yandex",
+            "https-dns-adguard-dns-com-dns-query": "AdGuard",
+            "https-dns-google-dns-query": "Google",
+            "https-dns-quad9-net-dns-query": "Quad9",
+            "https-doh-opendns-com-dns-query": "OpenDNS"
+          }
+        },
+        "verifyDohCert": {
+          "label": "Verificar certificado DoH"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "Configurações de DNS",
+      "tab": {
+        "cache": "Cache",
+        "doh": "DoH",
+        "general": "Geral",
+        "limits": "Limites"
+      },
+      "title": "Configurações de DNS"
+    },
+    "dnsStatic": {
+      "field": {
+        "address": {
+          "label": "Endereço"
+        },
+        "addressList": {
+          "help": "A lista de endereços do firewall à qual os endereços respondidos são adicionados. Cada um permanece pelo TTL da resposta mais o Tempo extra da lista de endereços do resolvedor.",
+          "label": "Lista de endereços",
+          "placeholder": "to_vpn"
+        },
+        "cname": {
+          "label": "Nome canônico"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dynamic": {
+          "label": "Dinâmico"
+        },
+        "forwardTo": {
+          "help": "O nome de um encaminhador, ou o endereço ou nome de host de um servidor. Vazio usa os servidores do próprio resolvedor.",
+          "label": "Encaminhar para",
+          "placeholder": "198.51.100.53"
+        },
+        "matchSubdomain": {
+          "label": "Corresponder subdomínios"
+        },
+        "mxExchange": {
+          "label": "Servidor de e-mail",
+          "placeholder": "mx1.lan"
+        },
+        "mxPreference": {
+          "label": "Preferência",
+          "placeholder": "10"
+        },
+        "name": {
+          "help": "O domínio que esta entrada responde. Deixe vazio para uma entrada Regexp.",
+          "label": "Nome",
+          "placeholder": "server.lan"
+        },
+        "ns": {
+          "label": "Servidor de nomes",
+          "placeholder": "ns1.lan"
+        },
+        "regexp": {
+          "help": "Comparado no lugar de Nome. Escreva em minúsculas: as consultas são convertidas para minúsculas antes da comparação.",
+          "label": "Regexp",
+          "placeholder": "^host[0-9]+\\.example\\.com$"
+        },
+        "srvPort": {
+          "label": "Porta",
+          "placeholder": "0"
+        },
+        "srvPriority": {
+          "label": "Prioridade",
+          "placeholder": "0"
+        },
+        "srvTarget": {
+          "help": "Sem ponto final. O Nome acima deve ser _service._proto.name, por exemplo _sip._tcp.office.lan",
+          "label": "Destino",
+          "placeholder": "host.lan"
+        },
+        "srvWeight": {
+          "label": "Peso",
+          "placeholder": "0"
+        },
+        "text": {
+          "label": "Texto"
+        },
+        "ttl": {
+          "label": "TTL",
+          "placeholder": "1d"
+        },
+        "type": {
+          "label": "Tipo"
+        }
+      },
+      "label": "Entrada DNS",
+      "title": "Entrada de DNS estático"
+    },
+    "file": {
+      "field": {
+        "contents": {
+          "help": "Texto, até 60000 bytes. É gravado uma única vez; o MikroDash não o lê de volta.",
+          "label": "Conteúdo"
+        },
+        "lastModified": {
+          "label": "Última modificação"
+        },
+        "name": {
+          "help": "Uma pasta pode ser indicada primeiro, como em flash/notes.txt.",
+          "label": "Nome",
+          "placeholder": "notes.txt"
+        },
+        "size": {
+          "label": "Tamanho"
+        },
+        "type": {
+          "label": "Tipo"
+        }
+      },
+      "label": "Arquivo",
+      "title": "Arquivo"
+    },
+    "fwFilter": {
+      "action": {
+        "disable": "Desativar",
+        "enable": "Ativar"
+      },
+      "field": {
+        "action": {
+          "label": "Ação"
+        },
+        "addressList": {
+          "label": "Lista de endereços"
+        },
+        "addressListTimeout": {
+          "help": "Uma duração, ou none-dynamic / none-static para manter a entrada.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Bytes"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "connectionBytes": {
+          "label": "Bytes da conexão",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Limite de conexões",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Um nome de marca, ou no-mark para nenhuma.",
+          "label": "Marca de conexão"
+        },
+        "connectionNatState": {
+          "help": "Uma lista separada por vírgulas de: srcnat, dstnat, ein-snat, ein-dnat.",
+          "label": "Estado NAT da conexão"
+        },
+        "connectionRate": {
+          "label": "Taxa da conexão",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Uma lista separada por vírgulas de: invalid, established, related, new, untracked.",
+          "label": "Estado da conexão",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Tipo de conexão"
+        },
+        "content": {
+          "label": "Conteúdo"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Endereço de destino"
+        },
+        "dstAddressList": {
+          "label": "Lista de endereços de destino"
+        },
+        "dstAddressType": {
+          "label": "Tipo de endereço de destino"
+        },
+        "dstLimit": {
+          "help": "Taxa, burst, modo e, opcionalmente, a expiração.",
+          "label": "Limite de destino",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Porta de destino",
+          "placeholder": "443 ou 1000-2000"
+        },
+        "fragment": {
+          "label": "Fragmento"
+        },
+        "hotspot": {
+          "help": "Uma lista separada por vírgulas de: auth, from-client, http, local-dst, to-client. Prefixe um deles com ! para negá-lo.",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "Tipo:código. Exige o protocolo definido como ICMP.",
+          "label": "Opções ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Porta de bridge de entrada"
+        },
+        "inBridgePortList": {
+          "label": "Lista de portas de bridge de entrada"
+        },
+        "inInterface": {
+          "label": "Interface de entrada"
+        },
+        "inInterfaceList": {
+          "label": "Lista de interfaces de entrada"
+        },
+        "ingressPriority": {
+          "label": "Prioridade de entrada"
+        },
+        "ipsecPolicy": {
+          "help": "Uma direção e uma política: in ou out, depois ipsec ou none.",
+          "label": "Política IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "Opções IPv4"
+        },
+        "jumpTarget": {
+          "label": "Destino do jump"
+        },
+        "layer7Protocol": {
+          "label": "Protocolo Layer7"
+        },
+        "limit": {
+          "help": "Taxa, burst e unidade: 10/1s,5:packet.",
+          "label": "Limite",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Log"
+        },
+        "logPrefix": {
+          "label": "Prefixo do log"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Porta de bridge de saída"
+        },
+        "outBridgePortList": {
+          "label": "Lista de portas de bridge de saída"
+        },
+        "outInterface": {
+          "label": "Interface de saída"
+        },
+        "outInterfaceList": {
+          "label": "Lista de interfaces de saída"
+        },
+        "p2p": {
+          "label": "P2P"
+        },
+        "packetMark": {
+          "help": "Um nome de marca, ou no-mark para nenhuma.",
+          "label": "Marca de pacote"
+        },
+        "packetSize": {
+          "label": "Tamanho do pacote",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Pacotes"
+        },
+        "perConnectionClassifier": {
+          "label": "Classificador por conexão",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Corresponde à porta de origem ou de destino.",
+          "label": "Qualquer porta"
+        },
+        "priority": {
+          "label": "Prioridade"
+        },
+        "protocol": {
+          "label": "Protocolo"
+        },
+        "psd": {
+          "help": "Detecção de varredura de portas: limite de peso, atraso, pesos das portas baixas e altas.",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "Uma porcentagem, de 1 a 99.",
+          "label": "Aleatório"
+        },
+        "realm": {
+          "label": "Realm"
+        },
+        "rejectWith": {
+          "label": "Rejeitar com"
+        },
+        "routingMark": {
+          "label": "Marca de roteamento"
+        },
+        "srcAddress": {
+          "label": "Endereço de origem",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Lista de endereços de origem"
+        },
+        "srcAddressType": {
+          "label": "Tipo de endereço de origem"
+        },
+        "srcMacAddress": {
+          "label": "Endereço MAC de origem"
+        },
+        "srcPort": {
+          "label": "Porta de origem"
+        },
+        "tcpFlags": {
+          "help": "Uma lista separada por vírgulas de: ack, cwr, ece, fin, psh, rst, syn, urg. Use ! antes de uma flag para corresponder a ela quando estiver desmarcada.",
+          "label": "Flags TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Horário",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Host TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal, not-equal, less-than ou greater-than, depois um número.",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "Regra de filtro",
+      "tab": {
+        "action": "Ação",
+        "advanced": "Avançado",
+        "extra": "Extra",
+        "general": "Geral",
+        "statistics": "Estatísticas"
+      },
+      "title": "Regra de filtro de firewall"
+    },
+    "fwFilter6": {
+      "action": {
+        "disable": "Desativar",
+        "enable": "Ativar"
+      },
+      "field": {
+        "action": {
+          "label": "Ação"
+        },
+        "addressList": {
+          "label": "Lista de endereços"
+        },
+        "addressListTimeout": {
+          "help": "Uma duração, ou none-dynamic / none-static para manter a entrada.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Bytes"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "connectionBytes": {
+          "label": "Bytes da conexão",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Limite de conexões",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Um nome de marca, ou no-mark para nenhuma.",
+          "label": "Marca de conexão"
+        },
+        "connectionNatState": {
+          "help": "Uma lista separada por vírgulas de: srcnat, dstnat, ein-snat, ein-dnat.",
+          "label": "Estado NAT da conexão"
+        },
+        "connectionRate": {
+          "label": "Taxa da conexão",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Uma lista separada por vírgulas de: invalid, established, related, new, untracked.",
+          "label": "Estado da conexão",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Tipo de conexão"
+        },
+        "content": {
+          "label": "Conteúdo"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Endereço de destino"
+        },
+        "dstAddressList": {
+          "label": "Lista de endereços de destino"
+        },
+        "dstAddressType": {
+          "label": "Tipo de endereço de destino"
+        },
+        "dstLimit": {
+          "help": "Taxa, burst, modo e, opcionalmente, a expiração.",
+          "label": "Limite de destino",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Porta de destino",
+          "placeholder": "443 ou 1000-2000"
+        },
+        "headers": {
+          "help": "Uma lista separada por vírgulas de: hop, dst, route, frag, ah, esp, none, proto.",
+          "label": "Cabeçalhos IPv6"
+        },
+        "hopLimit": {
+          "help": "equal, not-equal, less-than ou greater-than, depois um número.",
+          "label": "Hop Limit",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "Tipo:código. Exige o protocolo definido como ICMP.",
+          "label": "Opções ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Porta de bridge de entrada"
+        },
+        "inBridgePortList": {
+          "label": "Lista de portas de bridge de entrada"
+        },
+        "inInterface": {
+          "label": "Interface de entrada"
+        },
+        "inInterfaceList": {
+          "label": "Lista de interfaces de entrada"
+        },
+        "ingressPriority": {
+          "label": "Prioridade de entrada"
+        },
+        "ipsecPolicy": {
+          "help": "Uma direção e uma política: in ou out, depois ipsec ou none.",
+          "label": "Política IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "Destino do jump"
+        },
+        "limit": {
+          "help": "Taxa, burst e unidade: 10/1s,5:packet.",
+          "label": "Limite",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Log"
+        },
+        "logPrefix": {
+          "label": "Prefixo do log"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Porta de bridge de saída"
+        },
+        "outBridgePortList": {
+          "label": "Lista de portas de bridge de saída"
+        },
+        "outInterface": {
+          "label": "Interface de saída"
+        },
+        "outInterfaceList": {
+          "label": "Lista de interfaces de saída"
+        },
+        "packetMark": {
+          "help": "Um nome de marca, ou no-mark para nenhuma.",
+          "label": "Marca de pacote"
+        },
+        "packetSize": {
+          "label": "Tamanho do pacote",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Pacotes"
+        },
+        "perConnectionClassifier": {
+          "label": "Classificador por conexão",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Corresponde à porta de origem ou de destino.",
+          "label": "Qualquer porta"
+        },
+        "priority": {
+          "label": "Prioridade"
+        },
+        "protocol": {
+          "label": "Protocolo"
+        },
+        "random": {
+          "help": "Uma porcentagem, de 1 a 99.",
+          "label": "Aleatório"
+        },
+        "rejectWith": {
+          "label": "Rejeitar com"
+        },
+        "routingMark": {
+          "label": "Marca de roteamento"
+        },
+        "srcAddress": {
+          "label": "Endereço de origem",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Lista de endereços de origem"
+        },
+        "srcAddressType": {
+          "label": "Tipo de endereço de origem"
+        },
+        "srcMacAddress": {
+          "label": "Endereço MAC de origem"
+        },
+        "srcPort": {
+          "label": "Porta de origem"
+        },
+        "tcpFlags": {
+          "help": "Uma lista separada por vírgulas de: ack, cwr, ece, fin, psh, rst, syn, urg. Use ! antes de uma flag para corresponder a ela quando estiver desmarcada.",
+          "label": "Flags TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Horário",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Host TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "Regra de filtro IPv6",
+      "tab": {
+        "action": "Ação",
+        "advanced": "Avançado",
+        "extra": "Extra",
+        "general": "Geral",
+        "statistics": "Estatísticas"
+      },
+      "title": "Regra de filtro de firewall IPv6"
+    },
+    "fwMangle": {
+      "action": {
+        "disable": "Desativar",
+        "enable": "Ativar"
+      },
+      "field": {
+        "action": {
+          "label": "Ação"
+        },
+        "addressList": {
+          "label": "Lista de endereços"
+        },
+        "addressListTimeout": {
+          "help": "Uma duração, ou none-dynamic / none-static para manter a entrada.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Bytes"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "connectionBytes": {
+          "label": "Bytes da conexão",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Limite de conexões",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Um nome de marca, ou no-mark para nenhuma.",
+          "label": "Marca de conexão"
+        },
+        "connectionNatState": {
+          "help": "Uma lista separada por vírgulas de: srcnat, dstnat, ein-snat, ein-dnat.",
+          "label": "Estado NAT da conexão"
+        },
+        "connectionRate": {
+          "label": "Taxa da conexão",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Uma lista separada por vírgulas de: invalid, established, related, new, untracked.",
+          "label": "Estado da conexão",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Tipo de conexão"
+        },
+        "content": {
+          "label": "Conteúdo"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Endereço de destino"
+        },
+        "dstAddressList": {
+          "label": "Lista de endereços de destino"
+        },
+        "dstAddressType": {
+          "label": "Tipo de endereço de destino"
+        },
+        "dstLimit": {
+          "help": "Taxa, burst, modo e, opcionalmente, a expiração.",
+          "label": "Limite de destino",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Porta de destino",
+          "placeholder": "443 ou 1000-2000"
+        },
+        "fragment": {
+          "label": "Fragmento"
+        },
+        "hotspot": {
+          "help": "Uma lista separada por vírgulas de: auth, from-client, http, local-dst, to-client. Prefixe um deles com ! para negá-lo.",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "Tipo:código. Exige o protocolo definido como ICMP.",
+          "label": "Opções ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Porta de bridge de entrada"
+        },
+        "inBridgePortList": {
+          "label": "Lista de portas de bridge de entrada"
+        },
+        "inInterface": {
+          "label": "Interface de entrada"
+        },
+        "inInterfaceList": {
+          "label": "Lista de interfaces de entrada"
+        },
+        "ingressPriority": {
+          "label": "Prioridade de entrada"
+        },
+        "ipsecPolicy": {
+          "help": "Uma direção e uma política: in ou out, depois ipsec ou none.",
+          "label": "Política IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "Opções IPv4"
+        },
+        "jumpTarget": {
+          "label": "Destino do jump"
+        },
+        "layer7Protocol": {
+          "label": "Protocolo Layer7"
+        },
+        "limit": {
+          "help": "Taxa, burst e unidade: 10/1s,5:packet.",
+          "label": "Limite",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Log"
+        },
+        "logPrefix": {
+          "label": "Prefixo do log"
+        },
+        "newConnectionMark": {
+          "label": "Nova marca de conexão"
+        },
+        "newDscp": {
+          "help": "0 a 63, ou from-priority / from-priority-to-high-3-bits.",
+          "label": "Novo DSCP"
+        },
+        "newMss": {
+          "help": "Um tamanho em bytes, ou clamp-to-pmtu.",
+          "label": "Novo MSS",
+          "placeholder": "clamp-to-pmtu"
+        },
+        "newPacketMark": {
+          "label": "Nova marca de pacote"
+        },
+        "newPriority": {
+          "help": "0 a 7, ou from-dscp / from-dscp-high-3-bits / from-ingress.",
+          "label": "Nova prioridade"
+        },
+        "newRoutingMark": {
+          "label": "Nova marca de roteamento"
+        },
+        "newTtl": {
+          "help": "set, increment ou decrement, depois um número.",
+          "label": "Novo TTL",
+          "placeholder": "set:64"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Porta de bridge de saída"
+        },
+        "outBridgePortList": {
+          "label": "Lista de portas de bridge de saída"
+        },
+        "outInterface": {
+          "label": "Interface de saída"
+        },
+        "outInterfaceList": {
+          "label": "Lista de interfaces de saída"
+        },
+        "p2p": {
+          "label": "P2P"
+        },
+        "packetMark": {
+          "help": "Um nome de marca, ou no-mark para nenhuma.",
+          "label": "Marca de pacote"
+        },
+        "packetSize": {
+          "label": "Tamanho do pacote",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Pacotes"
+        },
+        "passthrough": {
+          "label": "Passthrough"
+        },
+        "perConnectionClassifier": {
+          "label": "Classificador por conexão",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Corresponde à porta de origem ou de destino.",
+          "label": "Qualquer porta"
+        },
+        "priority": {
+          "label": "Prioridade"
+        },
+        "protocol": {
+          "label": "Protocolo"
+        },
+        "psd": {
+          "help": "Detecção de varredura de portas: limite de peso, atraso, pesos das portas baixas e altas.",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "Uma porcentagem, de 1 a 99.",
+          "label": "Aleatório"
+        },
+        "realm": {
+          "label": "Realm"
+        },
+        "routeDst": {
+          "label": "Destino da rota"
+        },
+        "routingMark": {
+          "label": "Marca de roteamento"
+        },
+        "sniffId": {
+          "label": "ID do sniff"
+        },
+        "sniffTarget": {
+          "label": "Alvo do sniff"
+        },
+        "sniffTargetPort": {
+          "label": "Porta do alvo do sniff"
+        },
+        "srcAddress": {
+          "label": "Endereço de origem",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Lista de endereços de origem"
+        },
+        "srcAddressType": {
+          "label": "Tipo de endereço de origem"
+        },
+        "srcMacAddress": {
+          "label": "Endereço MAC de origem"
+        },
+        "srcPort": {
+          "label": "Porta de origem"
+        },
+        "tcpFlags": {
+          "help": "Uma lista separada por vírgulas de: ack, cwr, ece, fin, psh, rst, syn, urg. Use ! antes de uma flag para corresponder a ela quando estiver desmarcada.",
+          "label": "Flags TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Horário",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Host TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal, not-equal, less-than ou greater-than, depois um número.",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "Regra de mangle",
+      "tab": {
+        "action": "Ação",
+        "advanced": "Avançado",
+        "extra": "Extra",
+        "general": "Geral",
+        "statistics": "Estatísticas"
+      },
+      "title": "Regra de mangle de firewall"
+    },
+    "fwMangle6": {
+      "action": {
+        "disable": "Desativar",
+        "enable": "Ativar"
+      },
+      "field": {
+        "action": {
+          "label": "Ação"
+        },
+        "addressList": {
+          "label": "Lista de endereços"
+        },
+        "addressListTimeout": {
+          "help": "Uma duração, ou none-dynamic / none-static para manter a entrada.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Bytes"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "connectionBytes": {
+          "label": "Bytes da conexão",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Limite de conexões",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Um nome de marca, ou no-mark para nenhuma.",
+          "label": "Marca de conexão"
+        },
+        "connectionNatState": {
+          "help": "Uma lista separada por vírgulas de: srcnat, dstnat, ein-snat, ein-dnat.",
+          "label": "Estado NAT da conexão"
+        },
+        "connectionRate": {
+          "label": "Taxa da conexão",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Uma lista separada por vírgulas de: invalid, established, related, new, untracked.",
+          "label": "Estado da conexão",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Tipo de conexão"
+        },
+        "content": {
+          "label": "Conteúdo"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Endereço de destino"
+        },
+        "dstAddressList": {
+          "label": "Lista de endereços de destino"
+        },
+        "dstAddressType": {
+          "label": "Tipo de endereço de destino"
+        },
+        "dstLimit": {
+          "help": "Taxa, burst, modo e, opcionalmente, a expiração.",
+          "label": "Limite de destino",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Porta de destino",
+          "placeholder": "443 ou 1000-2000"
+        },
+        "dstPrefix": {
+          "label": "Prefixo de destino"
+        },
+        "headers": {
+          "help": "Uma lista separada por vírgulas de: hop, dst, route, frag, ah, esp, none, proto.",
+          "label": "Cabeçalhos IPv6"
+        },
+        "hopLimit": {
+          "help": "equal, not-equal, less-than ou greater-than, depois um número.",
+          "label": "Hop Limit",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "Tipo:código. Exige o protocolo definido como ICMP.",
+          "label": "Opções ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Porta de bridge de entrada"
+        },
+        "inBridgePortList": {
+          "label": "Lista de portas de bridge de entrada"
+        },
+        "inInterface": {
+          "label": "Interface de entrada"
+        },
+        "inInterfaceList": {
+          "label": "Lista de interfaces de entrada"
+        },
+        "ingressPriority": {
+          "label": "Prioridade de entrada"
+        },
+        "ipsecPolicy": {
+          "help": "Uma direção e uma política: in ou out, depois ipsec ou none.",
+          "label": "Política IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "Destino do jump"
+        },
+        "limit": {
+          "help": "Taxa, burst e unidade: 10/1s,5:packet.",
+          "label": "Limite",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Log"
+        },
+        "logPrefix": {
+          "label": "Prefixo do log"
+        },
+        "newConnectionMark": {
+          "label": "Nova marca de conexão"
+        },
+        "newDscp": {
+          "help": "0 a 63, ou from-priority / from-priority-to-high-3-bits.",
+          "label": "Novo DSCP"
+        },
+        "newHopLimit": {
+          "help": "set, increment ou decrement, depois um número.",
+          "label": "Novo hop limit",
+          "placeholder": "set:64"
+        },
+        "newMss": {
+          "help": "Um tamanho em bytes, ou clamp-to-pmtu.",
+          "label": "Novo MSS",
+          "placeholder": "clamp-to-pmtu"
+        },
+        "newPacketMark": {
+          "label": "Nova marca de pacote"
+        },
+        "newPriority": {
+          "help": "0 a 7, ou from-dscp / from-dscp-high-3-bits / from-ingress.",
+          "label": "Nova prioridade"
+        },
+        "newRoutingMark": {
+          "label": "Nova marca de roteamento"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Porta de bridge de saída"
+        },
+        "outBridgePortList": {
+          "label": "Lista de portas de bridge de saída"
+        },
+        "outInterface": {
+          "label": "Interface de saída"
+        },
+        "outInterfaceList": {
+          "label": "Lista de interfaces de saída"
+        },
+        "packetMark": {
+          "help": "Um nome de marca, ou no-mark para nenhuma.",
+          "label": "Marca de pacote"
+        },
+        "packetSize": {
+          "label": "Tamanho do pacote",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Pacotes"
+        },
+        "passthrough": {
+          "label": "Passthrough"
+        },
+        "perConnectionClassifier": {
+          "label": "Classificador por conexão",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Corresponde à porta de origem ou de destino.",
+          "label": "Qualquer porta"
+        },
+        "priority": {
+          "label": "Prioridade"
+        },
+        "protocol": {
+          "label": "Protocolo"
+        },
+        "random": {
+          "help": "Uma porcentagem, de 1 a 99.",
+          "label": "Aleatório"
+        },
+        "routingMark": {
+          "label": "Marca de roteamento"
+        },
+        "sniffId": {
+          "label": "ID do sniff"
+        },
+        "sniffTarget": {
+          "label": "Alvo do sniff"
+        },
+        "sniffTargetPort": {
+          "label": "Porta do alvo do sniff"
+        },
+        "srcAddress": {
+          "label": "Endereço de origem",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Lista de endereços de origem"
+        },
+        "srcAddressType": {
+          "label": "Tipo de endereço de origem"
+        },
+        "srcMacAddress": {
+          "label": "Endereço MAC de origem"
+        },
+        "srcPort": {
+          "label": "Porta de origem"
+        },
+        "srcPrefix": {
+          "label": "Prefixo de origem"
+        },
+        "tcpFlags": {
+          "help": "Uma lista separada por vírgulas de: ack, cwr, ece, fin, psh, rst, syn, urg. Use ! antes de uma flag para corresponder a ela quando estiver desmarcada.",
+          "label": "Flags TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Horário",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Host TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "Regra de mangle IPv6",
+      "tab": {
+        "action": "Ação",
+        "advanced": "Avançado",
+        "extra": "Extra",
+        "general": "Geral",
+        "statistics": "Estatísticas"
+      },
+      "title": "Regra de mangle de firewall IPv6"
+    },
+    "fwNat": {
+      "action": {
+        "disable": "Desativar",
+        "enable": "Ativar"
+      },
+      "field": {
+        "action": {
+          "label": "Ação"
+        },
+        "addressList": {
+          "label": "Lista de endereços"
+        },
+        "addressListTimeout": {
+          "help": "Uma duração, ou none-dynamic / none-static para manter a entrada.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Bytes"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "connectionBytes": {
+          "label": "Bytes da conexão",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Limite de conexões",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Um nome de marca, ou no-mark para nenhuma.",
+          "label": "Marca de conexão"
+        },
+        "connectionRate": {
+          "label": "Taxa da conexão",
+          "placeholder": "0-100k"
+        },
+        "connectionType": {
+          "label": "Tipo de conexão"
+        },
+        "content": {
+          "label": "Conteúdo"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Endereço de destino"
+        },
+        "dstAddressList": {
+          "label": "Lista de endereços de destino"
+        },
+        "dstAddressType": {
+          "label": "Tipo de endereço de destino"
+        },
+        "dstLimit": {
+          "help": "Taxa, burst, modo e, opcionalmente, a expiração.",
+          "label": "Limite de destino",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Porta de destino",
+          "placeholder": "443 ou 1000-2000"
+        },
+        "fragment": {
+          "label": "Fragmento"
+        },
+        "hotspot": {
+          "help": "Uma lista separada por vírgulas de: auth, from-client, http, local-dst, to-client. Prefixe um deles com ! para negá-lo.",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "Tipo:código. Exige o protocolo definido como ICMP.",
+          "label": "Opções ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Porta de bridge de entrada"
+        },
+        "inBridgePortList": {
+          "label": "Lista de portas de bridge de entrada"
+        },
+        "inInterface": {
+          "label": "Interface de entrada"
+        },
+        "inInterfaceList": {
+          "label": "Lista de interfaces de entrada"
+        },
+        "ingressPriority": {
+          "label": "Prioridade de entrada"
+        },
+        "ipsecPolicy": {
+          "help": "Uma direção e uma política: in ou out, depois ipsec ou none.",
+          "label": "Política IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "Opções IPv4"
+        },
+        "jumpTarget": {
+          "label": "Destino do jump"
+        },
+        "layer7Protocol": {
+          "label": "Protocolo Layer7"
+        },
+        "limit": {
+          "help": "Taxa, burst e unidade: 10/1s,5:packet.",
+          "label": "Limite",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Log"
+        },
+        "logPrefix": {
+          "label": "Prefixo do log"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Porta de bridge de saída"
+        },
+        "outBridgePortList": {
+          "label": "Lista de portas de bridge de saída"
+        },
+        "outInterface": {
+          "label": "Interface de saída"
+        },
+        "outInterfaceList": {
+          "label": "Lista de interfaces de saída"
+        },
+        "packetMark": {
+          "help": "Um nome de marca, ou no-mark para nenhuma.",
+          "label": "Marca de pacote"
+        },
+        "packetSize": {
+          "label": "Tamanho do pacote",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Pacotes"
+        },
+        "perConnectionClassifier": {
+          "label": "Classificador por conexão",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Corresponde à porta de origem ou de destino.",
+          "label": "Qualquer porta"
+        },
+        "priority": {
+          "label": "Prioridade"
+        },
+        "protocol": {
+          "label": "Protocolo"
+        },
+        "psd": {
+          "help": "Detecção de varredura de portas: limite de peso, atraso, pesos das portas baixas e altas.",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "Uma porcentagem, de 1 a 99.",
+          "label": "Aleatório"
+        },
+        "randomisePorts": {
+          "label": "Randomizar portas"
+        },
+        "realm": {
+          "label": "Realm"
+        },
+        "routingMark": {
+          "label": "Marca de roteamento"
+        },
+        "sameNotByDst": {
+          "label": "Same Not By Dst."
+        },
+        "socks5Port": {
+          "label": "Porta SOCKS5"
+        },
+        "socks5Server": {
+          "label": "Servidor SOCKS5"
+        },
+        "socksifyService": {
+          "label": "Serviço Socksify"
+        },
+        "srcAddress": {
+          "label": "Endereço de origem",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Lista de endereços de origem"
+        },
+        "srcAddressType": {
+          "label": "Tipo de endereço de origem"
+        },
+        "srcMacAddress": {
+          "label": "Endereço MAC de origem"
+        },
+        "srcPort": {
+          "label": "Porta de origem"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Horário",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "toAddresses": {
+          "label": "Para endereços"
+        },
+        "toPorts": {
+          "label": "Para portas"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal, not-equal, less-than ou greater-than, depois um número.",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "Regra de NAT",
+      "tab": {
+        "action": "Ação",
+        "advanced": "Avançado",
+        "extra": "Extra",
+        "general": "Geral",
+        "statistics": "Estatísticas"
+      },
+      "title": "Regra de NAT do firewall"
+    },
+    "fwNat6": {
+      "action": {
+        "disable": "Desativar",
+        "enable": "Ativar"
+      },
+      "field": {
+        "action": {
+          "label": "Ação"
+        },
+        "addressList": {
+          "label": "Lista de endereços"
+        },
+        "addressListTimeout": {
+          "help": "Uma duração, ou none-dynamic / none-static para manter a entrada.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Bytes"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "connectionBytes": {
+          "label": "Bytes da conexão",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Limite de conexões",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Um nome de marca, ou no-mark para nenhuma.",
+          "label": "Marca de conexão"
+        },
+        "connectionRate": {
+          "label": "Taxa da conexão",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Uma lista separada por vírgulas de: invalid, established, related, new, untracked.",
+          "label": "Estado da conexão",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Tipo de conexão"
+        },
+        "content": {
+          "label": "Conteúdo"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Endereço de destino"
+        },
+        "dstAddressList": {
+          "label": "Lista de endereços de destino"
+        },
+        "dstAddressType": {
+          "label": "Tipo de endereço de destino"
+        },
+        "dstLimit": {
+          "help": "Taxa, burst, modo e, opcionalmente, a expiração.",
+          "label": "Limite de destino",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Porta de destino",
+          "placeholder": "443 ou 1000-2000"
+        },
+        "headers": {
+          "help": "Uma lista separada por vírgulas de: hop, dst, route, frag, ah, esp, none, proto.",
+          "label": "Cabeçalhos IPv6"
+        },
+        "hopLimit": {
+          "help": "equal, not-equal, less-than ou greater-than, depois um número.",
+          "label": "Hop Limit",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "Tipo:código. Exige o protocolo definido como ICMP.",
+          "label": "Opções ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Porta de bridge de entrada"
+        },
+        "inBridgePortList": {
+          "label": "Lista de portas de bridge de entrada"
+        },
+        "inInterface": {
+          "label": "Interface de entrada"
+        },
+        "inInterfaceList": {
+          "label": "Lista de interfaces de entrada"
+        },
+        "ingressPriority": {
+          "label": "Prioridade de entrada"
+        },
+        "ipsecPolicy": {
+          "help": "Uma direção e uma política: in ou out, depois ipsec ou none.",
+          "label": "Política IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "Destino do jump"
+        },
+        "limit": {
+          "help": "Taxa, burst e unidade: 10/1s,5:packet.",
+          "label": "Limite",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Log"
+        },
+        "logPrefix": {
+          "label": "Prefixo do log"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Porta de bridge de saída"
+        },
+        "outBridgePortList": {
+          "label": "Lista de portas de bridge de saída"
+        },
+        "outInterface": {
+          "label": "Interface de saída"
+        },
+        "outInterfaceList": {
+          "label": "Lista de interfaces de saída"
+        },
+        "packetMark": {
+          "help": "Um nome de marca, ou no-mark para nenhuma.",
+          "label": "Marca de pacote"
+        },
+        "packetSize": {
+          "label": "Tamanho do pacote",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Pacotes"
+        },
+        "perConnectionClassifier": {
+          "label": "Classificador por conexão",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Corresponde à porta de origem ou de destino.",
+          "label": "Qualquer porta"
+        },
+        "priority": {
+          "label": "Prioridade"
+        },
+        "protocol": {
+          "label": "Protocolo"
+        },
+        "random": {
+          "help": "Uma porcentagem, de 1 a 99.",
+          "label": "Aleatório"
+        },
+        "routingMark": {
+          "label": "Marca de roteamento"
+        },
+        "srcAddress": {
+          "label": "Endereço de origem",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Lista de endereços de origem"
+        },
+        "srcAddressType": {
+          "label": "Tipo de endereço de origem"
+        },
+        "srcMacAddress": {
+          "label": "Endereço MAC de origem"
+        },
+        "srcPort": {
+          "label": "Porta de origem"
+        },
+        "tcpFlags": {
+          "help": "Uma lista separada por vírgulas de: ack, cwr, ece, fin, psh, rst, syn, urg. Use ! antes de uma flag para corresponder a ela quando estiver desmarcada.",
+          "label": "Flags TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Horário",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "toAddress": {
+          "label": "Para endereço"
+        },
+        "toPorts": {
+          "label": "Para portas"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "Regra de NAT IPv6",
+      "tab": {
+        "action": "Ação",
+        "advanced": "Avançado",
+        "extra": "Extra",
+        "general": "Geral",
+        "statistics": "Estatísticas"
+      },
+      "title": "Regra de NAT IPv6 do firewall"
+    },
+    "fwRaw": {
+      "action": {
+        "disable": "Desativar",
+        "enable": "Ativar"
+      },
+      "field": {
+        "action": {
+          "label": "Ação"
+        },
+        "addressList": {
+          "label": "Lista de endereços"
+        },
+        "addressListTimeout": {
+          "help": "Uma duração, ou none-dynamic / none-static para manter a entrada.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Bytes"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "content": {
+          "label": "Conteúdo"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Endereço de destino"
+        },
+        "dstAddressList": {
+          "label": "Lista de endereços de destino"
+        },
+        "dstAddressType": {
+          "label": "Tipo de endereço de destino"
+        },
+        "dstLimit": {
+          "help": "Taxa, burst, modo e, opcionalmente, a expiração.",
+          "label": "Limite de destino",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Porta de destino",
+          "placeholder": "443 ou 1000-2000"
+        },
+        "fragment": {
+          "label": "Fragmento"
+        },
+        "hotspot": {
+          "help": "Uma lista separada por vírgulas de: auth, from-client, http, local-dst, to-client. Prefixe um deles com ! para negá-lo.",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "Tipo:código. Exige o protocolo definido como ICMP.",
+          "label": "Opções ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Porta de bridge de entrada"
+        },
+        "inBridgePortList": {
+          "label": "Lista de portas de bridge de entrada"
+        },
+        "inInterface": {
+          "label": "Interface de entrada"
+        },
+        "inInterfaceList": {
+          "label": "Lista de interfaces de entrada"
+        },
+        "ingressPriority": {
+          "label": "Prioridade de entrada"
+        },
+        "ipsecPolicy": {
+          "help": "Uma direção e uma política: in ou out, depois ipsec ou none.",
+          "label": "Política IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "Opções IPv4"
+        },
+        "jumpTarget": {
+          "label": "Destino do jump"
+        },
+        "limit": {
+          "help": "Taxa, burst e unidade: 10/1s,5:packet.",
+          "label": "Limite",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Log"
+        },
+        "logPrefix": {
+          "label": "Prefixo do log"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Porta de bridge de saída"
+        },
+        "outBridgePortList": {
+          "label": "Lista de portas de bridge de saída"
+        },
+        "outInterface": {
+          "label": "Interface de saída"
+        },
+        "outInterfaceList": {
+          "label": "Lista de interfaces de saída"
+        },
+        "packetMark": {
+          "help": "Um nome de marca, ou no-mark para nenhuma.",
+          "label": "Marca de pacote"
+        },
+        "packetSize": {
+          "label": "Tamanho do pacote",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Pacotes"
+        },
+        "perConnectionClassifier": {
+          "label": "Classificador por conexão",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Corresponde à porta de origem ou de destino.",
+          "label": "Qualquer porta"
+        },
+        "priority": {
+          "label": "Prioridade"
+        },
+        "protocol": {
+          "label": "Protocolo"
+        },
+        "psd": {
+          "help": "Detecção de varredura de portas: limite de peso, atraso, pesos das portas baixas e altas.",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "Uma porcentagem, de 1 a 99.",
+          "label": "Aleatório"
+        },
+        "srcAddress": {
+          "label": "Endereço de origem",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Lista de endereços de origem"
+        },
+        "srcAddressType": {
+          "label": "Tipo de endereço de origem"
+        },
+        "srcMacAddress": {
+          "label": "Endereço MAC de origem"
+        },
+        "srcPort": {
+          "label": "Porta de origem"
+        },
+        "tcpFlags": {
+          "help": "Uma lista separada por vírgulas de: ack, cwr, ece, fin, psh, rst, syn, urg. Use ! antes de uma flag para corresponder a ela quando estiver desmarcada.",
+          "label": "Flags TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Horário",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Host TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal, not-equal, less-than ou greater-than, depois um número.",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "Regra raw",
+      "tab": {
+        "action": "Ação",
+        "advanced": "Avançado",
+        "extra": "Extra",
+        "general": "Geral",
+        "statistics": "Estatísticas"
+      },
+      "title": "Regra raw do firewall"
+    },
+    "fwRaw6": {
+      "action": {
+        "disable": "Desativar",
+        "enable": "Ativar"
+      },
+      "field": {
+        "action": {
+          "label": "Ação"
+        },
+        "addressList": {
+          "label": "Lista de endereços"
+        },
+        "addressListTimeout": {
+          "help": "Uma duração, ou none-dynamic / none-static para manter a entrada.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Bytes"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "content": {
+          "label": "Conteúdo"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Endereço de destino"
+        },
+        "dstAddressList": {
+          "label": "Lista de endereços de destino"
+        },
+        "dstAddressType": {
+          "label": "Tipo de endereço de destino"
+        },
+        "dstLimit": {
+          "help": "Taxa, burst, modo e, opcionalmente, a expiração.",
+          "label": "Limite de destino",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Porta de destino",
+          "placeholder": "443 ou 1000-2000"
+        },
+        "headers": {
+          "help": "Uma lista separada por vírgulas de: hop, dst, route, frag, ah, esp, none, proto.",
+          "label": "Cabeçalhos IPv6"
+        },
+        "hopLimit": {
+          "help": "equal, not-equal, less-than ou greater-than, depois um número.",
+          "label": "Hop Limit",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "Tipo:código. Exige o protocolo definido como ICMP.",
+          "label": "Opções ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Porta de bridge de entrada"
+        },
+        "inBridgePortList": {
+          "label": "Lista de portas de bridge de entrada"
+        },
+        "inInterface": {
+          "label": "Interface de entrada"
+        },
+        "inInterfaceList": {
+          "label": "Lista de interfaces de entrada"
+        },
+        "ingressPriority": {
+          "label": "Prioridade de entrada"
+        },
+        "ipsecPolicy": {
+          "help": "Uma direção e uma política: in ou out, depois ipsec ou none.",
+          "label": "Política IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "Destino do jump"
+        },
+        "limit": {
+          "help": "Taxa, burst e unidade: 10/1s,5:packet.",
+          "label": "Limite",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Log"
+        },
+        "logPrefix": {
+          "label": "Prefixo do log"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Porta de bridge de saída"
+        },
+        "outBridgePortList": {
+          "label": "Lista de portas de bridge de saída"
+        },
+        "outInterface": {
+          "label": "Interface de saída"
+        },
+        "outInterfaceList": {
+          "label": "Lista de interfaces de saída"
+        },
+        "packetMark": {
+          "help": "Um nome de marca, ou no-mark para nenhuma.",
+          "label": "Marca de pacote"
+        },
+        "packetSize": {
+          "label": "Tamanho do pacote",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Pacotes"
+        },
+        "perConnectionClassifier": {
+          "label": "Classificador por conexão",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Corresponde à porta de origem ou de destino.",
+          "label": "Qualquer porta"
+        },
+        "priority": {
+          "label": "Prioridade"
+        },
+        "protocol": {
+          "label": "Protocolo"
+        },
+        "random": {
+          "help": "Uma porcentagem, de 1 a 99.",
+          "label": "Aleatório"
+        },
+        "srcAddress": {
+          "label": "Endereço de origem",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Lista de endereços de origem"
+        },
+        "srcAddressType": {
+          "label": "Tipo de endereço de origem"
+        },
+        "srcMacAddress": {
+          "label": "Endereço MAC de origem"
+        },
+        "srcPort": {
+          "label": "Porta de origem"
+        },
+        "tcpFlags": {
+          "help": "Uma lista separada por vírgulas de: ack, cwr, ece, fin, psh, rst, syn, urg. Use ! antes de uma flag para corresponder a ela quando estiver desmarcada.",
+          "label": "Flags TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Horário",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Host TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "Regra raw IPv6",
+      "tab": {
+        "action": "Ação",
+        "advanced": "Avançado",
+        "extra": "Extra",
+        "general": "Geral",
+        "statistics": "Estatísticas"
+      },
+      "title": "Regra raw IPv6 do firewall"
+    },
+    "ifList": {
+      "field": {
+        "builtin": {
+          "label": "Integrada"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "dynamic": {
+          "label": "Dinâmica"
+        },
+        "exclude": {
+          "help": "Listas cujas interfaces nunca são membros, separadas por vírgula.",
+          "label": "Excluir"
+        },
+        "include": {
+          "help": "Outras listas cujas interfaces também são membros, separadas por vírgula: all, dynamic, static, none ou uma lista sua.",
+          "label": "Incluir",
+          "placeholder": "dynamic"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "LAN"
+        }
+      },
+      "label": "Lista de interfaces",
+      "title": "Lista de interfaces"
+    },
+    "ifListMember": {
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dynamic": {
+          "label": "Dinâmico"
+        },
+        "interface": {
+          "label": "Interface"
+        },
+        "list": {
+          "label": "Lista"
+        }
+      },
+      "label": "Membro da lista de interfaces",
+      "title": "Membro da lista de interfaces"
+    },
+    "iface": {
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativada"
+        },
+        "name": {
+          "label": "Nome"
+        }
+      },
+      "label": "Interface",
+      "title": "Interface"
+    },
+    "ipAddress": {
+      "field": {
+        "address": {
+          "label": "Endereço",
+          "placeholder": "192.168.88.1/24"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativada"
+        },
+        "dynamic": {
+          "label": "Dinâmica"
+        },
+        "interface": {
+          "label": "Interface",
+          "placeholder": "bridge"
+        },
+        "invalid": {
+          "label": "Inválida"
+        },
+        "network": {
+          "label": "Rede"
+        }
+      },
+      "label": "Endereço IPv4",
+      "title": "Endereço IPv4"
+    },
+    "ipPool": {
+      "field": {
+        "available": {
+          "label": "Disponível"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "dhcp-pool"
+        },
+        "nextPool": {
+          "help": "De onde vêm os endereços quando este pool se esgota. Vazio significa nenhum.",
+          "label": "Próximo pool"
+        },
+        "ranges": {
+          "help": "Um ou mais intervalos ou prefixos, separados por vírgula.",
+          "label": "Intervalos",
+          "placeholder": "10.0.0.50-10.0.0.254"
+        },
+        "total": {
+          "label": "Total"
+        },
+        "used": {
+          "label": "Em uso"
+        }
+      },
+      "label": "Pool de IP",
+      "title": "Pool de IP"
+    },
+    "ipService": {
+      "field": {
+        "availableFrom": {
+          "help": "Endereços ou prefixos autorizados a conectar, separados por vírgula. Vazio admite qualquer endereço.",
+          "label": "\"Available From\" (disponível de)",
+          "placeholder": "192.0.2.0/24"
+        },
+        "certificate": {
+          "help": "O certificado que um serviço TLS apresenta. Vazio significa nenhum.",
+          "label": "Certificado"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dynamic": {
+          "label": "Dinâmico"
+        },
+        "maxSessions": {
+          "label": "Máx. de sessões"
+        },
+        "name": {
+          "label": "Serviço"
+        },
+        "port": {
+          "label": "Porta"
+        },
+        "proto": {
+          "label": "Protocolo"
+        },
+        "remote": {
+          "label": "Remoto"
+        },
+        "tlsVersion": {
+          "label": "Versão do TLS",
+          "placeholder": "any"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "Serviço de IP",
+      "title": "Serviço de IP"
+    },
+    "ipsecIdentity": {
+      "field": {
+        "authMethod": {
+          "label": "Autenticação"
+        },
+        "certificate": {
+          "label": "Certificado"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativada"
+        },
+        "dynamic": {
+          "label": "Dinâmica"
+        },
+        "generatePolicy": {
+          "label": "Gerar política"
+        },
+        "matchBy": {
+          "label": "Corresponder por"
+        },
+        "modeConfig": {
+          "label": "Mode Config"
+        },
+        "myId": {
+          "help": "auto, address:…, fqdn:…, user-fqdn:…, key-id:… ou dn",
+          "label": "Meu ID",
+          "placeholder": "auto"
+        },
+        "password": {
+          "label": "Senha"
+        },
+        "peer": {
+          "label": "Peer"
+        },
+        "policyTemplateGroup": {
+          "label": "Grupo de templates de política"
+        },
+        "remoteCertificate": {
+          "label": "Certificado remoto"
+        },
+        "remoteId": {
+          "label": "ID remoto",
+          "placeholder": "auto"
+        },
+        "secret": {
+          "label": "Chave pré-compartilhada"
+        },
+        "username": {
+          "label": "Nome de usuário"
+        }
+      },
+      "label": "Identidade IPsec",
+      "title": "Identidade IPsec"
+    },
+    "ipsecPeer": {
+      "field": {
+        "address": {
+          "help": "A outra ponta: um endereço, um prefixo ou um nome a resolver.",
+          "label": "Endereço",
+          "placeholder": "203.0.113.10"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dynamic": {
+          "label": "Dinâmico"
+        },
+        "exchangeMode": {
+          "label": "Modo de troca"
+        },
+        "localAddress": {
+          "label": "Endereço local"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "branch-office"
+        },
+        "passive": {
+          "help": "Aguardar a outra ponta se conectar em vez de iniciar a conexão.",
+          "label": "Passivo"
+        },
+        "port": {
+          "label": "Porta"
+        },
+        "ppkSecret": {
+          "label": "Segredo PPK"
+        },
+        "profile": {
+          "label": "Perfil"
+        },
+        "responder": {
+          "label": "Respondedor"
+        },
+        "sendInitialContact": {
+          "label": "Enviar Initial Contact"
+        }
+      },
+      "label": "Peer IPsec",
+      "title": "Peer IPsec"
+    },
+    "ipsecPolicy": {
+      "field": {
+        "action": {
+          "label": "Ação"
+        },
+        "active": {
+          "label": "Ativa"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativada"
+        },
+        "dstAddress": {
+          "label": "Destino",
+          "placeholder": "192.168.99.0/24"
+        },
+        "dstPort": {
+          "label": "Porta de destino",
+          "placeholder": "any"
+        },
+        "invalid": {
+          "label": "Inválida"
+        },
+        "ipsecProtocols": {
+          "label": "Protocolos IPsec",
+          "placeholder": "esp"
+        },
+        "level": {
+          "label": "Nível"
+        },
+        "peer": {
+          "label": "Peer"
+        },
+        "ph2State": {
+          "label": "Fase 2"
+        },
+        "proposal": {
+          "label": "Proposta"
+        },
+        "protocol": {
+          "label": "Protocolo",
+          "placeholder": "all"
+        },
+        "srcAddress": {
+          "label": "Origem",
+          "placeholder": "192.168.88.0/24"
+        },
+        "srcPort": {
+          "label": "Porta de origem",
+          "placeholder": "any"
+        },
+        "template": {
+          "label": "Template"
+        },
+        "tunnel": {
+          "label": "Túnel"
+        }
+      },
+      "label": "Política IPsec",
+      "title": "Política IPsec"
+    },
+    "ipv6Address": {
+      "field": {
+        "address": {
+          "label": "Endereço",
+          "placeholder": "2001:db8::1/64"
+        },
+        "advertise": {
+          "help": "Anunciar este prefixo aos hosts da interface.",
+          "label": "Anunciar"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dynamic": {
+          "label": "Dinâmico"
+        },
+        "eui64": {
+          "help": "Gerar os últimos 64 bits a partir do identificador da interface. Deixe-os zerados no endereço.",
+          "label": "EUI-64"
+        },
+        "interface": {
+          "label": "Interface",
+          "placeholder": "bridge"
+        },
+        "invalid": {
+          "label": "Inválido"
+        }
+      },
+      "label": "Endereço IPv6",
+      "title": "Endereço IPv6"
+    },
+    "ipv6Nd": {
+      "field": {
+        "advertiseDns": {
+          "label": "Anunciar DNS"
+        },
+        "advertiseMacAddress": {
+          "label": "Anunciar MAC"
+        },
+        "default": {
+          "label": "Padrão"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dns": {
+          "help": "Anunciados quando Anunciar DNS é yes; vazio anuncia os servidores DNS do próprio roteador.",
+          "label": "Servidores DNS",
+          "placeholder": "2001:db8::53"
+        },
+        "hopLimit": {
+          "label": "Hop Limit",
+          "placeholder": "não especificado"
+        },
+        "interface": {
+          "help": "Uma interface, ou all para todas as interfaces sem entrada própria.",
+          "label": "Interface",
+          "placeholder": "bridge"
+        },
+        "invalid": {
+          "label": "Inválido"
+        },
+        "managedAddressConfiguration": {
+          "help": "Informa aos hosts que obtenham endereços via DHCPv6.",
+          "label": "Endereço gerenciado"
+        },
+        "mtu": {
+          "label": "MTU",
+          "placeholder": "não especificado"
+        },
+        "otherConfiguration": {
+          "help": "Informa aos hosts que obtenham outras configurações, como DNS, via DHCPv6.",
+          "label": "Outra configuração"
+        },
+        "raInterval": {
+          "help": "O intervalo dentro do qual os anúncios não solicitados são enviados.",
+          "label": "Intervalo de RA",
+          "placeholder": "3m20s-10m"
+        },
+        "raLifetime": {
+          "help": "Por quanto tempo os hosts mantêm este roteador como roteador padrão; none significa que ele não é um.",
+          "label": "Tempo de vida de RA",
+          "placeholder": "30m"
+        },
+        "raPreference": {
+          "label": "Preferência de RA"
+        }
+      },
+      "label": "Router Advertisement",
+      "title": "Router Advertisement"
+    },
+    "ipv6NdPrefix": {
+      "field": {
+        "autonomous": {
+          "help": "Permite que os hosts formem o próprio endereço a partir do prefixo (SLAAC).",
+          "label": "Autônomo"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dynamic": {
+          "label": "Dinâmico"
+        },
+        "interface": {
+          "label": "Interface"
+        },
+        "invalid": {
+          "label": "Inválido"
+        },
+        "onLink": {
+          "help": "Informa aos hosts que o prefixo é alcançável neste enlace sem passar pelo roteador.",
+          "label": "On Link"
+        },
+        "preferredLifetime": {
+          "label": "Tempo de vida preferencial",
+          "placeholder": "1w"
+        },
+        "prefix": {
+          "help": "O prefixo a anunciar, ou none para anunciar apenas as opções.",
+          "label": "Prefixo",
+          "placeholder": "2001:db8:1::/64"
+        },
+        "validLifetime": {
+          "label": "Tempo de vida válido",
+          "placeholder": "4w2d"
+        }
+      },
+      "label": "Prefixo anunciado",
+      "title": "Prefixo anunciado"
+    },
+    "ipv6Neighbor": {
+      "field": {
+        "address": {
+          "label": "Endereço"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dynamic": {
+          "label": "Dinâmico"
+        },
+        "interface": {
+          "label": "Interface"
+        },
+        "macAddress": {
+          "label": "Endereço MAC"
+        },
+        "router": {
+          "label": "Roteador"
+        },
+        "status": {
+          "label": "Status"
+        }
+      },
+      "label": "Vizinho IPv6",
+      "title": "Vizinho IPv6"
+    },
+    "ipv6Pool": {
+      "field": {
+        "actualPrefix": {
+          "label": "Prefixo efetivo"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "dynamic": {
+          "label": "Dinâmico"
+        },
+        "inactive": {
+          "label": "Inativo"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "lan-pd"
+        },
+        "preferredLifetime": {
+          "label": "Tempo de vida preferencial"
+        },
+        "prefix": {
+          "help": "O prefixo do qual o pool distribui partes.",
+          "label": "Prefixo",
+          "placeholder": "2001:db8:100::/48"
+        },
+        "prefixLength": {
+          "help": "O tamanho de cada parte distribuída, normalmente 64.",
+          "label": "Comprimento do prefixo",
+          "placeholder": "64"
+        },
+        "validLifetime": {
+          "label": "Tempo de vida válido"
+        }
+      },
+      "label": "Pool IPv6",
+      "title": "Pool IPv6"
+    },
+    "ipv6PoolUsed": {
+      "field": {
+        "info": {
+          "label": "Info"
+        },
+        "owner": {
+          "label": "Proprietário"
+        },
+        "pool": {
+          "label": "Pool"
+        },
+        "prefix": {
+          "label": "Prefixo"
+        }
+      },
+      "label": "Uso do pool IPv6",
+      "title": "Uso do pool IPv6"
+    },
+    "logAction": {
+      "field": {
+        "diskFileCount": {
+          "label": "Qtd. de arquivos"
+        },
+        "diskFileName": {
+          "label": "Nome do arquivo"
+        },
+        "diskLinesPerFile": {
+          "label": "Linhas por arquivo"
+        },
+        "diskStopOnFull": {
+          "label": "Parar quando cheio"
+        },
+        "emailTo": {
+          "label": "E-mail para"
+        },
+        "isDefault": {
+          "label": "Padrão"
+        },
+        "memoryLines": {
+          "label": "Linhas em memória"
+        },
+        "memoryStopOnFull": {
+          "label": "Parar quando cheio"
+        },
+        "name": {
+          "label": "Nome"
+        },
+        "remote": {
+          "label": "Endereço remoto"
+        },
+        "remoteLogFormat": {
+          "label": "Formato"
+        },
+        "remotePort": {
+          "label": "Porta remota"
+        },
+        "remoteProtocol": {
+          "label": "Protocolo"
+        },
+        "script": {
+          "help": "O script a executar para cada linha correspondente. Alterá-lo é restrito a administradores globais.",
+          "label": "Script"
+        },
+        "srcAddress": {
+          "label": "Endereço de origem"
+        },
+        "target": {
+          "label": "Destino"
+        }
+      },
+      "label": "Ação de log",
+      "title": "Ação de log"
+    },
+    "logRule": {
+      "field": {
+        "action": {
+          "label": "Ação"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativada"
+        },
+        "isDefault": {
+          "label": "Padrão"
+        },
+        "prefix": {
+          "label": "Prefixo"
+        },
+        "regex": {
+          "help": "Apenas linhas cuja mensagem corresponde.",
+          "label": "Regex"
+        },
+        "topics": {
+          "help": "Tópicos, separados por vírgula; ! exclui um.",
+          "label": "Tópicos",
+          "placeholder": "info,!debug"
+        }
+      },
+      "label": "Regra de log",
+      "title": "Regra de log"
+    },
+    "netwatch": {
+      "field": {
+        "accept-icmp-time-exceeded": {
+          "help": "Contar uma resposta time-exceeded como resposta válida, para sondagem com TTL baixo.",
+          "label": "Aceitar ICMP time exceeded"
+        },
+        "certificate": {
+          "help": "O nome de um certificado em /certificate.",
+          "label": "Certificado do cliente",
+          "placeholder": "none"
+        },
+        "check-certificate": {
+          "help": "Validar a cadeia do servidor contra o repositório de certificados do roteador.",
+          "label": "Verificar certificado"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dns-server": {
+          "help": "Consultar este servidor em vez do próprio do roteador.",
+          "label": "Servidor DNS",
+          "placeholder": "de /ip/dns"
+        },
+        "early-failure-detection": {
+          "help": "Informar down assim que o teste não puder mais passar, sem esperar todos os pacotes.",
+          "label": "Detecção antecipada de falha"
+        },
+        "early-success-detection": {
+          "help": "Informar up assim que o teste não puder mais falhar, sem esperar todos os pacotes.",
+          "label": "Detecção antecipada de sucesso"
+        },
+        "host": {
+          "help": "O endereço a sondar. Para uma sondagem DNS, o nome a resolver.",
+          "label": "Host",
+          "placeholder": "8.8.8.8"
+        },
+        "http-codes": {
+          "help": "Códigos de status considerados up: intervalos separados por vírgula, por ex. 200-299,301-302.",
+          "label": "Códigos HTTP aceitos",
+          "placeholder": "100-299"
+        },
+        "ignore-initial-down": {
+          "help": "Não executar o script de down quando o primeiro resultado for down.",
+          "label": "Ignorar down inicial"
+        },
+        "ignore-initial-up": {
+          "help": "Não executar o script de up quando o primeiro resultado for up.",
+          "label": "Ignorar up inicial"
+        },
+        "interval": {
+          "help": "Com que frequência sondar, em tempo RouterOS: 30s, 5m, 1h.",
+          "label": "Intervalo",
+          "placeholder": "10s"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "isp-gateway"
+        },
+        "packet-count": {
+          "help": "Pacotes ICMP enviados por teste.",
+          "label": "Quantidade de pacotes",
+          "placeholder": "10"
+        },
+        "packet-interval": {
+          "help": "Tempo entre os pacotes de um mesmo teste.",
+          "label": "Intervalo entre pacotes",
+          "placeholder": "50ms"
+        },
+        "packet-size": {
+          "help": "Tamanho total do pacote IP, enviado com don't-fragment ativado.",
+          "label": "Tamanho do pacote",
+          "placeholder": "50"
+        },
+        "port": {
+          "label": "Porta"
+        },
+        "record-type": {
+          "label": "Tipo de registro"
+        },
+        "src-address": {
+          "help": "Sondar a partir deste endereço. Se o roteador não o possuir, o host aparece como down.",
+          "label": "Endereço de origem"
+        },
+        "start-delay": {
+          "help": "Aguardar antes da primeira sondagem depois que a entrada é adicionada ou ativada.",
+          "label": "Atraso de início",
+          "placeholder": "3s"
+        },
+        "startup-delay": {
+          "help": "Aguardar antes de sondar depois que o roteador inicia.",
+          "label": "Atraso na inicialização",
+          "placeholder": "5m"
+        },
+        "thr-avg": {
+          "help": "Down quando o tempo de ida e volta médio excede este valor.",
+          "label": "RTT médio máx.",
+          "placeholder": "100ms"
+        },
+        "thr-http-time": {
+          "help": "Down quando a resposta demora mais.",
+          "label": "Tempo de resposta máx.",
+          "placeholder": "10s"
+        },
+        "thr-jitter": {
+          "help": "Down quando o máximo menos o mínimo do tempo de ida e volta excede este valor.",
+          "label": "Jitter máx.",
+          "placeholder": "1s"
+        },
+        "thr-loss-count": {
+          "help": "Down quando esta quantidade de pacotes é perdida.",
+          "label": "Máx. de pacotes perdidos",
+          "placeholder": "sem limite"
+        },
+        "thr-loss-percent": {
+          "help": "Down quando esta parcela dos pacotes é perdida.",
+          "label": "Perda máx. %",
+          "placeholder": "85"
+        },
+        "thr-max": {
+          "help": "Down quando qualquer tempo de ida e volta excede este valor.",
+          "label": "RTT máx.",
+          "placeholder": "1s"
+        },
+        "thr-stdev": {
+          "help": "Down quando o desvio padrão do tempo de ida e volta excede este valor.",
+          "label": "Desvio máx. do RTT",
+          "placeholder": "250ms"
+        },
+        "thr-tcp-conn-time": {
+          "help": "Down quando o handshake TCP demora mais. Até 30s.",
+          "label": "Tempo máx. de conexão",
+          "placeholder": "1s"
+        },
+        "timeout": {
+          "label": "Timeout",
+          "placeholder": "1s"
+        },
+        "ttl": {
+          "label": "TTL",
+          "placeholder": "255"
+        },
+        "type": {
+          "label": "Sondagem"
+        }
+      },
+      "label": "Host NetWatch",
+      "tab": {
+        "general": "Geral",
+        "probe": "Sondagem"
+      },
+      "title": "Host NetWatch"
+    },
+    "ntpClient": {
+      "field": {
+        "enabled": {
+          "label": "Ativado"
+        },
+        "freqDrift": {
+          "label": "Desvio de frequência"
+        },
+        "mode": {
+          "label": "Modo"
+        },
+        "servers": {
+          "help": "Endereços ou nomes de host, separados por vírgula. As opções por servidor estão na aba Servidores.",
+          "label": "Servidores",
+          "placeholder": "pool.ntp.org"
+        },
+        "status": {
+          "label": "Status"
+        },
+        "syncedServer": {
+          "label": "Servidor sincronizado"
+        },
+        "systemOffset": {
+          "label": "Offset do sistema"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "Cliente NTP",
+      "title": "Cliente NTP"
+    },
+    "ntpServer": {
+      "field": {
+        "address": {
+          "help": "Um endereço ou um nome de host.",
+          "label": "Endereço",
+          "placeholder": "pool.ntp.org"
+        },
+        "authKey": {
+          "label": "Chave de autenticação"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dynamic": {
+          "label": "Dinâmico"
+        },
+        "iburst": {
+          "label": "Burst inicial"
+        },
+        "maxPoll": {
+          "label": "Poll máx.",
+          "placeholder": "10"
+        },
+        "minPoll": {
+          "label": "Poll mín.",
+          "placeholder": "6"
+        }
+      },
+      "label": "Servidor NTP",
+      "title": "Servidor NTP"
+    },
+    "ospfArea": {
+      "field": {
+        "areaId": {
+          "help": "Notação decimal pontuada. 0.0.0.0 é o backbone.",
+          "label": "ID da área",
+          "placeholder": "0.0.0.0"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "defaultCost": {
+          "label": "Custo padrão"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "inactive": {
+          "label": "Inativo"
+        },
+        "instance": {
+          "label": "Instância"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "backbone"
+        },
+        "noSummaries": {
+          "label": "Sem resumos"
+        },
+        "nssaTranslator": {
+          "label": "Tradutor NSSA"
+        },
+        "type": {
+          "label": "Tipo"
+        }
+      },
+      "label": "Área OSPF",
+      "title": "Área OSPF"
+    },
+    "ospfInstance": {
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "inFilterChain": {
+          "label": "Chain de filtro de entrada"
+        },
+        "inactive": {
+          "label": "Inativo"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "default-v2"
+        },
+        "originateDefault": {
+          "label": "Originar rota padrão"
+        },
+        "outFilterChain": {
+          "label": "Chain de filtro de saída"
+        },
+        "redistribute": {
+          "label": "Redistribuir"
+        },
+        "routerId": {
+          "help": "Um endereço, ou o nome de uma entrada de /routing/id. Vazio escolhe um.",
+          "label": "ID do roteador",
+          "placeholder": "10.0.0.1"
+        },
+        "version": {
+          "help": "2 para IPv4, 3 para IPv6.",
+          "label": "Versão"
+        }
+      },
+      "label": "Instância OSPF",
+      "title": "Instância OSPF"
+    },
+    "ospfNeighbor": {
+      "field": {
+        "address": {
+          "label": "Endereço"
+        },
+        "adjacency": {
+          "label": "Adjacente há"
+        },
+        "area": {
+          "label": "Área"
+        },
+        "instance": {
+          "label": "Instância"
+        },
+        "interface": {
+          "label": "Interface"
+        },
+        "routerId": {
+          "label": "ID do roteador"
+        },
+        "state": {
+          "label": "Estado"
+        },
+        "stateChanges": {
+          "label": "Mudanças de estado"
+        }
+      },
+      "label": "Vizinho OSPF",
+      "title": "Vizinho OSPF"
+    },
+    "ospfTemplate": {
+      "field": {
+        "area": {
+          "label": "Área"
+        },
+        "auth": {
+          "label": "Autenticação"
+        },
+        "authId": {
+          "label": "ID da chave"
+        },
+        "authKey": {
+          "label": "Chave de autenticação"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "cost": {
+          "label": "Custo"
+        },
+        "deadInterval": {
+          "label": "Dead Interval",
+          "placeholder": "40s"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "helloInterval": {
+          "label": "Hello Interval",
+          "placeholder": "10s"
+        },
+        "inactive": {
+          "label": "Inativo"
+        },
+        "interfaces": {
+          "help": "Separadas por vírgula, ou all, static ou dynamic.",
+          "label": "Interfaces",
+          "placeholder": "ether1,bridge"
+        },
+        "networks": {
+          "help": "Interfaces que possuem um endereço nestas redes.",
+          "label": "Redes",
+          "placeholder": "192.168.88.0/24"
+        },
+        "passive": {
+          "help": "Anunciar a rede da interface sem falar OSPF nela.",
+          "label": "Passiva"
+        },
+        "priority": {
+          "label": "Prioridade"
+        },
+        "type": {
+          "label": "Tipo de rede"
+        }
+      },
+      "label": "Template de interface OSPF",
+      "title": "Template de interface OSPF"
+    },
+    "ovpnClient": {
+      "field": {
+        "addDefaultRoute": {
+          "help": "Enviar todo o tráfego pelo túnel.",
+          "label": "Adicionar rota padrão"
+        },
+        "auth": {
+          "label": "Autenticação"
+        },
+        "certificate": {
+          "label": "Certificado",
+          "placeholder": "none"
+        },
+        "cipher": {
+          "label": "Cifra"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "connectTo": {
+          "label": "Conectar a",
+          "placeholder": "vpn.example.com"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "mode": {
+          "label": "Modo"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "ovpn-out1"
+        },
+        "password": {
+          "label": "Senha"
+        },
+        "port": {
+          "label": "Porta",
+          "placeholder": "1194"
+        },
+        "profile": {
+          "label": "Perfil"
+        },
+        "protocol": {
+          "label": "Protocolo"
+        },
+        "routeNopull": {
+          "label": "Ignorar rotas recebidas"
+        },
+        "running": {
+          "label": "Em execução"
+        },
+        "tlsVersion": {
+          "label": "Versão do TLS"
+        },
+        "usePeerDns": {
+          "label": "Usar DNS do peer"
+        },
+        "user": {
+          "label": "Usuário"
+        },
+        "verifyServerCertificate": {
+          "label": "Verificar certificado do servidor"
+        }
+      },
+      "label": "Cliente OpenVPN",
+      "title": "Cliente OpenVPN"
+    },
+    "ovpnServer": {
+      "field": {
+        "auth": {
+          "label": "Autenticação"
+        },
+        "certificate": {
+          "label": "Certificado"
+        },
+        "cipher": {
+          "label": "Cifra"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "defaultProfile": {
+          "label": "Perfil padrão"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "inactive": {
+          "label": "Inativo"
+        },
+        "mode": {
+          "label": "Modo"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "ovpn-server1"
+        },
+        "netmask": {
+          "label": "Máscara de rede"
+        },
+        "port": {
+          "label": "Porta",
+          "placeholder": "1194"
+        },
+        "protocol": {
+          "label": "Protocolo"
+        },
+        "pushRoutes": {
+          "label": "Enviar rotas",
+          "placeholder": "192.168.88.0 255.255.255.0"
+        },
+        "redirectGateway": {
+          "label": "Redirecionar gateway"
+        },
+        "requireClientCertificate": {
+          "label": "Exigir certificado do cliente"
+        },
+        "tlsVersion": {
+          "label": "Versão do TLS"
+        },
+        "userAuthMethod": {
+          "label": "Método de autenticação do usuário"
+        }
+      },
+      "label": "Servidor OpenVPN",
+      "title": "Servidor OpenVPN"
+    },
+    "pppProfile": {
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "localAddress": {
+          "help": "um endereço IP ou o nome de um pool de IP",
+          "label": "Endereço local"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "for-pppoe"
+        },
+        "onlyOne": {
+          "label": "Apenas uma sessão"
+        },
+        "rateLimit": {
+          "label": "Limite de taxa",
+          "placeholder": "10M/10M"
+        },
+        "remoteAddress": {
+          "help": "um endereço IP ou o nome de um pool de IP",
+          "label": "Endereço remoto"
+        },
+        "useEncryption": {
+          "label": "Usar criptografia"
+        }
+      },
+      "label": "Perfil PPP",
+      "title": "Perfil PPP"
+    },
+    "pppSecret": {
+      "action": {
+        "disable": "Desativar",
+        "enable": "Ativar"
+      },
+      "field": {
+        "callerId": {
+          "help": "Endereço MAC para PPPoE, endereço IP para PPTP e L2TP",
+          "label": "Caller ID"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "limitBytesIn": {
+          "label": "Limite de entrada (bytes)",
+          "placeholder": "0"
+        },
+        "limitBytesOut": {
+          "label": "Limite de saída (bytes)",
+          "placeholder": "0"
+        },
+        "localAddress": {
+          "label": "Endereço local"
+        },
+        "name": {
+          "label": "Usuário",
+          "placeholder": "subscriber01"
+        },
+        "password": {
+          "help": "deixe em branco para manter a senha atual",
+          "label": "Senha"
+        },
+        "profile": {
+          "label": "Perfil",
+          "placeholder": "default"
+        },
+        "remoteAddress": {
+          "label": "Endereço remoto"
+        },
+        "remoteIpv6Prefix": {
+          "help": "anunciado ao cliente para SLAAC",
+          "label": "Prefixo IPv6 remoto",
+          "placeholder": "2001:db8:1::/64"
+        },
+        "routes": {
+          "help": "dst-address gateway metric, vários separados por vírgulas. Ignorado para OpenVPN",
+          "label": "Rotas"
+        },
+        "service": {
+          "label": "Serviço",
+          "placeholder": "any"
+        }
+      },
+      "label": "PPP Secret",
+      "title": "PPP Secret"
+    },
+    "pppoeClient": {
+      "field": {
+        "acName": {
+          "label": "Nome do AC"
+        },
+        "addDefaultRoute": {
+          "label": "Adicionar rota padrão"
+        },
+        "allow": {
+          "label": "Permitir"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "defaultRouteDistance": {
+          "label": "Distância da rota padrão"
+        },
+        "dialOnDemand": {
+          "label": "Discar sob demanda"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "interface": {
+          "label": "Interface"
+        },
+        "invalid": {
+          "label": "Inválido"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "pppoe-out1"
+        },
+        "password": {
+          "label": "Senha"
+        },
+        "profile": {
+          "label": "Perfil"
+        },
+        "running": {
+          "label": "Em execução"
+        },
+        "serviceName": {
+          "label": "Nome do serviço"
+        },
+        "usePeerDns": {
+          "label": "Usar DNS do peer"
+        },
+        "user": {
+          "label": "Usuário"
+        }
+      },
+      "label": "Cliente PPPoE",
+      "title": "Cliente PPPoE"
+    },
+    "queueTree": {
+      "action": {
+        "disable": "Desativar",
+        "enable": "Ativar",
+        "reset": "Zerar contadores"
+      },
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "limitAt": {
+          "label": "Limit At",
+          "placeholder": "5M"
+        },
+        "maxLimit": {
+          "help": "0 significa ilimitado.",
+          "label": "Limite máximo",
+          "placeholder": "10M"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "nome da fila"
+        },
+        "packetMark": {
+          "label": "Marca de pacote"
+        },
+        "parent": {
+          "help": "global, uma interface ou outra fila da árvore.",
+          "label": "Pai",
+          "placeholder": "global"
+        },
+        "priority": {
+          "label": "Prioridade",
+          "placeholder": "8"
+        }
+      },
+      "label": "Árvore de filas",
+      "title": "Árvore de filas"
+    },
+    "rosGroup": {
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "group-name"
+        },
+        "policy": {
+          "label": "Permissões"
+        }
+      },
+      "label": "Grupo de usuários",
+      "title": "Grupo de usuários"
+    },
+    "rosUser": {
+      "action": {
+        "disable": "Desativar",
+        "enable": "Ativar"
+      },
+      "field": {
+        "address": {
+          "help": "Fazer login apenas a partir destes endereços. Vazio permite qualquer um.",
+          "label": "\"Allowed Address\" (endereço permitido)",
+          "placeholder": "10.0.0.0/24"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "group": {
+          "label": "Grupo"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "usuário"
+        },
+        "password": {
+          "help": "Obrigatória para um novo usuário. Deixe em branco ao editar para manter a senha atual. O roteador impõe o próprio comprimento mínimo.",
+          "label": "Senha"
+        }
+      },
+      "label": "Usuário do roteador",
+      "title": "Usuário do roteador"
+    },
+    "route": {
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "distance": {
+          "label": "Distância",
+          "placeholder": "1"
+        },
+        "dstAddress": {
+          "label": "Destino",
+          "placeholder": "0.0.0.0/0"
+        },
+        "gateway": {
+          "label": "Gateway",
+          "placeholder": "192.168.88.1 ou ether1"
+        },
+        "routingTable": {
+          "label": "Tabela de roteamento",
+          "placeholder": "main"
+        }
+      },
+      "label": "Rota",
+      "title": "Rota IPv4"
+    },
+    "route6": {
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "distance": {
+          "label": "Distância",
+          "placeholder": "1"
+        },
+        "dstAddress": {
+          "label": "Destino",
+          "placeholder": "::/0"
+        },
+        "gateway": {
+          "label": "Gateway",
+          "placeholder": "fe80::1%ether1"
+        },
+        "routingTable": {
+          "label": "Tabela de roteamento",
+          "placeholder": "main"
+        }
+      },
+      "label": "Rota IPv6",
+      "title": "Rota IPv6"
+    },
+    "routingRule": {
+      "field": {
+        "action": {
+          "label": "Ação"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dstAddress": {
+          "label": "Destino",
+          "placeholder": "0.0.0.0/0"
+        },
+        "inactive": {
+          "label": "Inativo"
+        },
+        "interface": {
+          "help": "A interface pela qual um pacote chegou. O tráfego do próprio roteador não tem nenhuma.",
+          "label": "Interface"
+        },
+        "minPrefix": {
+          "help": "Ignorar rotas da tabela com comprimento de prefixo menor que este.",
+          "label": "Prefixo mín."
+        },
+        "routingMark": {
+          "label": "Marca de roteamento"
+        },
+        "srcAddress": {
+          "label": "Origem",
+          "placeholder": "192.168.88.0/24"
+        },
+        "table": {
+          "label": "Tabela"
+        }
+      },
+      "label": "Regra de roteamento",
+      "title": "Regra de roteamento"
+    },
+    "routingTable": {
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "dynamic": {
+          "label": "Dinâmico"
+        },
+        "fib": {
+          "help": "Instalar as rotas desta tabela para encaminhamento. O roteamento por política exige isso.",
+          "label": "FIB"
+        },
+        "invalid": {
+          "label": "Inválido"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "isp2"
+        }
+      },
+      "label": "Tabela de roteamento",
+      "title": "Tabela de roteamento"
+    },
+    "scheduler": {
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "interval": {
+          "help": "Com que frequência se repete. 0s executa uma única vez.",
+          "label": "Intervalo",
+          "placeholder": "1d"
+        },
+        "name": {
+          "label": "Nome"
+        },
+        "nextRun": {
+          "label": "Próxima execução"
+        },
+        "onEvent": {
+          "help": "Script RouterOS, ou o nome de um script, a executar. Alterá-lo é restrito a administradores globais.",
+          "label": "On Event"
+        },
+        "owner": {
+          "label": "Proprietário"
+        },
+        "policy": {
+          "help": "O que o código da tarefa pode fazer, separado por vírgulas.",
+          "label": "Política",
+          "placeholder": "read,write,test"
+        },
+        "runCount": {
+          "label": "Execuções"
+        },
+        "startDate": {
+          "label": "Data de início",
+          "placeholder": "2026-01-01"
+        },
+        "startTime": {
+          "help": "Uma hora do dia, ou startup para executar uma vez na inicialização.",
+          "label": "Hora de início",
+          "placeholder": "03:00:00"
+        }
+      },
+      "label": "Tarefa agendada",
+      "title": "Tarefa agendada"
+    },
+    "script": {
+      "action": {
+        "run": "Executar"
+      },
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "dontRequirePermissions": {
+          "help": "Executar com a política do próprio script mesmo quando iniciado por um usuário ou agendador que não a tem.",
+          "label": "Não exigir permissões"
+        },
+        "invalid": {
+          "label": "Inválido"
+        },
+        "lastStarted": {
+          "label": "Última execução"
+        },
+        "name": {
+          "label": "Nome"
+        },
+        "owner": {
+          "label": "Proprietário"
+        },
+        "policy": {
+          "help": "O que o script pode fazer, separado por vírgulas: ftp, reboot, read, write, policy, test, password, sniff, sensitive, romon.",
+          "label": "Política",
+          "placeholder": "read,write,test"
+        },
+        "runCount": {
+          "label": "Execuções"
+        },
+        "source": {
+          "help": "Script RouterOS. Alterá-lo é restrito a administradores globais.",
+          "label": "Código-fonte"
+        }
+      },
+      "label": "Script",
+      "title": "Script"
+    },
+    "simpleQueue": {
+      "action": {
+        "disable": "Desativar",
+        "enable": "Ativar",
+        "reset": "Zerar contadores"
+      },
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "limitAt": {
+          "help": "Taxa garantida de upload/download.",
+          "label": "Limit At",
+          "placeholder": "5M/5M"
+        },
+        "maxLimit": {
+          "help": "Teto de upload/download. 0 significa ilimitado.",
+          "label": "Limite máximo",
+          "placeholder": "15M/20M"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "nome da fila"
+        },
+        "packetMarks": {
+          "label": "Marcas de pacote"
+        },
+        "priority": {
+          "help": "1 é a maior, 8 a menor.",
+          "label": "Prioridade",
+          "placeholder": "8/8"
+        },
+        "target": {
+          "label": "Alvo",
+          "placeholder": "10.0.0.5/32 ou uma interface"
+        }
+      },
+      "label": "Fila simples",
+      "title": "Fila simples"
+    },
+    "snmp": {
+      "field": {
+        "contact": {
+          "label": "Contato"
+        },
+        "enabled": {
+          "label": "Ativado"
+        },
+        "engineId": {
+          "label": "Engine ID"
+        },
+        "engineIdSuffix": {
+          "label": "Sufixo do Engine ID"
+        },
+        "location": {
+          "label": "Localização"
+        },
+        "srcAddress": {
+          "label": "Endereço de origem"
+        },
+        "trapCommunity": {
+          "label": "Community de trap"
+        },
+        "trapGenerators": {
+          "label": "Geradores de trap",
+          "placeholder": "interfaces,start-trap,temp-exception"
+        },
+        "trapInterfaces": {
+          "label": "Interfaces de trap"
+        },
+        "trapTarget": {
+          "help": "Endereços para onde os traps são enviados, separados por vírgula.",
+          "label": "Destino dos traps"
+        },
+        "trapVersion": {
+          "label": "Versão do trap"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "SNMP",
+      "title": "SNMP"
+    },
+    "snmpCommunity": {
+      "field": {
+        "addresses": {
+          "help": "De onde as requisições são aceitas, separadas por vírgula.",
+          "label": "Endereços",
+          "placeholder": "192.0.2.0/24"
+        },
+        "authenticationPassword": {
+          "label": "Senha de autenticação"
+        },
+        "authenticationProtocol": {
+          "label": "Protocolo de autenticação",
+          "placeholder": "SHA1"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "encryptionPassword": {
+          "label": "Senha de criptografia"
+        },
+        "encryptionProtocol": {
+          "label": "Protocolo de criptografia",
+          "placeholder": "AES"
+        },
+        "isDefault": {
+          "label": "Padrão"
+        },
+        "name": {
+          "label": "Nome"
+        },
+        "readAccess": {
+          "label": "Acesso de leitura"
+        },
+        "security": {
+          "label": "Segurança"
+        },
+        "writeAccess": {
+          "help": "O acesso de escrita permite que o SNMP altere a configuração deste roteador.",
+          "label": "Acesso de escrita"
+        }
+      },
+      "label": "Community SNMP",
+      "title": "Community SNMP"
+    },
+    "veth": {
+      "field": {
+        "address": {
+          "help": "Separados por vírgula.",
+          "label": "Endereço",
+          "placeholder": "172.17.0.2/24"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "gateway": {
+          "label": "Gateway",
+          "placeholder": "172.17.0.1"
+        },
+        "gateway6": {
+          "label": "Gateway IPv6"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "veth1"
+        },
+        "running": {
+          "label": "Em execução"
+        }
+      },
+      "label": "VETH",
+      "title": "Interface VETH"
+    },
+    "vlan": {
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "interface": {
+          "label": "Interface",
+          "placeholder": "bridge"
+        },
+        "mtu": {
+          "label": "MTU"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "vlan10"
+        },
+        "vlanId": {
+          "label": "ID da VLAN"
+        }
+      },
+      "label": "VLAN",
+      "title": "Interface VLAN"
+    },
+    "vrrp": {
+      "field": {
+        "authentication": {
+          "label": "Autenticação"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "interface": {
+          "label": "Interface"
+        },
+        "interval": {
+          "label": "Intervalo",
+          "placeholder": "1s"
+        },
+        "invalid": {
+          "label": "Inválido"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "vrrp1"
+        },
+        "onBackup": {
+          "label": "On Backup"
+        },
+        "onFail": {
+          "label": "On Fail"
+        },
+        "onMaster": {
+          "label": "On Master"
+        },
+        "password": {
+          "label": "Senha"
+        },
+        "preemptionMode": {
+          "label": "Preempção"
+        },
+        "priority": {
+          "help": "A maior prioridade detém o endereço.",
+          "label": "Prioridade"
+        },
+        "running": {
+          "label": "Em execução"
+        },
+        "syncConnectionTracking": {
+          "label": "Sincronizar rastreamento de conexões"
+        },
+        "v3Protocol": {
+          "label": "Protocolo v3"
+        },
+        "version": {
+          "label": "Versão"
+        },
+        "vrid": {
+          "label": "VRID"
+        }
+      },
+      "label": "Interface VRRP",
+      "title": "Interface VRRP"
+    },
+    "wgInterface": {
+      "field": {
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "listenPort": {
+          "help": "a porta UDP à qual os clientes se conectam",
+          "label": "Porta de escuta",
+          "placeholder": "13231"
+        },
+        "mtu": {
+          "label": "MTU",
+          "placeholder": "1420"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "wireguard1"
+        },
+        "privateKey": {
+          "help": "deixe em branco: o RouterOS gera uma quando a interface é adicionada e mantém a chave atual em uma edição",
+          "label": "Chave privada"
+        },
+        "publicKey": {
+          "label": "Chave pública"
+        },
+        "running": {
+          "label": "Em execução"
+        }
+      },
+      "label": "Interface WireGuard",
+      "title": "Interface WireGuard"
+    },
+    "wgPeer": {
+      "field": {
+        "allowedAddress": {
+          "label": "Endereços permitidos",
+          "placeholder": "10.0.0.2/32, fd00::2/128"
+        },
+        "clientAddress": {
+          "help": "o endereço que o cliente atribui à própria interface de túnel",
+          "label": "Endereço do cliente",
+          "placeholder": "10.0.0.2/32"
+        },
+        "clientAllowedAddress": {
+          "help": "RouterOS 7.21 e posterior. O que o cliente roteia para o túnel; roteadores mais antigos sempre enviam tudo.",
+          "label": "Endereços permitidos do cliente"
+        },
+        "clientDns": {
+          "label": "DNS do cliente"
+        },
+        "clientEndpoint": {
+          "help": "somente o host: o roteador acrescenta a porta de escuta da interface. Uma porta aqui é emitida duas vezes e o cliente não consegue se conectar.",
+          "label": "Endpoint do cliente",
+          "placeholder": "vpn.example.com"
+        },
+        "clientKeepalive": {
+          "label": "Keepalive do cliente",
+          "placeholder": "25s"
+        },
+        "clientMtu": {
+          "help": "RouterOS 7.25 e posterior. O MTU gravado na configuração do cliente. Deixe em branco para manter o valor do roteador; um roteador mais antigo nunca o recebe.",
+          "label": "MTU do cliente",
+          "placeholder": "1420"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "endpointAddress": {
+          "label": "Endpoint",
+          "placeholder": "vpn.example.com ou 2001:db8::7"
+        },
+        "endpointPort": {
+          "label": "Porta do endpoint"
+        },
+        "interface": {
+          "label": "Interface",
+          "placeholder": "wireguard1"
+        },
+        "name": {
+          "help": "RouterOS 7.15 e posterior. Não é único, veja a observação acima.",
+          "label": "Nome"
+        },
+        "persistentKeepalive": {
+          "label": "Keepalive",
+          "placeholder": "25s"
+        },
+        "presharedKey": {
+          "help": "deixe em branco para manter a chave atual",
+          "label": "Chave pré-compartilhada"
+        },
+        "privateKey": {
+          "help": "deixe em branco para manter a chave atual; digite `auto` para o roteador gerar uma. O RouterOS a armazena para poder exibir a configuração do cliente.",
+          "label": "Chave privada do cliente"
+        },
+        "publicKey": {
+          "label": "Chave pública"
+        },
+        "responder": {
+          "label": "Respondedor"
+        }
+      },
+      "label": "Peer WireGuard",
+      "title": "Peer WireGuard"
+    },
+    "wifiNet": {
+      "action": {
+        "disable": "Desativar",
+        "enable": "Ativar"
+      },
+      "field": {
+        "authTypes": {
+          "help": "em branco é uma rede aberta",
+          "label": "Segurança"
+        },
+        "band": {
+          "label": "Banda"
+        },
+        "bridge": {
+          "label": "Bridge"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "country": {
+          "label": "País"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "frequency": {
+          "label": "Frequência",
+          "placeholder": "auto ou 5180"
+        },
+        "hideSsid": {
+          "label": "Ocultar SSID"
+        },
+        "masterInterface": {
+          "help": "o rádio em que este SSID opera",
+          "label": "Rádio"
+        },
+        "name": {
+          "label": "Nome da interface",
+          "placeholder": "wifi1-guest"
+        },
+        "passphrase": {
+          "help": "deixe em branco para manter a senha atual",
+          "label": "Senha do Wi-Fi"
+        },
+        "ssid": {
+          "label": "SSID"
+        },
+        "vlanId": {
+          "label": "ID da VLAN"
+        },
+        "width": {
+          "label": "Largura do canal"
+        }
+      },
+      "label": "Rede Wi-Fi",
+      "title": "Rede Wi-Fi"
+    },
+    "wlNet": {
+      "action": {
+        "disable": "Desativar",
+        "enable": "Ativar"
+      },
+      "field": {
+        "band": {
+          "label": "Banda"
+        },
+        "channelWidth": {
+          "label": "Largura do canal"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "disabled": {
+          "label": "Desativado"
+        },
+        "frequency": {
+          "label": "Frequência",
+          "placeholder": "auto ou 5180"
+        },
+        "hideSsid": {
+          "label": "Ocultar SSID"
+        },
+        "masterInterface": {
+          "help": "o rádio em que este SSID opera",
+          "label": "Rádio"
+        },
+        "mode": {
+          "label": "Modo"
+        },
+        "name": {
+          "label": "Nome da interface",
+          "placeholder": "wlan1-guest"
+        },
+        "securityProfile": {
+          "help": "a senha fica no perfil, não aqui",
+          "label": "Perfil de segurança"
+        },
+        "ssid": {
+          "label": "SSID"
+        },
+        "vlanId": {
+          "label": "ID da VLAN"
+        },
+        "vlanMode": {
+          "label": "Modo de VLAN"
+        }
+      },
+      "label": "Rede Wi-Fi",
+      "title": "Rede Wi-Fi (legada)"
+    },
+    "wlSecProfile": {
+      "field": {
+        "authenticationTypes": {
+          "label": "Autenticação"
+        },
+        "comment": {
+          "label": "Comentário"
+        },
+        "mode": {
+          "label": "Modo"
+        },
+        "name": {
+          "label": "Nome",
+          "placeholder": "guest-wpa2"
+        },
+        "wpa2PreSharedKey": {
+          "help": "deixe em branco para manter a senha atual",
+          "label": "Senha WPA2"
+        },
+        "wpaPreSharedKey": {
+          "help": "deixe em branco para manter a senha atual",
+          "label": "Senha WPA"
+        }
+      },
+      "label": "Perfil de segurança",
+      "title": "Perfil de segurança Wi-Fi"
+    }
+  },
+  "scan": {
+    "acct": {
+      "admin-user": {
+        "fix": "Crie uma conta pessoal com acesso total e depois desative ou remova admin.",
+        "title": "A conta admin padrão está ativada",
+        "why": "Todo ataque a um roteador MikroTik tenta \"admin\" primeiro."
+      },
+      "full-users": {
+        "fix": "Dê às contas do dia a dia um grupo sem o direito policy.",
+        "title": "Mais de duas contas têm direitos totais",
+        "why": "Cada conta que pode alterar a política é mais uma senha que pode entregar o roteador."
+      },
+      "no-address": {
+        "fix": "Defina \"Allowed Address\" (endereço permitido) em cada conta com as redes de onde ela é usada.",
+        "title": "As contas podem fazer login de qualquer endereço",
+        "why": "Uma senha roubada funciona de qualquer lugar; uma lista de endereços permitidos limita onde ela funciona."
+      },
+      "password-policy": {
+        "fix": "/user settings set minimum-password-length=12 minimum-categories=2",
+        "title": "O comprimento mínimo da senha é menor que 8",
+        "why": "Sem uma política, o RouterOS aceita qualquer senha, inclusive uma de uma letra."
+      },
+      "plaintext-sessions": {
+        "fix": "Altere a senha dessa conta e desative telnet e ftp.",
+        "title": "Alguém está conectado por um protocolo em texto simples",
+        "why": "A senha de uma sessão telnet ou FTP atravessou a rede legível."
+      }
+    },
+    "category": {
+      "accounts": "Contas",
+      "certificates": "Certificados",
+      "exposed-services": "Serviços expostos",
+      "firewall": "Firewall",
+      "management-access": "Acesso de gerenciamento",
+      "system": "Sistema",
+      "wireless": "Wi-Fi"
+    },
+    "cert": {
+      "expiring": {
+        "fix": "Renove ou substitua os certificados listados.",
+        "title": "Um certificado expirou ou expira em até 30 dias",
+        "why": "Um certificado expirado quebra os serviços SSL e as VPNs que o usam e incentiva desativar a verificação."
+      }
+    },
+    "fw": {
+      "dns-open-resolver": {
+        "fix": "Descarte (drop) o input para a porta 53 vindo da WAN, ou termine a chain input com um drop; ou desative \"Allow Remote Requests\" (permitir requisições remotas).",
+        "title": "O servidor DNS responde a requisições remotas sem nada bloqueando a WAN",
+        "why": "Um resolvedor aberto é usado para amplificar ataques de negação de serviço contra terceiros, a partir do seu endereço."
+      },
+      "forward-invalid": {
+        "fix": "Adicione drop connection-state=invalid à chain forward.",
+        "title": "A chain forward não descarta pacotes inválidos",
+        "why": "Pacotes inválidos são malformados ou fora de estado, e a LAN não deveria vê-los."
+      },
+      "forward-wan": {
+        "fix": "Adicione à chain forward: drop connection-nat-state=!dstnat in-interface-list=WAN (a regra defconf).",
+        "title": "O tráfego encaminhado vindo da WAN não é descartado",
+        "why": "Sem isso, qualquer coisa na internet que consiga rotear até a LAN a alcança, não apenas os serviços com redirecionamento de porta."
+      },
+      "input-default-drop": {
+        "fix": "Termine a chain input com um drop para tudo que não vem da LAN (o drop in-interface-list=!LAN do defconf).",
+        "title": "A chain input não descarta o que não aceitou",
+        "why": "Sem um drop final, todo serviço do roteador fica acessível por todas as interfaces, inclusive pela internet."
+      },
+      "input-established": {
+        "fix": "Coloque accept connection-state=established,related,untracked no topo da chain input.",
+        "title": "A chain input não aceita conexões estabelecidas",
+        "why": "Sem isso, as respostas ao tráfego do próprio roteador são julgadas regra por regra, e um drop final as quebra."
+      },
+      "input-invalid": {
+        "fix": "Adicione drop connection-state=invalid perto do topo da chain input.",
+        "title": "A chain input não descarta pacotes inválidos",
+        "why": "Pacotes inválidos são malformados ou fora de estado, e são uma sondagem comum."
+      },
+      "ipv6-forward": {
+        "fix": "Termine a chain forward do IPv6 com um drop para tudo que não vem da LAN (o drop in-interface-list=!LAN do defconf), ou desative o IPv6.",
+        "title": "O IPv6 está ativado e a chain forward dele não descarta o restante",
+        "why": "Os hosts IPv6 da LAN têm endereços roteáveis globalmente e nenhum NAT na frente: sem um drop final, a internet alcança todos eles."
+      },
+      "ipv6-forward-invalid": {
+        "fix": "Adicione drop connection-state=invalid à chain forward do IPv6.",
+        "title": "O IPv6 está ativado e a chain forward dele não descarta pacotes inválidos",
+        "why": "Pacotes inválidos são malformados ou fora de estado, e a LAN não deveria vê-los."
+      },
+      "ipv6-input": {
+        "fix": "Termine a chain input do IPv6 com um drop para tudo que não vem da LAN, ou desative o IPv6.",
+        "title": "O IPv6 está ativado e a chain input dele não descarta o restante",
+        "why": "Os endereços IPv6 são roteáveis globalmente: uma chain input IPv6 aberta expõe o roteador, por mais restrita que seja a do IPv4."
+      },
+      "ipv6-input-established": {
+        "fix": "Coloque accept connection-state=established,related,untracked no topo da chain input do IPv6.",
+        "title": "O IPv6 está ativado e a chain input dele não aceita conexões estabelecidas",
+        "why": "Sem isso, as respostas ao tráfego IPv6 do próprio roteador são julgadas regra por regra, e um drop final as quebra."
+      },
+      "ipv6-input-invalid": {
+        "fix": "Adicione drop connection-state=invalid perto do topo da chain input do IPv6.",
+        "title": "O IPv6 está ativado e a chain input dele não descarta pacotes inválidos",
+        "why": "Pacotes inválidos são malformados ou fora de estado, e são uma sondagem comum."
+      },
+      "rp-filter": {
+        "fix": "/ip settings set rp-filter=loose (ou strict em um roteador com uma única saída).",
+        "title": "A filtragem de caminho reverso está desativada",
+        "why": "Sem ela, o roteador aceita pacotes com endereços de origem falsificados na interface errada."
+      },
+      "syncookies": {
+        "fix": "/ip settings set tcp-syncookies=yes",
+        "title": "Os SYN cookies do TCP estão desativados",
+        "why": "Os SYN cookies mantêm o roteador respondendo durante um SYN flood."
+      },
+      "wan-in-lan": {
+        "fix": "Remova a interface WAN da lista de interfaces LAN.",
+        "title": "Uma interface está nas listas WAN e LAN ao mesmo tempo",
+        "why": "As regras escritas como \"não LAN\" ou \"da WAN\" passam a divergir sobre ela, e o drop de input do defconf nunca se aplica a ela."
+      }
+    },
+    "mgmt": {
+      "bandwidth-server": {
+        "fix": "/tool bandwidth-server set enabled=no quando nenhum teste estiver em execução.",
+        "title": "O servidor de bandwidth-test está ativado",
+        "why": "Qualquer um que o alcance pode saturar os links e a CPU do roteador; sem autenticação, sem nenhum login."
+      },
+      "discovery": {
+        "fix": "Defina IP › Neighbors › Discovery Settings como a lista de interfaces LAN.",
+        "title": "A descoberta de vizinhos roda em uma lista que inclui a WAN",
+        "why": "MNDP, CDP e LLDP anunciam o modelo, a versão e a identidade a quem estiver conectado."
+      },
+      "mac-ping": {
+        "fix": "/tool mac-server ping set enabled=no",
+        "title": "O MAC Ping está ativado",
+        "why": "Ele permite que vizinhos da camada 2 descubram o roteador."
+      },
+      "mac-telnet": {
+        "fix": "Defina \"Allowed Interface List\" (lista de interfaces permitidas) como a lista LAN (ou none).",
+        "title": "O MAC Telnet é permitido em todas as interfaces",
+        "why": "O MAC Telnet oferece um prompt de login a qualquer coisa no mesmo segmento da camada 2, contornando o firewall de IP."
+      },
+      "mac-winbox": {
+        "fix": "Defina \"Allowed Interface List\" (lista de interfaces permitidas) como a lista LAN (ou none).",
+        "title": "O MAC WinBox é permitido em todas as interfaces",
+        "why": "O MAC WinBox dá gerenciamento completo a qualquer coisa no mesmo segmento da camada 2, contornando o firewall de IP."
+      },
+      "plaintext-services": {
+        "fix": "Desative telnet, ftp, www e api; gerencie com SSH, WinBox, www-ssl e api-ssl.",
+        "title": "Serviços de gerenciamento em texto simples estão ativados",
+        "why": "Telnet, FTP, HTTP e a API sem TLS enviam logins e tudo o que vem depois sem criptografia."
+      },
+      "romon": {
+        "fix": "/tool romon set enabled=no, a menos que faça parte de como a rede é gerenciada.",
+        "title": "O RoMON está ativado",
+        "why": "O RoMON permite que qualquer vizinho compatível com RoMON gerencie este roteador pela camada 2, fora do firewall de IP."
+      },
+      "ssh-crypto": {
+        "fix": "/ip ssh set strong-crypto=yes",
+        "title": "O SSH permite criptografia fraca",
+        "why": "Sem strong-crypto, o SSH ainda oferece SHA-1 e cifras mais antigas."
+      },
+      "ssh-forwarding": {
+        "fix": "/ip ssh set forwarding-enabled=no",
+        "title": "O encaminhamento de portas SSH é permitido",
+        "why": "Um usuário conectado pode fazer um túnel pelo roteador até qualquer coisa que ele alcance."
+      },
+      "ssl-no-certificate": {
+        "fix": "Atribua um certificado a www-ssl e api-ssl, ou desative-os.",
+        "title": "Um serviço SSL está ativado sem certificado",
+        "why": "www-ssl e api-ssl sem certificado não funcionam e incentivam a voltar ao serviço em texto simples."
+      },
+      "unrestricted-services": {
+        "fix": "Defina \"Available From\" (disponível de) em cada serviço ativado com as redes de gerenciamento.",
+        "title": "Os serviços de gerenciamento aceitam conexões de qualquer endereço",
+        "why": "Um serviço sem endereços permitidos responde à internet inteira se o firewall um dia o deixar passar."
+      }
+    },
+    "svc": {
+      "cloud-ddns": {
+        "fix": "/ip cloud set ddns-enabled=no se nada depender dele.",
+        "title": "O IP Cloud DDNS publica o endereço do roteador",
+        "why": "O endereço público do roteador é publicado sob um nome de host MikroTik previsível."
+      },
+      "l2tp-no-ipsec": {
+        "fix": "/interface l2tp-server server set use-ipsec=required",
+        "title": "O servidor L2TP roda sem IPsec",
+        "why": "O L2TP sozinho não criptografa: o tráfego do túnel e os logins cruzam a rede em texto claro."
+      },
+      "pptp": {
+        "fix": "Desative o servidor PPTP e migre os clientes para WireGuard, IKEv2 ou L2TP/IPsec.",
+        "title": "Um servidor PPTP está ativado",
+        "why": "A autenticação MS-CHAPv2 do PPTP está quebrada: logins capturados são quebrados offline."
+      },
+      "proxy": {
+        "fix": "/ip proxy set enabled=no, ou restrinja-o com regras de acesso.",
+        "title": "O proxy web está ativado",
+        "why": "Um proxy web acessível de fora vira um relay aberto para o tráfego de qualquer um."
+      },
+      "smb": {
+        "fix": "/ip smb set enabled=no",
+        "title": "O servidor de arquivos SMB está em execução",
+        "why": "O SMB tem um longo histórico de vulnerabilidades remotas e não deveria rodar em um roteador."
+      },
+      "snmp-anywhere": {
+        "fix": "Restrinja os endereços de cada community aos hosts de monitoramento.",
+        "title": "Uma community SNMP está aberta a qualquer endereço",
+        "why": "Uma community com endereços 0.0.0.0/0 ou ::/0 responde à internet inteira se o firewall deixar o SNMP passar."
+      },
+      "snmp-public": {
+        "fix": "Renomeie ou desative a community public e defina security como authorized ou private.",
+        "title": "O SNMP responde à community padrão ou sem segurança",
+        "why": "A community padrão \"public\", ou security=none, permite que qualquer um que alcance o SNMP leia a configuração do roteador."
+      },
+      "snmp-write": {
+        "fix": "Desative write-access em todas as communities.",
+        "title": "Uma community SNMP tem acesso de escrita",
+        "why": "O acesso de escrita do SNMP pode alterar a configuração do roteador."
+      },
+      "socks": {
+        "fix": "/ip socks set enabled=no",
+        "title": "O proxy SOCKS está ativado",
+        "why": "Um proxy SOCKS aberto repassa o tráfego de qualquer um pelo seu endereço."
+      },
+      "upnp": {
+        "fix": "/ip upnp set enabled=no",
+        "title": "O UPnP está ativado",
+        "why": "O UPnP permite que qualquer dispositivo da LAN abra portas do roteador para a internet, malware inclusive."
+      }
+    },
+    "sys": {
+      "device-mode": {
+        "fix": "Considere /system device-mode update mode=home, confirmado com o botão de reset.",
+        "title": "O device mode permite todos os recursos",
+        "why": "O device mode (RouterOS 7.17+) pode desligar recursos que um invasor usaria, como o scheduler, o fetch e o sniffer."
+      },
+      "firmware": {
+        "fix": "Atualize o firmware pela página Pacotes e depois reinicie.",
+        "title": "O firmware do RouterBOARD está atrás do RouterOS",
+        "why": "O firmware de boot é atualizado separadamente e traz correções próprias."
+      },
+      "ntp": {
+        "fix": "Ative o cliente NTP com pelo menos dois servidores.",
+        "title": "O cliente NTP está desativado",
+        "why": "Um relógio errado quebra a verificação de certificados e torna os logs inúteis em uma investigação."
+      },
+      "remote-log": {
+        "fix": "Aponte uma ação de log para um servidor syslog e envie a ele os tópicos info, warning, error e critical.",
+        "title": "Os logs não são enviados para fora do roteador",
+        "why": "O log do próprio roteador se perde na reinicialização e pode ser apagado por quem entrar."
+      },
+      "script-permissions": {
+        "fix": "Desmarque \"Don't Require Permissions\" (não exigir permissões) em cada script listado.",
+        "title": "Um script roda sem verificação de permissões",
+        "why": "dont-require-permissions permite que um script faça o que a política do seu dono não permitiria, quando algo com menos direitos o inicia."
+      },
+      "update": {
+        "fix": "Instale a atualização pela página Pacotes.",
+        "title": "Há um RouterOS mais novo disponível",
+        "why": "As versões do RouterOS trazem correções de segurança, algumas para bugs exploráveis remotamente."
+      }
+    },
+    "wifi": {
+      "open": {
+        "fix": "Defina WPA2 ou WPA3 em cada perfil de segurança.",
+        "title": "Uma rede Wi-Fi não tem criptografia",
+        "why": "Qualquer um ao alcance pode entrar em uma rede aberta e ler o seu tráfego."
+      },
+      "weak": {
+        "fix": "Use WPA2-PSK ou WPA3 somente com CCMP.",
+        "title": "Uma rede Wi-Fi permite WPA ou TKIP",
+        "why": "O WPA (versão 1) e o TKIP estão quebrados e permitem que um cliente rebaixe a rede inteira."
+      },
+      "wps": {
+        "fix": "Defina WPS como disable em cada perfil de segurança Wi-Fi.",
+        "title": "O WPS está ativado",
+        "why": "O WPS permite que um dispositivo entre apertando um botão, ou por força bruta no PIN, sem a senha."
+      }
+    }
+  },
+  "tpl": {
+    "anti-bufferbloat": {
+      "description": "Mantém a latência baixa enquanto a linha está ocupada: CAKE em uma fila definida um pouco abaixo da velocidade real da linha, de modo que a fila se forme no roteador e não no modem.",
+      "name": "Anti-bufferbloat (CAKE)",
+      "var": {
+        "download": "Limite de download (cerca de 90% da linha)",
+        "lan_network": "Rede LAN",
+        "upload": "Limite de upload (cerca de 90% da linha)"
+      }
+    },
+    "bridge-vlan": {
+      "description": "Uma VLAN em uma bridge com filtragem de VLAN: com tag nas portas trunk, sem tag nas portas de acesso, cada porta de acesso movida para a VLAN e, por fim, a filtragem de VLAN ativada. Implante uma vez por VLAN. Mover portas entre VLANs pode derrubar o acesso do MikroDash, por isso cada implantação arma a reversão automática.",
+      "name": "Bridge VLAN (portas trunk e de acesso)",
+      "var": {
+        "access_ports": "Portas de acesso (sem tag), se houver",
+        "bridge": "A bridge",
+        "tagged_ports": "Com tag: a própria bridge (se o roteador tem um endereço nesta VLAN) e cada porta trunk",
+        "vlan_id": "ID da VLAN"
+      }
+    },
+    "dns-and-time": {
+      "description": "Quais servidores DNS o roteador consulta, se ele responde DNS para a LAN e os servidores NTP pelos quais mantém o relógio.",
+      "name": "DNS e horário",
+      "var": {
+        "answer_lan": "Responder DNS para a LAN",
+        "dns_servers": "Servidores DNS",
+        "ntp_primary": "Servidor NTP",
+        "ntp_secondary": "Segundo servidor NTP"
+      }
+    },
+    "fair-share": {
+      "description": "Cada dispositivo da LAN recebe uma parte igual da linha quando ela está ocupada, e toda ela quando não está (PCQ).",
+      "name": "Divisão justa por dispositivo",
+      "var": {
+        "download": "Download da linha",
+        "lan_network": "Rede LAN",
+        "upload": "Upload da linha"
+      }
+    },
+    "family-safe-dns": {
+      "description": "Resolvedores que filtram sites adultos e maliciosos, com toda consulta DNS da LAN redirecionada ao roteador, de modo que um dispositivo configurado com outro resolvedor também seja filtrado. Combine com um modelo de firewall: este faz o roteador responder DNS.",
+      "name": "DNS seguro para a família",
+      "var": {
+        "family_dns": "Servidores DNS com filtragem"
+      }
+    },
+    "guest-network": {
+      "description": "Uma VLAN de convidados com endereços, DHCP e DNS público próprios, que alcança a internet mas não a LAN nem o roteador. Ela fica fora da lista LAN, e seus dispositivos recebem resolvedores públicos porque um modelo de firewall descarta o DNS para o roteador vindo de qualquer origem que não seja LAN.",
+      "name": "Rede de convidados",
+      "var": {
+        "gateway": "O endereço do roteador na rede de convidados",
+        "guest_dns": "Servidores DNS para convidados",
+        "network": "A rede de convidados, como 192.168.30.0/24",
+        "parent_iface": "Trunk: a interface ou bridge em que a VLAN recebe tag",
+        "pool_end": "Último endereço que o DHCP distribui",
+        "pool_start": "Primeiro endereço que o DHCP distribui",
+        "prefix": "Comprimento do prefixo",
+        "vlan_id": "ID da VLAN",
+        "vlan_name": "Nome da interface VLAN"
+      }
+    },
+    "home-firewall": {
+      "description": "O firewall padrão do próprio MikroTik: o roteador responde apenas à LAN, a internet não alcança nada que não tenha solicitado e a LAN passa por masquerade. O endereço do MikroDash é aceito antes do drop.",
+      "name": "Firewall doméstico",
+      "var": {
+        "lan_iface": "Interface ou bridge da LAN",
+        "wan_iface": "Interface da internet"
+      }
+    },
+    "iot-isolation": {
+      "description": "Para dispositivos IoT ou convidados: a rede alcança a internet, mas não o restante da LAN nem os serviços de gerenciamento do roteador.",
+      "name": "Isolar uma rede",
+      "var": {
+        "isolated_iface": "Interface ou VLAN a isolar"
+      }
+    },
+    "ip-blocklist": {
+      "description": "Descarta o tráfego de atacantes conhecidos e para servidores de malware conhecidos, usando a lista agregada por hora de gitlab.com/multiduplikator-group/mikrotik_blocklist. O script de atualização do próprio projeto mantém a lista de endereços prod_blocklist atualizada a cada 3 horas, abortando antes de qualquer alteração se um download estiver incompleto ou se a lista variar mais de 30%. Duas regras RAW descartam o tráfego de origens listadas na WAN e para destinos listados vindo da LAN; elas são adicionadas ao final da tabela RAW, portanto uma chain RAW que já termina com um accept ou drop geral precisa tê-las movidas acima dele. A primeira atualização roda na próxima marca de 3 horas a partir de 00:10. Somente IPv4.",
+      "name": "Lista de bloqueio de IPs de ameaças",
+      "var": {
+        "blocklist_file": "Arquivo da lista (_l é Large, _xl Extra Large)",
+        "lan_iface": "Interface ou bridge da LAN",
+        "wan_iface": "Interface da internet"
+      }
+    },
+    "ipv6-firewall": {
+      "description": "O firewall IPv6 padrão do MikroTik: respostas ICMPv6 e DHCPv6 permitidas, todo o resto vindo de fora da LAN descartado.",
+      "name": "Firewall IPv6"
+    },
+    "management-lockdown": {
+      "description": "Telnet, FTP e acesso web em texto simples desativados; WinBox, SSH e a API acessíveis apenas pela rede de administração, mantendo o endereço do próprio MikroDash; criptografia SSH forte.",
+      "name": "Bloqueio do gerenciamento",
+      "var": {
+        "admin_network": "Rede de administração"
+      }
+    },
+    "office-firewall": {
+      "description": "A base do firewall doméstico, mais um drop RAW de endereços de origem que nunca podem chegar legitimamente da internet. Faixas privadas e CGNAT ficam de fora de propósito: muitos links WAN as usam.",
+      "name": "Firewall de escritório",
+      "var": {
+        "lan_iface": "Interface ou bridge da LAN",
+        "wan_iface": "Interface da internet"
+      }
+    },
+    "password-policy": {
+      "description": "O comprimento e a variedade que a senha de uma conta de roteador nova ou alterada deve ter. As senhas existentes não são verificadas até serem alteradas.",
+      "name": "Política de senhas",
+      "var": {
+        "min_categories": "Tipos de caractere exigidos (entre maiúscula, minúscula, dígito, símbolo)",
+        "min_length": "Comprimento mínimo"
+      }
+    },
+    "privacy-essentials": {
+      "description": "Desativa o UPnP, os proxies web e SOCKS e o servidor de bandwidth-test, e mantém a descoberta de vizinhos e o acesso por MAC restritos à LAN.",
+      "name": "Privacidade essencial"
+    },
+    "remote-syslog": {
+      "description": "Envia as linhas de log info, warning, error e critical do roteador a um servidor syslog, além de mantê-las em memória.",
+      "name": "Syslog remoto",
+      "var": {
+        "syslog_port": "Porta do syslog",
+        "syslog_server": "Servidor syslog"
+      }
+    },
+    "server": {
+      "var": {
+        "api_service": "O serviço de API que o MikroDash usa",
+        "api_user": "A conta com a qual o MikroDash entra",
+        "mgmt_src": "O endereço do MikroDash, como este roteador o vê"
+      }
+    },
+    "site-ntp-server": {
+      "description": "O roteador mantém o horário a partir de um servidor upstream e o fornece à LAN, para que dispositivos sem acesso à internet também concordem sobre o horário.",
+      "name": "Servidor NTP do site",
+      "var": {
+        "upstream_ntp": "Servidor NTP upstream"
+      }
+    },
+    "snmp-v3": {
+      "description": "Uma community SNMP somente leitura com autenticação e criptografia, legível apenas a partir do servidor de monitoramento.",
+      "name": "SNMPv3 somente leitura",
+      "var": {
+        "auth_password": "Senha de autenticação",
+        "contact": "Contato",
+        "location": "Localização",
+        "monitor_address": "Servidor de monitoramento (endereço/32)",
+        "priv_password": "Senha de criptografia"
+      }
+    },
+    "stack-hardening": {
+      "description": "SYN cookies ativados, roteamento de origem e redirecionamentos ICMP recusados, filtragem de caminho reverso em modo loose (strict quebraria o multi-WAN).",
+      "name": "Endurecimento da pilha IP"
+    },
+    "three-vlan-home": {
+      "description": "Uma rede doméstica completa em uma única bridge: VLANs \"Home\", \"IoT\" e \"Guest\", cada uma com endereços e DHCP próprios, atrás de um firewall completo que SUBSTITUI as regras de filtro do roteador. \"Home\" alcança a internet, o roteador e \"IoT\"; \"IoT\" alcança a internet e \"Home\" somente nas portas que você escolher; \"Guest\" alcança somente a internet. Regras para qualquer outra coisa, como portas de VPN, são removidas: adicione-as de volta depois. Gerencie o roteador a partir de \"Home\" depois disso. O Wi-Fi entra em uma VLAN pela própria configuração de VLAN.",
+      "name": "VLANs \"Home\", \"IoT\" e \"Guest\"",
+      "var": {
+        "bridge": "A bridge",
+        "guest_gateway": "O endereço do roteador em \"Guest\"",
+        "guest_network": "Rede \"Guest\"",
+        "guest_pool_end": "Último endereço que o DHCP distribui em \"Guest\"",
+        "guest_pool_start": "Primeiro endereço que o DHCP distribui em \"Guest\"",
+        "guest_ports": "Portas de acesso de \"Guest\" (sem tag), se houver",
+        "guest_vlan": "ID da VLAN \"Guest\"",
+        "home_gateway": "O endereço do roteador em \"Home\"",
+        "home_network": "Rede \"Home\"",
+        "home_pool_end": "Último endereço que o DHCP distribui em \"Home\"",
+        "home_pool_start": "Primeiro endereço que o DHCP distribui em \"Home\"",
+        "home_ports": "Portas de acesso de \"Home\" (sem tag), se houver",
+        "home_vlan": "ID da VLAN \"Home\"",
+        "iot_gateway": "O endereço do roteador em \"IoT\"",
+        "iot_home_ports": "Portas TCP que dispositivos \"IoT\" podem abrir em \"Home\" (Home Assistant, MQTT)",
+        "iot_network": "Rede \"IoT\"",
+        "iot_pool_end": "Último endereço que o DHCP distribui em \"IoT\"",
+        "iot_pool_start": "Primeiro endereço que o DHCP distribui em \"IoT\"",
+        "iot_ports": "Portas de acesso de \"IoT\" (sem tag), se houver",
+        "iot_vlan": "ID da VLAN \"IoT\"",
+        "prefix": "Comprimento do prefixo de cada rede",
+        "tagged_ports": "Com tag nas três VLANs: a própria bridge e quaisquer portas trunk",
+        "wan_iface": "Interface da internet"
+      }
+    },
+    "vlan-network": {
+      "description": "Uma VLAN com tag em um trunk, com o endereço do roteador nela, um pool e um servidor DHCP, e a VLAN na lista LAN para que os modelos de firewall a tratem como LAN. Implante uma vez por VLAN: cada uma recebe tag com o próprio id, então reaplicar uma não afeta as outras. Seus dispositivos usam o roteador para DNS; combine com DNS e horário.",
+      "name": "Adicionar uma rede VLAN",
+      "var": {
+        "gateway": "O endereço do roteador na VLAN",
+        "network": "A rede da VLAN, como 192.168.10.0/24",
+        "parent_iface": "Trunk: a interface ou bridge em que a VLAN recebe tag",
+        "pool_end": "Último endereço que o DHCP distribui",
+        "pool_start": "Primeiro endereço que o DHCP distribui",
+        "prefix": "Comprimento do prefixo",
+        "vlan_id": "ID da VLAN",
+        "vlan_name": "Nome da interface VLAN, como vlan10"
+      }
+    },
+    "wireguard-remote-access": {
+      "description": "Uma interface WireGuard para funcionários remotos, seu endereço e sua porta abertos pelo hook mdcfg-allow dos modelos de firewall (implante primeiro o firewall doméstico ou de escritório). Adicione peers na página WireGuard. Reaplicar mantém a chave da interface.",
+      "name": "Acesso remoto WireGuard",
+      "var": {
+        "listen_port": "Porta de escuta",
+        "tunnel_address": "Endereço de túnel do roteador"
+      }
+    }
+  }
+}

@@ -209,11 +209,8 @@ test('plural forms fit the language', () => {
 // ── The list and the files ───────────────────────────────────────────────────
 // The picker's half of "the list, the files and the picker agree" is the next
 // test: the box in Settings has no options of its own, so LANGS is the only list.
-//
-// Languages in LANGS whose three files do not exist yet. Tasks 15 and 16 write
-// them and shrink this list; it fails both ways, so a file landing without the
-// list moving fails, and a code listed after its files exist fails.
-const DRAFTS_PENDING: readonly string[] = ['pt-BR', 'es', 'id', 'ru', 'it', 'uk', 'pl'];
+// Every language LANGS offers has its three files, and every file names a
+// language LANGS offers.
 
 const filesOf = (code: string) => [`${code}.json`, `${code}-go.json`, `public/${code}.json`];
 
@@ -222,17 +219,10 @@ test('the language list and the files agree', () => {
   const problems: string[] = [];
   const codes = new Set(LANGS.map((l) => l.code as string));
 
-  for (const code of DRAFTS_PENDING) if (!codes.has(code)) problems.push(`DRAFTS_PENDING names ${code}, which LANGS does not`);
   for (const l of LANGS) {
     if (l.code === 'en') continue;
-    const files = filesOf(l.code);
-    const present = files.filter((f) => have.has(f));
-    if (DRAFTS_PENDING.includes(l.code)) {
-      if (present.length) problems.push(`${l.code} is listed in DRAFTS_PENDING but ${present.join(', ')} exist: remove it from the list`);
-    } else {
-      const absent = files.filter((f) => !have.has(f));
-      if (absent.length) problems.push(`${l.code} is not pending but ${absent.join(', ')} are missing`);
-    }
+    const absent = filesOf(l.code).filter((f) => !have.has(f));
+    if (absent.length) problems.push(`${l.code} is in LANGS but ${absent.join(', ')} are missing`);
   }
   // A file whose language LANGS does not offer would never be loaded.
   for (const f of catalogFiles()) if (!codes.has(f.lng)) problems.push(`${f.rel}: ${f.lng} is not in LANGS`);

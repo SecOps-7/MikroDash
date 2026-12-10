@@ -1,0 +1,6131 @@
+{
+  "alert": {
+    "auth_lockout": {
+      "desc": "Кто-то ввёл слишком много неверных кодов двухфакторной аутентификации, и второй шаг этой учётной записи заблокирован",
+      "label": "Блокировка входа"
+    },
+    "backup_drift": {
+      "desc": "Плановое резервное копирование обнаружило, что конфигурация изменилась с прошлого раза",
+      "label": "Расхождение резервных копий"
+    },
+    "backup_fail": {
+      "desc": "Плановое резервное копирование не завершилось",
+      "label": "Сбой резервного копирования"
+    },
+    "bgp_hold_timer_warning": {
+      "desc": "Hold-таймер сеанса BGP почти истёк",
+      "label": "Hold-таймер BGP",
+      "name": "Предупреждение о hold-таймере BGP"
+    },
+    "bgp_peer_down": {
+      "desc": "Сеанс BGP прервался или восстановился",
+      "label": "Пир BGP",
+      "name": "Пир BGP недоступен"
+    },
+    "bgp_prefix_change": {
+      "desc": "Число префиксов, объявляемых пиром BGP, резко изменилось",
+      "label": "Изменение префиксов BGP",
+      "name": "Изменение префиксов BGP"
+    },
+    "bgp_session_flapping": {
+      "desc": "Сеанс BGP многократно поднимался и падал",
+      "label": "Флаппинг сеанса BGP",
+      "name": "Флаппинг сеанса BGP"
+    },
+    "connectivity": {
+      "name": "Связь с маршрутизатором"
+    },
+    "device_absent": {
+      "desc": "Наблюдаемое устройство покинуло сеть дольше своего льготного времени или вернулось",
+      "label": "Наблюдаемое устройство",
+      "name": "Устройство отсутствует"
+    },
+    "domain_routing_down": {
+      "desc": "Маршрут, на который помечен список адресов с доменной маршрутизацией, перестал работать или восстановился",
+      "label": "Доменная маршрутизация",
+      "name": "Доменная маршрутизация не работает"
+    },
+    "high_cpu": {
+      "desc": "Загрузка ЦП превысила порог",
+      "label": "Высокая загрузка ЦП",
+      "name": "Высокая загрузка ЦП"
+    },
+    "host_down": {
+      "desc": "Узел NetWatch перестал отвечать или начал отвечать",
+      "label": "Узел NetWatch",
+      "name": "Узел недоступен"
+    },
+    "interface_down": {
+      "desc": "Отслеживаемый интерфейс потерял или восстановил связь",
+      "label": "Интерфейс up/down",
+      "name": "Интерфейс отключён"
+    },
+    "ping_loss": {
+      "desc": "Потеря пакетов до цели ping маршрутизатора превысила порог",
+      "label": "Потеря ping",
+      "name": "Потеря ping"
+    },
+    "router_offline": {
+      "desc": "MikroDash потерял или восстановил соединение с маршрутизатором",
+      "label": "Доступность маршрутизатора",
+      "name": "Маршрутизатор не в сети"
+    },
+    "routeros_update": {
+      "desc": "Стало доступно обновление RouterOS или оно было применено",
+      "label": "Обновление RouterOS",
+      "name": "Доступно обновление"
+    },
+    "routeros_updated": {
+      "name": "Актуальная версия"
+    },
+    "vpn_disconnected": {
+      "desc": "Пир VPN отключился или подключился заново",
+      "label": "Пир VPN",
+      "name": "VPN отключён"
+    }
+  },
+  "area": {
+    "address-lists": {
+      "tab": {
+        "addressList": "IPv4",
+        "addressList6": "IPv6"
+      }
+    },
+    "arp": {
+      "tab": {
+        "arp": "ARP",
+        "ipv6Neighbor": "IPv6"
+      }
+    },
+    "certificates": {
+      "tab": {
+        "certificate": "Сертификат"
+      }
+    },
+    "clock": {
+      "tab": {
+        "clock": "Часы"
+      }
+    },
+    "containers": {
+      "tab": {
+        "apps": "Приложения",
+        "container": "Контейнеры",
+        "containerConfig": "Настройки",
+        "containerEnv": "Env",
+        "containerMount": "Монтирования",
+        "veth": "VETH"
+      }
+    },
+    "dhcp-clients": {
+      "tab": {
+        "dhcpClient": "IPv4",
+        "dhcpv6Client": "IPv6"
+      }
+    },
+    "dhcp-servers": {
+      "tab": {
+        "dhcpNetwork": "Сети",
+        "dhcpServer": "Серверы",
+        "dhcpv6Binding": "Привязки DHCPv6",
+        "dhcpv6Server": "Серверы DHCPv6"
+      }
+    },
+    "files": {
+      "tab": {
+        "file": "Файл",
+        "transfer": "Передача"
+      }
+    },
+    "interface-lists": {
+      "tab": {
+        "ifList": "Списки",
+        "ifListMember": "Члены"
+      }
+    },
+    "ip-addresses": {
+      "tab": {
+        "ipAddress": "IPv4",
+        "ipv6Address": "IPv6",
+        "ipv6Nd": "Router Advertisements",
+        "ipv6NdPrefix": "Анонсируемые префиксы"
+      }
+    },
+    "ip-pools": {
+      "tab": {
+        "ipPool": "IPv4",
+        "ipv6Pool": "IPv6",
+        "ipv6PoolUsed": "IPv6 занятые"
+      }
+    },
+    "ip-services": {
+      "tab": {
+        "ipService": "Служба IP"
+      }
+    },
+    "ipsec": {
+      "tab": {
+        "ipsecIdentity": "Удостоверения",
+        "ipsecPeer": "Пиры",
+        "ipsecPolicy": "Политики"
+      }
+    },
+    "logging": {
+      "tab": {
+        "logAction": "Действия",
+        "logRule": "Правила"
+      }
+    },
+    "ntp-client": {
+      "tab": {
+        "ntpClient": "Настройки",
+        "ntpServer": "Серверы"
+      }
+    },
+    "openvpn": {
+      "tab": {
+        "ovpnClient": "Клиенты",
+        "ovpnServer": "Серверы"
+      }
+    },
+    "ospf": {
+      "tab": {
+        "ospfArea": "Области",
+        "ospfInstance": "Экземпляры",
+        "ospfNeighbor": "Соседи",
+        "ospfTemplate": "Шаблоны интерфейсов"
+      }
+    },
+    "pppoe-clients": {
+      "tab": {
+        "pppoeClient": "Клиент PPPoE"
+      }
+    },
+    "routing-rules": {
+      "tab": {
+        "routingRule": "Правило маршрутизации"
+      }
+    },
+    "routing-tables": {
+      "tab": {
+        "routingTable": "Таблица маршрутизации"
+      }
+    },
+    "scheduler": {
+      "tab": {
+        "scheduler": "Плановая задача"
+      }
+    },
+    "scripts": {
+      "tab": {
+        "script": "Скрипт"
+      }
+    },
+    "snmp": {
+      "tab": {
+        "snmp": "Настройки",
+        "snmpCommunity": "Сообщества"
+      }
+    },
+    "vrrp": {
+      "tab": {
+        "vrrp": "Интерфейс VRRP"
+      }
+    },
+    "wireguard": {
+      "tab": {
+        "peers": "Пиры",
+        "wgInterface": "Интерфейсы"
+      }
+    }
+  },
+  "card": {
+    "card-connections": {
+      "title": "Соединения"
+    },
+    "card-network": {
+      "title": "Сеть"
+    },
+    "card-system": {
+      "title": "Система"
+    },
+    "card-toptalkers": {
+      "title": "Top Talkers"
+    },
+    "card-traffic": {
+      "title": "Трафик"
+    },
+    "card-wireguard": {
+      "title": "WireGuard"
+    },
+    "dc-card-agent": {
+      "title": "Обзор агента"
+    },
+    "dc-card-apps": {
+      "title": "Использование приложений"
+    },
+    "dc-card-band": {
+      "title": "Распределение диапазонов"
+    },
+    "dc-card-bgp": {
+      "title": "Пиры BGP"
+    },
+    "dc-card-bw": {
+      "title": "Пропускная способность"
+    },
+    "dc-card-clients": {
+      "title": "Использование клиентами"
+    },
+    "dc-card-destcc": {
+      "title": "Карта соединений"
+    },
+    "dc-card-diagnostics": {
+      "title": "Диагностика API"
+    },
+    "dc-card-domainroute": {
+      "title": "Доменная маршрутизация"
+    },
+    "dc-card-flow": {
+      "title": "Поток соединений"
+    },
+    "dc-card-fwaction": {
+      "title": "Действия Firewall"
+    },
+    "dc-card-iputil": {
+      "title": "Использование IP"
+    },
+    "dc-card-logs": {
+      "title": "Журналы"
+    },
+    "dc-card-netflow": {
+      "title": "Сетевой поток"
+    },
+    "dc-card-netwatch": {
+      "title": "NetWatch"
+    },
+    "dc-card-physports": {
+      "title": "Физические порты"
+    },
+    "dc-card-ping": {
+      "title": "Ping"
+    },
+    "dc-card-routes": {
+      "title": "Маршруты"
+    },
+    "dc-card-secscore": {
+      "title": "Оценка безопасности"
+    },
+    "dc-card-signal": {
+      "title": "Качество сигнала"
+    },
+    "dc-card-topcc": {
+      "title": "Топ стран"
+    },
+    "dc-card-topports": {
+      "title": "Топ портов"
+    },
+    "dc-card-wanflow": {
+      "title": "Поток WAN"
+    }
+  },
+  "page": {
+    "address-lists": {
+      "title": "Списки адресов"
+    },
+    "ai-agent": {
+      "title": "ИИ-агент"
+    },
+    "apps": {
+      "title": "Использование приложений"
+    },
+    "arp": {
+      "title": "Соседи"
+    },
+    "audit-trail": {
+      "title": "Журнал аудита"
+    },
+    "backups": {
+      "title": "Резервные копии"
+    },
+    "bandwidth": {
+      "title": "Пропускная способность"
+    },
+    "bridges": {
+      "title": "Мосты"
+    },
+    "capsman": {
+      "title": "CAPsMAN"
+    },
+    "certificates": {
+      "title": "Сертификаты"
+    },
+    "clients": {
+      "title": "Клиенты"
+    },
+    "clock": {
+      "title": "Часы"
+    },
+    "config-management": {
+      "title": "Управление конфигурацией"
+    },
+    "connections": {
+      "title": "Соединения"
+    },
+    "containers": {
+      "title": "Контейнеры"
+    },
+    "dashboard": {
+      "title": "Панель"
+    },
+    "devices": {
+      "title": "Устройства"
+    },
+    "dhcp": {
+      "title": "DHCP"
+    },
+    "dhcp-clients": {
+      "title": "Клиенты DHCP"
+    },
+    "dhcp-servers": {
+      "title": "Серверы DHCP"
+    },
+    "dns": {
+      "title": "DNS"
+    },
+    "files": {
+      "title": "Файлы"
+    },
+    "firewall": {
+      "title": "Firewall"
+    },
+    "interface-lists": {
+      "title": "Списки интерфейсов"
+    },
+    "interfaces": {
+      "title": "Интерфейсы"
+    },
+    "ip-addresses": {
+      "title": "Адреса IP"
+    },
+    "ip-pools": {
+      "title": "Пулы IP"
+    },
+    "ip-services": {
+      "title": "Службы"
+    },
+    "ipsec": {
+      "title": "IPsec"
+    },
+    "logging": {
+      "title": "Ведение журнала"
+    },
+    "logs": {
+      "title": "Журналы"
+    },
+    "netwatch": {
+      "title": "NetWatch"
+    },
+    "network-topology": {
+      "title": "Топология сети"
+    },
+    "ntp-client": {
+      "title": "Клиент NTP"
+    },
+    "openvpn": {
+      "title": "OpenVPN"
+    },
+    "ospf": {
+      "title": "OSPF"
+    },
+    "packages": {
+      "title": "Пакеты"
+    },
+    "ppp": {
+      "title": "PPP"
+    },
+    "pppoe-clients": {
+      "title": "Клиенты PPPoE"
+    },
+    "queues": {
+      "title": "Очереди"
+    },
+    "reports": {
+      "title": "Отчёты"
+    },
+    "routing": {
+      "title": "Маршрутизация"
+    },
+    "routing-rules": {
+      "title": "Правила маршрутизации"
+    },
+    "routing-tables": {
+      "title": "Таблицы маршрутизации"
+    },
+    "scheduler": {
+      "title": "Планировщик"
+    },
+    "scripts": {
+      "title": "Скрипты"
+    },
+    "security-scan": {
+      "title": "Проверка безопасности"
+    },
+    "settings": {
+      "title": "Настройки"
+    },
+    "snmp": {
+      "title": "SNMP"
+    },
+    "terminal": {
+      "title": "Терминал"
+    },
+    "tools-btest": {
+      "title": "Тест пропускной способности"
+    },
+    "tools-ping": {
+      "title": "Ping"
+    },
+    "tools-sniffer": {
+      "title": "Анализатор пакетов"
+    },
+    "tools-torch": {
+      "title": "Torch"
+    },
+    "tools-traceroute": {
+      "title": "Traceroute"
+    },
+    "users": {
+      "title": "Пользователи"
+    },
+    "vlans": {
+      "title": "VLAN"
+    },
+    "vpn": {
+      "title": "VPN"
+    },
+    "vrrp": {
+      "title": "VRRP"
+    },
+    "wan": {
+      "title": "WAN"
+    },
+    "wifi-clients": {
+      "title": "Клиенты Wi-Fi"
+    },
+    "wifi-map": {
+      "title": "Карта Wi-Fi"
+    },
+    "wifi-networks": {
+      "title": "Сети Wi-Fi"
+    },
+    "wireguard": {
+      "title": "WireGuard"
+    }
+  },
+  "res": {
+    "addressList": {
+      "field": {
+        "address": {
+          "help": "Хост, префикс (192.0.2.0/24), диапазон (192.0.2.10-192.0.2.20) или имя DNS.",
+          "label": "Адрес",
+          "placeholder": "192.0.2.10"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "creationTime": {
+          "label": "Создана"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dynamic": {
+          "label": "Динамическая"
+        },
+        "list": {
+          "label": "Список",
+          "placeholder": "blocklist"
+        },
+        "timeout": {
+          "help": "Оставьте пустым для постоянной записи. Запись с тайм-аутом динамическая: она удаляется по истечении тайм-аута и не сохраняется в конфигурации.",
+          "label": "Тайм-аут",
+          "placeholder": "1d"
+        }
+      },
+      "label": "Запись списка адресов",
+      "title": "Запись списка адресов"
+    },
+    "addressList6": {
+      "field": {
+        "address": {
+          "help": "Адрес IPv6, префикс (2001:db8::/48) или имя DNS.",
+          "label": "Адрес",
+          "placeholder": "2001:db8::10"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dynamic": {
+          "label": "Динамическая"
+        },
+        "list": {
+          "label": "Список",
+          "placeholder": "blocklist"
+        },
+        "timeout": {
+          "help": "Оставьте пустым для постоянной записи. Запись с тайм-аутом динамическая: она удаляется по истечении тайм-аута и не сохраняется в конфигурации.",
+          "label": "Тайм-аут",
+          "placeholder": "1d"
+        }
+      },
+      "label": "Запись списка адресов IPv6",
+      "title": "Запись списка адресов IPv6"
+    },
+    "arp": {
+      "field": {
+        "address": {
+          "label": "Адрес"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "complete": {
+          "label": "Полная"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dynamic": {
+          "label": "Динамическая"
+        },
+        "interface": {
+          "label": "Интерфейс"
+        },
+        "macAddress": {
+          "label": "MAC-адрес"
+        },
+        "published": {
+          "help": "Отвечать на ARP для этого адреса на интерфейсе (proxy ARP для одного хоста).",
+          "label": "Опубликована"
+        },
+        "status": {
+          "label": "Состояние"
+        }
+      },
+      "label": "Запись ARP",
+      "title": "Запись ARP"
+    },
+    "bridge": {
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "dhcpSnooping": {
+          "label": "DHCP Snooping"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "igmpSnooping": {
+          "label": "IGMP Snooping"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "bridge1"
+        },
+        "protocolMode": {
+          "label": "Режим протокола"
+        },
+        "vlanFiltering": {
+          "label": "Фильтрация VLAN"
+        }
+      },
+      "label": "Мост",
+      "title": "Мост"
+    },
+    "bridgePort": {
+      "field": {
+        "bridge": {
+          "label": "Мост"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "frameTypes": {
+          "label": "Типы кадров"
+        },
+        "interface": {
+          "label": "Интерфейс"
+        },
+        "pvid": {
+          "label": "PVID"
+        }
+      },
+      "label": "Порт моста",
+      "title": "Порт моста"
+    },
+    "capsChannel": {
+      "field": {
+        "band": {
+          "label": "Диапазон"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "frequency": {
+          "label": "Частота",
+          "placeholder": "5180,5260 или 5180-5730"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "5Ghz Channels"
+        },
+        "secondaryFrequency": {
+          "label": "Вторичная частота"
+        },
+        "skipDfsChannels": {
+          "label": "Пропускать каналы DFS"
+        },
+        "width": {
+          "label": "Ширина канала"
+        }
+      },
+      "label": "Профиль каналов",
+      "title": "Профиль каналов CAPsMAN"
+    },
+    "capsConfig": {
+      "field": {
+        "channel": {
+          "label": "Профиль каналов"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "country": {
+          "label": "Страна"
+        },
+        "datapath": {
+          "label": "Профиль datapath"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "hideSsid": {
+          "label": "Скрыть SSID"
+        },
+        "mode": {
+          "label": "Режим"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "Guest WiFi 5Ghz"
+        },
+        "security": {
+          "label": "Профиль безопасности"
+        },
+        "ssid": {
+          "label": "SSID"
+        }
+      },
+      "label": "Профиль конфигурации",
+      "title": "Профиль конфигурации CAPsMAN"
+    },
+    "capsDatapath": {
+      "field": {
+        "bridge": {
+          "label": "Мост"
+        },
+        "clientIsolation": {
+          "label": "Изоляция клиентов"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "datapath"
+        },
+        "trafficProcessing": {
+          "label": "Обработка трафика"
+        },
+        "vlanId": {
+          "label": "VLAN ID"
+        }
+      },
+      "label": "Профиль datapath",
+      "title": "Профиль datapath CAPsMAN"
+    },
+    "capsProvisioning": {
+      "action": {
+        "disable": "Отключить",
+        "enable": "Включить"
+      },
+      "field": {
+        "action": {
+          "label": "Действие"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "identityRegexp": {
+          "label": "Regexp идентификатора"
+        },
+        "masterConfiguration": {
+          "label": "Master-конфигурация"
+        },
+        "nameFormat": {
+          "label": "Формат имени",
+          "placeholder": "%I-%N"
+        },
+        "radioMac": {
+          "help": "совпадение только с одним радиомодулем; оставьте пустым для совпадения с любым",
+          "label": "MAC радиомодуля"
+        },
+        "slaveConfigurations": {
+          "help": "список через запятую: дополнительные SSID, назначаемые через провижининг тому же радиомодулю",
+          "label": "Slave-конфигурации"
+        },
+        "supportedBands": {
+          "help": "список через запятую: правило совпадает с радиомодулем, поддерживающим любой из них",
+          "label": "Поддерживаемые диапазоны"
+        }
+      },
+      "label": "Правило провижининга",
+      "title": "Правило провижининга CAPsMAN"
+    },
+    "capsSecurity": {
+      "field": {
+        "authenticationTypes": {
+          "help": "пусто - открытая сеть",
+          "label": "Аутентификация"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "ft": {
+          "label": "Быстрый роуминг 802.11r"
+        },
+        "ftOverDs": {
+          "label": "FT over DS"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "Guest WiFi"
+        },
+        "passphrase": {
+          "help": "оставьте пустым, чтобы сохранить текущую парольную фразу",
+          "label": "Парольная фраза"
+        },
+        "wps": {
+          "label": "WPS"
+        }
+      },
+      "label": "Профиль безопасности",
+      "title": "Профиль безопасности CAPsMAN"
+    },
+    "certificate": {
+      "action": {
+        "sign": "Подписать"
+      },
+      "field": {
+        "authority": {
+          "label": "Центр сертификации"
+        },
+        "commonName": {
+          "label": "Common Name",
+          "placeholder": "router.lan"
+        },
+        "daysValid": {
+          "label": "Дней действия"
+        },
+        "expiresAfter": {
+          "label": "Истекает через"
+        },
+        "fingerprint": {
+          "label": "Отпечаток"
+        },
+        "invalidAfter": {
+          "label": "Недействителен после"
+        },
+        "keySize": {
+          "label": "Размер ключа"
+        },
+        "keyType": {
+          "label": "Тип ключа"
+        },
+        "keyUsage": {
+          "help": "Через запятую, например key-cert-sign,crl-sign для центра сертификации. Пусто: значение RouterOS по умолчанию.",
+          "label": "Использование ключа",
+          "placeholder": "digital-signature,key-encipherment,tls-server"
+        },
+        "name": {
+          "label": "Имя"
+        },
+        "privateKey": {
+          "label": "Закрытый ключ"
+        },
+        "subjectAltName": {
+          "help": "Другие имена, для которых действителен сертификат, каждое как DNS:, IP: или email:.",
+          "label": "Альтернативные имена",
+          "placeholder": "DNS:router.lan,IP:192.168.88.1"
+        },
+        "trustStore": {
+          "help": "Какие функции могут доверять этому сертификату, через запятую: all или, например, ipsec, fetch, dns.",
+          "label": "Хранилище доверия",
+          "placeholder": "all"
+        },
+        "trusted": {
+          "label": "Доверенный"
+        }
+      },
+      "label": "Сертификат",
+      "title": "Сертификат"
+    },
+    "clock": {
+      "field": {
+        "date": {
+          "label": "Дата"
+        },
+        "dstActive": {
+          "label": "Летнее время"
+        },
+        "gmtOffset": {
+          "label": "Смещение GMT"
+        },
+        "time": {
+          "label": "Время"
+        },
+        "timeZoneAutodetect": {
+          "label": "Определять часовой пояс"
+        },
+        "timeZoneName": {
+          "help": "Имя часового пояса IANA или manual.",
+          "label": "Часовой пояс",
+          "placeholder": "Europe/Berlin"
+        }
+      },
+      "label": "Часы",
+      "title": "Часы"
+    },
+    "container": {
+      "action": {
+        "start": "Запустить",
+        "stop": "Остановить"
+      },
+      "field": {
+        "cmd": {
+          "label": "Команда"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "dns": {
+          "label": "DNS"
+        },
+        "entrypoint": {
+          "label": "Entrypoint"
+        },
+        "envlists": {
+          "label": "Списки Env"
+        },
+        "hostname": {
+          "label": "Имя хоста"
+        },
+        "interface": {
+          "label": "Интерфейс"
+        },
+        "logging": {
+          "label": "Журналирование"
+        },
+        "memoryHigh": {
+          "label": "Memory High",
+          "placeholder": "unlimited"
+        },
+        "mountlists": {
+          "label": "Списки монтирования"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "pihole"
+        },
+        "remoteImage": {
+          "label": "Образ",
+          "placeholder": "library/alpine:latest"
+        },
+        "restartCount": {
+          "label": "Перезапусков"
+        },
+        "restartPolicy": {
+          "label": "Политика перезапуска"
+        },
+        "rootDir": {
+          "label": "Корневой каталог",
+          "placeholder": "disk1/pihole"
+        },
+        "running": {
+          "label": "Запущен"
+        },
+        "startOnBoot": {
+          "label": "Запуск при загрузке"
+        },
+        "tag": {
+          "label": "Тег"
+        }
+      },
+      "label": "Контейнер",
+      "title": "Контейнер"
+    },
+    "containerConfig": {
+      "field": {
+        "layerDir": {
+          "label": "Каталог слоёв"
+        },
+        "memoryCurrent": {
+          "label": "Используемая память"
+        },
+        "memoryHigh": {
+          "label": "Memory High",
+          "placeholder": "unlimited"
+        },
+        "password": {
+          "label": "Пароль реестра"
+        },
+        "registryUrl": {
+          "label": "Реестр",
+          "placeholder": "https://registry-1.docker.io"
+        },
+        "tmpdir": {
+          "label": "Каталог загрузки",
+          "placeholder": "disk1/pull"
+        },
+        "username": {
+          "label": "Пользователь реестра"
+        }
+      },
+      "label": "Настройки контейнеров",
+      "title": "Настройки контейнеров"
+    },
+    "containerEnv": {
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "key": {
+          "label": "Ключ",
+          "placeholder": "TZ"
+        },
+        "list": {
+          "label": "Список",
+          "placeholder": "pihole-env"
+        },
+        "value": {
+          "help": "После сохранения никогда не показывается: значения env часто содержат пароли. Оставьте пустым, чтобы сохранить.",
+          "label": "Значение"
+        }
+      },
+      "label": "Env контейнера",
+      "title": "Env контейнера"
+    },
+    "containerMount": {
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dst": {
+          "label": "Назначение",
+          "placeholder": "/etc/pihole"
+        },
+        "list": {
+          "label": "Список",
+          "placeholder": "pihole-mounts"
+        },
+        "mode": {
+          "label": "Режим"
+        },
+        "src": {
+          "label": "Источник",
+          "placeholder": "disk1/pihole-data"
+        }
+      },
+      "label": "Монтирование контейнера",
+      "title": "Монтирование контейнера"
+    },
+    "dhcpClient": {
+      "field": {
+        "addDefaultRoute": {
+          "label": "Добавить маршрут по умолчанию"
+        },
+        "address": {
+          "label": "Адрес"
+        },
+        "checkGateway": {
+          "label": "Проверять шлюз"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "defaultRouteDistance": {
+          "label": "Дистанция маршрута по умолчанию"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "expiresAfter": {
+          "label": "Истекает через"
+        },
+        "gateway": {
+          "label": "Шлюз"
+        },
+        "interface": {
+          "label": "Интерфейс"
+        },
+        "script": {
+          "label": "Скрипт"
+        },
+        "status": {
+          "label": "Состояние"
+        },
+        "usePeerDns": {
+          "label": "Использовать DNS пира"
+        },
+        "usePeerNtp": {
+          "label": "Использовать NTP пира"
+        }
+      },
+      "label": "Клиент DHCP",
+      "title": "Клиент DHCP"
+    },
+    "dhcpLease": {
+      "action": {
+        "makeStatic": "Сделать статической"
+      },
+      "field": {
+        "address": {
+          "label": "Адрес"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "macAddress": {
+          "label": "MAC-адрес"
+        },
+        "server": {
+          "label": "Сервер",
+          "placeholder": "all"
+        }
+      },
+      "label": "Lease",
+      "title": "Lease DHCP"
+    },
+    "dhcpNetwork": {
+      "field": {
+        "address": {
+          "label": "Сеть",
+          "placeholder": "192.168.88.0/24"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "dnsServer": {
+          "help": "Через запятую.",
+          "label": "Серверы DNS",
+          "placeholder": "192.168.88.1"
+        },
+        "domain": {
+          "label": "Домен"
+        },
+        "gateway": {
+          "label": "Шлюз",
+          "placeholder": "192.168.88.1"
+        },
+        "netmask": {
+          "help": "Пусто: берётся маска самой сети.",
+          "label": "Маска сети"
+        },
+        "ntpServer": {
+          "label": "Серверы NTP"
+        }
+      },
+      "label": "Сеть DHCP",
+      "title": "Сеть DHCP"
+    },
+    "dhcpServer": {
+      "field": {
+        "addArp": {
+          "label": "Добавлять ARP для lease"
+        },
+        "addressPool": {
+          "help": "Пул из пулов IP или static-only, чтобы выдавать только статические lease.",
+          "label": "Пул адресов"
+        },
+        "authoritative": {
+          "label": "Authoritative"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "conflictDetection": {
+          "label": "Обнаружение конфликтов"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "interface": {
+          "label": "Интерфейс"
+        },
+        "invalid": {
+          "label": "Недействительно"
+        },
+        "ipv6OnlyPreferred": {
+          "help": "RouterOS 7.25 и новее. Учитывать опцию DHCP 108, чтобы клиент, способный работать только с IPv6, отказывался от своего lease IPv4. Оставьте пустым, чтобы сохранить настройку маршрутизатора; более старому маршрутизатору она никогда не отправляется.",
+          "label": "Предпочтителен только IPv6"
+        },
+        "leaseScript": {
+          "label": "Скрипт lease"
+        },
+        "leaseTime": {
+          "label": "Время lease",
+          "placeholder": "30m"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "dhcp1"
+        }
+      },
+      "label": "Сервер DHCP",
+      "title": "Сервер DHCP"
+    },
+    "dhcpv6Binding": {
+      "action": {
+        "makeStatic": "Сделать статической"
+      },
+      "field": {
+        "address": {
+          "help": "Префикс (или адрес), выдаваемый этому клиенту.",
+          "label": "Адрес",
+          "placeholder": "2001:db8:100:1::/64"
+        },
+        "clientAddress": {
+          "label": "Адрес клиента"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "duid": {
+          "help": "Уникальный идентификатор DHCP клиента в том виде, как его показывает RouterOS.",
+          "label": "DUID",
+          "placeholder": "0x00030001..."
+        },
+        "dynamic": {
+          "label": "Динамическая"
+        },
+        "expiresAfter": {
+          "label": "Истекает через"
+        },
+        "iaType": {
+          "label": "Тип"
+        },
+        "iaid": {
+          "label": "IAID"
+        },
+        "lastSeen": {
+          "label": "Последний раз виден"
+        },
+        "server": {
+          "label": "Сервер"
+        },
+        "status": {
+          "label": "Состояние"
+        }
+      },
+      "label": "Привязка DHCPv6",
+      "title": "Привязка DHCPv6"
+    },
+    "dhcpv6Client": {
+      "field": {
+        "addDefaultRoute": {
+          "help": "Добавляет ::/0 через сервер DHCPv6.",
+          "label": "Добавить маршрут по умолчанию"
+        },
+        "address": {
+          "label": "Адрес"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "dhcpServerV6": {
+          "label": "Сервер"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dynamic": {
+          "label": "Динамическая"
+        },
+        "interface": {
+          "label": "Интерфейс"
+        },
+        "invalid": {
+          "label": "Недействительно"
+        },
+        "poolName": {
+          "help": "Динамический пул, в который помещается делегированный префикс.",
+          "label": "Пул",
+          "placeholder": "isp6"
+        },
+        "poolPrefixLength": {
+          "help": "Размер каждой части, выдаваемой из пула.",
+          "label": "Длина префикса пула",
+          "placeholder": "64"
+        },
+        "prefix": {
+          "label": "Префикс"
+        },
+        "request": {
+          "help": "address: адрес для этого интерфейса; prefix: делегированный префикс, в пул ниже; info: только прочие настройки.",
+          "label": "Запрос"
+        },
+        "status": {
+          "label": "Состояние"
+        },
+        "usePeerDns": {
+          "label": "Использовать DNS пира"
+        }
+      },
+      "label": "Клиент DHCPv6",
+      "title": "Клиент DHCPv6"
+    },
+    "dhcpv6Server": {
+      "field": {
+        "addressPool": {
+          "help": "Пул, из которого выдаются одиночные адреса, если он задан.",
+          "label": "Пул адресов"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dynamic": {
+          "label": "Динамический"
+        },
+        "interface": {
+          "label": "Интерфейс"
+        },
+        "invalid": {
+          "label": "Недействительно"
+        },
+        "leaseTime": {
+          "label": "Время lease",
+          "placeholder": "30m"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "dhcp6-lan"
+        },
+        "prefixPool": {
+          "help": "Пул, из которого делегируются префиксы.",
+          "label": "Пул префиксов"
+        }
+      },
+      "label": "Сервер DHCPv6",
+      "title": "Сервер DHCPv6"
+    },
+    "dnsAdlist": {
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "file": {
+          "help": "Список, уже лежащий на маршрутизаторе, вместо URL. Задаётся при добавлении списка.",
+          "label": "Файл"
+        },
+        "matchCount": {
+          "label": "Совпадений"
+        },
+        "nameCount": {
+          "label": "Имён"
+        },
+        "sslVerify": {
+          "label": "Проверять сертификат"
+        },
+        "url": {
+          "help": "Список в формате hosts, перечитывается каждые 4 часа. Задаётся при добавлении списка; новый источник - это новый список.",
+          "label": "URL",
+          "placeholder": "https://example.com/hosts.txt"
+        }
+      },
+      "label": "Adlist",
+      "title": "Adlist DNS"
+    },
+    "dnsForwarder": {
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dnsServers": {
+          "help": "Адреса или имена хостов через запятую. Запросы уходят по очереди на эти серверы и на серверы DoH, по одному на каждый.",
+          "label": "Серверы DNS",
+          "placeholder": "198.51.100.53,198.51.100.54",
+          "suggest": {
+            "1-1-1-1-1-0-0-1": "Cloudflare",
+            "208-67-222-222-208-67-220-220": "OpenDNS",
+            "77-88-8-8-77-88-8-1": "Yandex",
+            "8-8-8-8-8-8-4-4": "Google",
+            "9-9-9-9-149-112-112-112": "Quad9",
+            "94-140-14-14-94-140-15-15": "AdGuard"
+          }
+        },
+        "dohServers": {
+          "help": "URL DNS через HTTPS, через запятую. Их имена хостов разрешаются через собственные серверы резолвера.",
+          "label": "Серверы DoH",
+          "placeholder": "https://dns.example/dns-query",
+          "suggest": {
+            "https-cloudflare-dns-com-dns-query": "Cloudflare",
+            "https-common-dot-dns-yandex-net-dns-query": "Yandex",
+            "https-dns-adguard-dns-com-dns-query": "AdGuard",
+            "https-dns-google-dns-query": "Google",
+            "https-dns-quad9-net-dns-query": "Quad9",
+            "https-doh-opendns-com-dns-query": "OpenDNS"
+          }
+        },
+        "name": {
+          "help": "Что запись FWD записывает в поле Forward To.",
+          "label": "Имя",
+          "placeholder": "corp"
+        },
+        "verifyDohCert": {
+          "label": "Проверять сертификат DoH"
+        }
+      },
+      "label": "DNS-форвардер",
+      "title": "DNS-форвардер"
+    },
+    "dnsSettings": {
+      "action": {
+        "flushCache": "Очистить кэш",
+        "reloadAdlists": "Перезагрузить adlist"
+      },
+      "field": {
+        "addressListExtraTime": {
+          "help": "Насколько адрес, помещённый статической записью в список адресов, переживает TTL ответа.",
+          "label": "Дополнительное время списка адресов",
+          "placeholder": "0s"
+        },
+        "allowRemoteRequests": {
+          "help": "Отвечать на запросы DNS других устройств. Закройте его Firewall от интернета.",
+          "label": "Allow Remote Requests"
+        },
+        "cacheMaxTtl": {
+          "label": "Макс. TTL кэша",
+          "placeholder": "1w"
+        },
+        "cacheSize": {
+          "label": "Размер кэша (KiB)"
+        },
+        "cacheUsed": {
+          "label": "Занято в кэше (KiB)"
+        },
+        "dohMaxConcurrentQueries": {
+          "label": "Макс. одновременных запросов",
+          "placeholder": "50"
+        },
+        "dohMaxServerConnections": {
+          "label": "Макс. соединений с сервером",
+          "placeholder": "5"
+        },
+        "dohTimeout": {
+          "label": "Тайм-аут",
+          "placeholder": "5s"
+        },
+        "dynamicServers": {
+          "label": "Динамические серверы"
+        },
+        "maxConcurrentQueries": {
+          "label": "Макс. одновременных запросов",
+          "placeholder": "100"
+        },
+        "maxConcurrentTcpSessions": {
+          "label": "Макс. одновременных сеансов TCP",
+          "placeholder": "20"
+        },
+        "maxUdpPacketSize": {
+          "label": "Макс. размер пакета UDP",
+          "placeholder": "4096"
+        },
+        "mdnsRepeatIfaces": {
+          "help": "Интерфейсы, между которыми повторяется mDNS, через запятую. Только IPv4, и цепочка input должна принимать на них UDP 5353.",
+          "label": "Интерфейсы повтора mDNS"
+        },
+        "queryServerTimeout": {
+          "label": "Тайм-аут запроса к серверу",
+          "placeholder": "2s"
+        },
+        "queryTotalTimeout": {
+          "label": "Общий тайм-аут запроса",
+          "placeholder": "10s"
+        },
+        "servers": {
+          "help": "Вышестоящие резолверы, через запятую.",
+          "label": "Серверы",
+          "placeholder": "1.1.1.1,9.9.9.9",
+          "suggest": {
+            "1-1-1-1-1-0-0-1": "Cloudflare",
+            "208-67-222-222-208-67-220-220": "OpenDNS",
+            "77-88-8-8-77-88-8-1": "Yandex",
+            "8-8-8-8-8-8-4-4": "Google",
+            "9-9-9-9-149-112-112-112": "Quad9",
+            "94-140-14-14-94-140-15-15": "AdGuard"
+          }
+        },
+        "useDohServer": {
+          "help": "DNS через HTTPS. Пусто: обычный DNS. Пока задан, возврата к обычному DNS нет; его имя хоста ищется через Servers или статическую запись для него.",
+          "label": "Сервер DoH",
+          "placeholder": "https://cloudflare-dns.com/dns-query",
+          "suggest": {
+            "https-cloudflare-dns-com-dns-query": "Cloudflare",
+            "https-common-dot-dns-yandex-net-dns-query": "Yandex",
+            "https-dns-adguard-dns-com-dns-query": "AdGuard",
+            "https-dns-google-dns-query": "Google",
+            "https-dns-quad9-net-dns-query": "Quad9",
+            "https-doh-opendns-com-dns-query": "OpenDNS"
+          }
+        },
+        "verifyDohCert": {
+          "label": "Проверять сертификат DoH"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "Настройки DNS",
+      "tab": {
+        "cache": "Кэш",
+        "doh": "DoH",
+        "general": "Общие",
+        "limits": "Лимиты"
+      },
+      "title": "Настройки DNS"
+    },
+    "dnsStatic": {
+      "field": {
+        "address": {
+          "label": "Адрес"
+        },
+        "addressList": {
+          "help": "Список адресов Firewall, в который добавляются адреса из ответов. Каждый остаётся на время TTL ответа плюс Address List Extra Time резолвера.",
+          "label": "Список адресов",
+          "placeholder": "to_vpn"
+        },
+        "cname": {
+          "label": "Каноническое имя"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dynamic": {
+          "label": "Динамическая"
+        },
+        "forwardTo": {
+          "help": "Имя форвардера либо адрес или имя хоста сервера. Пусто: используются собственные серверы резолвера.",
+          "label": "Forward To",
+          "placeholder": "198.51.100.53"
+        },
+        "matchSubdomain": {
+          "label": "Совпадение с поддоменами"
+        },
+        "mxExchange": {
+          "label": "Почтовый обменник",
+          "placeholder": "mx1.lan"
+        },
+        "mxPreference": {
+          "label": "Предпочтение",
+          "placeholder": "10"
+        },
+        "name": {
+          "help": "Домен, на который отвечает эта запись. Для записи Regexp оставьте пустым.",
+          "label": "Имя",
+          "placeholder": "server.lan"
+        },
+        "ns": {
+          "label": "Сервер имён",
+          "placeholder": "ns1.lan"
+        },
+        "regexp": {
+          "help": "Сопоставляется вместо Name. Пишите строчными буквами: запросы приводятся к нижнему регистру перед сопоставлением.",
+          "label": "Regexp",
+          "placeholder": "^host[0-9]+\\.example\\.com$"
+        },
+        "srvPort": {
+          "label": "Порт",
+          "placeholder": "0"
+        },
+        "srvPriority": {
+          "label": "Приоритет",
+          "placeholder": "0"
+        },
+        "srvTarget": {
+          "help": "Без точки в конце. Name выше должно иметь вид _service._proto.name, например _sip._tcp.office.lan",
+          "label": "Цель",
+          "placeholder": "host.lan"
+        },
+        "srvWeight": {
+          "label": "Вес",
+          "placeholder": "0"
+        },
+        "text": {
+          "label": "Текст"
+        },
+        "ttl": {
+          "label": "TTL",
+          "placeholder": "1d"
+        },
+        "type": {
+          "label": "Тип"
+        }
+      },
+      "label": "Запись DNS",
+      "title": "Статическая запись DNS"
+    },
+    "file": {
+      "field": {
+        "contents": {
+          "help": "Текст, до 60000 байт. Записывается один раз; MikroDash не читает его обратно.",
+          "label": "Содержимое"
+        },
+        "lastModified": {
+          "label": "Последнее изменение"
+        },
+        "name": {
+          "help": "Сначала можно указать папку, как в flash/notes.txt.",
+          "label": "Имя",
+          "placeholder": "notes.txt"
+        },
+        "size": {
+          "label": "Размер"
+        },
+        "type": {
+          "label": "Тип"
+        }
+      },
+      "label": "Файл",
+      "title": "Файл"
+    },
+    "fwFilter": {
+      "action": {
+        "disable": "Отключить",
+        "enable": "Включить"
+      },
+      "field": {
+        "action": {
+          "label": "Действие"
+        },
+        "addressList": {
+          "label": "Список адресов"
+        },
+        "addressListTimeout": {
+          "help": "Длительность или none-dynamic / none-static, чтобы сохранить запись.",
+          "label": "Тайм-аут",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Байты"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "connectionBytes": {
+          "label": "Байты соединения",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Лимит соединений",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Имя метки или no-mark, если метки нет.",
+          "label": "Метка соединения"
+        },
+        "connectionNatState": {
+          "help": "Список через запятую из: srcnat, dstnat, ein-snat, ein-dnat.",
+          "label": "Состояние NAT соединения"
+        },
+        "connectionRate": {
+          "label": "Скорость соединения",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Список через запятую из: invalid, established, related, new, untracked.",
+          "label": "Состояние соединения",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Тип соединения"
+        },
+        "content": {
+          "label": "Содержимое"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Адрес назначения"
+        },
+        "dstAddressList": {
+          "label": "Список адресов назначения"
+        },
+        "dstAddressType": {
+          "label": "Тип адреса назначения"
+        },
+        "dstLimit": {
+          "help": "Скорость, всплеск, режим и при необходимости срок действия.",
+          "label": "Лимит по назначению",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Порт назначения",
+          "placeholder": "443 или 1000-2000"
+        },
+        "fragment": {
+          "label": "Фрагмент"
+        },
+        "hotspot": {
+          "help": "Список через запятую из: auth, from-client, http, local-dst, to-client. Поставьте ! перед значением, чтобы инвертировать его.",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "Тип:код. Требует, чтобы протокол был ICMP.",
+          "label": "Параметры ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Входящий порт моста"
+        },
+        "inBridgePortList": {
+          "label": "Список входящих портов моста"
+        },
+        "inInterface": {
+          "label": "Входящий интерфейс"
+        },
+        "inInterfaceList": {
+          "label": "Список входящих интерфейсов"
+        },
+        "ingressPriority": {
+          "label": "Входящий приоритет"
+        },
+        "ipsecPolicy": {
+          "help": "Направление и политика: in или out, затем ipsec или none.",
+          "label": "Политика IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "Параметры IPv4"
+        },
+        "jumpTarget": {
+          "label": "Цель перехода"
+        },
+        "layer7Protocol": {
+          "label": "Протокол Layer7"
+        },
+        "limit": {
+          "help": "Скорость, всплеск и единица: 10/1s,5:packet.",
+          "label": "Лимит",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Журнал"
+        },
+        "logPrefix": {
+          "label": "Префикс журнала"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Исходящий порт моста"
+        },
+        "outBridgePortList": {
+          "label": "Список исходящих портов моста"
+        },
+        "outInterface": {
+          "label": "Исходящий интерфейс"
+        },
+        "outInterfaceList": {
+          "label": "Список исходящих интерфейсов"
+        },
+        "p2p": {
+          "label": "P2P"
+        },
+        "packetMark": {
+          "help": "Имя метки или no-mark, если метки нет.",
+          "label": "Метка пакета"
+        },
+        "packetSize": {
+          "label": "Размер пакета",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Пакеты"
+        },
+        "perConnectionClassifier": {
+          "label": "Классификатор на соединение",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Совпадает с портом источника или назначения.",
+          "label": "Любой порт"
+        },
+        "priority": {
+          "label": "Приоритет"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "psd": {
+          "help": "Обнаружение сканирования портов: порог веса, задержка, веса низких и высоких портов.",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "Процент, от 1 до 99.",
+          "label": "Случайно"
+        },
+        "realm": {
+          "label": "Realm"
+        },
+        "rejectWith": {
+          "label": "Отклонить с"
+        },
+        "routingMark": {
+          "label": "Метка маршрутизации"
+        },
+        "srcAddress": {
+          "label": "Адрес источника",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Список адресов источника"
+        },
+        "srcAddressType": {
+          "label": "Тип адреса источника"
+        },
+        "srcMacAddress": {
+          "label": "MAC-адрес источника"
+        },
+        "srcPort": {
+          "label": "Порт источника"
+        },
+        "tcpFlags": {
+          "help": "Список через запятую из: ack, cwr, ece, fin, psh, rst, syn, urg. Поставьте ! перед флагом, чтобы совпадать, когда он не установлен.",
+          "label": "Флаги TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Время",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Хост TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal, not-equal, less-than или greater-than, затем число.",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "Правило фильтра",
+      "tab": {
+        "action": "Действие",
+        "advanced": "Дополнительно",
+        "extra": "Прочее",
+        "general": "Общие",
+        "statistics": "Статистика"
+      },
+      "title": "Правило фильтра Firewall"
+    },
+    "fwFilter6": {
+      "action": {
+        "disable": "Отключить",
+        "enable": "Включить"
+      },
+      "field": {
+        "action": {
+          "label": "Действие"
+        },
+        "addressList": {
+          "label": "Список адресов"
+        },
+        "addressListTimeout": {
+          "help": "Длительность или none-dynamic / none-static, чтобы сохранить запись.",
+          "label": "Тайм-аут",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Байты"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "connectionBytes": {
+          "label": "Байты соединения",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Лимит соединений",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Имя метки или no-mark, если метки нет.",
+          "label": "Метка соединения"
+        },
+        "connectionNatState": {
+          "help": "Список через запятую из: srcnat, dstnat, ein-snat, ein-dnat.",
+          "label": "Состояние NAT соединения"
+        },
+        "connectionRate": {
+          "label": "Скорость соединения",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Список через запятую из: invalid, established, related, new, untracked.",
+          "label": "Состояние соединения",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Тип соединения"
+        },
+        "content": {
+          "label": "Содержимое"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Адрес назначения"
+        },
+        "dstAddressList": {
+          "label": "Список адресов назначения"
+        },
+        "dstAddressType": {
+          "label": "Тип адреса назначения"
+        },
+        "dstLimit": {
+          "help": "Скорость, всплеск, режим и при необходимости срок действия.",
+          "label": "Лимит по назначению",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Порт назначения",
+          "placeholder": "443 или 1000-2000"
+        },
+        "headers": {
+          "help": "Список через запятую из: hop, dst, route, frag, ah, esp, none, proto.",
+          "label": "Заголовки IPv6"
+        },
+        "hopLimit": {
+          "help": "equal, not-equal, less-than или greater-than, затем число.",
+          "label": "Hop Limit",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "Тип:код. Требует, чтобы протокол был ICMP.",
+          "label": "Параметры ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Входящий порт моста"
+        },
+        "inBridgePortList": {
+          "label": "Список входящих портов моста"
+        },
+        "inInterface": {
+          "label": "Входящий интерфейс"
+        },
+        "inInterfaceList": {
+          "label": "Список входящих интерфейсов"
+        },
+        "ingressPriority": {
+          "label": "Входящий приоритет"
+        },
+        "ipsecPolicy": {
+          "help": "Направление и политика: in или out, затем ipsec или none.",
+          "label": "Политика IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "Цель перехода"
+        },
+        "limit": {
+          "help": "Скорость, всплеск и единица: 10/1s,5:packet.",
+          "label": "Лимит",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Журнал"
+        },
+        "logPrefix": {
+          "label": "Префикс журнала"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Исходящий порт моста"
+        },
+        "outBridgePortList": {
+          "label": "Список исходящих портов моста"
+        },
+        "outInterface": {
+          "label": "Исходящий интерфейс"
+        },
+        "outInterfaceList": {
+          "label": "Список исходящих интерфейсов"
+        },
+        "packetMark": {
+          "help": "Имя метки или no-mark, если метки нет.",
+          "label": "Метка пакета"
+        },
+        "packetSize": {
+          "label": "Размер пакета",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Пакеты"
+        },
+        "perConnectionClassifier": {
+          "label": "Классификатор на соединение",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Совпадает с портом источника или назначения.",
+          "label": "Любой порт"
+        },
+        "priority": {
+          "label": "Приоритет"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "random": {
+          "help": "Процент, от 1 до 99.",
+          "label": "Случайно"
+        },
+        "rejectWith": {
+          "label": "Отклонить с"
+        },
+        "routingMark": {
+          "label": "Метка маршрутизации"
+        },
+        "srcAddress": {
+          "label": "Адрес источника",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Список адресов источника"
+        },
+        "srcAddressType": {
+          "label": "Тип адреса источника"
+        },
+        "srcMacAddress": {
+          "label": "MAC-адрес источника"
+        },
+        "srcPort": {
+          "label": "Порт источника"
+        },
+        "tcpFlags": {
+          "help": "Список через запятую из: ack, cwr, ece, fin, psh, rst, syn, urg. Поставьте ! перед флагом, чтобы совпадать, когда он не установлен.",
+          "label": "Флаги TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Время",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Хост TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "Правило фильтра IPv6",
+      "tab": {
+        "action": "Действие",
+        "advanced": "Дополнительно",
+        "extra": "Прочее",
+        "general": "Общие",
+        "statistics": "Статистика"
+      },
+      "title": "Правило фильтра Firewall IPv6"
+    },
+    "fwMangle": {
+      "action": {
+        "disable": "Отключить",
+        "enable": "Включить"
+      },
+      "field": {
+        "action": {
+          "label": "Действие"
+        },
+        "addressList": {
+          "label": "Список адресов"
+        },
+        "addressListTimeout": {
+          "help": "Длительность или none-dynamic / none-static, чтобы сохранить запись.",
+          "label": "Тайм-аут",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Байты"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "connectionBytes": {
+          "label": "Байты соединения",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Лимит соединений",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Имя метки или no-mark, если метки нет.",
+          "label": "Метка соединения"
+        },
+        "connectionNatState": {
+          "help": "Список через запятую из: srcnat, dstnat, ein-snat, ein-dnat.",
+          "label": "Состояние NAT соединения"
+        },
+        "connectionRate": {
+          "label": "Скорость соединения",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Список через запятую из: invalid, established, related, new, untracked.",
+          "label": "Состояние соединения",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Тип соединения"
+        },
+        "content": {
+          "label": "Содержимое"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Адрес назначения"
+        },
+        "dstAddressList": {
+          "label": "Список адресов назначения"
+        },
+        "dstAddressType": {
+          "label": "Тип адреса назначения"
+        },
+        "dstLimit": {
+          "help": "Скорость, всплеск, режим и при необходимости срок действия.",
+          "label": "Лимит по назначению",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Порт назначения",
+          "placeholder": "443 или 1000-2000"
+        },
+        "fragment": {
+          "label": "Фрагмент"
+        },
+        "hotspot": {
+          "help": "Список через запятую из: auth, from-client, http, local-dst, to-client. Поставьте ! перед значением, чтобы инвертировать его.",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "Тип:код. Требует, чтобы протокол был ICMP.",
+          "label": "Параметры ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Входящий порт моста"
+        },
+        "inBridgePortList": {
+          "label": "Список входящих портов моста"
+        },
+        "inInterface": {
+          "label": "Входящий интерфейс"
+        },
+        "inInterfaceList": {
+          "label": "Список входящих интерфейсов"
+        },
+        "ingressPriority": {
+          "label": "Входящий приоритет"
+        },
+        "ipsecPolicy": {
+          "help": "Направление и политика: in или out, затем ipsec или none.",
+          "label": "Политика IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "Параметры IPv4"
+        },
+        "jumpTarget": {
+          "label": "Цель перехода"
+        },
+        "layer7Protocol": {
+          "label": "Протокол Layer7"
+        },
+        "limit": {
+          "help": "Скорость, всплеск и единица: 10/1s,5:packet.",
+          "label": "Лимит",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Журнал"
+        },
+        "logPrefix": {
+          "label": "Префикс журнала"
+        },
+        "newConnectionMark": {
+          "label": "Новая метка соединения"
+        },
+        "newDscp": {
+          "help": "От 0 до 63 или from-priority / from-priority-to-high-3-bits.",
+          "label": "Новый DSCP"
+        },
+        "newMss": {
+          "help": "Размер в байтах или clamp-to-pmtu.",
+          "label": "Новый MSS",
+          "placeholder": "clamp-to-pmtu"
+        },
+        "newPacketMark": {
+          "label": "Новая метка пакета"
+        },
+        "newPriority": {
+          "help": "От 0 до 7 или from-dscp / from-dscp-high-3-bits / from-ingress.",
+          "label": "Новый приоритет"
+        },
+        "newRoutingMark": {
+          "label": "Новая метка маршрутизации"
+        },
+        "newTtl": {
+          "help": "set, increment или decrement, затем число.",
+          "label": "Новый TTL",
+          "placeholder": "set:64"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Исходящий порт моста"
+        },
+        "outBridgePortList": {
+          "label": "Список исходящих портов моста"
+        },
+        "outInterface": {
+          "label": "Исходящий интерфейс"
+        },
+        "outInterfaceList": {
+          "label": "Список исходящих интерфейсов"
+        },
+        "p2p": {
+          "label": "P2P"
+        },
+        "packetMark": {
+          "help": "Имя метки или no-mark, если метки нет.",
+          "label": "Метка пакета"
+        },
+        "packetSize": {
+          "label": "Размер пакета",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Пакеты"
+        },
+        "passthrough": {
+          "label": "Passthrough"
+        },
+        "perConnectionClassifier": {
+          "label": "Классификатор на соединение",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Совпадает с портом источника или назначения.",
+          "label": "Любой порт"
+        },
+        "priority": {
+          "label": "Приоритет"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "psd": {
+          "help": "Обнаружение сканирования портов: порог веса, задержка, веса низких и высоких портов.",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "Процент, от 1 до 99.",
+          "label": "Случайно"
+        },
+        "realm": {
+          "label": "Realm"
+        },
+        "routeDst": {
+          "label": "Назначение маршрута"
+        },
+        "routingMark": {
+          "label": "Метка маршрутизации"
+        },
+        "sniffId": {
+          "label": "ID сниффинга"
+        },
+        "sniffTarget": {
+          "label": "Цель сниффинга"
+        },
+        "sniffTargetPort": {
+          "label": "Порт цели сниффинга"
+        },
+        "srcAddress": {
+          "label": "Адрес источника",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Список адресов источника"
+        },
+        "srcAddressType": {
+          "label": "Тип адреса источника"
+        },
+        "srcMacAddress": {
+          "label": "MAC-адрес источника"
+        },
+        "srcPort": {
+          "label": "Порт источника"
+        },
+        "tcpFlags": {
+          "help": "Список через запятую из: ack, cwr, ece, fin, psh, rst, syn, urg. Поставьте ! перед флагом, чтобы совпадать, когда он не установлен.",
+          "label": "Флаги TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Время",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Хост TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal, not-equal, less-than или greater-than, затем число.",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "Правило Mangle",
+      "tab": {
+        "action": "Действие",
+        "advanced": "Дополнительно",
+        "extra": "Прочее",
+        "general": "Общие",
+        "statistics": "Статистика"
+      },
+      "title": "Правило Mangle Firewall"
+    },
+    "fwMangle6": {
+      "action": {
+        "disable": "Отключить",
+        "enable": "Включить"
+      },
+      "field": {
+        "action": {
+          "label": "Действие"
+        },
+        "addressList": {
+          "label": "Список адресов"
+        },
+        "addressListTimeout": {
+          "help": "Длительность или none-dynamic / none-static, чтобы сохранить запись.",
+          "label": "Тайм-аут",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Байты"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "connectionBytes": {
+          "label": "Байты соединения",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Лимит соединений",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Имя метки или no-mark, если метки нет.",
+          "label": "Метка соединения"
+        },
+        "connectionNatState": {
+          "help": "Список через запятую из: srcnat, dstnat, ein-snat, ein-dnat.",
+          "label": "Состояние NAT соединения"
+        },
+        "connectionRate": {
+          "label": "Скорость соединения",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Список через запятую из: invalid, established, related, new, untracked.",
+          "label": "Состояние соединения",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Тип соединения"
+        },
+        "content": {
+          "label": "Содержимое"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Адрес назначения"
+        },
+        "dstAddressList": {
+          "label": "Список адресов назначения"
+        },
+        "dstAddressType": {
+          "label": "Тип адреса назначения"
+        },
+        "dstLimit": {
+          "help": "Скорость, всплеск, режим и при необходимости срок действия.",
+          "label": "Лимит по назначению",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Порт назначения",
+          "placeholder": "443 или 1000-2000"
+        },
+        "dstPrefix": {
+          "label": "Префикс назначения"
+        },
+        "headers": {
+          "help": "Список через запятую из: hop, dst, route, frag, ah, esp, none, proto.",
+          "label": "Заголовки IPv6"
+        },
+        "hopLimit": {
+          "help": "equal, not-equal, less-than или greater-than, затем число.",
+          "label": "Hop Limit",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "Тип:код. Требует, чтобы протокол был ICMP.",
+          "label": "Параметры ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Входящий порт моста"
+        },
+        "inBridgePortList": {
+          "label": "Список входящих портов моста"
+        },
+        "inInterface": {
+          "label": "Входящий интерфейс"
+        },
+        "inInterfaceList": {
+          "label": "Список входящих интерфейсов"
+        },
+        "ingressPriority": {
+          "label": "Входящий приоритет"
+        },
+        "ipsecPolicy": {
+          "help": "Направление и политика: in или out, затем ipsec или none.",
+          "label": "Политика IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "Цель перехода"
+        },
+        "limit": {
+          "help": "Скорость, всплеск и единица: 10/1s,5:packet.",
+          "label": "Лимит",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Журнал"
+        },
+        "logPrefix": {
+          "label": "Префикс журнала"
+        },
+        "newConnectionMark": {
+          "label": "Новая метка соединения"
+        },
+        "newDscp": {
+          "help": "От 0 до 63 или from-priority / from-priority-to-high-3-bits.",
+          "label": "Новый DSCP"
+        },
+        "newHopLimit": {
+          "help": "set, increment или decrement, затем число.",
+          "label": "Новый Hop Limit",
+          "placeholder": "set:64"
+        },
+        "newMss": {
+          "help": "Размер в байтах или clamp-to-pmtu.",
+          "label": "Новый MSS",
+          "placeholder": "clamp-to-pmtu"
+        },
+        "newPacketMark": {
+          "label": "Новая метка пакета"
+        },
+        "newPriority": {
+          "help": "От 0 до 7 или from-dscp / from-dscp-high-3-bits / from-ingress.",
+          "label": "Новый приоритет"
+        },
+        "newRoutingMark": {
+          "label": "Новая метка маршрутизации"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Исходящий порт моста"
+        },
+        "outBridgePortList": {
+          "label": "Список исходящих портов моста"
+        },
+        "outInterface": {
+          "label": "Исходящий интерфейс"
+        },
+        "outInterfaceList": {
+          "label": "Список исходящих интерфейсов"
+        },
+        "packetMark": {
+          "help": "Имя метки или no-mark, если метки нет.",
+          "label": "Метка пакета"
+        },
+        "packetSize": {
+          "label": "Размер пакета",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Пакеты"
+        },
+        "passthrough": {
+          "label": "Passthrough"
+        },
+        "perConnectionClassifier": {
+          "label": "Классификатор на соединение",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Совпадает с портом источника или назначения.",
+          "label": "Любой порт"
+        },
+        "priority": {
+          "label": "Приоритет"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "random": {
+          "help": "Процент, от 1 до 99.",
+          "label": "Случайно"
+        },
+        "routingMark": {
+          "label": "Метка маршрутизации"
+        },
+        "sniffId": {
+          "label": "ID сниффинга"
+        },
+        "sniffTarget": {
+          "label": "Цель сниффинга"
+        },
+        "sniffTargetPort": {
+          "label": "Порт цели сниффинга"
+        },
+        "srcAddress": {
+          "label": "Адрес источника",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Список адресов источника"
+        },
+        "srcAddressType": {
+          "label": "Тип адреса источника"
+        },
+        "srcMacAddress": {
+          "label": "MAC-адрес источника"
+        },
+        "srcPort": {
+          "label": "Порт источника"
+        },
+        "srcPrefix": {
+          "label": "Префикс источника"
+        },
+        "tcpFlags": {
+          "help": "Список через запятую из: ack, cwr, ece, fin, psh, rst, syn, urg. Поставьте ! перед флагом, чтобы совпадать, когда он не установлен.",
+          "label": "Флаги TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Время",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Хост TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "Правило Mangle IPv6",
+      "tab": {
+        "action": "Действие",
+        "advanced": "Дополнительно",
+        "extra": "Прочее",
+        "general": "Общие",
+        "statistics": "Статистика"
+      },
+      "title": "Правило Mangle Firewall IPv6"
+    },
+    "fwNat": {
+      "action": {
+        "disable": "Отключить",
+        "enable": "Включить"
+      },
+      "field": {
+        "action": {
+          "label": "Действие"
+        },
+        "addressList": {
+          "label": "Список адресов"
+        },
+        "addressListTimeout": {
+          "help": "Длительность или none-dynamic / none-static, чтобы сохранить запись.",
+          "label": "Таймаут",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Байты"
+        },
+        "chain": {
+          "label": "Цепочка"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "connectionBytes": {
+          "label": "Байты соединения",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Лимит соединений",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Имя метки или no-mark, если метки нет.",
+          "label": "Метка соединения"
+        },
+        "connectionRate": {
+          "label": "Скорость соединения",
+          "placeholder": "0-100k"
+        },
+        "connectionType": {
+          "label": "Тип соединения"
+        },
+        "content": {
+          "label": "Содержимое"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Адрес назначения"
+        },
+        "dstAddressList": {
+          "label": "Список адресов назначения"
+        },
+        "dstAddressType": {
+          "label": "Тип адреса назначения"
+        },
+        "dstLimit": {
+          "help": "Скорость, всплеск, режим и, по желанию, срок действия.",
+          "label": "Лимит по назначению",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Порт назначения",
+          "placeholder": "443 или 1000-2000"
+        },
+        "fragment": {
+          "label": "Фрагмент"
+        },
+        "hotspot": {
+          "help": "Список через запятую: auth, from-client, http, local-dst, to-client. Префикс ! отрицает значение.",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "Тип:код. Требуется протокол ICMP.",
+          "label": "Параметры ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Входящий порт моста"
+        },
+        "inBridgePortList": {
+          "label": "Список входящих портов моста"
+        },
+        "inInterface": {
+          "label": "Входящий интерфейс"
+        },
+        "inInterfaceList": {
+          "label": "Список входящих интерфейсов"
+        },
+        "ingressPriority": {
+          "label": "Входящий приоритет"
+        },
+        "ipsecPolicy": {
+          "help": "Направление и политика: in или out, затем ipsec или none.",
+          "label": "Политика IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "Параметры IPv4"
+        },
+        "jumpTarget": {
+          "label": "Цель перехода"
+        },
+        "layer7Protocol": {
+          "label": "Протокол Layer7"
+        },
+        "limit": {
+          "help": "Скорость, всплеск и единица: 10/1s,5:packet.",
+          "label": "Лимит",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Журнал"
+        },
+        "logPrefix": {
+          "label": "Префикс журнала"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Исходящий порт моста"
+        },
+        "outBridgePortList": {
+          "label": "Список исходящих портов моста"
+        },
+        "outInterface": {
+          "label": "Исходящий интерфейс"
+        },
+        "outInterfaceList": {
+          "label": "Список исходящих интерфейсов"
+        },
+        "packetMark": {
+          "help": "Имя метки или no-mark, если метки нет.",
+          "label": "Метка пакета"
+        },
+        "packetSize": {
+          "label": "Размер пакета",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Пакеты"
+        },
+        "perConnectionClassifier": {
+          "label": "Классификатор соединений",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Совпадает с портом источника или назначения.",
+          "label": "Любой порт"
+        },
+        "priority": {
+          "label": "Приоритет"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "psd": {
+          "help": "Обнаружение сканирования портов: порог веса, задержка, веса младших и старших портов.",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "Процент, от 1 до 99.",
+          "label": "Случайно"
+        },
+        "randomisePorts": {
+          "label": "Случайные порты"
+        },
+        "realm": {
+          "label": "Realm"
+        },
+        "routingMark": {
+          "label": "Метка маршрутизации"
+        },
+        "sameNotByDst": {
+          "label": "Same Not By Dst."
+        },
+        "socks5Port": {
+          "label": "Порт SOCKS5"
+        },
+        "socks5Server": {
+          "label": "Сервер SOCKS5"
+        },
+        "socksifyService": {
+          "label": "Служба Socksify"
+        },
+        "srcAddress": {
+          "label": "Адрес источника",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Список адресов источника"
+        },
+        "srcAddressType": {
+          "label": "Тип адреса источника"
+        },
+        "srcMacAddress": {
+          "label": "MAC-адрес источника"
+        },
+        "srcPort": {
+          "label": "Порт источника"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Время",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "toAddresses": {
+          "label": "Целевые адреса"
+        },
+        "toPorts": {
+          "label": "Целевые порты"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal, not-equal, less-than или greater-than, затем число.",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "Правило NAT",
+      "tab": {
+        "action": "Действие",
+        "advanced": "Дополнительно",
+        "extra": "Прочее",
+        "general": "Общие",
+        "statistics": "Статистика"
+      },
+      "title": "Правило Firewall NAT"
+    },
+    "fwNat6": {
+      "action": {
+        "disable": "Отключить",
+        "enable": "Включить"
+      },
+      "field": {
+        "action": {
+          "label": "Действие"
+        },
+        "addressList": {
+          "label": "Список адресов"
+        },
+        "addressListTimeout": {
+          "help": "Длительность или none-dynamic / none-static, чтобы сохранить запись.",
+          "label": "Таймаут",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Байты"
+        },
+        "chain": {
+          "label": "Цепочка"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "connectionBytes": {
+          "label": "Байты соединения",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Лимит соединений",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Имя метки или no-mark, если метки нет.",
+          "label": "Метка соединения"
+        },
+        "connectionRate": {
+          "label": "Скорость соединения",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Список через запятую: invalid, established, related, new, untracked.",
+          "label": "Состояние соединения",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Тип соединения"
+        },
+        "content": {
+          "label": "Содержимое"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Адрес назначения"
+        },
+        "dstAddressList": {
+          "label": "Список адресов назначения"
+        },
+        "dstAddressType": {
+          "label": "Тип адреса назначения"
+        },
+        "dstLimit": {
+          "help": "Скорость, всплеск, режим и, по желанию, срок действия.",
+          "label": "Лимит по назначению",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Порт назначения",
+          "placeholder": "443 или 1000-2000"
+        },
+        "headers": {
+          "help": "Список через запятую: hop, dst, route, frag, ah, esp, none, proto.",
+          "label": "Заголовки IPv6"
+        },
+        "hopLimit": {
+          "help": "equal, not-equal, less-than или greater-than, затем число.",
+          "label": "Лимит переходов",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "Тип:код. Требуется протокол ICMP.",
+          "label": "Параметры ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Входящий порт моста"
+        },
+        "inBridgePortList": {
+          "label": "Список входящих портов моста"
+        },
+        "inInterface": {
+          "label": "Входящий интерфейс"
+        },
+        "inInterfaceList": {
+          "label": "Список входящих интерфейсов"
+        },
+        "ingressPriority": {
+          "label": "Входящий приоритет"
+        },
+        "ipsecPolicy": {
+          "help": "Направление и политика: in или out, затем ipsec или none.",
+          "label": "Политика IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "Цель перехода"
+        },
+        "limit": {
+          "help": "Скорость, всплеск и единица: 10/1s,5:packet.",
+          "label": "Лимит",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Журнал"
+        },
+        "logPrefix": {
+          "label": "Префикс журнала"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Исходящий порт моста"
+        },
+        "outBridgePortList": {
+          "label": "Список исходящих портов моста"
+        },
+        "outInterface": {
+          "label": "Исходящий интерфейс"
+        },
+        "outInterfaceList": {
+          "label": "Список исходящих интерфейсов"
+        },
+        "packetMark": {
+          "help": "Имя метки или no-mark, если метки нет.",
+          "label": "Метка пакета"
+        },
+        "packetSize": {
+          "label": "Размер пакета",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Пакеты"
+        },
+        "perConnectionClassifier": {
+          "label": "Классификатор соединений",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Совпадает с портом источника или назначения.",
+          "label": "Любой порт"
+        },
+        "priority": {
+          "label": "Приоритет"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "random": {
+          "help": "Процент, от 1 до 99.",
+          "label": "Случайно"
+        },
+        "routingMark": {
+          "label": "Метка маршрутизации"
+        },
+        "srcAddress": {
+          "label": "Адрес источника",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Список адресов источника"
+        },
+        "srcAddressType": {
+          "label": "Тип адреса источника"
+        },
+        "srcMacAddress": {
+          "label": "MAC-адрес источника"
+        },
+        "srcPort": {
+          "label": "Порт источника"
+        },
+        "tcpFlags": {
+          "help": "Список через запятую: ack, cwr, ece, fin, psh, rst, syn, urg. Префикс ! означает, что флаг не установлен.",
+          "label": "Флаги TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Время",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "toAddress": {
+          "label": "Целевой адрес"
+        },
+        "toPorts": {
+          "label": "Целевые порты"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "Правило IPv6 NAT",
+      "tab": {
+        "action": "Действие",
+        "advanced": "Дополнительно",
+        "extra": "Прочее",
+        "general": "Общие",
+        "statistics": "Статистика"
+      },
+      "title": "Правило IPv6 Firewall NAT"
+    },
+    "fwRaw": {
+      "action": {
+        "disable": "Отключить",
+        "enable": "Включить"
+      },
+      "field": {
+        "action": {
+          "label": "Действие"
+        },
+        "addressList": {
+          "label": "Список адресов"
+        },
+        "addressListTimeout": {
+          "help": "Длительность или none-dynamic / none-static, чтобы сохранить запись.",
+          "label": "Таймаут",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Байты"
+        },
+        "chain": {
+          "label": "Цепочка"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "content": {
+          "label": "Содержимое"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Адрес назначения"
+        },
+        "dstAddressList": {
+          "label": "Список адресов назначения"
+        },
+        "dstAddressType": {
+          "label": "Тип адреса назначения"
+        },
+        "dstLimit": {
+          "help": "Скорость, всплеск, режим и, по желанию, срок действия.",
+          "label": "Лимит по назначению",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Порт назначения",
+          "placeholder": "443 или 1000-2000"
+        },
+        "fragment": {
+          "label": "Фрагмент"
+        },
+        "hotspot": {
+          "help": "Список через запятую: auth, from-client, http, local-dst, to-client. Префикс ! отрицает значение.",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "Тип:код. Требуется протокол ICMP.",
+          "label": "Параметры ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Входящий порт моста"
+        },
+        "inBridgePortList": {
+          "label": "Список входящих портов моста"
+        },
+        "inInterface": {
+          "label": "Входящий интерфейс"
+        },
+        "inInterfaceList": {
+          "label": "Список входящих интерфейсов"
+        },
+        "ingressPriority": {
+          "label": "Входящий приоритет"
+        },
+        "ipsecPolicy": {
+          "help": "Направление и политика: in или out, затем ipsec или none.",
+          "label": "Политика IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "Параметры IPv4"
+        },
+        "jumpTarget": {
+          "label": "Цель перехода"
+        },
+        "limit": {
+          "help": "Скорость, всплеск и единица: 10/1s,5:packet.",
+          "label": "Лимит",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Журнал"
+        },
+        "logPrefix": {
+          "label": "Префикс журнала"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Исходящий порт моста"
+        },
+        "outBridgePortList": {
+          "label": "Список исходящих портов моста"
+        },
+        "outInterface": {
+          "label": "Исходящий интерфейс"
+        },
+        "outInterfaceList": {
+          "label": "Список исходящих интерфейсов"
+        },
+        "packetMark": {
+          "help": "Имя метки или no-mark, если метки нет.",
+          "label": "Метка пакета"
+        },
+        "packetSize": {
+          "label": "Размер пакета",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Пакеты"
+        },
+        "perConnectionClassifier": {
+          "label": "Классификатор соединений",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Совпадает с портом источника или назначения.",
+          "label": "Любой порт"
+        },
+        "priority": {
+          "label": "Приоритет"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "psd": {
+          "help": "Обнаружение сканирования портов: порог веса, задержка, веса младших и старших портов.",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "Процент, от 1 до 99.",
+          "label": "Случайно"
+        },
+        "srcAddress": {
+          "label": "Адрес источника",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Список адресов источника"
+        },
+        "srcAddressType": {
+          "label": "Тип адреса источника"
+        },
+        "srcMacAddress": {
+          "label": "MAC-адрес источника"
+        },
+        "srcPort": {
+          "label": "Порт источника"
+        },
+        "tcpFlags": {
+          "help": "Список через запятую: ack, cwr, ece, fin, psh, rst, syn, urg. Префикс ! означает, что флаг не установлен.",
+          "label": "Флаги TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Время",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Хост TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal, not-equal, less-than или greater-than, затем число.",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "Правило Raw",
+      "tab": {
+        "action": "Действие",
+        "advanced": "Дополнительно",
+        "extra": "Прочее",
+        "general": "Общие",
+        "statistics": "Статистика"
+      },
+      "title": "Правило Firewall Raw"
+    },
+    "fwRaw6": {
+      "action": {
+        "disable": "Отключить",
+        "enable": "Включить"
+      },
+      "field": {
+        "action": {
+          "label": "Действие"
+        },
+        "addressList": {
+          "label": "Список адресов"
+        },
+        "addressListTimeout": {
+          "help": "Длительность или none-dynamic / none-static, чтобы сохранить запись.",
+          "label": "Таймаут",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Байты"
+        },
+        "chain": {
+          "label": "Цепочка"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "content": {
+          "label": "Содержимое"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Адрес назначения"
+        },
+        "dstAddressList": {
+          "label": "Список адресов назначения"
+        },
+        "dstAddressType": {
+          "label": "Тип адреса назначения"
+        },
+        "dstLimit": {
+          "help": "Скорость, всплеск, режим и, по желанию, срок действия.",
+          "label": "Лимит по назначению",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Порт назначения",
+          "placeholder": "443 или 1000-2000"
+        },
+        "headers": {
+          "help": "Список через запятую: hop, dst, route, frag, ah, esp, none, proto.",
+          "label": "Заголовки IPv6"
+        },
+        "hopLimit": {
+          "help": "equal, not-equal, less-than или greater-than, затем число.",
+          "label": "Лимит переходов",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "Тип:код. Требуется протокол ICMP.",
+          "label": "Параметры ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Входящий порт моста"
+        },
+        "inBridgePortList": {
+          "label": "Список входящих портов моста"
+        },
+        "inInterface": {
+          "label": "Входящий интерфейс"
+        },
+        "inInterfaceList": {
+          "label": "Список входящих интерфейсов"
+        },
+        "ingressPriority": {
+          "label": "Входящий приоритет"
+        },
+        "ipsecPolicy": {
+          "help": "Направление и политика: in или out, затем ipsec или none.",
+          "label": "Политика IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "Цель перехода"
+        },
+        "limit": {
+          "help": "Скорость, всплеск и единица: 10/1s,5:packet.",
+          "label": "Лимит",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Журнал"
+        },
+        "logPrefix": {
+          "label": "Префикс журнала"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Исходящий порт моста"
+        },
+        "outBridgePortList": {
+          "label": "Список исходящих портов моста"
+        },
+        "outInterface": {
+          "label": "Исходящий интерфейс"
+        },
+        "outInterfaceList": {
+          "label": "Список исходящих интерфейсов"
+        },
+        "packetMark": {
+          "help": "Имя метки или no-mark, если метки нет.",
+          "label": "Метка пакета"
+        },
+        "packetSize": {
+          "label": "Размер пакета",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Пакеты"
+        },
+        "perConnectionClassifier": {
+          "label": "Классификатор соединений",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Совпадает с портом источника или назначения.",
+          "label": "Любой порт"
+        },
+        "priority": {
+          "label": "Приоритет"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "random": {
+          "help": "Процент, от 1 до 99.",
+          "label": "Случайно"
+        },
+        "srcAddress": {
+          "label": "Адрес источника",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Список адресов источника"
+        },
+        "srcAddressType": {
+          "label": "Тип адреса источника"
+        },
+        "srcMacAddress": {
+          "label": "MAC-адрес источника"
+        },
+        "srcPort": {
+          "label": "Порт источника"
+        },
+        "tcpFlags": {
+          "help": "Список через запятую: ack, cwr, ece, fin, psh, rst, syn, urg. Префикс ! означает, что флаг не установлен.",
+          "label": "Флаги TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Время",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Хост TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "Правило IPv6 Raw",
+      "tab": {
+        "action": "Действие",
+        "advanced": "Дополнительно",
+        "extra": "Прочее",
+        "general": "Общие",
+        "statistics": "Статистика"
+      },
+      "title": "Правило IPv6 Firewall Raw"
+    },
+    "ifList": {
+      "field": {
+        "builtin": {
+          "label": "Встроенный"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "dynamic": {
+          "label": "Динамический"
+        },
+        "exclude": {
+          "help": "Списки, интерфейсы которых никогда не входят в этот список, через запятую.",
+          "label": "Исключить"
+        },
+        "include": {
+          "help": "Другие списки, интерфейсы которых тоже входят в этот список, через запятую: all, dynamic, static, none или ваш собственный список.",
+          "label": "Включить",
+          "placeholder": "dynamic"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "LAN"
+        }
+      },
+      "label": "Список интерфейсов",
+      "title": "Список интерфейсов"
+    },
+    "ifListMember": {
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dynamic": {
+          "label": "Динамический"
+        },
+        "interface": {
+          "label": "Интерфейс"
+        },
+        "list": {
+          "label": "Список"
+        }
+      },
+      "label": "Член списка интерфейсов",
+      "title": "Член списка интерфейсов"
+    },
+    "iface": {
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "name": {
+          "label": "Имя"
+        }
+      },
+      "label": "Интерфейс",
+      "title": "Интерфейс"
+    },
+    "ipAddress": {
+      "field": {
+        "address": {
+          "label": "Адрес",
+          "placeholder": "192.168.88.1/24"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dynamic": {
+          "label": "Динамический"
+        },
+        "interface": {
+          "label": "Интерфейс",
+          "placeholder": "bridge"
+        },
+        "invalid": {
+          "label": "Недействителен"
+        },
+        "network": {
+          "label": "Сеть"
+        }
+      },
+      "label": "Адрес IPv4",
+      "title": "Адрес IPv4"
+    },
+    "ipPool": {
+      "field": {
+        "available": {
+          "label": "Доступно"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "dhcp-pool"
+        },
+        "nextPool": {
+          "help": "Откуда брать адреса, когда этот пул исчерпан. Пусто означает «нет».",
+          "label": "Следующий пул"
+        },
+        "ranges": {
+          "help": "Один или несколько диапазонов или префиксов через запятую.",
+          "label": "Диапазоны",
+          "placeholder": "10.0.0.50-10.0.0.254"
+        },
+        "total": {
+          "label": "Всего"
+        },
+        "used": {
+          "label": "Занято"
+        }
+      },
+      "label": "Пул IP",
+      "title": "Пул IP"
+    },
+    "ipService": {
+      "field": {
+        "availableFrom": {
+          "help": "Адреса или префиксы, которым разрешено подключаться, через запятую. Пусто разрешает любые адреса.",
+          "label": "Доступно с адресов",
+          "placeholder": "192.0.2.0/24"
+        },
+        "certificate": {
+          "help": "Сертификат, который предъявляет служба TLS. Пусто означает «нет».",
+          "label": "Сертификат"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dynamic": {
+          "label": "Динамический"
+        },
+        "maxSessions": {
+          "label": "Макс. сеансов"
+        },
+        "name": {
+          "label": "Служба"
+        },
+        "port": {
+          "label": "Порт"
+        },
+        "proto": {
+          "label": "Протокол"
+        },
+        "remote": {
+          "label": "Удалённый"
+        },
+        "tlsVersion": {
+          "label": "Версия TLS",
+          "placeholder": "any"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "Служба IP",
+      "title": "Служба IP"
+    },
+    "ipsecIdentity": {
+      "field": {
+        "authMethod": {
+          "label": "Аутентификация"
+        },
+        "certificate": {
+          "label": "Сертификат"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dynamic": {
+          "label": "Динамический"
+        },
+        "generatePolicy": {
+          "label": "Создавать политику"
+        },
+        "matchBy": {
+          "label": "Сопоставлять по"
+        },
+        "modeConfig": {
+          "label": "Mode Config"
+        },
+        "myId": {
+          "help": "auto, address:…, fqdn:…, user-fqdn:…, key-id:… или dn",
+          "label": "Мой ID",
+          "placeholder": "auto"
+        },
+        "password": {
+          "label": "Пароль"
+        },
+        "peer": {
+          "label": "Пир"
+        },
+        "policyTemplateGroup": {
+          "label": "Группа шаблонов политик"
+        },
+        "remoteCertificate": {
+          "label": "Удалённый сертификат"
+        },
+        "remoteId": {
+          "label": "Удалённый ID",
+          "placeholder": "auto"
+        },
+        "secret": {
+          "label": "Общий ключ (PSK)"
+        },
+        "username": {
+          "label": "Имя пользователя"
+        }
+      },
+      "label": "Идентификация IPsec",
+      "title": "Идентификация IPsec"
+    },
+    "ipsecPeer": {
+      "field": {
+        "address": {
+          "help": "Удалённая сторона: адрес, префикс или имя для разрешения.",
+          "label": "Адрес",
+          "placeholder": "203.0.113.10"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dynamic": {
+          "label": "Динамический"
+        },
+        "exchangeMode": {
+          "label": "Режим обмена"
+        },
+        "localAddress": {
+          "label": "Локальный адрес"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "branch-office"
+        },
+        "passive": {
+          "help": "Ждать подключения удалённой стороны, а не инициировать соединение самому.",
+          "label": "Пассивный"
+        },
+        "port": {
+          "label": "Порт"
+        },
+        "ppkSecret": {
+          "label": "Секрет PPK"
+        },
+        "profile": {
+          "label": "Профиль"
+        },
+        "responder": {
+          "label": "Респондер"
+        },
+        "sendInitialContact": {
+          "label": "Отправлять Initial Contact"
+        }
+      },
+      "label": "Пир IPsec",
+      "title": "Пир IPsec"
+    },
+    "ipsecPolicy": {
+      "field": {
+        "action": {
+          "label": "Действие"
+        },
+        "active": {
+          "label": "Активна"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dstAddress": {
+          "label": "Назначение",
+          "placeholder": "192.168.99.0/24"
+        },
+        "dstPort": {
+          "label": "Порт назначения",
+          "placeholder": "any"
+        },
+        "invalid": {
+          "label": "Недействителен"
+        },
+        "ipsecProtocols": {
+          "label": "Протоколы IPsec",
+          "placeholder": "esp"
+        },
+        "level": {
+          "label": "Уровень"
+        },
+        "peer": {
+          "label": "Пир"
+        },
+        "ph2State": {
+          "label": "Фаза 2"
+        },
+        "proposal": {
+          "label": "Предложение"
+        },
+        "protocol": {
+          "label": "Протокол",
+          "placeholder": "all"
+        },
+        "srcAddress": {
+          "label": "Источник",
+          "placeholder": "192.168.88.0/24"
+        },
+        "srcPort": {
+          "label": "Порт источника",
+          "placeholder": "any"
+        },
+        "template": {
+          "label": "Шаблон"
+        },
+        "tunnel": {
+          "label": "Туннель"
+        }
+      },
+      "label": "Политика IPsec",
+      "title": "Политика IPsec"
+    },
+    "ipv6Address": {
+      "field": {
+        "address": {
+          "label": "Адрес",
+          "placeholder": "2001:db8::1/64"
+        },
+        "advertise": {
+          "help": "Объявлять этот префикс узлам на интерфейсе.",
+          "label": "Объявлять"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dynamic": {
+          "label": "Динамический"
+        },
+        "eui64": {
+          "help": "Формировать последние 64 бита из идентификатора интерфейса. В адресе оставьте их нулевыми.",
+          "label": "EUI-64"
+        },
+        "interface": {
+          "label": "Интерфейс",
+          "placeholder": "bridge"
+        },
+        "invalid": {
+          "label": "Недействителен"
+        }
+      },
+      "label": "Адрес IPv6",
+      "title": "Адрес IPv6"
+    },
+    "ipv6Nd": {
+      "field": {
+        "advertiseDns": {
+          "label": "Объявлять DNS"
+        },
+        "advertiseMacAddress": {
+          "label": "Объявлять MAC"
+        },
+        "default": {
+          "label": "По умолчанию"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dns": {
+          "help": "Объявляются, когда Advertise DNS включён; если пусто, объявляются собственные DNS-серверы маршрутизатора.",
+          "label": "DNS-серверы",
+          "placeholder": "2001:db8::53"
+        },
+        "hopLimit": {
+          "label": "Лимит переходов",
+          "placeholder": "unspecified"
+        },
+        "interface": {
+          "help": "Интерфейс или all для всех интерфейсов без собственной записи.",
+          "label": "Интерфейс",
+          "placeholder": "bridge"
+        },
+        "invalid": {
+          "label": "Недействителен"
+        },
+        "managedAddressConfiguration": {
+          "help": "Сообщает узлам, что адреса нужно получать по DHCPv6.",
+          "label": "Управляемый адрес"
+        },
+        "mtu": {
+          "label": "MTU",
+          "placeholder": "unspecified"
+        },
+        "otherConfiguration": {
+          "help": "Сообщает узлам, что остальные параметры, например DNS, нужно получать по DHCPv6.",
+          "label": "Прочие параметры"
+        },
+        "raInterval": {
+          "help": "Диапазон, в пределах которого отправляются незапрошенные объявления.",
+          "label": "Интервал RA",
+          "placeholder": "3m20s-10m"
+        },
+        "raLifetime": {
+          "help": "Как долго узлы считают этот маршрутизатор маршрутизатором по умолчанию; none означает, что он таковым не является.",
+          "label": "Время жизни RA",
+          "placeholder": "30m"
+        },
+        "raPreference": {
+          "label": "Предпочтение RA"
+        }
+      },
+      "label": "Router Advertisement",
+      "title": "Router Advertisement"
+    },
+    "ipv6NdPrefix": {
+      "field": {
+        "autonomous": {
+          "help": "Позволяет узлам самим формировать адрес из префикса (SLAAC).",
+          "label": "Автономный"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dynamic": {
+          "label": "Динамический"
+        },
+        "interface": {
+          "label": "Интерфейс"
+        },
+        "invalid": {
+          "label": "Недействителен"
+        },
+        "onLink": {
+          "help": "Сообщает узлам, что префикс доступен в этом сегменте без маршрутизатора.",
+          "label": "On Link"
+        },
+        "preferredLifetime": {
+          "label": "Предпочтительное время жизни",
+          "placeholder": "1w"
+        },
+        "prefix": {
+          "help": "Префикс для объявления или none, чтобы объявлять только параметры.",
+          "label": "Префикс",
+          "placeholder": "2001:db8:1::/64"
+        },
+        "validLifetime": {
+          "label": "Допустимое время жизни",
+          "placeholder": "4w2d"
+        }
+      },
+      "label": "Объявляемый префикс",
+      "title": "Объявляемый префикс"
+    },
+    "ipv6Neighbor": {
+      "field": {
+        "address": {
+          "label": "Адрес"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dynamic": {
+          "label": "Динамический"
+        },
+        "interface": {
+          "label": "Интерфейс"
+        },
+        "macAddress": {
+          "label": "MAC-адрес"
+        },
+        "router": {
+          "label": "Маршрутизатор"
+        },
+        "status": {
+          "label": "Состояние"
+        }
+      },
+      "label": "Сосед IPv6",
+      "title": "Сосед IPv6"
+    },
+    "ipv6Pool": {
+      "field": {
+        "actualPrefix": {
+          "label": "Фактический префикс"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "dynamic": {
+          "label": "Динамический"
+        },
+        "inactive": {
+          "label": "Неактивен"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "lan-pd"
+        },
+        "preferredLifetime": {
+          "label": "Предпочтительное время жизни"
+        },
+        "prefix": {
+          "help": "Префикс, из которого пул выдаёт части.",
+          "label": "Префикс",
+          "placeholder": "2001:db8:100::/48"
+        },
+        "prefixLength": {
+          "help": "Размер каждой выдаваемой части, обычно 64.",
+          "label": "Длина префикса",
+          "placeholder": "64"
+        },
+        "validLifetime": {
+          "label": "Допустимое время жизни"
+        }
+      },
+      "label": "Пул IPv6",
+      "title": "Пул IPv6"
+    },
+    "ipv6PoolUsed": {
+      "field": {
+        "info": {
+          "label": "Информация"
+        },
+        "owner": {
+          "label": "Владелец"
+        },
+        "pool": {
+          "label": "Пул"
+        },
+        "prefix": {
+          "label": "Префикс"
+        }
+      },
+      "label": "Использование пула IPv6",
+      "title": "Использование пула IPv6"
+    },
+    "logAction": {
+      "field": {
+        "diskFileCount": {
+          "label": "Число файлов"
+        },
+        "diskFileName": {
+          "label": "Имя файла"
+        },
+        "diskLinesPerFile": {
+          "label": "Строк в файле"
+        },
+        "diskStopOnFull": {
+          "label": "Остановить при заполнении"
+        },
+        "emailTo": {
+          "label": "Адрес получателя"
+        },
+        "isDefault": {
+          "label": "По умолчанию"
+        },
+        "memoryLines": {
+          "label": "Строк в памяти"
+        },
+        "memoryStopOnFull": {
+          "label": "Остановить при заполнении"
+        },
+        "name": {
+          "label": "Имя"
+        },
+        "remote": {
+          "label": "Удалённый адрес"
+        },
+        "remoteLogFormat": {
+          "label": "Формат"
+        },
+        "remotePort": {
+          "label": "Удалённый порт"
+        },
+        "remoteProtocol": {
+          "label": "Протокол"
+        },
+        "script": {
+          "help": "Скрипт, запускаемый для каждой подходящей строки. Изменять его могут только глобальные администраторы.",
+          "label": "Скрипт"
+        },
+        "srcAddress": {
+          "label": "Адрес источника"
+        },
+        "target": {
+          "label": "Приёмник"
+        }
+      },
+      "label": "Действие журналирования",
+      "title": "Действие журналирования"
+    },
+    "logRule": {
+      "field": {
+        "action": {
+          "label": "Действие"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "isDefault": {
+          "label": "По умолчанию"
+        },
+        "prefix": {
+          "label": "Префикс"
+        },
+        "regex": {
+          "help": "Только строки, сообщение которых совпадает.",
+          "label": "Регулярное выражение"
+        },
+        "topics": {
+          "help": "Темы через запятую; ! исключает тему.",
+          "label": "Темы",
+          "placeholder": "info,!debug"
+        }
+      },
+      "label": "Правило журналирования",
+      "title": "Правило журналирования"
+    },
+    "netwatch": {
+      "field": {
+        "accept-icmp-time-exceeded": {
+          "help": "Считать ответ time-exceeded ответом на проверку, для проб с малым TTL.",
+          "label": "Принимать ICMP time exceeded"
+        },
+        "certificate": {
+          "help": "Имя сертификата в /certificate.",
+          "label": "Клиентский сертификат",
+          "placeholder": "none"
+        },
+        "check-certificate": {
+          "help": "Проверять цепочку сертификатов сервера по хранилищу сертификатов маршрутизатора.",
+          "label": "Проверять сертификат"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dns-server": {
+          "help": "Запрашивать этот сервер, а не собственный DNS маршрутизатора.",
+          "label": "DNS-сервер",
+          "placeholder": "из /ip/dns"
+        },
+        "early-failure-detection": {
+          "help": "Сообщать о недоступности, как только проверка уже не может пройти, не дожидаясь всех пакетов.",
+          "label": "Раннее обнаружение сбоя"
+        },
+        "early-success-detection": {
+          "help": "Сообщать о доступности, как только проверка уже не может провалиться, не дожидаясь всех пакетов.",
+          "label": "Раннее обнаружение успеха"
+        },
+        "host": {
+          "help": "Адрес для проверки. Для проверки DNS это имя, которое нужно разрешить.",
+          "label": "Хост",
+          "placeholder": "8.8.8.8"
+        },
+        "http-codes": {
+          "help": "Коды состояния, при которых хост считается доступным: диапазоны через запятую, например 200-299,301-302.",
+          "label": "Допустимые коды HTTP",
+          "placeholder": "100-299"
+        },
+        "ignore-initial-down": {
+          "help": "Не запускать скрипт down, если первый результат down.",
+          "label": "Игнорировать начальный down"
+        },
+        "ignore-initial-up": {
+          "help": "Не запускать скрипт up, если первый результат up.",
+          "label": "Игнорировать начальный up"
+        },
+        "interval": {
+          "help": "Как часто проверять, во времени RouterOS: 30s, 5m, 1h.",
+          "label": "Интервал",
+          "placeholder": "10s"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "isp-gateway"
+        },
+        "packet-count": {
+          "help": "Число ICMP-пакетов за одну проверку.",
+          "label": "Число пакетов",
+          "placeholder": "10"
+        },
+        "packet-interval": {
+          "help": "Время между пакетами одной проверки.",
+          "label": "Интервал между пакетами",
+          "placeholder": "50ms"
+        },
+        "packet-size": {
+          "help": "Полный размер IP-пакета, отправляется с флагом don't-fragment.",
+          "label": "Размер пакета",
+          "placeholder": "50"
+        },
+        "port": {
+          "label": "Порт"
+        },
+        "record-type": {
+          "label": "Тип записи"
+        },
+        "src-address": {
+          "help": "Проверять с этого адреса. Если его нет на маршрутизаторе, хост считается недоступным.",
+          "label": "Адрес источника"
+        },
+        "start-delay": {
+          "help": "Пауза перед первой проверкой после добавления или включения записи.",
+          "label": "Задержка запуска",
+          "placeholder": "3s"
+        },
+        "startup-delay": {
+          "help": "Пауза перед проверкой после загрузки маршрутизатора.",
+          "label": "Задержка после загрузки",
+          "placeholder": "5m"
+        },
+        "thr-avg": {
+          "help": "Down, когда среднее время кругового обхода превышает это значение.",
+          "label": "Макс. средний RTT",
+          "placeholder": "100ms"
+        },
+        "thr-http-time": {
+          "help": "Down, когда ответ приходит дольше.",
+          "label": "Макс. время ответа",
+          "placeholder": "10s"
+        },
+        "thr-jitter": {
+          "help": "Down, когда разница между максимальным и минимальным временем кругового обхода превышает это значение.",
+          "label": "Макс. джиттер",
+          "placeholder": "1s"
+        },
+        "thr-loss-count": {
+          "help": "Down, когда потеряно столько пакетов.",
+          "label": "Макс. потерянных пакетов",
+          "placeholder": "без ограничений"
+        },
+        "thr-loss-percent": {
+          "help": "Down, когда потеряна такая доля пакетов.",
+          "label": "Макс. потери, %",
+          "placeholder": "85"
+        },
+        "thr-max": {
+          "help": "Down, когда любое время кругового обхода превышает это значение.",
+          "label": "Макс. RTT",
+          "placeholder": "1s"
+        },
+        "thr-stdev": {
+          "help": "Down, когда стандартное отклонение времени кругового обхода превышает это значение.",
+          "label": "Макс. отклонение RTT",
+          "placeholder": "250ms"
+        },
+        "thr-tcp-conn-time": {
+          "help": "Down, когда TCP-рукопожатие длится дольше. До 30s.",
+          "label": "Макс. время соединения",
+          "placeholder": "1s"
+        },
+        "timeout": {
+          "label": "Таймаут",
+          "placeholder": "1s"
+        },
+        "ttl": {
+          "label": "TTL",
+          "placeholder": "255"
+        },
+        "type": {
+          "label": "Проба"
+        }
+      },
+      "label": "Хост NetWatch",
+      "tab": {
+        "general": "Общие",
+        "probe": "Проба"
+      },
+      "title": "Хост NetWatch"
+    },
+    "ntpClient": {
+      "field": {
+        "enabled": {
+          "label": "Включено"
+        },
+        "freqDrift": {
+          "label": "Дрейф частоты"
+        },
+        "mode": {
+          "label": "Режим"
+        },
+        "servers": {
+          "help": "Адреса или имена хостов через запятую. Параметры отдельных серверов находятся на вкладке «Серверы».",
+          "label": "Серверы",
+          "placeholder": "pool.ntp.org"
+        },
+        "status": {
+          "label": "Состояние"
+        },
+        "syncedServer": {
+          "label": "Сервер синхронизации"
+        },
+        "systemOffset": {
+          "label": "Смещение системы"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "Клиент NTP",
+      "title": "Клиент NTP"
+    },
+    "ntpServer": {
+      "field": {
+        "address": {
+          "help": "Адрес или имя хоста.",
+          "label": "Адрес",
+          "placeholder": "pool.ntp.org"
+        },
+        "authKey": {
+          "label": "Ключ аутентификации"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dynamic": {
+          "label": "Динамический"
+        },
+        "iburst": {
+          "label": "Начальная серия запросов"
+        },
+        "maxPoll": {
+          "label": "Макс. интервал опроса",
+          "placeholder": "10"
+        },
+        "minPoll": {
+          "label": "Мин. интервал опроса",
+          "placeholder": "6"
+        }
+      },
+      "label": "Сервер NTP",
+      "title": "Сервер NTP"
+    },
+    "ospfArea": {
+      "field": {
+        "areaId": {
+          "help": "Точечная форма. 0.0.0.0 это магистраль.",
+          "label": "ID области",
+          "placeholder": "0.0.0.0"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "defaultCost": {
+          "label": "Стоимость по умолчанию"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "inactive": {
+          "label": "Неактивен"
+        },
+        "instance": {
+          "label": "Экземпляр"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "backbone"
+        },
+        "noSummaries": {
+          "label": "Без суммарных маршрутов"
+        },
+        "nssaTranslator": {
+          "label": "Транслятор NSSA"
+        },
+        "type": {
+          "label": "Тип"
+        }
+      },
+      "label": "Область OSPF",
+      "title": "Область OSPF"
+    },
+    "ospfInstance": {
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "inFilterChain": {
+          "label": "Входная цепочка фильтров"
+        },
+        "inactive": {
+          "label": "Неактивен"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "default-v2"
+        },
+        "originateDefault": {
+          "label": "Анонсировать маршрут по умолчанию"
+        },
+        "outFilterChain": {
+          "label": "Выходная цепочка фильтров"
+        },
+        "redistribute": {
+          "label": "Редистрибуция"
+        },
+        "routerId": {
+          "help": "Адрес или имя записи /routing/id. Если пусто, выбирается автоматически.",
+          "label": "ID маршрутизатора",
+          "placeholder": "10.0.0.1"
+        },
+        "version": {
+          "help": "2 для IPv4, 3 для IPv6.",
+          "label": "Версия"
+        }
+      },
+      "label": "Экземпляр OSPF",
+      "title": "Экземпляр OSPF"
+    },
+    "ospfNeighbor": {
+      "field": {
+        "address": {
+          "label": "Адрес"
+        },
+        "adjacency": {
+          "label": "В соседстве"
+        },
+        "area": {
+          "label": "Область"
+        },
+        "instance": {
+          "label": "Экземпляр"
+        },
+        "interface": {
+          "label": "Интерфейс"
+        },
+        "routerId": {
+          "label": "ID маршрутизатора"
+        },
+        "state": {
+          "label": "Состояние"
+        },
+        "stateChanges": {
+          "label": "Смены состояния"
+        }
+      },
+      "label": "Сосед OSPF",
+      "title": "Сосед OSPF"
+    },
+    "ospfTemplate": {
+      "field": {
+        "area": {
+          "label": "Область"
+        },
+        "auth": {
+          "label": "Аутентификация"
+        },
+        "authId": {
+          "label": "ID ключа"
+        },
+        "authKey": {
+          "label": "Ключ аутентификации"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "cost": {
+          "label": "Стоимость"
+        },
+        "deadInterval": {
+          "label": "Dead-интервал",
+          "placeholder": "40s"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "helloInterval": {
+          "label": "Hello-интервал",
+          "placeholder": "10s"
+        },
+        "inactive": {
+          "label": "Неактивен"
+        },
+        "interfaces": {
+          "help": "Через запятую или all, static, dynamic.",
+          "label": "Интерфейсы",
+          "placeholder": "ether1,bridge"
+        },
+        "networks": {
+          "help": "Интерфейсы с адресом из этих сетей.",
+          "label": "Сети",
+          "placeholder": "192.168.88.0/24"
+        },
+        "passive": {
+          "help": "Объявлять сеть интерфейса, не запуская на нём OSPF.",
+          "label": "Пассивный"
+        },
+        "priority": {
+          "label": "Приоритет"
+        },
+        "type": {
+          "label": "Тип сети"
+        }
+      },
+      "label": "Шаблон интерфейса OSPF",
+      "title": "Шаблон интерфейса OSPF"
+    },
+    "ovpnClient": {
+      "field": {
+        "addDefaultRoute": {
+          "help": "Отправлять весь трафик через туннель.",
+          "label": "Добавить маршрут по умолчанию"
+        },
+        "auth": {
+          "label": "Аутентификация"
+        },
+        "certificate": {
+          "label": "Сертификат",
+          "placeholder": "none"
+        },
+        "cipher": {
+          "label": "Шифр"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "connectTo": {
+          "label": "Подключиться к",
+          "placeholder": "vpn.example.com"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "mode": {
+          "label": "Режим"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "ovpn-out1"
+        },
+        "password": {
+          "label": "Пароль"
+        },
+        "port": {
+          "label": "Порт",
+          "placeholder": "1194"
+        },
+        "profile": {
+          "label": "Профиль"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "routeNopull": {
+          "label": "Игнорировать передаваемые маршруты"
+        },
+        "running": {
+          "label": "Работает"
+        },
+        "tlsVersion": {
+          "label": "Версия TLS"
+        },
+        "usePeerDns": {
+          "label": "Использовать DNS пира"
+        },
+        "user": {
+          "label": "Пользователь"
+        },
+        "verifyServerCertificate": {
+          "label": "Проверять сертификат сервера"
+        }
+      },
+      "label": "Клиент OpenVPN",
+      "title": "Клиент OpenVPN"
+    },
+    "ovpnServer": {
+      "field": {
+        "auth": {
+          "label": "Аутентификация"
+        },
+        "certificate": {
+          "label": "Сертификат"
+        },
+        "cipher": {
+          "label": "Шифр"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "defaultProfile": {
+          "label": "Профиль по умолчанию"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "inactive": {
+          "label": "Неактивен"
+        },
+        "mode": {
+          "label": "Режим"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "ovpn-server1"
+        },
+        "netmask": {
+          "label": "Маска сети"
+        },
+        "port": {
+          "label": "Порт",
+          "placeholder": "1194"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "pushRoutes": {
+          "label": "Передавать маршруты",
+          "placeholder": "192.168.88.0 255.255.255.0"
+        },
+        "redirectGateway": {
+          "label": "Перенаправлять шлюз"
+        },
+        "requireClientCertificate": {
+          "label": "Требовать клиентский сертификат"
+        },
+        "tlsVersion": {
+          "label": "Версия TLS"
+        },
+        "userAuthMethod": {
+          "label": "Метод аутентификации пользователя"
+        }
+      },
+      "label": "Сервер OpenVPN",
+      "title": "Сервер OpenVPN"
+    },
+    "pppProfile": {
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "localAddress": {
+          "help": "IP-адрес или имя пула IP",
+          "label": "Локальный адрес"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "for-pppoe"
+        },
+        "onlyOne": {
+          "label": "Только один сеанс"
+        },
+        "rateLimit": {
+          "label": "Ограничение скорости",
+          "placeholder": "10M/10M"
+        },
+        "remoteAddress": {
+          "help": "IP-адрес или имя пула IP",
+          "label": "Удалённый адрес"
+        },
+        "useEncryption": {
+          "label": "Использовать шифрование"
+        }
+      },
+      "label": "Профиль PPP",
+      "title": "Профиль PPP"
+    },
+    "pppSecret": {
+      "action": {
+        "disable": "Отключить",
+        "enable": "Включить"
+      },
+      "field": {
+        "callerId": {
+          "help": "MAC-адрес для PPPoE, IP-адрес для PPTP и L2TP",
+          "label": "Caller ID"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "limitBytesIn": {
+          "label": "Лимит входящего (байт)",
+          "placeholder": "0"
+        },
+        "limitBytesOut": {
+          "label": "Лимит исходящего (байт)",
+          "placeholder": "0"
+        },
+        "localAddress": {
+          "label": "Локальный адрес"
+        },
+        "name": {
+          "label": "Пользователь",
+          "placeholder": "subscriber01"
+        },
+        "password": {
+          "help": "оставьте пустым, чтобы сохранить текущий пароль",
+          "label": "Пароль"
+        },
+        "profile": {
+          "label": "Профиль",
+          "placeholder": "default"
+        },
+        "remoteAddress": {
+          "label": "Удалённый адрес"
+        },
+        "remoteIpv6Prefix": {
+          "help": "объявляется клиенту для SLAAC",
+          "label": "Удалённый префикс IPv6",
+          "placeholder": "2001:db8:1::/64"
+        },
+        "routes": {
+          "help": "dst-address gateway metric, несколько через запятую. Для OpenVPN игнорируется",
+          "label": "Маршруты"
+        },
+        "service": {
+          "label": "Служба",
+          "placeholder": "any"
+        }
+      },
+      "label": "Секрет PPP",
+      "title": "Секрет PPP"
+    },
+    "pppoeClient": {
+      "field": {
+        "acName": {
+          "label": "Имя AC"
+        },
+        "addDefaultRoute": {
+          "label": "Добавить маршрут по умолчанию"
+        },
+        "allow": {
+          "label": "Разрешить"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "defaultRouteDistance": {
+          "label": "Дистанция маршрута по умолчанию"
+        },
+        "dialOnDemand": {
+          "label": "Подключение по требованию"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "interface": {
+          "label": "Интерфейс"
+        },
+        "invalid": {
+          "label": "Недействителен"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "pppoe-out1"
+        },
+        "password": {
+          "label": "Пароль"
+        },
+        "profile": {
+          "label": "Профиль"
+        },
+        "running": {
+          "label": "Работает"
+        },
+        "serviceName": {
+          "label": "Имя службы"
+        },
+        "usePeerDns": {
+          "label": "Использовать DNS пира"
+        },
+        "user": {
+          "label": "Пользователь"
+        }
+      },
+      "label": "Клиент PPPoE",
+      "title": "Клиент PPPoE"
+    },
+    "queueTree": {
+      "action": {
+        "disable": "Отключить",
+        "enable": "Включить",
+        "reset": "Сбросить счётчики"
+      },
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "limitAt": {
+          "label": "Гарантированная скорость",
+          "placeholder": "5M"
+        },
+        "maxLimit": {
+          "help": "0 означает без ограничений.",
+          "label": "Макс. скорость",
+          "placeholder": "10M"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "имя очереди"
+        },
+        "packetMark": {
+          "label": "Метка пакета"
+        },
+        "parent": {
+          "help": "global, интерфейс или другая очередь дерева.",
+          "label": "Родитель",
+          "placeholder": "global"
+        },
+        "priority": {
+          "label": "Приоритет",
+          "placeholder": "8"
+        }
+      },
+      "label": "Дерево очередей",
+      "title": "Дерево очередей"
+    },
+    "rosGroup": {
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "group-name"
+        },
+        "policy": {
+          "label": "Права"
+        }
+      },
+      "label": "Группа пользователей",
+      "title": "Группа пользователей"
+    },
+    "rosUser": {
+      "action": {
+        "disable": "Отключить",
+        "enable": "Включить"
+      },
+      "field": {
+        "address": {
+          "help": "Входить только с этих адресов. Пусто разрешает любые.",
+          "label": "Разрешённый адрес",
+          "placeholder": "10.0.0.0/24"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "group": {
+          "label": "Группа"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "имя пользователя"
+        },
+        "password": {
+          "help": "Обязателен для нового пользователя. При редактировании оставьте пустым, чтобы сохранить текущий пароль. Минимальную длину задаёт сам маршрутизатор.",
+          "label": "Пароль"
+        }
+      },
+      "label": "Пользователь маршрутизатора",
+      "title": "Пользователь маршрутизатора"
+    },
+    "route": {
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "distance": {
+          "label": "Дистанция",
+          "placeholder": "1"
+        },
+        "dstAddress": {
+          "label": "Назначение",
+          "placeholder": "0.0.0.0/0"
+        },
+        "gateway": {
+          "label": "Шлюз",
+          "placeholder": "192.168.88.1 или ether1"
+        },
+        "routingTable": {
+          "label": "Таблица маршрутизации",
+          "placeholder": "main"
+        }
+      },
+      "label": "Маршрут",
+      "title": "Маршрут IPv4"
+    },
+    "route6": {
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "distance": {
+          "label": "Дистанция",
+          "placeholder": "1"
+        },
+        "dstAddress": {
+          "label": "Назначение",
+          "placeholder": "::/0"
+        },
+        "gateway": {
+          "label": "Шлюз",
+          "placeholder": "fe80::1%ether1"
+        },
+        "routingTable": {
+          "label": "Таблица маршрутизации",
+          "placeholder": "main"
+        }
+      },
+      "label": "Маршрут IPv6",
+      "title": "Маршрут IPv6"
+    },
+    "routingRule": {
+      "field": {
+        "action": {
+          "label": "Действие"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dstAddress": {
+          "label": "Назначение",
+          "placeholder": "0.0.0.0/0"
+        },
+        "inactive": {
+          "label": "Неактивен"
+        },
+        "interface": {
+          "help": "Интерфейс, на который пришёл пакет. У собственного трафика маршрутизатора его нет.",
+          "label": "Интерфейс"
+        },
+        "minPrefix": {
+          "help": "Игнорировать маршруты в таблице с длиной префикса короче этой.",
+          "label": "Мин. префикс"
+        },
+        "routingMark": {
+          "label": "Метка маршрутизации"
+        },
+        "srcAddress": {
+          "label": "Источник",
+          "placeholder": "192.168.88.0/24"
+        },
+        "table": {
+          "label": "Таблица"
+        }
+      },
+      "label": "Правило маршрутизации",
+      "title": "Правило маршрутизации"
+    },
+    "routingTable": {
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "dynamic": {
+          "label": "Динамический"
+        },
+        "fib": {
+          "help": "Устанавливать маршруты этой таблицы для пересылки. Необходимо для политик маршрутизации.",
+          "label": "FIB"
+        },
+        "invalid": {
+          "label": "Недействителен"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "isp2"
+        }
+      },
+      "label": "Таблица маршрутизации",
+      "title": "Таблица маршрутизации"
+    },
+    "scheduler": {
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "interval": {
+          "help": "Как часто повторяется. 0s запускает один раз.",
+          "label": "Интервал",
+          "placeholder": "1d"
+        },
+        "name": {
+          "label": "Имя"
+        },
+        "nextRun": {
+          "label": "Следующий запуск"
+        },
+        "onEvent": {
+          "help": "Скрипт RouterOS или имя скрипта для запуска. Изменять его могут только глобальные администраторы.",
+          "label": "При событии"
+        },
+        "owner": {
+          "label": "Владелец"
+        },
+        "policy": {
+          "help": "Что разрешено коду задачи, через запятую.",
+          "label": "Политика",
+          "placeholder": "read,write,test"
+        },
+        "runCount": {
+          "label": "Запусков"
+        },
+        "startDate": {
+          "label": "Дата начала",
+          "placeholder": "2026-01-01"
+        },
+        "startTime": {
+          "help": "Время суток или startup для однократного запуска при загрузке.",
+          "label": "Время начала",
+          "placeholder": "03:00:00"
+        }
+      },
+      "label": "Задача планировщика",
+      "title": "Задача планировщика"
+    },
+    "script": {
+      "action": {
+        "run": "Запустить"
+      },
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "dontRequirePermissions": {
+          "help": "Запускать с собственной политикой скрипта, даже если его запускает пользователь или планировщик без таких прав.",
+          "label": "Не требовать права"
+        },
+        "invalid": {
+          "label": "Недействителен"
+        },
+        "lastStarted": {
+          "label": "Последний запуск"
+        },
+        "name": {
+          "label": "Имя"
+        },
+        "owner": {
+          "label": "Владелец"
+        },
+        "policy": {
+          "help": "Что разрешено скрипту, через запятую: ftp, reboot, read, write, policy, test, password, sniff, sensitive, romon.",
+          "label": "Политика",
+          "placeholder": "read,write,test"
+        },
+        "runCount": {
+          "label": "Запусков"
+        },
+        "source": {
+          "help": "Скрипт RouterOS. Изменять его могут только глобальные администраторы.",
+          "label": "Источник"
+        }
+      },
+      "label": "Скрипт",
+      "title": "Скрипт"
+    },
+    "simpleQueue": {
+      "action": {
+        "disable": "Отключить",
+        "enable": "Включить",
+        "reset": "Сбросить счётчики"
+      },
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "limitAt": {
+          "help": "Гарантированная скорость отдачи/загрузки.",
+          "label": "Гарантированная скорость",
+          "placeholder": "5M/5M"
+        },
+        "maxLimit": {
+          "help": "Предел скорости отдачи/загрузки. 0 означает без ограничений.",
+          "label": "Макс. скорость",
+          "placeholder": "15M/20M"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "имя очереди"
+        },
+        "packetMarks": {
+          "label": "Метки пакетов"
+        },
+        "priority": {
+          "help": "1 наивысший, 8 низший.",
+          "label": "Приоритет",
+          "placeholder": "8/8"
+        },
+        "target": {
+          "label": "Приёмник",
+          "placeholder": "10.0.0.5/32 или интерфейс"
+        }
+      },
+      "label": "Простая очередь",
+      "title": "Простая очередь"
+    },
+    "snmp": {
+      "field": {
+        "contact": {
+          "label": "Контакт"
+        },
+        "enabled": {
+          "label": "Включено"
+        },
+        "engineId": {
+          "label": "ID движка"
+        },
+        "engineIdSuffix": {
+          "label": "Суффикс ID движка"
+        },
+        "location": {
+          "label": "Расположение"
+        },
+        "srcAddress": {
+          "label": "Адрес источника"
+        },
+        "trapCommunity": {
+          "label": "Community для trap"
+        },
+        "trapGenerators": {
+          "label": "Источники trap",
+          "placeholder": "interfaces,start-trap,temp-exception"
+        },
+        "trapInterfaces": {
+          "label": "Интерфейсы trap"
+        },
+        "trapTarget": {
+          "help": "Адреса, на которые отправляются trap, через запятую.",
+          "label": "Получатель trap"
+        },
+        "trapVersion": {
+          "label": "Версия trap"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "SNMP",
+      "title": "SNMP"
+    },
+    "snmpCommunity": {
+      "field": {
+        "addresses": {
+          "help": "Откуда принимаются запросы, через запятую.",
+          "label": "Адреса",
+          "placeholder": "192.0.2.0/24"
+        },
+        "authenticationPassword": {
+          "label": "Пароль аутентификации"
+        },
+        "authenticationProtocol": {
+          "label": "Протокол аутентификации",
+          "placeholder": "SHA1"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "encryptionPassword": {
+          "label": "Пароль шифрования"
+        },
+        "encryptionProtocol": {
+          "label": "Протокол шифрования",
+          "placeholder": "AES"
+        },
+        "isDefault": {
+          "label": "По умолчанию"
+        },
+        "name": {
+          "label": "Имя"
+        },
+        "readAccess": {
+          "label": "Доступ на чтение"
+        },
+        "security": {
+          "label": "Безопасность"
+        },
+        "writeAccess": {
+          "help": "Доступ на запись позволяет SNMP изменять конфигурацию этого маршрутизатора.",
+          "label": "Доступ на запись"
+        }
+      },
+      "label": "Community SNMP",
+      "title": "Community SNMP"
+    },
+    "veth": {
+      "field": {
+        "address": {
+          "help": "Через запятую.",
+          "label": "Адрес",
+          "placeholder": "172.17.0.2/24"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "gateway": {
+          "label": "Шлюз",
+          "placeholder": "172.17.0.1"
+        },
+        "gateway6": {
+          "label": "Шлюз IPv6"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "veth1"
+        },
+        "running": {
+          "label": "Работает"
+        }
+      },
+      "label": "VETH",
+      "title": "Интерфейс VETH"
+    },
+    "vlan": {
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "interface": {
+          "label": "Интерфейс",
+          "placeholder": "bridge"
+        },
+        "mtu": {
+          "label": "MTU"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "vlan10"
+        },
+        "vlanId": {
+          "label": "VLAN ID"
+        }
+      },
+      "label": "VLAN",
+      "title": "Интерфейс VLAN"
+    },
+    "vrrp": {
+      "field": {
+        "authentication": {
+          "label": "Аутентификация"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "interface": {
+          "label": "Интерфейс"
+        },
+        "interval": {
+          "label": "Интервал",
+          "placeholder": "1s"
+        },
+        "invalid": {
+          "label": "Недействителен"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "vrrp1"
+        },
+        "onBackup": {
+          "label": "При роли Backup"
+        },
+        "onFail": {
+          "label": "При сбое"
+        },
+        "onMaster": {
+          "label": "При роли Master"
+        },
+        "password": {
+          "label": "Пароль"
+        },
+        "preemptionMode": {
+          "label": "Вытеснение"
+        },
+        "priority": {
+          "help": "Адрес удерживает узел с наивысшим приоритетом.",
+          "label": "Приоритет"
+        },
+        "running": {
+          "label": "Работает"
+        },
+        "syncConnectionTracking": {
+          "label": "Синхронизировать отслеживание соединений"
+        },
+        "v3Protocol": {
+          "label": "Протокол v3"
+        },
+        "version": {
+          "label": "Версия"
+        },
+        "vrid": {
+          "label": "VRID"
+        }
+      },
+      "label": "Интерфейс VRRP",
+      "title": "Интерфейс VRRP"
+    },
+    "wgInterface": {
+      "field": {
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "listenPort": {
+          "help": "UDP-порт, к которому подключаются клиенты",
+          "label": "Порт прослушивания",
+          "placeholder": "13231"
+        },
+        "mtu": {
+          "label": "MTU",
+          "placeholder": "1420"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "wireguard1"
+        },
+        "privateKey": {
+          "help": "оставьте пустым: RouterOS создаст ключ при добавлении интерфейса и сохранит текущий при редактировании",
+          "label": "Закрытый ключ"
+        },
+        "publicKey": {
+          "label": "Открытый ключ"
+        },
+        "running": {
+          "label": "Работает"
+        }
+      },
+      "label": "Интерфейс WireGuard",
+      "title": "Интерфейс WireGuard"
+    },
+    "wgPeer": {
+      "field": {
+        "allowedAddress": {
+          "label": "Разрешённые адреса",
+          "placeholder": "10.0.0.2/32, fd00::2/128"
+        },
+        "clientAddress": {
+          "help": "адрес, который клиент назначает собственному туннельному интерфейсу",
+          "label": "Адрес клиента",
+          "placeholder": "10.0.0.2/32"
+        },
+        "clientAllowedAddress": {
+          "help": "RouterOS 7.21 и новее. Что клиент направляет в туннель; более старые маршрутизаторы всегда отправляют всё.",
+          "label": "Разрешённые адреса клиента"
+        },
+        "clientDns": {
+          "label": "DNS клиента"
+        },
+        "clientEndpoint": {
+          "help": "только хост: маршрутизатор сам добавит порт прослушивания интерфейса. Порт, указанный здесь, будет записан дважды, и клиент не сможет подключиться.",
+          "label": "Endpoint клиента",
+          "placeholder": "vpn.example.com"
+        },
+        "clientKeepalive": {
+          "label": "Keepalive клиента",
+          "placeholder": "25s"
+        },
+        "clientMtu": {
+          "help": "RouterOS 7.25 и новее. MTU, записываемый в конфигурацию клиента. Оставьте пустым, чтобы сохранить значение маршрутизатора; более старому маршрутизатору оно не отправляется.",
+          "label": "MTU клиента",
+          "placeholder": "1420"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "endpointAddress": {
+          "label": "Endpoint",
+          "placeholder": "vpn.example.com или 2001:db8::7"
+        },
+        "endpointPort": {
+          "label": "Порт endpoint"
+        },
+        "interface": {
+          "label": "Интерфейс",
+          "placeholder": "wireguard1"
+        },
+        "name": {
+          "help": "RouterOS 7.15 и новее. Не уникально, см. примечание выше.",
+          "label": "Имя"
+        },
+        "persistentKeepalive": {
+          "label": "Keepalive",
+          "placeholder": "25s"
+        },
+        "presharedKey": {
+          "help": "оставьте пустым, чтобы сохранить текущий ключ",
+          "label": "Общий ключ (PSK)"
+        },
+        "privateKey": {
+          "help": "оставьте пустым, чтобы сохранить текущий ключ; введите `auto`, чтобы маршрутизатор создал его. RouterOS хранит ключ, чтобы вывести конфигурацию клиента.",
+          "label": "Закрытый ключ клиента"
+        },
+        "publicKey": {
+          "label": "Открытый ключ"
+        },
+        "responder": {
+          "label": "Респондер"
+        }
+      },
+      "label": "Пир WireGuard",
+      "title": "Пир WireGuard"
+    },
+    "wifiNet": {
+      "action": {
+        "disable": "Отключить",
+        "enable": "Включить"
+      },
+      "field": {
+        "authTypes": {
+          "help": "пусто означает открытую сеть",
+          "label": "Безопасность"
+        },
+        "band": {
+          "label": "Диапазон"
+        },
+        "bridge": {
+          "label": "Мост"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "country": {
+          "label": "Страна"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "frequency": {
+          "label": "Частота",
+          "placeholder": "auto или 5180"
+        },
+        "hideSsid": {
+          "label": "Скрыть SSID"
+        },
+        "masterInterface": {
+          "help": "радиомодуль, на котором работает этот SSID",
+          "label": "Радиомодуль"
+        },
+        "name": {
+          "label": "Имя интерфейса",
+          "placeholder": "wifi1-guest"
+        },
+        "passphrase": {
+          "help": "оставьте пустым, чтобы сохранить текущую парольную фразу",
+          "label": "Парольная фраза"
+        },
+        "ssid": {
+          "label": "SSID"
+        },
+        "vlanId": {
+          "label": "VLAN ID"
+        },
+        "width": {
+          "label": "Ширина канала"
+        }
+      },
+      "label": "Сеть Wi-Fi",
+      "title": "Сеть Wi-Fi"
+    },
+    "wlNet": {
+      "action": {
+        "disable": "Отключить",
+        "enable": "Включить"
+      },
+      "field": {
+        "band": {
+          "label": "Диапазон"
+        },
+        "channelWidth": {
+          "label": "Ширина канала"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "disabled": {
+          "label": "Отключено"
+        },
+        "frequency": {
+          "label": "Частота",
+          "placeholder": "auto или 5180"
+        },
+        "hideSsid": {
+          "label": "Скрыть SSID"
+        },
+        "masterInterface": {
+          "help": "радиомодуль, на котором работает этот SSID",
+          "label": "Радиомодуль"
+        },
+        "mode": {
+          "label": "Режим"
+        },
+        "name": {
+          "label": "Имя интерфейса",
+          "placeholder": "wlan1-guest"
+        },
+        "securityProfile": {
+          "help": "парольная фраза хранится в профиле, а не здесь",
+          "label": "Профиль безопасности"
+        },
+        "ssid": {
+          "label": "SSID"
+        },
+        "vlanId": {
+          "label": "VLAN ID"
+        },
+        "vlanMode": {
+          "label": "Режим VLAN"
+        }
+      },
+      "label": "Сеть Wi-Fi",
+      "title": "Сеть Wi-Fi (устаревшая)"
+    },
+    "wlSecProfile": {
+      "field": {
+        "authenticationTypes": {
+          "label": "Аутентификация"
+        },
+        "comment": {
+          "label": "Комментарий"
+        },
+        "mode": {
+          "label": "Режим"
+        },
+        "name": {
+          "label": "Имя",
+          "placeholder": "guest-wpa2"
+        },
+        "wpa2PreSharedKey": {
+          "help": "оставьте пустым, чтобы сохранить текущую парольную фразу",
+          "label": "Парольная фраза WPA2"
+        },
+        "wpaPreSharedKey": {
+          "help": "оставьте пустым, чтобы сохранить текущую парольную фразу",
+          "label": "Парольная фраза WPA"
+        }
+      },
+      "label": "Профиль безопасности",
+      "title": "Профиль безопасности Wi-Fi"
+    }
+  },
+  "scan": {
+    "acct": {
+      "admin-user": {
+        "fix": "Создайте личную учётную запись с полными правами, затем отключите или удалите admin.",
+        "title": "Учётная запись admin по умолчанию включена",
+        "why": "Любая атака на маршрутизатор MikroTik начинается с попытки войти как «admin»."
+      },
+      "full-users": {
+        "fix": "Назначьте повседневным учётным записям группу без права policy.",
+        "title": "Больше двух учётных записей имеют полные права",
+        "why": "Каждая учётная запись, способная менять политику, это ещё один пароль, с которым можно получить контроль над маршрутизатором."
+      },
+      "no-address": {
+        "fix": "Задайте «Allowed Address» (разрешённый адрес) каждой учётной записи: сети, из которых она используется.",
+        "title": "Учётные записи могут входить с любого адреса",
+        "why": "Украденный пароль работает откуда угодно; список разрешённых адресов ограничивает, откуда он действует."
+      },
+      "password-policy": {
+        "fix": "/user settings set minimum-password-length=12 minimum-categories=2",
+        "title": "Минимальная длина пароля меньше 8",
+        "why": "Без политики RouterOS принимает любой пароль, даже из одной буквы."
+      },
+      "plaintext-sessions": {
+        "fix": "Смените пароль этой учётной записи и отключите telnet и ftp.",
+        "title": "Кто-то вошёл по протоколу без шифрования",
+        "why": "Пароль сеанса telnet или FTP прошёл по сети в открытом виде."
+      }
+    },
+    "category": {
+      "accounts": "Учётные записи",
+      "certificates": "Сертификаты",
+      "exposed-services": "Доступные снаружи службы",
+      "firewall": "Firewall",
+      "management-access": "Доступ для управления",
+      "system": "Система",
+      "wireless": "Беспроводная сеть"
+    },
+    "cert": {
+      "expiring": {
+        "fix": "Продлите или замените перечисленные сертификаты.",
+        "title": "Сертификат истёк или истекает в течение 30 дней",
+        "why": "Истёкший сертификат ломает использующие его службы SSL и VPN и подталкивает к отключению проверки."
+      }
+    },
+    "fw": {
+      "dns-open-resolver": {
+        "fix": "Блокируйте входящий трафик на порт 53 из WAN или завершите цепочку input правилом drop; либо отключите «Allow Remote Requests» (разрешить удалённые запросы).",
+        "title": "DNS-сервер отвечает на удалённые запросы, и ничто не блокирует WAN",
+        "why": "Открытый резолвер используется для усиления DoS-атак на других, с вашего адреса."
+      },
+      "forward-invalid": {
+        "fix": "Добавьте drop connection-state=invalid в цепочку forward.",
+        "title": "Цепочка forward не отбрасывает недопустимые пакеты",
+        "why": "Пакеты invalid повреждены или не соответствуют состоянию соединения, и LAN не должна их видеть."
+      },
+      "forward-wan": {
+        "fix": "Добавьте в цепочку forward: drop connection-nat-state=!dstnat in-interface-list=WAN (правило из defconf).",
+        "title": "Транзитный трафик из WAN не блокируется",
+        "why": "Без него любой узел в интернете, способный маршрутизировать трафик в LAN, достучится до неё, а не только до служб с проброшенными портами."
+      },
+      "input-default-drop": {
+        "fix": "Завершите цепочку input правилом drop для всего, что не из LAN (drop in-interface-list=!LAN из defconf).",
+        "title": "Цепочка input не отбрасывает то, что не приняла",
+        "why": "Без завершающего drop каждая служба маршрутизатора доступна с любого интерфейса, включая интернет."
+      },
+      "input-established": {
+        "fix": "Поместите accept connection-state=established,related,untracked в начало цепочки input.",
+        "title": "Цепочка input не принимает установленные соединения",
+        "why": "Без него ответы на собственный трафик маршрутизатора проверяются правило за правилом, а завершающий drop их ломает."
+      },
+      "input-invalid": {
+        "fix": "Добавьте drop connection-state=invalid ближе к началу цепочки input.",
+        "title": "Цепочка input не отбрасывает недопустимые пакеты",
+        "why": "Пакеты invalid повреждены или не соответствуют состоянию соединения и часто используются для зондирования."
+      },
+      "ipv6-forward": {
+        "fix": "Завершите цепочку forward для IPv6 правилом drop для всего, что не из LAN (drop in-interface-list=!LAN из defconf), либо отключите IPv6.",
+        "title": "IPv6 включён, а его цепочка forward не отбрасывает остальное",
+        "why": "У узлов LAN с IPv6 глобально маршрутизируемые адреса и нет NAT перед ними: без завершающего drop интернет достаёт до каждого."
+      },
+      "ipv6-forward-invalid": {
+        "fix": "Добавьте drop connection-state=invalid в цепочку forward для IPv6.",
+        "title": "IPv6 включён, а его цепочка forward не отбрасывает недопустимые пакеты",
+        "why": "Пакеты invalid повреждены или не соответствуют состоянию соединения, и LAN не должна их видеть."
+      },
+      "ipv6-input": {
+        "fix": "Завершите цепочку input для IPv6 правилом drop для всего, что не из LAN, либо отключите IPv6.",
+        "title": "IPv6 включён, а его цепочка input не отбрасывает остальное",
+        "why": "Адреса IPv6 глобально маршрутизируемы: открытая цепочка input для IPv6 выставляет маршрутизатор наружу, как бы строго ни была настроена цепочка для IPv4."
+      },
+      "ipv6-input-established": {
+        "fix": "Поместите accept connection-state=established,related,untracked в начало цепочки input для IPv6.",
+        "title": "IPv6 включён, а его цепочка input не принимает установленные соединения",
+        "why": "Без него ответы на собственный трафик IPv6 маршрутизатора проверяются правило за правилом, а завершающий drop их ломает."
+      },
+      "ipv6-input-invalid": {
+        "fix": "Добавьте drop connection-state=invalid ближе к началу цепочки input для IPv6.",
+        "title": "IPv6 включён, а его цепочка input не отбрасывает недопустимые пакеты",
+        "why": "Пакеты invalid повреждены или не соответствуют состоянию соединения и часто используются для зондирования."
+      },
+      "rp-filter": {
+        "fix": "/ip settings set rp-filter=loose (или strict на маршрутизаторе с одним подключением).",
+        "title": "Фильтрация по обратному пути отключена",
+        "why": "Без неё маршрутизатор принимает пакеты с подделанными адресами источника на неправильном интерфейсе."
+      },
+      "syncookies": {
+        "fix": "/ip settings set tcp-syncookies=yes",
+        "title": "TCP SYN cookies отключены",
+        "why": "SYN cookies позволяют маршрутизатору отвечать во время SYN-флуда."
+      },
+      "wan-in-lan": {
+        "fix": "Удалите интерфейс WAN из списка интерфейсов LAN.",
+        "title": "Интерфейс одновременно в списках WAN и LAN",
+        "why": "Правила вида «не LAN» и «из WAN» тогда расходятся в его трактовке, а drop для input из defconf к нему не применяется."
+      }
+    },
+    "mgmt": {
+      "bandwidth-server": {
+        "fix": "/tool bandwidth-server set enabled=no, когда тест не запущен.",
+        "title": "Сервер bandwidth-test включён",
+        "why": "Любой, кто до него достучится, может забить каналы и загрузить процессор маршрутизатора; без аутентификации это возможно вообще без входа."
+      },
+      "discovery": {
+        "fix": "Укажите в IP › Neighbors › Discovery Settings список интерфейсов LAN.",
+        "title": "Обнаружение соседей работает на списке, включающем WAN",
+        "why": "MNDP, CDP и LLDP сообщают модель, версию и имя устройства всем, кто подключён."
+      },
+      "mac-ping": {
+        "fix": "/tool mac-server ping set enabled=no",
+        "title": "MAC Ping включён",
+        "why": "Он позволяет соседям на втором уровне обнаружить маршрутизатор."
+      },
+      "mac-telnet": {
+        "fix": "Укажите в его поле «Allowed Interface List» (список разрешённых интерфейсов) список LAN (или none).",
+        "title": "MAC Telnet разрешён на всех интерфейсах",
+        "why": "MAC Telnet показывает приглашение входа любому устройству в том же сегменте второго уровня в обход IP-файрвола."
+      },
+      "mac-winbox": {
+        "fix": "Укажите в его поле «Allowed Interface List» (список разрешённых интерфейсов) список LAN (или none).",
+        "title": "MAC WinBox разрешён на всех интерфейсах",
+        "why": "MAC WinBox даёт полное управление любому устройству в том же сегменте второго уровня в обход IP-файрвола."
+      },
+      "plaintext-services": {
+        "fix": "Отключите telnet, ftp, www и api; управляйте через SSH, WinBox, www-ssl и api-ssl.",
+        "title": "Службы управления без шифрования включены",
+        "why": "Telnet, FTP, HTTP и обычный API передают логины и всё последующее без шифрования."
+      },
+      "romon": {
+        "fix": "/tool romon set enabled=no, если RoMON не нужен для управления сетью.",
+        "title": "RoMON включён",
+        "why": "RoMON позволяет любому соседу с поддержкой RoMON управлять этим маршрутизатором на втором уровне, минуя IP-файрвол."
+      },
+      "ssh-crypto": {
+        "fix": "/ip ssh set strong-crypto=yes",
+        "title": "SSH допускает слабую криптографию",
+        "why": "Без strong-crypto SSH по-прежнему предлагает SHA-1 и устаревшие шифры."
+      },
+      "ssh-forwarding": {
+        "fix": "/ip ssh set forwarding-enabled=no",
+        "title": "Проброс портов через SSH разрешён",
+        "why": "Вошедший пользователь может пробросить туннель через маршрутизатор к любому доступному ему узлу."
+      },
+      "ssl-no-certificate": {
+        "fix": "Назначьте сертификат для www-ssl и api-ssl или отключите их.",
+        "title": "Служба SSL включена без сертификата",
+        "why": "www-ssl и api-ssl без сертификата не работают и подталкивают к возврату на службу без шифрования."
+      },
+      "unrestricted-services": {
+        "fix": "Задайте «Available From» (доступно с адресов) каждой включённой службы: сети управления.",
+        "title": "Службы управления принимают соединения с любого адреса",
+        "why": "Служба без списка разрешённых адресов отвечает всему интернету, если файрвол когда-либо её пропустит."
+      }
+    },
+    "svc": {
+      "cloud-ddns": {
+        "fix": "/ip cloud set ddns-enabled=no, если ничто на него не полагается.",
+        "title": "IP Cloud DDNS публикует адрес маршрутизатора",
+        "why": "Публичный адрес маршрутизатора публикуется под предсказуемым именем хоста MikroTik."
+      },
+      "l2tp-no-ipsec": {
+        "fix": "/interface l2tp-server server set use-ipsec=required",
+        "title": "Сервер L2TP работает без IPsec",
+        "why": "Один L2TP не шифрует: трафик туннеля и логины идут по сети открытым текстом."
+      },
+      "pptp": {
+        "fix": "Отключите сервер PPTP и переведите клиентов на WireGuard, IKEv2 или L2TP/IPsec.",
+        "title": "Сервер PPTP включён",
+        "why": "Аутентификация MS-CHAPv2 в PPTP взломана: перехваченные логины подбираются офлайн."
+      },
+      "proxy": {
+        "fix": "/ip proxy set enabled=no или ограничьте его правилами доступа.",
+        "title": "Веб-прокси включён",
+        "why": "Веб-прокси, доступный снаружи, становится открытым ретранслятором для чужого трафика."
+      },
+      "smb": {
+        "fix": "/ip smb set enabled=no",
+        "title": "Файловый сервер SMB запущен",
+        "why": "У SMB долгая история удалённых уязвимостей, и на маршрутизаторе он работать не должен."
+      },
+      "snmp-anywhere": {
+        "fix": "Ограничьте адреса каждого community узлами мониторинга.",
+        "title": "Community SNMP открыт для любого адреса",
+        "why": "Community с адресами 0.0.0.0/0 или ::/0 отвечает всему интернету, если файрвол пропускает SNMP."
+      },
+      "snmp-public": {
+        "fix": "Переименуйте или отключите community public и установите security в authorized или private.",
+        "title": "SNMP отвечает на community по умолчанию или без защиты",
+        "why": "Community по умолчанию «public» или security=none позволяет любому, кто достучится до SNMP, прочитать конфигурацию маршрутизатора."
+      },
+      "snmp-write": {
+        "fix": "Отключите write-access у каждого community.",
+        "title": "У community SNMP есть доступ на запись",
+        "why": "Доступ SNMP на запись может изменить конфигурацию маршрутизатора."
+      },
+      "socks": {
+        "fix": "/ip socks set enabled=no",
+        "title": "Прокси SOCKS включён",
+        "why": "Открытый прокси SOCKS ретранслирует чужой трафик через ваш адрес."
+      },
+      "upnp": {
+        "fix": "/ip upnp set enabled=no",
+        "title": "UPnP включён",
+        "why": "UPnP позволяет любому устройству в LAN, в том числе вредоносному, открывать порты маршрутизатора в интернет."
+      }
+    },
+    "sys": {
+      "device-mode": {
+        "fix": "Рассмотрите /system device-mode update mode=home с подтверждением кнопкой reset.",
+        "title": "Режим устройства разрешает все функции",
+        "why": "Режим устройства (RouterOS 7.17+) может отключить функции, которые использует атакующий, например планировщик, fetch и сниффер."
+      },
+      "firmware": {
+        "fix": "Обновите прошивку на странице «Пакеты», затем перезагрузите устройство.",
+        "title": "Прошивка RouterBOARD отстаёт от RouterOS",
+        "why": "Загрузочная прошивка обновляется отдельно и содержит собственные исправления."
+      },
+      "ntp": {
+        "fix": "Включите клиент NTP хотя бы с двумя серверами.",
+        "title": "Клиент NTP отключён",
+        "why": "Неверные часы ломают проверку сертификатов и делают журналы бесполезными при расследовании."
+      },
+      "remote-log": {
+        "fix": "Направьте действие журналирования на сервер syslog и отправляйте на него темы info, warning, error и critical.",
+        "title": "Журналы не отправляются за пределы маршрутизатора",
+        "why": "Собственный журнал маршрутизатора теряется при перезагрузке, и его может очистить любой, кто получил доступ."
+      },
+      "script-permissions": {
+        "fix": "Снимите «Don't Require Permissions» (не требовать права) у каждого перечисленного скрипта.",
+        "title": "Скрипт выполняется без проверки прав",
+        "why": "dont-require-permissions позволяет скрипту делать то, что не разрешила бы политика его владельца, если его запускает что-то с меньшими правами."
+      },
+      "update": {
+        "fix": "Установите обновление на странице «Пакеты».",
+        "title": "Доступна более новая версия RouterOS",
+        "why": "Выпуски RouterOS содержат исправления безопасности, в том числе для уязвимостей, эксплуатируемых удалённо."
+      }
+    },
+    "wifi": {
+      "open": {
+        "fix": "Включите WPA2 или WPA3 в каждом профиле безопасности.",
+        "title": "Беспроводная сеть без шифрования",
+        "why": "Любой в зоне действия может подключиться к открытой сети и читать её трафик."
+      },
+      "weak": {
+        "fix": "Используйте WPA2-PSK или WPA3 только с CCMP.",
+        "title": "Беспроводная сеть допускает WPA или TKIP",
+        "why": "WPA (версии 1) и TKIP взломаны и позволяют клиенту понизить защиту всей сети."
+      },
+      "wps": {
+        "fix": "Установите WPS в disable в каждом профиле безопасности Wi-Fi.",
+        "title": "WPS включён",
+        "why": "WPS позволяет устройству подключиться нажатием кнопки или подбором PIN-кода без парольной фразы."
+      }
+    }
+  },
+  "tpl": {
+    "anti-bufferbloat": {
+      "description": "Сохраняет низкую задержку при загруженном канале: CAKE на очереди с лимитом чуть ниже реальной скорости канала, чтобы очередь формировалась в маршрутизаторе, а не в модеме.",
+      "name": "Anti-bufferbloat (CAKE)",
+      "var": {
+        "download": "Лимит загрузки (около 90% скорости канала)",
+        "lan_network": "Сеть LAN",
+        "upload": "Лимит отдачи (около 90% скорости канала)"
+      }
+    },
+    "bridge-vlan": {
+      "description": "Один VLAN на мосту с фильтрацией VLAN: с тегом на магистральных портах, без тега на портах доступа; каждый порт доступа переносится в этот VLAN, затем включается фильтрация VLAN. Применяйте шаблон по одному разу для каждого VLAN. Перенос портов между VLAN может отрезать MikroDash, поэтому каждое применение включает автоматический откат.",
+      "name": "Bridge VLAN (магистральные порты и порты доступа)",
+      "var": {
+        "access_ports": "Порты доступа (без тега), если есть",
+        "bridge": "Мост",
+        "tagged_ports": "С тегом: сам мост (если у маршрутизатора есть адрес в этом VLAN) и каждый магистральный порт",
+        "vlan_id": "VLAN ID"
+      }
+    },
+    "dns-and-time": {
+      "description": "Какие DNS-серверы опрашивает маршрутизатор, отвечает ли он на DNS-запросы из LAN и по каким серверам NTP он сверяет часы.",
+      "name": "DNS и время",
+      "var": {
+        "answer_lan": "Отвечать на DNS-запросы из LAN",
+        "dns_servers": "DNS-серверы",
+        "ntp_primary": "Сервер NTP",
+        "ntp_secondary": "Второй сервер NTP"
+      }
+    },
+    "fair-share": {
+      "description": "Каждое устройство в LAN получает равную часть канала, когда он занят, и весь канал, когда свободен (PCQ).",
+      "name": "Равная доля на устройство",
+      "var": {
+        "download": "Загрузка канала",
+        "lan_network": "Сеть LAN",
+        "upload": "Отдача канала"
+      }
+    },
+    "family-safe-dns": {
+      "description": "Резолверы, фильтрующие сайты для взрослых и вредоносные сайты; каждый DNS-запрос из LAN перенаправляется на маршрутизатор, поэтому фильтруется и устройство с другим резолвером. Используйте вместе с шаблоном Firewall: из-за него маршрутизатор отвечает на DNS.",
+      "name": "Семейный безопасный DNS",
+      "var": {
+        "family_dns": "Фильтрующие DNS-серверы"
+      }
+    },
+    "guest-network": {
+      "description": "Гостевой VLAN со своими адресами, DHCP и публичным DNS: выходит в интернет, но не в LAN и не к маршрутизатору. Он не входит в список LAN, а его устройства получают публичные резолверы, потому что шаблон Firewall блокирует DNS к маршрутизатору от всего, что не LAN.",
+      "name": "Гостевая сеть",
+      "var": {
+        "gateway": "Адрес маршрутизатора в гостевой сети",
+        "guest_dns": "DNS-серверы для гостей",
+        "network": "Гостевая сеть, например 192.168.30.0/24",
+        "parent_iface": "Магистраль: интерфейс или мост, на котором VLAN передаётся с тегом",
+        "pool_end": "Последний адрес, выдаваемый DHCP",
+        "pool_start": "Первый адрес, выдаваемый DHCP",
+        "prefix": "Длина префикса",
+        "vlan_id": "VLAN ID",
+        "vlan_name": "Имя интерфейса VLAN"
+      }
+    },
+    "home-firewall": {
+      "description": "Стандартный Firewall MikroTik: маршрутизатор отвечает только LAN, из интернета ничего не доходит без запроса, а LAN работает через masquerade. Адрес MikroDash принимается до правила drop.",
+      "name": "Домашний Firewall",
+      "var": {
+        "lan_iface": "Интерфейс или мост LAN",
+        "wan_iface": "Интерфейс в интернет"
+      }
+    },
+    "iot-isolation": {
+      "description": "Для устройств IoT или гостей: сеть выходит в интернет, но не в остальную LAN и не к службам управления маршрутизатора.",
+      "name": "Изолировать сеть",
+      "var": {
+        "isolated_iface": "Интерфейс или VLAN для изоляции"
+      }
+    },
+    "ip-blocklist": {
+      "description": "Блокирует трафик от известных атакующих и к известным серверам вредоносного ПО по ежечасно собираемому списку с gitlab.com/multiduplikator-group/mikrotik_blocklist. Скрипт обновления самого проекта поддерживает список адресов prod_blocklist актуальным каждые 3 часа и прерывается до внесения изменений, если загрузка неполная или список изменился более чем на 30%. Два правила RAW блокируют трафик от адресов из списка на WAN и к адресам из списка из LAN; они добавляются в конец таблицы RAW, поэтому в цепочке RAW, которая уже оканчивается общим accept или drop, их нужно перенести выше. Первое обновление выполняется в ближайшую отметку 3-часового цикла от 00:10. Только IPv4.",
+      "name": "Блок-лист IP-угроз",
+      "var": {
+        "blocklist_file": "Файл списка (_l Large, _xl Extra Large)",
+        "lan_iface": "Интерфейс или мост LAN",
+        "wan_iface": "Интерфейс в интернет"
+      }
+    },
+    "ipv6-firewall": {
+      "description": "Стандартный IPv6 Firewall MikroTik: ICMPv6 и ответы DHCPv6 разрешены, всё остальное извне LAN блокируется.",
+      "name": "IPv6 Firewall"
+    },
+    "management-lockdown": {
+      "description": "Telnet, FTP и обычный веб-доступ отключены; WinBox, SSH и API доступны только из сети администратора, адрес MikroDash сохраняется; строгая криптография SSH.",
+      "name": "Ограничение управления",
+      "var": {
+        "admin_network": "Сеть администратора"
+      }
+    },
+    "office-firewall": {
+      "description": "Домашняя базовая конфигурация плюс правило RAW drop для адресов источника, которые никогда не могут законно прийти из интернета. Частные диапазоны и carrier NAT намеренно не включены: многие WAN-каналы их используют.",
+      "name": "Офисный Firewall",
+      "var": {
+        "lan_iface": "Интерфейс или мост LAN",
+        "wan_iface": "Интерфейс в интернет"
+      }
+    },
+    "password-policy": {
+      "description": "Длина и разнообразие символов, которым должен соответствовать новый или изменённый пароль учётной записи маршрутизатора. Существующие пароли не проверяются, пока их не сменят.",
+      "name": "Политика паролей",
+      "var": {
+        "min_categories": "Необходимо видов символов (из верхний регистр, нижний регистр, цифра, символ)",
+        "min_length": "Минимальная длина"
+      }
+    },
+    "privacy-essentials": {
+      "description": "Отключает UPnP, веб-прокси и прокси SOCKS, а также сервер bandwidth-test, а обнаружение соседей и MAC-доступ оставляет только для LAN.",
+      "name": "Основы конфиденциальности"
+    },
+    "remote-syslog": {
+      "description": "Отправляет строки журнала маршрутизатора info, warning, error и critical на сервер syslog, а также хранит их в памяти.",
+      "name": "Удалённый syslog",
+      "var": {
+        "syslog_port": "Порт syslog",
+        "syslog_server": "Сервер syslog"
+      }
+    },
+    "server": {
+      "var": {
+        "api_service": "Служба API, которую использует MikroDash",
+        "api_user": "Учётная запись, под которой входит MikroDash",
+        "mgmt_src": "Адрес MikroDash так, как его видит этот маршрутизатор"
+      }
+    },
+    "site-ntp-server": {
+      "description": "Маршрутизатор сверяет время с вышестоящим сервером и раздаёт его в LAN, поэтому устройства без доступа в интернет тоже имеют согласованное время.",
+      "name": "Сервер NTP площадки",
+      "var": {
+        "upstream_ntp": "Вышестоящий сервер NTP"
+      }
+    },
+    "snmp-v3": {
+      "description": "Community SNMP только для чтения с аутентификацией и шифрованием, доступный для чтения только с сервера мониторинга.",
+      "name": "SNMPv3 только чтение",
+      "var": {
+        "auth_password": "Пароль аутентификации",
+        "contact": "Контакт",
+        "location": "Расположение",
+        "monitor_address": "Сервер мониторинга (адрес/32)",
+        "priv_password": "Пароль шифрования"
+      }
+    },
+    "stack-hardening": {
+      "description": "SYN cookies включены, маршрутизация от источника и ICMP-редиректы отклоняются, мягкая фильтрация по обратному пути (строгая сломала бы multi-WAN).",
+      "name": "Усиление защиты стека IP"
+    },
+    "three-vlan-home": {
+      "description": "Вся домашняя сеть на одном мосту: VLAN «Home», «IoT» и «Guest», у каждого свои адреса и DHCP, за полным Firewall, который ЗАМЕНЯЕТ правила фильтра маршрутизатора. «Home» выходит в интернет, к маршрутизатору и в «IoT»; «IoT» выходит в интернет и в «Home» только по выбранным вами портам; «Guest» выходит только в интернет. Правила для всего остального, например портов VPN, удаляются: добавьте их потом заново. После этого управляйте маршрутизатором из «Home». Wi-Fi попадает в VLAN через собственную настройку VLAN.",
+      "name": "VLAN «Home», «IoT» и «Guest»",
+      "var": {
+        "bridge": "Мост",
+        "guest_gateway": "Адрес маршрутизатора в «Guest»",
+        "guest_network": "Гостевая сеть",
+        "guest_pool_end": "Последний адрес, выдаваемый DHCP в «Guest»",
+        "guest_pool_start": "Первый адрес, выдаваемый DHCP в «Guest»",
+        "guest_ports": "Порты доступа «Guest» (без тега), если есть",
+        "guest_vlan": "VLAN ID сети «Guest»",
+        "home_gateway": "Адрес маршрутизатора в «Home»",
+        "home_network": "Сеть «Home»",
+        "home_pool_end": "Последний адрес, выдаваемый DHCP в «Home»",
+        "home_pool_start": "Первый адрес, выдаваемый DHCP в «Home»",
+        "home_ports": "Порты доступа «Home» (без тега), если есть",
+        "home_vlan": "VLAN ID сети «Home»",
+        "iot_gateway": "Адрес маршрутизатора в «IoT»",
+        "iot_home_ports": "TCP-порты, к которым устройства «IoT» могут обращаться в «Home» (Home Assistant, MQTT)",
+        "iot_network": "Сеть «IoT»",
+        "iot_pool_end": "Последний адрес, выдаваемый DHCP в «IoT»",
+        "iot_pool_start": "Первый адрес, выдаваемый DHCP в «IoT»",
+        "iot_ports": "Порты доступа «IoT» (без тега), если есть",
+        "iot_vlan": "VLAN ID сети «IoT»",
+        "prefix": "Длина префикса каждой сети",
+        "tagged_ports": "С тегом во всех трёх VLAN: сам мост и любые магистральные порты",
+        "wan_iface": "Интерфейс в интернет"
+      }
+    },
+    "vlan-network": {
+      "description": "VLAN с тегом на магистрали: с адресом маршрутизатора, пулом и сервером DHCP; VLAN добавляется в список LAN, чтобы шаблоны Firewall считали его частью LAN. Применяйте шаблон по одному разу для каждого VLAN: каждый помечается собственным id, поэтому повторное применение одного не затрагивает остальные. Его устройства используют маршрутизатор как DNS; используйте вместе с шаблоном «DNS и время».",
+      "name": "Добавить сеть VLAN",
+      "var": {
+        "gateway": "Адрес маршрутизатора в VLAN",
+        "network": "Сеть VLAN, например 192.168.10.0/24",
+        "parent_iface": "Магистраль: интерфейс или мост, на котором VLAN передаётся с тегом",
+        "pool_end": "Последний адрес, выдаваемый DHCP",
+        "pool_start": "Первый адрес, выдаваемый DHCP",
+        "prefix": "Длина префикса",
+        "vlan_id": "VLAN ID",
+        "vlan_name": "Имя интерфейса VLAN, например vlan10"
+      }
+    },
+    "wireguard-remote-access": {
+      "description": "Интерфейс WireGuard для удалённых сотрудников, его адрес и порт, открытый через хук mdcfg-allow шаблонов Firewall (сначала разверните «Домашний Firewall» или «Офисный Firewall»). Пиры добавляйте на странице WireGuard. Повторное применение сохраняет ключ интерфейса.",
+      "name": "Удалённый доступ WireGuard",
+      "var": {
+        "listen_port": "Порт прослушивания",
+        "tunnel_address": "Адрес маршрутизатора в туннеле"
+      }
+    }
+  }
+}

@@ -1,0 +1,6131 @@
+{
+  "alert": {
+    "auth_lockout": {
+      "desc": "Seseorang memasukkan terlalu banyak kode dua faktor yang salah dan langkah kedua akun itu dikunci",
+      "label": "Penguncian masuk"
+    },
+    "backup_drift": {
+      "desc": "Backup terjadwal menemukan konfigurasi berubah sejak backup sebelumnya",
+      "label": "Drift backup"
+    },
+    "backup_fail": {
+      "desc": "Backup terjadwal tidak selesai",
+      "label": "Backup gagal"
+    },
+    "bgp_hold_timer_warning": {
+      "desc": "Hold timer sesi BGP hampir kedaluwarsa",
+      "label": "Hold timer BGP",
+      "name": "Peringatan Hold Timer BGP"
+    },
+    "bgp_peer_down": {
+      "desc": "Sesi BGP turun atau pulih kembali",
+      "label": "Peer BGP",
+      "name": "Peer BGP Turun"
+    },
+    "bgp_prefix_change": {
+      "desc": "Jumlah prefiks yang diumumkan peer BGP berubah drastis",
+      "label": "Perubahan prefiks BGP",
+      "name": "Perubahan Prefiks BGP"
+    },
+    "bgp_session_flapping": {
+      "desc": "Sesi BGP naik dan turun berulang kali",
+      "label": "Sesi BGP flapping",
+      "name": "Sesi BGP Flapping"
+    },
+    "connectivity": {
+      "name": "Konektivitas Router"
+    },
+    "device_absent": {
+      "desc": "Perangkat yang dipantau meninggalkan jaringan lebih lama dari masa tenggangnya, atau kembali",
+      "label": "Perangkat yang dipantau",
+      "name": "Perangkat Absen"
+    },
+    "domain_routing_down": {
+      "desc": "Rute yang dituju oleh penanda daftar alamat routing domain mati, atau pulih kembali",
+      "label": "Routing domain",
+      "name": "Routing Domain Mati"
+    },
+    "high_cpu": {
+      "desc": "Beban CPU melewati ambang batas",
+      "label": "CPU tinggi",
+      "name": "CPU tinggi"
+    },
+    "host_down": {
+      "desc": "Host NetWatch berhenti atau mulai merespons",
+      "label": "Host NetWatch",
+      "name": "Host Mati"
+    },
+    "interface_down": {
+      "desc": "Antarmuka yang dipantau kehilangan atau mendapatkan kembali link-nya",
+      "label": "Antarmuka naik/turun",
+      "name": "Antarmuka Mati"
+    },
+    "ping_loss": {
+      "desc": "Kehilangan paket ke target ping router melewati ambang batas",
+      "label": "Kehilangan ping",
+      "name": "Kehilangan Ping"
+    },
+    "router_offline": {
+      "desc": "MikroDash kehilangan atau mendapatkan kembali koneksi ke router",
+      "label": "Keterjangkauan router",
+      "name": "Router Offline"
+    },
+    "routeros_update": {
+      "desc": "Upgrade RouterOS tersedia, atau telah diterapkan",
+      "label": "Pembaruan RouterOS",
+      "name": "Pembaruan Tersedia"
+    },
+    "routeros_updated": {
+      "name": "Sudah Terbaru"
+    },
+    "vpn_disconnected": {
+      "desc": "Peer VPN terputus atau tersambung kembali",
+      "label": "Peer VPN",
+      "name": "VPN Terputus"
+    }
+  },
+  "area": {
+    "address-lists": {
+      "tab": {
+        "addressList": "IPv4",
+        "addressList6": "IPv6"
+      }
+    },
+    "arp": {
+      "tab": {
+        "arp": "ARP",
+        "ipv6Neighbor": "IPv6"
+      }
+    },
+    "certificates": {
+      "tab": {
+        "certificate": "Sertifikat"
+      }
+    },
+    "clock": {
+      "tab": {
+        "clock": "Jam"
+      }
+    },
+    "containers": {
+      "tab": {
+        "apps": "Apps",
+        "container": "Container",
+        "containerConfig": "Pengaturan",
+        "containerEnv": "Env",
+        "containerMount": "Mount",
+        "veth": "VETH"
+      }
+    },
+    "dhcp-clients": {
+      "tab": {
+        "dhcpClient": "IPv4",
+        "dhcpv6Client": "IPv6"
+      }
+    },
+    "dhcp-servers": {
+      "tab": {
+        "dhcpNetwork": "Jaringan",
+        "dhcpServer": "Server",
+        "dhcpv6Binding": "Binding DHCPv6",
+        "dhcpv6Server": "Server DHCPv6"
+      }
+    },
+    "files": {
+      "tab": {
+        "file": "Berkas",
+        "transfer": "Transfer"
+      }
+    },
+    "interface-lists": {
+      "tab": {
+        "ifList": "Daftar",
+        "ifListMember": "Anggota"
+      }
+    },
+    "ip-addresses": {
+      "tab": {
+        "ipAddress": "IPv4",
+        "ipv6Address": "IPv6",
+        "ipv6Nd": "Router Advertisement",
+        "ipv6NdPrefix": "Prefiks yang Diumumkan"
+      }
+    },
+    "ip-pools": {
+      "tab": {
+        "ipPool": "IPv4",
+        "ipv6Pool": "IPv6",
+        "ipv6PoolUsed": "IPv6 Terpakai"
+      }
+    },
+    "ip-services": {
+      "tab": {
+        "ipService": "Layanan IP"
+      }
+    },
+    "ipsec": {
+      "tab": {
+        "ipsecIdentity": "Identitas",
+        "ipsecPeer": "Peer",
+        "ipsecPolicy": "Kebijakan"
+      }
+    },
+    "logging": {
+      "tab": {
+        "logAction": "Aksi",
+        "logRule": "Aturan"
+      }
+    },
+    "ntp-client": {
+      "tab": {
+        "ntpClient": "Pengaturan",
+        "ntpServer": "Server"
+      }
+    },
+    "openvpn": {
+      "tab": {
+        "ovpnClient": "Klien",
+        "ovpnServer": "Server"
+      }
+    },
+    "ospf": {
+      "tab": {
+        "ospfArea": "Area",
+        "ospfInstance": "Instans",
+        "ospfNeighbor": "Neighbor",
+        "ospfTemplate": "Template Antarmuka"
+      }
+    },
+    "pppoe-clients": {
+      "tab": {
+        "pppoeClient": "Klien PPPoE"
+      }
+    },
+    "routing-rules": {
+      "tab": {
+        "routingRule": "Aturan Routing"
+      }
+    },
+    "routing-tables": {
+      "tab": {
+        "routingTable": "Tabel Routing"
+      }
+    },
+    "scheduler": {
+      "tab": {
+        "scheduler": "Tugas Terjadwal"
+      }
+    },
+    "scripts": {
+      "tab": {
+        "script": "Skrip"
+      }
+    },
+    "snmp": {
+      "tab": {
+        "snmp": "Pengaturan",
+        "snmpCommunity": "Komunitas"
+      }
+    },
+    "vrrp": {
+      "tab": {
+        "vrrp": "Antarmuka VRRP"
+      }
+    },
+    "wireguard": {
+      "tab": {
+        "peers": "Peer",
+        "wgInterface": "Antarmuka"
+      }
+    }
+  },
+  "card": {
+    "card-connections": {
+      "title": "Koneksi"
+    },
+    "card-network": {
+      "title": "Jaringan"
+    },
+    "card-system": {
+      "title": "Sistem"
+    },
+    "card-toptalkers": {
+      "title": "Top Talkers"
+    },
+    "card-traffic": {
+      "title": "Lalu Lintas"
+    },
+    "card-wireguard": {
+      "title": "WireGuard"
+    },
+    "dc-card-agent": {
+      "title": "Ikhtisar Agen"
+    },
+    "dc-card-apps": {
+      "title": "Penggunaan Aplikasi"
+    },
+    "dc-card-band": {
+      "title": "Pembagian Band"
+    },
+    "dc-card-bgp": {
+      "title": "Peer BGP"
+    },
+    "dc-card-bw": {
+      "title": "Bandwidth"
+    },
+    "dc-card-clients": {
+      "title": "Penggunaan Klien"
+    },
+    "dc-card-destcc": {
+      "title": "Peta Koneksi"
+    },
+    "dc-card-diagnostics": {
+      "title": "Diagnostik API"
+    },
+    "dc-card-domainroute": {
+      "title": "Routing Domain"
+    },
+    "dc-card-flow": {
+      "title": "Alur Koneksi"
+    },
+    "dc-card-fwaction": {
+      "title": "Aksi FW"
+    },
+    "dc-card-iputil": {
+      "title": "Pemakaian IP"
+    },
+    "dc-card-logs": {
+      "title": "Log"
+    },
+    "dc-card-netflow": {
+      "title": "Aliran Jaringan"
+    },
+    "dc-card-netwatch": {
+      "title": "NetWatch"
+    },
+    "dc-card-physports": {
+      "title": "Port Fisik"
+    },
+    "dc-card-ping": {
+      "title": "Ping"
+    },
+    "dc-card-routes": {
+      "title": "Rute"
+    },
+    "dc-card-secscore": {
+      "title": "Skor Keamanan"
+    },
+    "dc-card-signal": {
+      "title": "Kesehatan Sinyal"
+    },
+    "dc-card-topcc": {
+      "title": "Negara Teratas"
+    },
+    "dc-card-topports": {
+      "title": "Port Teratas"
+    },
+    "dc-card-wanflow": {
+      "title": "Aliran WAN"
+    }
+  },
+  "page": {
+    "address-lists": {
+      "title": "Daftar Alamat"
+    },
+    "ai-agent": {
+      "title": "Agen AI"
+    },
+    "apps": {
+      "title": "Penggunaan Aplikasi"
+    },
+    "arp": {
+      "title": "Neighbor"
+    },
+    "audit-trail": {
+      "title": "Jejak Audit"
+    },
+    "backups": {
+      "title": "Backup"
+    },
+    "bandwidth": {
+      "title": "Bandwidth"
+    },
+    "bridges": {
+      "title": "Bridge"
+    },
+    "capsman": {
+      "title": "CAPsMAN"
+    },
+    "certificates": {
+      "title": "Sertifikat"
+    },
+    "clients": {
+      "title": "Klien"
+    },
+    "clock": {
+      "title": "Jam"
+    },
+    "config-management": {
+      "title": "Manajemen Konfigurasi"
+    },
+    "connections": {
+      "title": "Koneksi"
+    },
+    "containers": {
+      "title": "Container"
+    },
+    "dashboard": {
+      "title": "Dasbor"
+    },
+    "devices": {
+      "title": "Perangkat"
+    },
+    "dhcp": {
+      "title": "DHCP"
+    },
+    "dhcp-clients": {
+      "title": "Klien DHCP"
+    },
+    "dhcp-servers": {
+      "title": "Server DHCP"
+    },
+    "dns": {
+      "title": "DNS"
+    },
+    "files": {
+      "title": "Berkas"
+    },
+    "firewall": {
+      "title": "Firewall"
+    },
+    "interface-lists": {
+      "title": "Daftar Antarmuka"
+    },
+    "interfaces": {
+      "title": "Antarmuka"
+    },
+    "ip-addresses": {
+      "title": "Alamat IP"
+    },
+    "ip-pools": {
+      "title": "Pool IP"
+    },
+    "ip-services": {
+      "title": "Layanan"
+    },
+    "ipsec": {
+      "title": "IPsec"
+    },
+    "logging": {
+      "title": "Pencatatan Log"
+    },
+    "logs": {
+      "title": "Log"
+    },
+    "netwatch": {
+      "title": "NetWatch"
+    },
+    "network-topology": {
+      "title": "Topologi Jaringan"
+    },
+    "ntp-client": {
+      "title": "Klien NTP"
+    },
+    "openvpn": {
+      "title": "OpenVPN"
+    },
+    "ospf": {
+      "title": "OSPF"
+    },
+    "packages": {
+      "title": "Paket"
+    },
+    "ppp": {
+      "title": "PPP"
+    },
+    "pppoe-clients": {
+      "title": "Klien PPPoE"
+    },
+    "queues": {
+      "title": "Antrean"
+    },
+    "reports": {
+      "title": "Laporan"
+    },
+    "routing": {
+      "title": "Routing"
+    },
+    "routing-rules": {
+      "title": "Aturan Routing"
+    },
+    "routing-tables": {
+      "title": "Tabel Routing"
+    },
+    "scheduler": {
+      "title": "Penjadwal"
+    },
+    "scripts": {
+      "title": "Skrip"
+    },
+    "security-scan": {
+      "title": "Pemindaian Keamanan"
+    },
+    "settings": {
+      "title": "Pengaturan"
+    },
+    "snmp": {
+      "title": "SNMP"
+    },
+    "terminal": {
+      "title": "Terminal"
+    },
+    "tools-btest": {
+      "title": "Uji Bandwidth"
+    },
+    "tools-ping": {
+      "title": "Ping"
+    },
+    "tools-sniffer": {
+      "title": "Packet Sniffer"
+    },
+    "tools-torch": {
+      "title": "Torch"
+    },
+    "tools-traceroute": {
+      "title": "Traceroute"
+    },
+    "users": {
+      "title": "Pengguna"
+    },
+    "vlans": {
+      "title": "VLAN"
+    },
+    "vpn": {
+      "title": "VPN"
+    },
+    "vrrp": {
+      "title": "VRRP"
+    },
+    "wan": {
+      "title": "WAN"
+    },
+    "wifi-clients": {
+      "title": "Klien Wi-Fi"
+    },
+    "wifi-map": {
+      "title": "Peta Wi-Fi"
+    },
+    "wifi-networks": {
+      "title": "Jaringan Wi-Fi"
+    },
+    "wireguard": {
+      "title": "WireGuard"
+    }
+  },
+  "res": {
+    "addressList": {
+      "field": {
+        "address": {
+          "help": "Sebuah host, prefiks (192.0.2.0/24), rentang (192.0.2.10-192.0.2.20) atau nama DNS.",
+          "label": "Alamat",
+          "placeholder": "192.0.2.10"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "creationTime": {
+          "label": "Dibuat"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "list": {
+          "label": "Daftar",
+          "placeholder": "blocklist"
+        },
+        "timeout": {
+          "help": "Kosongkan untuk entri permanen. Entri dengan timeout bersifat dinamis: dihapus saat timeout habis dan tidak disimpan dalam konfigurasi.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        }
+      },
+      "label": "Entri Daftar Alamat",
+      "title": "Entri Daftar Alamat"
+    },
+    "addressList6": {
+      "field": {
+        "address": {
+          "help": "Sebuah alamat IPv6, prefiks (2001:db8::/48) atau nama DNS.",
+          "label": "Alamat",
+          "placeholder": "2001:db8::10"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "list": {
+          "label": "Daftar",
+          "placeholder": "blocklist"
+        },
+        "timeout": {
+          "help": "Kosongkan untuk entri permanen. Entri dengan timeout bersifat dinamis: dihapus saat timeout habis dan tidak disimpan dalam konfigurasi.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        }
+      },
+      "label": "Entri Daftar Alamat IPv6",
+      "title": "Entri Daftar Alamat IPv6"
+    },
+    "arp": {
+      "field": {
+        "address": {
+          "label": "Alamat"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "complete": {
+          "label": "Lengkap"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "interface": {
+          "label": "Antarmuka"
+        },
+        "macAddress": {
+          "label": "Alamat MAC"
+        },
+        "published": {
+          "help": "Jawab ARP untuk alamat ini pada antarmuka (proxy ARP untuk satu host).",
+          "label": "Dipublikasikan"
+        },
+        "status": {
+          "label": "Status"
+        }
+      },
+      "label": "Entri ARP",
+      "title": "Entri ARP"
+    },
+    "bridge": {
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "dhcpSnooping": {
+          "label": "DHCP Snooping"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "igmpSnooping": {
+          "label": "IGMP Snooping"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "bridge1"
+        },
+        "protocolMode": {
+          "label": "Mode Protokol"
+        },
+        "vlanFiltering": {
+          "label": "Pemfilteran VLAN"
+        }
+      },
+      "label": "Bridge",
+      "title": "Bridge"
+    },
+    "bridgePort": {
+      "field": {
+        "bridge": {
+          "label": "Bridge"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "frameTypes": {
+          "label": "Jenis Frame"
+        },
+        "interface": {
+          "label": "Antarmuka"
+        },
+        "pvid": {
+          "label": "PVID"
+        }
+      },
+      "label": "Port Bridge",
+      "title": "Port Bridge"
+    },
+    "capsChannel": {
+      "field": {
+        "band": {
+          "label": "Band"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "frequency": {
+          "label": "Frekuensi",
+          "placeholder": "5180,5260 atau 5180-5730"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "5Ghz Channels"
+        },
+        "secondaryFrequency": {
+          "label": "Frekuensi Sekunder"
+        },
+        "skipDfsChannels": {
+          "label": "Lewati Kanal DFS"
+        },
+        "width": {
+          "label": "Lebar Kanal"
+        }
+      },
+      "label": "Profil Kanal",
+      "title": "Profil Kanal CAPsMAN"
+    },
+    "capsConfig": {
+      "field": {
+        "channel": {
+          "label": "Profil Kanal"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "country": {
+          "label": "Negara"
+        },
+        "datapath": {
+          "label": "Profil Datapath"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "hideSsid": {
+          "label": "Sembunyikan SSID"
+        },
+        "mode": {
+          "label": "Mode"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "Guest WiFi 5Ghz"
+        },
+        "security": {
+          "label": "Profil Keamanan"
+        },
+        "ssid": {
+          "label": "SSID"
+        }
+      },
+      "label": "Profil Konfigurasi",
+      "title": "Profil Konfigurasi CAPsMAN"
+    },
+    "capsDatapath": {
+      "field": {
+        "bridge": {
+          "label": "Bridge"
+        },
+        "clientIsolation": {
+          "label": "Isolasi Klien"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "datapath"
+        },
+        "trafficProcessing": {
+          "label": "Pemrosesan Lalu Lintas"
+        },
+        "vlanId": {
+          "label": "ID VLAN"
+        }
+      },
+      "label": "Profil Datapath",
+      "title": "Profil Datapath CAPsMAN"
+    },
+    "capsProvisioning": {
+      "action": {
+        "disable": "Nonaktifkan",
+        "enable": "Aktifkan"
+      },
+      "field": {
+        "action": {
+          "label": "Aksi"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "identityRegexp": {
+          "label": "Regexp Identitas"
+        },
+        "masterConfiguration": {
+          "label": "Konfigurasi Master"
+        },
+        "nameFormat": {
+          "label": "Format Nama",
+          "placeholder": "%I-%N"
+        },
+        "radioMac": {
+          "help": "cocokkan satu radio saja; kosongkan untuk mencocokkan semua",
+          "label": "MAC Radio"
+        },
+        "slaveConfigurations": {
+          "help": "daftar dipisahkan koma: SSID tambahan yang di-provision ke radio yang sama",
+          "label": "Konfigurasi Slave"
+        },
+        "supportedBands": {
+          "help": "daftar dipisahkan koma: aturan cocok dengan radio yang menawarkan salah satunya",
+          "label": "Band yang Didukung"
+        }
+      },
+      "label": "Aturan Provisioning",
+      "title": "Aturan Provisioning CAPsMAN"
+    },
+    "capsSecurity": {
+      "field": {
+        "authenticationTypes": {
+          "help": "kosong berarti jaringan terbuka",
+          "label": "Autentikasi"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "ft": {
+          "label": "802.11r Fast Roaming"
+        },
+        "ftOverDs": {
+          "label": "FT over DS"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "Guest WiFi"
+        },
+        "passphrase": {
+          "help": "kosongkan untuk mempertahankan frasa sandi saat ini",
+          "label": "Frasa Sandi"
+        },
+        "wps": {
+          "label": "WPS"
+        }
+      },
+      "label": "Profil Keamanan",
+      "title": "Profil Keamanan CAPsMAN"
+    },
+    "certificate": {
+      "action": {
+        "sign": "Tanda tangani"
+      },
+      "field": {
+        "authority": {
+          "label": "Otoritas"
+        },
+        "commonName": {
+          "label": "Common Name",
+          "placeholder": "router.lan"
+        },
+        "daysValid": {
+          "label": "Hari Berlaku"
+        },
+        "expiresAfter": {
+          "label": "Kedaluwarsa Dalam"
+        },
+        "fingerprint": {
+          "label": "Fingerprint"
+        },
+        "invalidAfter": {
+          "label": "Tidak Valid Setelah"
+        },
+        "keySize": {
+          "label": "Ukuran Kunci"
+        },
+        "keyType": {
+          "label": "Jenis Kunci"
+        },
+        "keyUsage": {
+          "help": "Dipisahkan koma, mis. key-cert-sign,crl-sign untuk sebuah CA. Kosong berarti default RouterOS.",
+          "label": "Penggunaan Kunci",
+          "placeholder": "digital-signature,key-encipherment,tls-server"
+        },
+        "name": {
+          "label": "Nama"
+        },
+        "privateKey": {
+          "label": "Kunci Privat"
+        },
+        "subjectAltName": {
+          "help": "Nama lain yang berlaku untuk sertifikat ini, masing-masing sebagai DNS:, IP: atau email:.",
+          "label": "Nama Alternatif",
+          "placeholder": "DNS:router.lan,IP:192.168.88.1"
+        },
+        "trustStore": {
+          "help": "Fitur mana yang boleh memercayai sertifikat ini, dipisahkan koma: all, atau mis. ipsec, fetch, dns.",
+          "label": "Trust Store",
+          "placeholder": "all"
+        },
+        "trusted": {
+          "label": "Tepercaya"
+        }
+      },
+      "label": "Sertifikat",
+      "title": "Sertifikat"
+    },
+    "clock": {
+      "field": {
+        "date": {
+          "label": "Tanggal"
+        },
+        "dstActive": {
+          "label": "DST Aktif"
+        },
+        "gmtOffset": {
+          "label": "Offset GMT"
+        },
+        "time": {
+          "label": "Waktu"
+        },
+        "timeZoneAutodetect": {
+          "label": "Deteksi Zona Waktu"
+        },
+        "timeZoneName": {
+          "help": "Nama zona waktu IANA, atau manual.",
+          "label": "Zona Waktu",
+          "placeholder": "Europe/Berlin"
+        }
+      },
+      "label": "Jam",
+      "title": "Jam"
+    },
+    "container": {
+      "action": {
+        "start": "Mulai",
+        "stop": "Hentikan"
+      },
+      "field": {
+        "cmd": {
+          "label": "Perintah"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "dns": {
+          "label": "DNS"
+        },
+        "entrypoint": {
+          "label": "Entrypoint"
+        },
+        "envlists": {
+          "label": "Daftar Env"
+        },
+        "hostname": {
+          "label": "Hostname"
+        },
+        "interface": {
+          "label": "Antarmuka"
+        },
+        "logging": {
+          "label": "Pencatatan Log"
+        },
+        "memoryHigh": {
+          "label": "Memory High",
+          "placeholder": "unlimited"
+        },
+        "mountlists": {
+          "label": "Daftar Mount"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "pihole"
+        },
+        "remoteImage": {
+          "label": "Image",
+          "placeholder": "library/alpine:latest"
+        },
+        "restartCount": {
+          "label": "Restart"
+        },
+        "restartPolicy": {
+          "label": "Kebijakan Restart"
+        },
+        "rootDir": {
+          "label": "Direktori Root",
+          "placeholder": "disk1/pihole"
+        },
+        "running": {
+          "label": "Berjalan"
+        },
+        "startOnBoot": {
+          "label": "Mulai Saat Boot"
+        },
+        "tag": {
+          "label": "Tag"
+        }
+      },
+      "label": "Container",
+      "title": "Container"
+    },
+    "containerConfig": {
+      "field": {
+        "layerDir": {
+          "label": "Direktori Layer"
+        },
+        "memoryCurrent": {
+          "label": "Memori yang Dipakai"
+        },
+        "memoryHigh": {
+          "label": "Memory High",
+          "placeholder": "unlimited"
+        },
+        "password": {
+          "label": "Kata Sandi Registry"
+        },
+        "registryUrl": {
+          "label": "Registry",
+          "placeholder": "https://registry-1.docker.io"
+        },
+        "tmpdir": {
+          "label": "Direktori Pull",
+          "placeholder": "disk1/pull"
+        },
+        "username": {
+          "label": "Pengguna Registry"
+        }
+      },
+      "label": "Pengaturan Container",
+      "title": "Pengaturan Container"
+    },
+    "containerEnv": {
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "key": {
+          "label": "Kunci",
+          "placeholder": "TZ"
+        },
+        "list": {
+          "label": "Daftar",
+          "placeholder": "pihole-env"
+        },
+        "value": {
+          "help": "Tidak pernah ditampilkan setelah disimpan: nilai env biasanya berisi kata sandi. Kosongkan untuk mempertahankannya.",
+          "label": "Nilai"
+        }
+      },
+      "label": "Env Container",
+      "title": "Env Container"
+    },
+    "containerMount": {
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dst": {
+          "label": "Tujuan",
+          "placeholder": "/etc/pihole"
+        },
+        "list": {
+          "label": "Daftar",
+          "placeholder": "pihole-mounts"
+        },
+        "mode": {
+          "label": "Mode"
+        },
+        "src": {
+          "label": "Sumber",
+          "placeholder": "disk1/pihole-data"
+        }
+      },
+      "label": "Mount Container",
+      "title": "Mount Container"
+    },
+    "dhcpClient": {
+      "field": {
+        "addDefaultRoute": {
+          "label": "Tambah Rute Default"
+        },
+        "address": {
+          "label": "Alamat"
+        },
+        "checkGateway": {
+          "label": "Periksa Gateway"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "defaultRouteDistance": {
+          "label": "Jarak Rute Default"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "expiresAfter": {
+          "label": "Kedaluwarsa Setelah"
+        },
+        "gateway": {
+          "label": "Gateway"
+        },
+        "interface": {
+          "label": "Antarmuka"
+        },
+        "script": {
+          "label": "Skrip"
+        },
+        "status": {
+          "label": "Status"
+        },
+        "usePeerDns": {
+          "label": "Gunakan DNS Peer"
+        },
+        "usePeerNtp": {
+          "label": "Gunakan NTP Peer"
+        }
+      },
+      "label": "Klien DHCP",
+      "title": "Klien DHCP"
+    },
+    "dhcpLease": {
+      "action": {
+        "makeStatic": "Jadikan Statis"
+      },
+      "field": {
+        "address": {
+          "label": "Alamat"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "macAddress": {
+          "label": "Alamat MAC"
+        },
+        "server": {
+          "label": "Server",
+          "placeholder": "all"
+        }
+      },
+      "label": "Lease",
+      "title": "Lease DHCP"
+    },
+    "dhcpNetwork": {
+      "field": {
+        "address": {
+          "label": "Jaringan",
+          "placeholder": "192.168.88.0/24"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "dnsServer": {
+          "help": "Dipisahkan koma.",
+          "label": "Server DNS",
+          "placeholder": "192.168.88.1"
+        },
+        "domain": {
+          "label": "Domain"
+        },
+        "gateway": {
+          "label": "Gateway",
+          "placeholder": "192.168.88.1"
+        },
+        "netmask": {
+          "help": "Kosong berarti memakai milik jaringan itu sendiri.",
+          "label": "Netmask"
+        },
+        "ntpServer": {
+          "label": "Server NTP"
+        }
+      },
+      "label": "Jaringan DHCP",
+      "title": "Jaringan DHCP"
+    },
+    "dhcpServer": {
+      "field": {
+        "addArp": {
+          "label": "Tambah ARP untuk Lease"
+        },
+        "addressPool": {
+          "help": "Pool dari IP Pools, atau static-only untuk membagikan lease statis saja.",
+          "label": "Pool Alamat"
+        },
+        "authoritative": {
+          "label": "Authoritative"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "conflictDetection": {
+          "label": "Deteksi Konflik"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "interface": {
+          "label": "Antarmuka"
+        },
+        "invalid": {
+          "label": "Tidak Valid"
+        },
+        "ipv6OnlyPreferred": {
+          "help": "RouterOS 7.25 dan yang lebih baru. Menghormati opsi DHCP 108, sehingga klien yang mampu berjalan hanya dengan IPv6 melepaskan lease IPv4-nya. Kosongkan untuk mempertahankan pengaturan router; router yang lebih lama tidak pernah dikirimi nilai ini.",
+          "label": "Prefer IPv6-only"
+        },
+        "leaseScript": {
+          "label": "Skrip Lease"
+        },
+        "leaseTime": {
+          "label": "Waktu Lease",
+          "placeholder": "30m"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "dhcp1"
+        }
+      },
+      "label": "Server DHCP",
+      "title": "Server DHCP"
+    },
+    "dhcpv6Binding": {
+      "action": {
+        "makeStatic": "Jadikan Statis"
+      },
+      "field": {
+        "address": {
+          "help": "Prefiks (atau alamat) yang diberikan kepada klien ini.",
+          "label": "Alamat",
+          "placeholder": "2001:db8:100:1::/64"
+        },
+        "clientAddress": {
+          "label": "Alamat Klien"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "duid": {
+          "help": "DHCP unique identifier klien, seperti yang ditampilkan RouterOS.",
+          "label": "DUID",
+          "placeholder": "0x00030001..."
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "expiresAfter": {
+          "label": "Kedaluwarsa Setelah"
+        },
+        "iaType": {
+          "label": "Jenis"
+        },
+        "iaid": {
+          "label": "IAID"
+        },
+        "lastSeen": {
+          "label": "Terakhir Terlihat"
+        },
+        "server": {
+          "label": "Server"
+        },
+        "status": {
+          "label": "Status"
+        }
+      },
+      "label": "Binding DHCPv6",
+      "title": "Binding DHCPv6"
+    },
+    "dhcpv6Client": {
+      "field": {
+        "addDefaultRoute": {
+          "help": "Menambahkan ::/0 melalui server DHCPv6.",
+          "label": "Tambah Rute Default"
+        },
+        "address": {
+          "label": "Alamat"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "dhcpServerV6": {
+          "label": "Server"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "interface": {
+          "label": "Antarmuka"
+        },
+        "invalid": {
+          "label": "Tidak Valid"
+        },
+        "poolName": {
+          "help": "Pool dinamis tempat prefiks yang didelegasikan dimasukkan.",
+          "label": "Pool",
+          "placeholder": "isp6"
+        },
+        "poolPrefixLength": {
+          "help": "Ukuran setiap bagian yang dibagikan pool.",
+          "label": "Panjang Prefiks Pool",
+          "placeholder": "64"
+        },
+        "prefix": {
+          "label": "Prefiks"
+        },
+        "request": {
+          "help": "address: alamat untuk antarmuka ini; prefix: prefiks yang didelegasikan, ke pool di bawah; info: hanya pengaturan lain.",
+          "label": "Permintaan"
+        },
+        "status": {
+          "label": "Status"
+        },
+        "usePeerDns": {
+          "label": "Gunakan DNS Peer"
+        }
+      },
+      "label": "Klien DHCPv6",
+      "title": "Klien DHCPv6"
+    },
+    "dhcpv6Server": {
+      "field": {
+        "addressPool": {
+          "help": "Pool tempat alamat tunggal dibagikan, jika ada.",
+          "label": "Pool Alamat"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "interface": {
+          "label": "Antarmuka"
+        },
+        "invalid": {
+          "label": "Tidak Valid"
+        },
+        "leaseTime": {
+          "label": "Waktu Lease",
+          "placeholder": "30m"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "dhcp6-lan"
+        },
+        "prefixPool": {
+          "help": "Pool tempat prefiks didelegasikan.",
+          "label": "Pool Prefiks"
+        }
+      },
+      "label": "Server DHCPv6",
+      "title": "Server DHCPv6"
+    },
+    "dnsAdlist": {
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "file": {
+          "help": "Daftar yang sudah ada di router, sebagai ganti URL. Diatur saat daftar ditambahkan.",
+          "label": "Berkas"
+        },
+        "matchCount": {
+          "label": "Kecocokan"
+        },
+        "nameCount": {
+          "label": "Nama"
+        },
+        "sslVerify": {
+          "label": "Verifikasi Sertifikat"
+        },
+        "url": {
+          "help": "Daftar format hosts, dibaca ulang setiap 4 jam. Diatur saat daftar ditambahkan; sumber baru berarti daftar baru.",
+          "label": "URL",
+          "placeholder": "https://example.com/hosts.txt"
+        }
+      },
+      "label": "Adlist",
+      "title": "Adlist DNS"
+    },
+    "dnsForwarder": {
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dnsServers": {
+          "help": "Alamat atau nama host, dipisahkan koma. Kueri dikirim ke server ini dan server DoH secara bergiliran, satu per satu.",
+          "label": "Server DNS",
+          "placeholder": "198.51.100.53,198.51.100.54",
+          "suggest": {
+            "1-1-1-1-1-0-0-1": "Cloudflare",
+            "208-67-222-222-208-67-220-220": "OpenDNS",
+            "77-88-8-8-77-88-8-1": "Yandex",
+            "8-8-8-8-8-8-4-4": "Google",
+            "9-9-9-9-149-112-112-112": "Quad9",
+            "94-140-14-14-94-140-15-15": "AdGuard"
+          }
+        },
+        "dohServers": {
+          "help": "URL DNS over HTTPS, dipisahkan koma. Nama host-nya di-resolve lewat server milik resolver sendiri.",
+          "label": "Server DoH",
+          "placeholder": "https://dns.example/dns-query",
+          "suggest": {
+            "https-cloudflare-dns-com-dns-query": "Cloudflare",
+            "https-common-dot-dns-yandex-net-dns-query": "Yandex",
+            "https-dns-adguard-dns-com-dns-query": "AdGuard",
+            "https-dns-google-dns-query": "Google",
+            "https-dns-quad9-net-dns-query": "Quad9",
+            "https-doh-opendns-com-dns-query": "OpenDNS"
+          }
+        },
+        "name": {
+          "help": "Yang ditulis entri FWD di Forward To.",
+          "label": "Nama",
+          "placeholder": "corp"
+        },
+        "verifyDohCert": {
+          "label": "Verifikasi Sertifikat DoH"
+        }
+      },
+      "label": "DNS Forwarder",
+      "title": "DNS Forwarder"
+    },
+    "dnsSettings": {
+      "action": {
+        "flushCache": "Kosongkan Cache",
+        "reloadAdlists": "Muat Ulang Adlist"
+      },
+      "field": {
+        "addressListExtraTime": {
+          "help": "Berapa lama alamat yang dimasukkan entri statis ke daftar alamat bertahan melampaui TTL jawaban.",
+          "label": "Waktu Tambahan Daftar Alamat",
+          "placeholder": "0s"
+        },
+        "allowRemoteRequests": {
+          "help": "Jawab DNS untuk perangkat lain. Pastikan dilindungi firewall dari internet.",
+          "label": "Allow Remote Requests"
+        },
+        "cacheMaxTtl": {
+          "label": "Cache Max TTL",
+          "placeholder": "1w"
+        },
+        "cacheSize": {
+          "label": "Ukuran Cache (KiB)"
+        },
+        "cacheUsed": {
+          "label": "Cache Terpakai (KiB)"
+        },
+        "dohMaxConcurrentQueries": {
+          "label": "Maks. Kueri Bersamaan",
+          "placeholder": "50"
+        },
+        "dohMaxServerConnections": {
+          "label": "Maks. Koneksi Server",
+          "placeholder": "5"
+        },
+        "dohTimeout": {
+          "label": "Timeout",
+          "placeholder": "5s"
+        },
+        "dynamicServers": {
+          "label": "Server Dinamis"
+        },
+        "maxConcurrentQueries": {
+          "label": "Maks. Kueri Bersamaan",
+          "placeholder": "100"
+        },
+        "maxConcurrentTcpSessions": {
+          "label": "Maks. Sesi TCP Bersamaan",
+          "placeholder": "20"
+        },
+        "maxUdpPacketSize": {
+          "label": "Ukuran Paket UDP Maks.",
+          "placeholder": "4096"
+        },
+        "mdnsRepeatIfaces": {
+          "help": "Antarmuka yang mDNS-nya diulang di antara satu sama lain, dipisahkan koma. Hanya IPv4, dan chain input harus menerima UDP 5353 pada antarmuka tersebut.",
+          "label": "Antarmuka Pengulang mDNS"
+        },
+        "queryServerTimeout": {
+          "label": "Timeout Server Kueri",
+          "placeholder": "2s"
+        },
+        "queryTotalTimeout": {
+          "label": "Timeout Total Kueri",
+          "placeholder": "10s"
+        },
+        "servers": {
+          "help": "Resolver upstream, dipisahkan koma.",
+          "label": "Server",
+          "placeholder": "1.1.1.1,9.9.9.9",
+          "suggest": {
+            "1-1-1-1-1-0-0-1": "Cloudflare",
+            "208-67-222-222-208-67-220-220": "OpenDNS",
+            "77-88-8-8-77-88-8-1": "Yandex",
+            "8-8-8-8-8-8-4-4": "Google",
+            "9-9-9-9-149-112-112-112": "Quad9",
+            "94-140-14-14-94-140-15-15": "AdGuard"
+          }
+        },
+        "useDohServer": {
+          "help": "DNS over HTTPS. Kosong berarti DNS biasa. Tidak ada fallback ke DNS biasa selama ini diatur; nama host-nya dicari lewat Servers, atau entri statis untuknya.",
+          "label": "Server DoH",
+          "placeholder": "https://cloudflare-dns.com/dns-query",
+          "suggest": {
+            "https-cloudflare-dns-com-dns-query": "Cloudflare",
+            "https-common-dot-dns-yandex-net-dns-query": "Yandex",
+            "https-dns-adguard-dns-com-dns-query": "AdGuard",
+            "https-dns-google-dns-query": "Google",
+            "https-dns-quad9-net-dns-query": "Quad9",
+            "https-doh-opendns-com-dns-query": "OpenDNS"
+          }
+        },
+        "verifyDohCert": {
+          "label": "Verifikasi Sertifikat DoH"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "Pengaturan DNS",
+      "tab": {
+        "cache": "Cache",
+        "doh": "DoH",
+        "general": "Umum",
+        "limits": "Batas"
+      },
+      "title": "Pengaturan DNS"
+    },
+    "dnsStatic": {
+      "field": {
+        "address": {
+          "label": "Alamat"
+        },
+        "addressList": {
+          "help": "Daftar alamat firewall tempat alamat yang dijawab ditambahkan. Masing-masing bertahan selama TTL jawaban ditambah Address List Extra Time milik resolver.",
+          "label": "Daftar Alamat",
+          "placeholder": "to_vpn"
+        },
+        "cname": {
+          "label": "Canonical Name"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "forwardTo": {
+          "help": "Nama forwarder, atau alamat atau nama host sebuah server. Kosong berarti memakai server milik resolver sendiri.",
+          "label": "Forward To",
+          "placeholder": "198.51.100.53"
+        },
+        "matchSubdomain": {
+          "label": "Cocokkan Subdomain"
+        },
+        "mxExchange": {
+          "label": "Mail Exchanger",
+          "placeholder": "mx1.lan"
+        },
+        "mxPreference": {
+          "label": "Preferensi",
+          "placeholder": "10"
+        },
+        "name": {
+          "help": "Domain yang dijawab entri ini. Kosongkan untuk entri Regexp.",
+          "label": "Nama",
+          "placeholder": "server.lan"
+        },
+        "ns": {
+          "label": "Name Server",
+          "placeholder": "ns1.lan"
+        },
+        "regexp": {
+          "help": "Dicocokkan sebagai ganti Name. Tulis dalam huruf kecil: kueri diubah ke huruf kecil sebelum dicocokkan.",
+          "label": "Regexp",
+          "placeholder": "^host[0-9]+\\.example\\.com$"
+        },
+        "srvPort": {
+          "label": "Port",
+          "placeholder": "0"
+        },
+        "srvPriority": {
+          "label": "Prioritas",
+          "placeholder": "0"
+        },
+        "srvTarget": {
+          "help": "Tanpa titik di akhir. Name di atas harus berbentuk _service._proto.name, misalnya _sip._tcp.office.lan",
+          "label": "Target",
+          "placeholder": "host.lan"
+        },
+        "srvWeight": {
+          "label": "Bobot",
+          "placeholder": "0"
+        },
+        "text": {
+          "label": "Teks"
+        },
+        "ttl": {
+          "label": "TTL",
+          "placeholder": "1d"
+        },
+        "type": {
+          "label": "Jenis"
+        }
+      },
+      "label": "Entri DNS",
+      "title": "Entri DNS Statis"
+    },
+    "file": {
+      "field": {
+        "contents": {
+          "help": "Teks, hingga 60000 byte. Ditulis satu kali; MikroDash tidak membacanya kembali.",
+          "label": "Isi"
+        },
+        "lastModified": {
+          "label": "Terakhir Diubah"
+        },
+        "name": {
+          "help": "Folder dapat disebut lebih dahulu, seperti pada flash/notes.txt.",
+          "label": "Nama",
+          "placeholder": "notes.txt"
+        },
+        "size": {
+          "label": "Ukuran"
+        },
+        "type": {
+          "label": "Jenis"
+        }
+      },
+      "label": "Berkas",
+      "title": "Berkas"
+    },
+    "fwFilter": {
+      "action": {
+        "disable": "Nonaktifkan",
+        "enable": "Aktifkan"
+      },
+      "field": {
+        "action": {
+          "label": "Aksi"
+        },
+        "addressList": {
+          "label": "Daftar Alamat"
+        },
+        "addressListTimeout": {
+          "help": "Durasi, atau none-dynamic / none-static untuk mempertahankan entri.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Byte"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "connectionBytes": {
+          "label": "Connection Bytes",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Connection Limit",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Nama penanda, atau no-mark untuk tanpa penanda.",
+          "label": "Penanda Koneksi"
+        },
+        "connectionNatState": {
+          "help": "Daftar dipisahkan koma dari: srcnat, dstnat, ein-snat, ein-dnat.",
+          "label": "Status NAT Koneksi"
+        },
+        "connectionRate": {
+          "label": "Connection Rate",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Daftar dipisahkan koma dari: invalid, established, related, new, untracked.",
+          "label": "Status Koneksi",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Jenis Koneksi"
+        },
+        "content": {
+          "label": "Konten"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Alamat Tujuan"
+        },
+        "dstAddressList": {
+          "label": "Daftar Alamat Tujuan"
+        },
+        "dstAddressType": {
+          "label": "Jenis Alamat Tujuan"
+        },
+        "dstLimit": {
+          "help": "Rate, burst, mode, dan opsional masa berlaku.",
+          "label": "Batas Tujuan",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Port Tujuan",
+          "placeholder": "443, atau 1000-2000"
+        },
+        "fragment": {
+          "label": "Fragment"
+        },
+        "hotspot": {
+          "help": "Daftar dipisahkan koma dari: auth, from-client, http, local-dst, to-client. Awali dengan ! untuk menegasikan.",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "Type:code. Memerlukan protokol diatur ke ICMP.",
+          "label": "Opsi ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Port Bridge Masuk"
+        },
+        "inBridgePortList": {
+          "label": "Daftar Port Bridge Masuk"
+        },
+        "inInterface": {
+          "label": "Antarmuka Masuk"
+        },
+        "inInterfaceList": {
+          "label": "Daftar Antarmuka Masuk"
+        },
+        "ingressPriority": {
+          "label": "Prioritas Ingress"
+        },
+        "ipsecPolicy": {
+          "help": "Arah dan kebijakan: in atau out, lalu ipsec atau none.",
+          "label": "Kebijakan IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "Opsi IPv4"
+        },
+        "jumpTarget": {
+          "label": "Target Jump"
+        },
+        "layer7Protocol": {
+          "label": "Protokol Layer7"
+        },
+        "limit": {
+          "help": "Rate, burst, dan satuan: 10/1s,5:packet.",
+          "label": "Limit",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Log"
+        },
+        "logPrefix": {
+          "label": "Prefiks Log"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Port Bridge Keluar"
+        },
+        "outBridgePortList": {
+          "label": "Daftar Port Bridge Keluar"
+        },
+        "outInterface": {
+          "label": "Antarmuka Keluar"
+        },
+        "outInterfaceList": {
+          "label": "Daftar Antarmuka Keluar"
+        },
+        "p2p": {
+          "label": "P2P"
+        },
+        "packetMark": {
+          "help": "Nama penanda, atau no-mark untuk tanpa penanda.",
+          "label": "Penanda Paket"
+        },
+        "packetSize": {
+          "label": "Ukuran Paket",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Paket"
+        },
+        "perConnectionClassifier": {
+          "label": "Per Connection Classifier",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Cocok dengan port sumber atau tujuan.",
+          "label": "Port Mana Pun"
+        },
+        "priority": {
+          "label": "Prioritas"
+        },
+        "protocol": {
+          "label": "Protokol"
+        },
+        "psd": {
+          "help": "Port scan detection: ambang bobot, jeda, bobot port rendah dan tinggi.",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "Persentase, 1 sampai 99.",
+          "label": "Acak"
+        },
+        "realm": {
+          "label": "Realm"
+        },
+        "rejectWith": {
+          "label": "Tolak Dengan"
+        },
+        "routingMark": {
+          "label": "Penanda Routing"
+        },
+        "srcAddress": {
+          "label": "Alamat Sumber",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Daftar Alamat Sumber"
+        },
+        "srcAddressType": {
+          "label": "Jenis Alamat Sumber"
+        },
+        "srcMacAddress": {
+          "label": "Alamat MAC Sumber"
+        },
+        "srcPort": {
+          "label": "Port Sumber"
+        },
+        "tcpFlags": {
+          "help": "Daftar dipisahkan koma dari: ack, cwr, ece, fin, psh, rst, syn, urg. Awali flag dengan ! untuk mencocokkan saat tidak diset.",
+          "label": "Flag TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Waktu",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Host TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal, not-equal, less-than atau greater-than, lalu sebuah angka.",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "Aturan Filter",
+      "tab": {
+        "action": "Aksi",
+        "advanced": "Lanjutan",
+        "extra": "Ekstra",
+        "general": "Umum",
+        "statistics": "Statistik"
+      },
+      "title": "Aturan Filter Firewall"
+    },
+    "fwFilter6": {
+      "action": {
+        "disable": "Nonaktifkan",
+        "enable": "Aktifkan"
+      },
+      "field": {
+        "action": {
+          "label": "Aksi"
+        },
+        "addressList": {
+          "label": "Daftar Alamat"
+        },
+        "addressListTimeout": {
+          "help": "Durasi, atau none-dynamic / none-static untuk mempertahankan entri.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Byte"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "connectionBytes": {
+          "label": "Connection Bytes",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Connection Limit",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Nama penanda, atau no-mark untuk tanpa penanda.",
+          "label": "Penanda Koneksi"
+        },
+        "connectionNatState": {
+          "help": "Daftar dipisahkan koma dari: srcnat, dstnat, ein-snat, ein-dnat.",
+          "label": "Status NAT Koneksi"
+        },
+        "connectionRate": {
+          "label": "Connection Rate",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Daftar dipisahkan koma dari: invalid, established, related, new, untracked.",
+          "label": "Status Koneksi",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Jenis Koneksi"
+        },
+        "content": {
+          "label": "Konten"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Alamat Tujuan"
+        },
+        "dstAddressList": {
+          "label": "Daftar Alamat Tujuan"
+        },
+        "dstAddressType": {
+          "label": "Jenis Alamat Tujuan"
+        },
+        "dstLimit": {
+          "help": "Rate, burst, mode, dan opsional masa berlaku.",
+          "label": "Batas Tujuan",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Port Tujuan",
+          "placeholder": "443, atau 1000-2000"
+        },
+        "headers": {
+          "help": "Daftar dipisahkan koma dari: hop, dst, route, frag, ah, esp, none, proto.",
+          "label": "Header IPv6"
+        },
+        "hopLimit": {
+          "help": "equal, not-equal, less-than atau greater-than, lalu sebuah angka.",
+          "label": "Hop Limit",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "Type:code. Memerlukan protokol diatur ke ICMP.",
+          "label": "Opsi ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Port Bridge Masuk"
+        },
+        "inBridgePortList": {
+          "label": "Daftar Port Bridge Masuk"
+        },
+        "inInterface": {
+          "label": "Antarmuka Masuk"
+        },
+        "inInterfaceList": {
+          "label": "Daftar Antarmuka Masuk"
+        },
+        "ingressPriority": {
+          "label": "Prioritas Ingress"
+        },
+        "ipsecPolicy": {
+          "help": "Arah dan kebijakan: in atau out, lalu ipsec atau none.",
+          "label": "Kebijakan IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "Target Jump"
+        },
+        "limit": {
+          "help": "Rate, burst, dan satuan: 10/1s,5:packet.",
+          "label": "Limit",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Log"
+        },
+        "logPrefix": {
+          "label": "Prefiks Log"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Port Bridge Keluar"
+        },
+        "outBridgePortList": {
+          "label": "Daftar Port Bridge Keluar"
+        },
+        "outInterface": {
+          "label": "Antarmuka Keluar"
+        },
+        "outInterfaceList": {
+          "label": "Daftar Antarmuka Keluar"
+        },
+        "packetMark": {
+          "help": "Nama penanda, atau no-mark untuk tanpa penanda.",
+          "label": "Penanda Paket"
+        },
+        "packetSize": {
+          "label": "Ukuran Paket",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Paket"
+        },
+        "perConnectionClassifier": {
+          "label": "Per Connection Classifier",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Cocok dengan port sumber atau tujuan.",
+          "label": "Port Mana Pun"
+        },
+        "priority": {
+          "label": "Prioritas"
+        },
+        "protocol": {
+          "label": "Protokol"
+        },
+        "random": {
+          "help": "Persentase, 1 sampai 99.",
+          "label": "Acak"
+        },
+        "rejectWith": {
+          "label": "Tolak Dengan"
+        },
+        "routingMark": {
+          "label": "Penanda Routing"
+        },
+        "srcAddress": {
+          "label": "Alamat Sumber",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Daftar Alamat Sumber"
+        },
+        "srcAddressType": {
+          "label": "Jenis Alamat Sumber"
+        },
+        "srcMacAddress": {
+          "label": "Alamat MAC Sumber"
+        },
+        "srcPort": {
+          "label": "Port Sumber"
+        },
+        "tcpFlags": {
+          "help": "Daftar dipisahkan koma dari: ack, cwr, ece, fin, psh, rst, syn, urg. Awali flag dengan ! untuk mencocokkan saat tidak diset.",
+          "label": "Flag TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Waktu",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Host TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "Aturan Filter IPv6",
+      "tab": {
+        "action": "Aksi",
+        "advanced": "Lanjutan",
+        "extra": "Ekstra",
+        "general": "Umum",
+        "statistics": "Statistik"
+      },
+      "title": "Aturan Filter Firewall IPv6"
+    },
+    "fwMangle": {
+      "action": {
+        "disable": "Nonaktifkan",
+        "enable": "Aktifkan"
+      },
+      "field": {
+        "action": {
+          "label": "Aksi"
+        },
+        "addressList": {
+          "label": "Daftar Alamat"
+        },
+        "addressListTimeout": {
+          "help": "Durasi, atau none-dynamic / none-static untuk mempertahankan entri.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Byte"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "connectionBytes": {
+          "label": "Connection Bytes",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Connection Limit",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Nama penanda, atau no-mark untuk tanpa penanda.",
+          "label": "Penanda Koneksi"
+        },
+        "connectionNatState": {
+          "help": "Daftar dipisahkan koma dari: srcnat, dstnat, ein-snat, ein-dnat.",
+          "label": "Status NAT Koneksi"
+        },
+        "connectionRate": {
+          "label": "Connection Rate",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Daftar dipisahkan koma dari: invalid, established, related, new, untracked.",
+          "label": "Status Koneksi",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Jenis Koneksi"
+        },
+        "content": {
+          "label": "Konten"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Alamat Tujuan"
+        },
+        "dstAddressList": {
+          "label": "Daftar Alamat Tujuan"
+        },
+        "dstAddressType": {
+          "label": "Jenis Alamat Tujuan"
+        },
+        "dstLimit": {
+          "help": "Rate, burst, mode, dan opsional masa berlaku.",
+          "label": "Batas Tujuan",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Port Tujuan",
+          "placeholder": "443, atau 1000-2000"
+        },
+        "fragment": {
+          "label": "Fragment"
+        },
+        "hotspot": {
+          "help": "Daftar dipisahkan koma dari: auth, from-client, http, local-dst, to-client. Awali dengan ! untuk menegasikan.",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "Type:code. Memerlukan protokol diatur ke ICMP.",
+          "label": "Opsi ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Port Bridge Masuk"
+        },
+        "inBridgePortList": {
+          "label": "Daftar Port Bridge Masuk"
+        },
+        "inInterface": {
+          "label": "Antarmuka Masuk"
+        },
+        "inInterfaceList": {
+          "label": "Daftar Antarmuka Masuk"
+        },
+        "ingressPriority": {
+          "label": "Prioritas Ingress"
+        },
+        "ipsecPolicy": {
+          "help": "Arah dan kebijakan: in atau out, lalu ipsec atau none.",
+          "label": "Kebijakan IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "Opsi IPv4"
+        },
+        "jumpTarget": {
+          "label": "Target Jump"
+        },
+        "layer7Protocol": {
+          "label": "Protokol Layer7"
+        },
+        "limit": {
+          "help": "Rate, burst, dan satuan: 10/1s,5:packet.",
+          "label": "Limit",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Log"
+        },
+        "logPrefix": {
+          "label": "Prefiks Log"
+        },
+        "newConnectionMark": {
+          "label": "Penanda Koneksi Baru"
+        },
+        "newDscp": {
+          "help": "0 sampai 63, atau from-priority / from-priority-to-high-3-bits.",
+          "label": "DSCP Baru"
+        },
+        "newMss": {
+          "help": "Ukuran dalam byte, atau clamp-to-pmtu.",
+          "label": "MSS Baru",
+          "placeholder": "clamp-to-pmtu"
+        },
+        "newPacketMark": {
+          "label": "Penanda Paket Baru"
+        },
+        "newPriority": {
+          "help": "0 sampai 7, atau from-dscp / from-dscp-high-3-bits / from-ingress.",
+          "label": "Prioritas Baru"
+        },
+        "newRoutingMark": {
+          "label": "Penanda Routing Baru"
+        },
+        "newTtl": {
+          "help": "set, increment atau decrement, lalu sebuah angka.",
+          "label": "TTL Baru",
+          "placeholder": "set:64"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Port Bridge Keluar"
+        },
+        "outBridgePortList": {
+          "label": "Daftar Port Bridge Keluar"
+        },
+        "outInterface": {
+          "label": "Antarmuka Keluar"
+        },
+        "outInterfaceList": {
+          "label": "Daftar Antarmuka Keluar"
+        },
+        "p2p": {
+          "label": "P2P"
+        },
+        "packetMark": {
+          "help": "Nama penanda, atau no-mark untuk tanpa penanda.",
+          "label": "Penanda Paket"
+        },
+        "packetSize": {
+          "label": "Ukuran Paket",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Paket"
+        },
+        "passthrough": {
+          "label": "Passthrough"
+        },
+        "perConnectionClassifier": {
+          "label": "Per Connection Classifier",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Cocok dengan port sumber atau tujuan.",
+          "label": "Port Mana Pun"
+        },
+        "priority": {
+          "label": "Prioritas"
+        },
+        "protocol": {
+          "label": "Protokol"
+        },
+        "psd": {
+          "help": "Port scan detection: ambang bobot, jeda, bobot port rendah dan tinggi.",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "Persentase, 1 sampai 99.",
+          "label": "Acak"
+        },
+        "realm": {
+          "label": "Realm"
+        },
+        "routeDst": {
+          "label": "Tujuan Rute"
+        },
+        "routingMark": {
+          "label": "Penanda Routing"
+        },
+        "sniffId": {
+          "label": "ID Sniff"
+        },
+        "sniffTarget": {
+          "label": "Target Sniff"
+        },
+        "sniffTargetPort": {
+          "label": "Port Target Sniff"
+        },
+        "srcAddress": {
+          "label": "Alamat Sumber",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Daftar Alamat Sumber"
+        },
+        "srcAddressType": {
+          "label": "Jenis Alamat Sumber"
+        },
+        "srcMacAddress": {
+          "label": "Alamat MAC Sumber"
+        },
+        "srcPort": {
+          "label": "Port Sumber"
+        },
+        "tcpFlags": {
+          "help": "Daftar dipisahkan koma dari: ack, cwr, ece, fin, psh, rst, syn, urg. Awali flag dengan ! untuk mencocokkan saat tidak diset.",
+          "label": "Flag TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Waktu",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Host TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal, not-equal, less-than atau greater-than, lalu sebuah angka.",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "Aturan Mangle",
+      "tab": {
+        "action": "Aksi",
+        "advanced": "Lanjutan",
+        "extra": "Ekstra",
+        "general": "Umum",
+        "statistics": "Statistik"
+      },
+      "title": "Aturan Mangle Firewall"
+    },
+    "fwMangle6": {
+      "action": {
+        "disable": "Nonaktifkan",
+        "enable": "Aktifkan"
+      },
+      "field": {
+        "action": {
+          "label": "Aksi"
+        },
+        "addressList": {
+          "label": "Daftar Alamat"
+        },
+        "addressListTimeout": {
+          "help": "Durasi, atau none-dynamic / none-static untuk mempertahankan entri.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Byte"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "connectionBytes": {
+          "label": "Connection Bytes",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Connection Limit",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Nama penanda, atau no-mark untuk tanpa penanda.",
+          "label": "Penanda Koneksi"
+        },
+        "connectionNatState": {
+          "help": "Daftar dipisahkan koma dari: srcnat, dstnat, ein-snat, ein-dnat.",
+          "label": "Status NAT Koneksi"
+        },
+        "connectionRate": {
+          "label": "Connection Rate",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Daftar dipisahkan koma dari: invalid, established, related, new, untracked.",
+          "label": "Status Koneksi",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Jenis Koneksi"
+        },
+        "content": {
+          "label": "Konten"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Alamat Tujuan"
+        },
+        "dstAddressList": {
+          "label": "Daftar Alamat Tujuan"
+        },
+        "dstAddressType": {
+          "label": "Jenis Alamat Tujuan"
+        },
+        "dstLimit": {
+          "help": "Rate, burst, mode, dan opsional masa berlaku.",
+          "label": "Batas Tujuan",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Port Tujuan",
+          "placeholder": "443, atau 1000-2000"
+        },
+        "dstPrefix": {
+          "label": "Prefiks Tujuan"
+        },
+        "headers": {
+          "help": "Daftar dipisahkan koma dari: hop, dst, route, frag, ah, esp, none, proto.",
+          "label": "Header IPv6"
+        },
+        "hopLimit": {
+          "help": "equal, not-equal, less-than atau greater-than, lalu sebuah angka.",
+          "label": "Hop Limit",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "Type:code. Memerlukan protokol diatur ke ICMP.",
+          "label": "Opsi ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Port Bridge Masuk"
+        },
+        "inBridgePortList": {
+          "label": "Daftar Port Bridge Masuk"
+        },
+        "inInterface": {
+          "label": "Antarmuka Masuk"
+        },
+        "inInterfaceList": {
+          "label": "Daftar Antarmuka Masuk"
+        },
+        "ingressPriority": {
+          "label": "Prioritas Ingress"
+        },
+        "ipsecPolicy": {
+          "help": "Arah dan kebijakan: in atau out, lalu ipsec atau none.",
+          "label": "Kebijakan IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "Target Jump"
+        },
+        "limit": {
+          "help": "Rate, burst, dan satuan: 10/1s,5:packet.",
+          "label": "Limit",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Log"
+        },
+        "logPrefix": {
+          "label": "Prefiks Log"
+        },
+        "newConnectionMark": {
+          "label": "Penanda Koneksi Baru"
+        },
+        "newDscp": {
+          "help": "0 sampai 63, atau from-priority / from-priority-to-high-3-bits.",
+          "label": "DSCP Baru"
+        },
+        "newHopLimit": {
+          "help": "set, increment atau decrement, lalu sebuah angka.",
+          "label": "Hop Limit Baru",
+          "placeholder": "set:64"
+        },
+        "newMss": {
+          "help": "Ukuran dalam byte, atau clamp-to-pmtu.",
+          "label": "MSS Baru",
+          "placeholder": "clamp-to-pmtu"
+        },
+        "newPacketMark": {
+          "label": "Penanda Paket Baru"
+        },
+        "newPriority": {
+          "help": "0 sampai 7, atau from-dscp / from-dscp-high-3-bits / from-ingress.",
+          "label": "Prioritas Baru"
+        },
+        "newRoutingMark": {
+          "label": "Penanda Routing Baru"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Port Bridge Keluar"
+        },
+        "outBridgePortList": {
+          "label": "Daftar Port Bridge Keluar"
+        },
+        "outInterface": {
+          "label": "Antarmuka Keluar"
+        },
+        "outInterfaceList": {
+          "label": "Daftar Antarmuka Keluar"
+        },
+        "packetMark": {
+          "help": "Nama penanda, atau no-mark untuk tanpa penanda.",
+          "label": "Penanda Paket"
+        },
+        "packetSize": {
+          "label": "Ukuran Paket",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Paket"
+        },
+        "passthrough": {
+          "label": "Passthrough"
+        },
+        "perConnectionClassifier": {
+          "label": "Per Connection Classifier",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Cocok dengan port sumber atau tujuan.",
+          "label": "Port Mana Pun"
+        },
+        "priority": {
+          "label": "Prioritas"
+        },
+        "protocol": {
+          "label": "Protokol"
+        },
+        "random": {
+          "help": "Persentase, 1 sampai 99.",
+          "label": "Acak"
+        },
+        "routingMark": {
+          "label": "Penanda Routing"
+        },
+        "sniffId": {
+          "label": "ID Sniff"
+        },
+        "sniffTarget": {
+          "label": "Target Sniff"
+        },
+        "sniffTargetPort": {
+          "label": "Port Target Sniff"
+        },
+        "srcAddress": {
+          "label": "Alamat Sumber",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Daftar Alamat Sumber"
+        },
+        "srcAddressType": {
+          "label": "Jenis Alamat Sumber"
+        },
+        "srcMacAddress": {
+          "label": "Alamat MAC Sumber"
+        },
+        "srcPort": {
+          "label": "Port Sumber"
+        },
+        "srcPrefix": {
+          "label": "Prefiks Sumber"
+        },
+        "tcpFlags": {
+          "help": "Daftar dipisahkan koma dari: ack, cwr, ece, fin, psh, rst, syn, urg. Awali flag dengan ! untuk mencocokkan saat tidak diset.",
+          "label": "Flag TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Waktu",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Host TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "Aturan Mangle IPv6",
+      "tab": {
+        "action": "Aksi",
+        "advanced": "Lanjutan",
+        "extra": "Ekstra",
+        "general": "Umum",
+        "statistics": "Statistik"
+      },
+      "title": "Aturan Mangle Firewall IPv6"
+    },
+    "fwNat": {
+      "action": {
+        "disable": "Nonaktifkan",
+        "enable": "Aktifkan"
+      },
+      "field": {
+        "action": {
+          "label": "Aksi"
+        },
+        "addressList": {
+          "label": "Daftar Alamat"
+        },
+        "addressListTimeout": {
+          "help": "Durasi, atau none-dynamic / none-static untuk mempertahankan entri.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Byte"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "connectionBytes": {
+          "label": "Connection Bytes",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Connection Limit",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Nama penanda, atau no-mark untuk tanpa penanda.",
+          "label": "Penanda Koneksi"
+        },
+        "connectionRate": {
+          "label": "Connection Rate",
+          "placeholder": "0-100k"
+        },
+        "connectionType": {
+          "label": "Jenis Koneksi"
+        },
+        "content": {
+          "label": "Konten"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Alamat Tujuan"
+        },
+        "dstAddressList": {
+          "label": "Daftar Alamat Tujuan"
+        },
+        "dstAddressType": {
+          "label": "Jenis Alamat Tujuan"
+        },
+        "dstLimit": {
+          "help": "Rate, burst, mode, dan opsional masa berlaku.",
+          "label": "Batas Tujuan",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Port Tujuan",
+          "placeholder": "443, atau 1000-2000"
+        },
+        "fragment": {
+          "label": "Fragment"
+        },
+        "hotspot": {
+          "help": "Daftar dipisahkan koma dari: auth, from-client, http, local-dst, to-client. Awali dengan ! untuk menegasikan.",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "Type:code. Memerlukan protokol diatur ke ICMP.",
+          "label": "Opsi ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Port Bridge Masuk"
+        },
+        "inBridgePortList": {
+          "label": "Daftar Port Bridge Masuk"
+        },
+        "inInterface": {
+          "label": "Antarmuka Masuk"
+        },
+        "inInterfaceList": {
+          "label": "Daftar Antarmuka Masuk"
+        },
+        "ingressPriority": {
+          "label": "Prioritas Ingress"
+        },
+        "ipsecPolicy": {
+          "help": "Arah dan kebijakan: in atau out, lalu ipsec atau none.",
+          "label": "Kebijakan IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "Opsi IPv4"
+        },
+        "jumpTarget": {
+          "label": "Target Jump"
+        },
+        "layer7Protocol": {
+          "label": "Protokol Layer7"
+        },
+        "limit": {
+          "help": "Rate, burst, dan satuan: 10/1s,5:packet.",
+          "label": "Limit",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Log"
+        },
+        "logPrefix": {
+          "label": "Prefiks Log"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Port Bridge Keluar"
+        },
+        "outBridgePortList": {
+          "label": "Daftar Port Bridge Keluar"
+        },
+        "outInterface": {
+          "label": "Antarmuka Keluar"
+        },
+        "outInterfaceList": {
+          "label": "Daftar Antarmuka Keluar"
+        },
+        "packetMark": {
+          "help": "Nama penanda, atau no-mark untuk tanpa penanda.",
+          "label": "Penanda Paket"
+        },
+        "packetSize": {
+          "label": "Ukuran Paket",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Paket"
+        },
+        "perConnectionClassifier": {
+          "label": "Per Connection Classifier",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Cocok dengan port sumber atau tujuan.",
+          "label": "Port Mana Pun"
+        },
+        "priority": {
+          "label": "Prioritas"
+        },
+        "protocol": {
+          "label": "Protokol"
+        },
+        "psd": {
+          "help": "Port scan detection: ambang bobot, jeda, bobot port rendah dan tinggi.",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "Persentase, 1 sampai 99.",
+          "label": "Acak"
+        },
+        "randomisePorts": {
+          "label": "Acak Port"
+        },
+        "realm": {
+          "label": "Realm"
+        },
+        "routingMark": {
+          "label": "Penanda Routing"
+        },
+        "sameNotByDst": {
+          "label": "Same Not By Dst."
+        },
+        "socks5Port": {
+          "label": "Port SOCKS5"
+        },
+        "socks5Server": {
+          "label": "Server SOCKS5"
+        },
+        "socksifyService": {
+          "label": "Layanan Socksify"
+        },
+        "srcAddress": {
+          "label": "Alamat Sumber",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Daftar Alamat Sumber"
+        },
+        "srcAddressType": {
+          "label": "Jenis Alamat Sumber"
+        },
+        "srcMacAddress": {
+          "label": "Alamat MAC Sumber"
+        },
+        "srcPort": {
+          "label": "Port Sumber"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Waktu",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "toAddresses": {
+          "label": "Ke Alamat"
+        },
+        "toPorts": {
+          "label": "Ke Port"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal, not-equal, less-than atau greater-than, lalu sebuah angka.",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "Aturan NAT",
+      "tab": {
+        "action": "Aksi",
+        "advanced": "Lanjutan",
+        "extra": "Ekstra",
+        "general": "Umum",
+        "statistics": "Statistik"
+      },
+      "title": "Aturan NAT Firewall"
+    },
+    "fwNat6": {
+      "action": {
+        "disable": "Nonaktifkan",
+        "enable": "Aktifkan"
+      },
+      "field": {
+        "action": {
+          "label": "Aksi"
+        },
+        "addressList": {
+          "label": "Daftar Alamat"
+        },
+        "addressListTimeout": {
+          "help": "Durasi, atau none-dynamic / none-static untuk mempertahankan entri.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Byte"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "connectionBytes": {
+          "label": "Connection Bytes",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Connection Limit",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Nama penanda, atau no-mark untuk tanpa penanda.",
+          "label": "Penanda Koneksi"
+        },
+        "connectionRate": {
+          "label": "Connection Rate",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Daftar dipisahkan koma dari: invalid, established, related, new, untracked.",
+          "label": "Status Koneksi",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Jenis Koneksi"
+        },
+        "content": {
+          "label": "Konten"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Alamat Tujuan"
+        },
+        "dstAddressList": {
+          "label": "Daftar Alamat Tujuan"
+        },
+        "dstAddressType": {
+          "label": "Jenis Alamat Tujuan"
+        },
+        "dstLimit": {
+          "help": "Rate, burst, mode, dan opsional masa berlaku.",
+          "label": "Batas Tujuan",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Port Tujuan",
+          "placeholder": "443, atau 1000-2000"
+        },
+        "headers": {
+          "help": "Daftar dipisahkan koma dari: hop, dst, route, frag, ah, esp, none, proto.",
+          "label": "Header IPv6"
+        },
+        "hopLimit": {
+          "help": "equal, not-equal, less-than atau greater-than, lalu sebuah angka.",
+          "label": "Hop Limit",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "Type:code. Memerlukan protokol diatur ke ICMP.",
+          "label": "Opsi ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Port Bridge Masuk"
+        },
+        "inBridgePortList": {
+          "label": "Daftar Port Bridge Masuk"
+        },
+        "inInterface": {
+          "label": "Antarmuka Masuk"
+        },
+        "inInterfaceList": {
+          "label": "Daftar Antarmuka Masuk"
+        },
+        "ingressPriority": {
+          "label": "Prioritas Ingress"
+        },
+        "ipsecPolicy": {
+          "help": "Arah dan kebijakan: in atau out, lalu ipsec atau none.",
+          "label": "Kebijakan IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "Target Jump"
+        },
+        "limit": {
+          "help": "Rate, burst, dan satuan: 10/1s,5:packet.",
+          "label": "Limit",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Log"
+        },
+        "logPrefix": {
+          "label": "Prefiks Log"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Port Bridge Keluar"
+        },
+        "outBridgePortList": {
+          "label": "Daftar Port Bridge Keluar"
+        },
+        "outInterface": {
+          "label": "Antarmuka Keluar"
+        },
+        "outInterfaceList": {
+          "label": "Daftar Antarmuka Keluar"
+        },
+        "packetMark": {
+          "help": "Nama penanda, atau no-mark untuk tanpa penanda.",
+          "label": "Penanda Paket"
+        },
+        "packetSize": {
+          "label": "Ukuran Paket",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Paket"
+        },
+        "perConnectionClassifier": {
+          "label": "Per Connection Classifier",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Cocok dengan port sumber atau tujuan.",
+          "label": "Port Mana Pun"
+        },
+        "priority": {
+          "label": "Prioritas"
+        },
+        "protocol": {
+          "label": "Protokol"
+        },
+        "random": {
+          "help": "Persentase, 1 sampai 99.",
+          "label": "Acak"
+        },
+        "routingMark": {
+          "label": "Penanda Routing"
+        },
+        "srcAddress": {
+          "label": "Alamat Sumber",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Daftar Alamat Sumber"
+        },
+        "srcAddressType": {
+          "label": "Jenis Alamat Sumber"
+        },
+        "srcMacAddress": {
+          "label": "Alamat MAC Sumber"
+        },
+        "srcPort": {
+          "label": "Port Sumber"
+        },
+        "tcpFlags": {
+          "help": "Daftar dipisahkan koma dari: ack, cwr, ece, fin, psh, rst, syn, urg. Awali flag dengan ! untuk mencocokkan saat tidak diset.",
+          "label": "Flag TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Waktu",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "toAddress": {
+          "label": "Ke Alamat"
+        },
+        "toPorts": {
+          "label": "Ke Port"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "Aturan NAT IPv6",
+      "tab": {
+        "action": "Aksi",
+        "advanced": "Lanjutan",
+        "extra": "Ekstra",
+        "general": "Umum",
+        "statistics": "Statistik"
+      },
+      "title": "Aturan NAT Firewall IPv6"
+    },
+    "fwRaw": {
+      "action": {
+        "disable": "Nonaktifkan",
+        "enable": "Aktifkan"
+      },
+      "field": {
+        "action": {
+          "label": "Aksi"
+        },
+        "addressList": {
+          "label": "Daftar Alamat"
+        },
+        "addressListTimeout": {
+          "help": "Durasi, atau none-dynamic / none-static untuk mempertahankan entri.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Byte"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "content": {
+          "label": "Konten"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Alamat Tujuan"
+        },
+        "dstAddressList": {
+          "label": "Daftar Alamat Tujuan"
+        },
+        "dstAddressType": {
+          "label": "Jenis Alamat Tujuan"
+        },
+        "dstLimit": {
+          "help": "Rate, burst, mode, dan opsional masa berlaku.",
+          "label": "Batas Tujuan",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Port Tujuan",
+          "placeholder": "443, atau 1000-2000"
+        },
+        "fragment": {
+          "label": "Fragment"
+        },
+        "hotspot": {
+          "help": "Daftar dipisahkan koma dari: auth, from-client, http, local-dst, to-client. Awali dengan ! untuk menegasikan.",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "Type:code. Memerlukan protokol diatur ke ICMP.",
+          "label": "Opsi ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Port Bridge Masuk"
+        },
+        "inBridgePortList": {
+          "label": "Daftar Port Bridge Masuk"
+        },
+        "inInterface": {
+          "label": "Antarmuka Masuk"
+        },
+        "inInterfaceList": {
+          "label": "Daftar Antarmuka Masuk"
+        },
+        "ingressPriority": {
+          "label": "Prioritas Ingress"
+        },
+        "ipsecPolicy": {
+          "help": "Arah dan kebijakan: in atau out, lalu ipsec atau none.",
+          "label": "Kebijakan IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "Opsi IPv4"
+        },
+        "jumpTarget": {
+          "label": "Target Jump"
+        },
+        "limit": {
+          "help": "Rate, burst, dan satuan: 10/1s,5:packet.",
+          "label": "Limit",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Log"
+        },
+        "logPrefix": {
+          "label": "Prefiks Log"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Port Bridge Keluar"
+        },
+        "outBridgePortList": {
+          "label": "Daftar Port Bridge Keluar"
+        },
+        "outInterface": {
+          "label": "Antarmuka Keluar"
+        },
+        "outInterfaceList": {
+          "label": "Daftar Antarmuka Keluar"
+        },
+        "packetMark": {
+          "help": "Nama penanda, atau no-mark untuk tanpa penanda.",
+          "label": "Penanda Paket"
+        },
+        "packetSize": {
+          "label": "Ukuran Paket",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Paket"
+        },
+        "perConnectionClassifier": {
+          "label": "Per Connection Classifier",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Cocok dengan port sumber atau tujuan.",
+          "label": "Port Mana Pun"
+        },
+        "priority": {
+          "label": "Prioritas"
+        },
+        "protocol": {
+          "label": "Protokol"
+        },
+        "psd": {
+          "help": "Port scan detection: ambang bobot, jeda, bobot port rendah dan tinggi.",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "Persentase, 1 sampai 99.",
+          "label": "Acak"
+        },
+        "srcAddress": {
+          "label": "Alamat Sumber",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Daftar Alamat Sumber"
+        },
+        "srcAddressType": {
+          "label": "Jenis Alamat Sumber"
+        },
+        "srcMacAddress": {
+          "label": "Alamat MAC Sumber"
+        },
+        "srcPort": {
+          "label": "Port Sumber"
+        },
+        "tcpFlags": {
+          "help": "Daftar dipisahkan koma dari: ack, cwr, ece, fin, psh, rst, syn, urg. Awali flag dengan ! untuk mencocokkan saat tidak diset.",
+          "label": "Flag TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Waktu",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Host TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal, not-equal, less-than atau greater-than, lalu sebuah angka.",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "Aturan Raw",
+      "tab": {
+        "action": "Aksi",
+        "advanced": "Lanjutan",
+        "extra": "Ekstra",
+        "general": "Umum",
+        "statistics": "Statistik"
+      },
+      "title": "Aturan Raw Firewall"
+    },
+    "fwRaw6": {
+      "action": {
+        "disable": "Nonaktifkan",
+        "enable": "Aktifkan"
+      },
+      "field": {
+        "action": {
+          "label": "Aksi"
+        },
+        "addressList": {
+          "label": "Daftar Alamat"
+        },
+        "addressListTimeout": {
+          "help": "Durasi, atau none-dynamic / none-static untuk mempertahankan entri.",
+          "label": "Timeout",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Byte"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "content": {
+          "label": "Konten"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Alamat Tujuan"
+        },
+        "dstAddressList": {
+          "label": "Daftar Alamat Tujuan"
+        },
+        "dstAddressType": {
+          "label": "Jenis Alamat Tujuan"
+        },
+        "dstLimit": {
+          "help": "Rate, burst, mode, dan opsional masa berlaku.",
+          "label": "Batas Tujuan",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Port Tujuan",
+          "placeholder": "443, atau 1000-2000"
+        },
+        "headers": {
+          "help": "Daftar dipisahkan koma dari: hop, dst, route, frag, ah, esp, none, proto.",
+          "label": "Header IPv6"
+        },
+        "hopLimit": {
+          "help": "equal, not-equal, less-than atau greater-than, lalu sebuah angka.",
+          "label": "Hop Limit",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "Type:code. Memerlukan protokol diatur ke ICMP.",
+          "label": "Opsi ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Port Bridge Masuk"
+        },
+        "inBridgePortList": {
+          "label": "Daftar Port Bridge Masuk"
+        },
+        "inInterface": {
+          "label": "Antarmuka Masuk"
+        },
+        "inInterfaceList": {
+          "label": "Daftar Antarmuka Masuk"
+        },
+        "ingressPriority": {
+          "label": "Prioritas Ingress"
+        },
+        "ipsecPolicy": {
+          "help": "Arah dan kebijakan: in atau out, lalu ipsec atau none.",
+          "label": "Kebijakan IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "Target Jump"
+        },
+        "limit": {
+          "help": "Rate, burst, dan satuan: 10/1s,5:packet.",
+          "label": "Limit",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Log"
+        },
+        "logPrefix": {
+          "label": "Prefiks Log"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Port Bridge Keluar"
+        },
+        "outBridgePortList": {
+          "label": "Daftar Port Bridge Keluar"
+        },
+        "outInterface": {
+          "label": "Antarmuka Keluar"
+        },
+        "outInterfaceList": {
+          "label": "Daftar Antarmuka Keluar"
+        },
+        "packetMark": {
+          "help": "Nama penanda, atau no-mark untuk tanpa penanda.",
+          "label": "Penanda Paket"
+        },
+        "packetSize": {
+          "label": "Ukuran Paket",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Paket"
+        },
+        "perConnectionClassifier": {
+          "label": "Per Connection Classifier",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Cocok dengan port sumber atau tujuan.",
+          "label": "Port Mana Pun"
+        },
+        "priority": {
+          "label": "Prioritas"
+        },
+        "protocol": {
+          "label": "Protokol"
+        },
+        "random": {
+          "help": "Persentase, 1 sampai 99.",
+          "label": "Acak"
+        },
+        "srcAddress": {
+          "label": "Alamat Sumber",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Daftar Alamat Sumber"
+        },
+        "srcAddressType": {
+          "label": "Jenis Alamat Sumber"
+        },
+        "srcMacAddress": {
+          "label": "Alamat MAC Sumber"
+        },
+        "srcPort": {
+          "label": "Port Sumber"
+        },
+        "tcpFlags": {
+          "help": "Daftar dipisahkan koma dari: ack, cwr, ece, fin, psh, rst, syn, urg. Awali flag dengan ! untuk mencocokkan saat tidak diset.",
+          "label": "Flag TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Waktu",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Host TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "Aturan Raw IPv6",
+      "tab": {
+        "action": "Aksi",
+        "advanced": "Lanjutan",
+        "extra": "Ekstra",
+        "general": "Umum",
+        "statistics": "Statistik"
+      },
+      "title": "Aturan Raw Firewall IPv6"
+    },
+    "ifList": {
+      "field": {
+        "builtin": {
+          "label": "Bawaan"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "exclude": {
+          "help": "Daftar yang antarmukanya tidak pernah menjadi anggota, dipisahkan koma.",
+          "label": "Kecualikan"
+        },
+        "include": {
+          "help": "Daftar lain yang antarmukanya juga menjadi anggota, dipisahkan koma: all, dynamic, static, none, atau daftar buatan Anda sendiri.",
+          "label": "Sertakan",
+          "placeholder": "dynamic"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "LAN"
+        }
+      },
+      "label": "Daftar Antarmuka",
+      "title": "Daftar Antarmuka"
+    },
+    "ifListMember": {
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "interface": {
+          "label": "Antarmuka"
+        },
+        "list": {
+          "label": "Daftar"
+        }
+      },
+      "label": "Anggota Daftar Antarmuka",
+      "title": "Anggota Daftar Antarmuka"
+    },
+    "iface": {
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "name": {
+          "label": "Nama"
+        }
+      },
+      "label": "Antarmuka",
+      "title": "Antarmuka"
+    },
+    "ipAddress": {
+      "field": {
+        "address": {
+          "label": "Alamat",
+          "placeholder": "192.168.88.1/24"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "interface": {
+          "label": "Antarmuka",
+          "placeholder": "bridge"
+        },
+        "invalid": {
+          "label": "Tidak valid"
+        },
+        "network": {
+          "label": "Jaringan"
+        }
+      },
+      "label": "Alamat IPv4",
+      "title": "Alamat IPv4"
+    },
+    "ipPool": {
+      "field": {
+        "available": {
+          "label": "Tersedia"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "dhcp-pool"
+        },
+        "nextPool": {
+          "help": "Sumber alamat setelah pool ini habis. Kosong berarti tidak ada.",
+          "label": "Pool Berikutnya"
+        },
+        "ranges": {
+          "help": "Satu atau beberapa rentang atau prefiks, dipisahkan koma.",
+          "label": "Rentang",
+          "placeholder": "10.0.0.50-10.0.0.254"
+        },
+        "total": {
+          "label": "Total"
+        },
+        "used": {
+          "label": "Terpakai"
+        }
+      },
+      "label": "IP Pool",
+      "title": "IP Pool"
+    },
+    "ipService": {
+      "field": {
+        "availableFrom": {
+          "help": "Alamat atau prefiks yang diizinkan terhubung, dipisahkan koma. Kosong berarti semua alamat diizinkan.",
+          "label": "\"Available From\" (Tersedia Dari)",
+          "placeholder": "192.0.2.0/24"
+        },
+        "certificate": {
+          "help": "Sertifikat yang disajikan layanan TLS. Kosong berarti tidak ada.",
+          "label": "Sertifikat"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "maxSessions": {
+          "label": "Sesi Maks"
+        },
+        "name": {
+          "label": "Layanan"
+        },
+        "port": {
+          "label": "Port"
+        },
+        "proto": {
+          "label": "Protokol"
+        },
+        "remote": {
+          "label": "Remote"
+        },
+        "tlsVersion": {
+          "label": "Versi TLS",
+          "placeholder": "any"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "Layanan IP",
+      "title": "Layanan IP"
+    },
+    "ipsecIdentity": {
+      "field": {
+        "authMethod": {
+          "label": "Autentikasi"
+        },
+        "certificate": {
+          "label": "Sertifikat"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "generatePolicy": {
+          "label": "Buat Kebijakan"
+        },
+        "matchBy": {
+          "label": "Cocokkan Berdasarkan"
+        },
+        "modeConfig": {
+          "label": "Mode Config"
+        },
+        "myId": {
+          "help": "auto, address:…, fqdn:…, user-fqdn:…, key-id:… atau dn",
+          "label": "ID Saya",
+          "placeholder": "auto"
+        },
+        "password": {
+          "label": "Kata Sandi"
+        },
+        "peer": {
+          "label": "Peer"
+        },
+        "policyTemplateGroup": {
+          "label": "Grup Template Kebijakan"
+        },
+        "remoteCertificate": {
+          "label": "Sertifikat Remote"
+        },
+        "remoteId": {
+          "label": "ID Remote",
+          "placeholder": "auto"
+        },
+        "secret": {
+          "label": "Pre-shared Key"
+        },
+        "username": {
+          "label": "Nama Pengguna"
+        }
+      },
+      "label": "Identitas IPsec",
+      "title": "Identitas IPsec"
+    },
+    "ipsecPeer": {
+      "field": {
+        "address": {
+          "help": "Sisi remote: alamat, prefiks, atau nama yang akan di-resolve.",
+          "label": "Alamat",
+          "placeholder": "203.0.113.10"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "exchangeMode": {
+          "label": "Mode Pertukaran"
+        },
+        "localAddress": {
+          "label": "Alamat Lokal"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "branch-office"
+        },
+        "passive": {
+          "help": "Menunggu sisi remote terhubung, tidak memulai koneksi sendiri.",
+          "label": "Pasif"
+        },
+        "port": {
+          "label": "Port"
+        },
+        "ppkSecret": {
+          "label": "PPK Secret"
+        },
+        "profile": {
+          "label": "Profil"
+        },
+        "responder": {
+          "label": "Responder"
+        },
+        "sendInitialContact": {
+          "label": "Kirim Initial Contact"
+        }
+      },
+      "label": "Peer IPsec",
+      "title": "Peer IPsec"
+    },
+    "ipsecPolicy": {
+      "field": {
+        "action": {
+          "label": "Aksi"
+        },
+        "active": {
+          "label": "Aktif"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dstAddress": {
+          "label": "Tujuan",
+          "placeholder": "192.168.99.0/24"
+        },
+        "dstPort": {
+          "label": "Port Tujuan",
+          "placeholder": "any"
+        },
+        "invalid": {
+          "label": "Tidak valid"
+        },
+        "ipsecProtocols": {
+          "label": "Protokol IPsec",
+          "placeholder": "esp"
+        },
+        "level": {
+          "label": "Level"
+        },
+        "peer": {
+          "label": "Peer"
+        },
+        "ph2State": {
+          "label": "Fase 2"
+        },
+        "proposal": {
+          "label": "Proposal"
+        },
+        "protocol": {
+          "label": "Protokol",
+          "placeholder": "all"
+        },
+        "srcAddress": {
+          "label": "Sumber",
+          "placeholder": "192.168.88.0/24"
+        },
+        "srcPort": {
+          "label": "Port Sumber",
+          "placeholder": "any"
+        },
+        "template": {
+          "label": "Template"
+        },
+        "tunnel": {
+          "label": "Tunnel"
+        }
+      },
+      "label": "Kebijakan IPsec",
+      "title": "Kebijakan IPsec"
+    },
+    "ipv6Address": {
+      "field": {
+        "address": {
+          "label": "Alamat",
+          "placeholder": "2001:db8::1/64"
+        },
+        "advertise": {
+          "help": "Umumkan prefiks ini ke host pada antarmuka.",
+          "label": "Umumkan"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "eui64": {
+          "help": "Buat 64 bit terakhir dari pengenal antarmuka. Biarkan nol pada alamat.",
+          "label": "EUI-64"
+        },
+        "interface": {
+          "label": "Antarmuka",
+          "placeholder": "bridge"
+        },
+        "invalid": {
+          "label": "Tidak valid"
+        }
+      },
+      "label": "Alamat IPv6",
+      "title": "Alamat IPv6"
+    },
+    "ipv6Nd": {
+      "field": {
+        "advertiseDns": {
+          "label": "Umumkan DNS"
+        },
+        "advertiseMacAddress": {
+          "label": "Umumkan MAC"
+        },
+        "default": {
+          "label": "Default"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dns": {
+          "help": "Diumumkan bila Advertise DNS bernilai yes; kosong berarti mengumumkan server DNS milik router sendiri.",
+          "label": "Server DNS",
+          "placeholder": "2001:db8::53"
+        },
+        "hopLimit": {
+          "label": "Hop Limit",
+          "placeholder": "tidak ditentukan"
+        },
+        "interface": {
+          "help": "Sebuah antarmuka, atau all untuk setiap antarmuka yang belum punya entri sendiri.",
+          "label": "Antarmuka",
+          "placeholder": "bridge"
+        },
+        "invalid": {
+          "label": "Tidak valid"
+        },
+        "managedAddressConfiguration": {
+          "help": "Memberi tahu host agar mengambil alamat dari DHCPv6.",
+          "label": "Alamat Terkelola"
+        },
+        "mtu": {
+          "label": "MTU",
+          "placeholder": "tidak ditentukan"
+        },
+        "otherConfiguration": {
+          "help": "Memberi tahu host agar mengambil pengaturan lain, seperti DNS, dari DHCPv6.",
+          "label": "Konfigurasi Lain"
+        },
+        "raInterval": {
+          "help": "Rentang waktu pengiriman pengumuman tanpa diminta.",
+          "label": "Interval RA",
+          "placeholder": "3m20s-10m"
+        },
+        "raLifetime": {
+          "help": "Berapa lama host menganggap router ini sebagai default router; none berarti bukan default router.",
+          "label": "Lifetime RA",
+          "placeholder": "30m"
+        },
+        "raPreference": {
+          "label": "Preferensi RA"
+        }
+      },
+      "label": "Router Advertisement",
+      "title": "Router Advertisement"
+    },
+    "ipv6NdPrefix": {
+      "field": {
+        "autonomous": {
+          "help": "Memungkinkan host membentuk alamat sendiri dari prefiks (SLAAC).",
+          "label": "Autonomous"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "interface": {
+          "label": "Antarmuka"
+        },
+        "invalid": {
+          "label": "Tidak valid"
+        },
+        "onLink": {
+          "help": "Memberi tahu host bahwa prefiks dapat dijangkau pada link ini tanpa router.",
+          "label": "On Link"
+        },
+        "preferredLifetime": {
+          "label": "Preferred Lifetime",
+          "placeholder": "1w"
+        },
+        "prefix": {
+          "help": "Prefiks yang diumumkan, atau none untuk mengumumkan opsi saja.",
+          "label": "Prefiks",
+          "placeholder": "2001:db8:1::/64"
+        },
+        "validLifetime": {
+          "label": "Valid Lifetime",
+          "placeholder": "4w2d"
+        }
+      },
+      "label": "Prefiks yang Diumumkan",
+      "title": "Prefiks yang Diumumkan"
+    },
+    "ipv6Neighbor": {
+      "field": {
+        "address": {
+          "label": "Alamat"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "interface": {
+          "label": "Antarmuka"
+        },
+        "macAddress": {
+          "label": "Alamat MAC"
+        },
+        "router": {
+          "label": "Router"
+        },
+        "status": {
+          "label": "Status"
+        }
+      },
+      "label": "Neighbor IPv6",
+      "title": "Neighbor IPv6"
+    },
+    "ipv6Pool": {
+      "field": {
+        "actualPrefix": {
+          "label": "Prefiks Aktual"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "inactive": {
+          "label": "Tidak aktif"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "lan-pd"
+        },
+        "preferredLifetime": {
+          "label": "Preferred Lifetime"
+        },
+        "prefix": {
+          "help": "Prefiks yang dibagi-bagi oleh pool.",
+          "label": "Prefiks",
+          "placeholder": "2001:db8:100::/48"
+        },
+        "prefixLength": {
+          "help": "Ukuran setiap bagian yang dibagikan, biasanya 64.",
+          "label": "Panjang Prefiks",
+          "placeholder": "64"
+        },
+        "validLifetime": {
+          "label": "Valid Lifetime"
+        }
+      },
+      "label": "IPv6 Pool",
+      "title": "IPv6 Pool"
+    },
+    "ipv6PoolUsed": {
+      "field": {
+        "info": {
+          "label": "Info"
+        },
+        "owner": {
+          "label": "Pemilik"
+        },
+        "pool": {
+          "label": "Pool"
+        },
+        "prefix": {
+          "label": "Prefiks"
+        }
+      },
+      "label": "Pemakaian IPv6 Pool",
+      "title": "Pemakaian IPv6 Pool"
+    },
+    "logAction": {
+      "field": {
+        "diskFileCount": {
+          "label": "Jumlah Berkas"
+        },
+        "diskFileName": {
+          "label": "Nama Berkas"
+        },
+        "diskLinesPerFile": {
+          "label": "Baris per Berkas"
+        },
+        "diskStopOnFull": {
+          "label": "Berhenti Saat Penuh"
+        },
+        "emailTo": {
+          "label": "Email Ke"
+        },
+        "isDefault": {
+          "label": "Default"
+        },
+        "memoryLines": {
+          "label": "Baris Memori"
+        },
+        "memoryStopOnFull": {
+          "label": "Berhenti Saat Penuh"
+        },
+        "name": {
+          "label": "Nama"
+        },
+        "remote": {
+          "label": "Alamat Remote"
+        },
+        "remoteLogFormat": {
+          "label": "Format"
+        },
+        "remotePort": {
+          "label": "Port Remote"
+        },
+        "remoteProtocol": {
+          "label": "Protokol"
+        },
+        "script": {
+          "help": "Skrip yang dijalankan untuk setiap baris yang cocok. Perubahan hanya dibatasi untuk administrator global.",
+          "label": "Skrip"
+        },
+        "srcAddress": {
+          "label": "Alamat Sumber"
+        },
+        "target": {
+          "label": "Target"
+        }
+      },
+      "label": "Aksi Logging",
+      "title": "Aksi Logging"
+    },
+    "logRule": {
+      "field": {
+        "action": {
+          "label": "Aksi"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "isDefault": {
+          "label": "Default"
+        },
+        "prefix": {
+          "label": "Prefiks"
+        },
+        "regex": {
+          "help": "Hanya baris yang pesannya cocok.",
+          "label": "Regex"
+        },
+        "topics": {
+          "help": "Topik, dipisahkan koma; ! mengecualikan satu topik.",
+          "label": "Topik",
+          "placeholder": "info,!debug"
+        }
+      },
+      "label": "Aturan Logging",
+      "title": "Aturan Logging"
+    },
+    "netwatch": {
+      "field": {
+        "accept-icmp-time-exceeded": {
+          "help": "Hitung balasan time-exceeded sebagai respons, untuk probing dengan TTL rendah.",
+          "label": "Terima ICMP time exceeded"
+        },
+        "certificate": {
+          "help": "Nama sertifikat di /certificate.",
+          "label": "Sertifikat klien",
+          "placeholder": "none"
+        },
+        "check-certificate": {
+          "help": "Validasi rantai sertifikat server terhadap penyimpanan sertifikat router.",
+          "label": "Periksa sertifikat"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dns-server": {
+          "help": "Tanya server ini, bukan server milik router sendiri.",
+          "label": "Server DNS",
+          "placeholder": "dari /ip/dns"
+        },
+        "early-failure-detection": {
+          "help": "Laporkan down segera setelah tes tidak mungkin lolos, tanpa menunggu semua paket.",
+          "label": "Deteksi kegagalan dini"
+        },
+        "early-success-detection": {
+          "help": "Laporkan up segera setelah tes tidak mungkin gagal, tanpa menunggu semua paket.",
+          "label": "Deteksi keberhasilan dini"
+        },
+        "host": {
+          "help": "Alamat yang diprobe. Untuk probe DNS, nama yang akan di-resolve.",
+          "label": "Host",
+          "placeholder": "8.8.8.8"
+        },
+        "http-codes": {
+          "help": "Kode status yang dianggap up: rentang, dipisahkan koma, mis. 200-299,301-302.",
+          "label": "Kode HTTP yang diterima",
+          "placeholder": "100-299"
+        },
+        "ignore-initial-down": {
+          "help": "Jangan jalankan skrip down bila hasil pertama adalah down.",
+          "label": "Abaikan down awal"
+        },
+        "ignore-initial-up": {
+          "help": "Jangan jalankan skrip up bila hasil pertama adalah up.",
+          "label": "Abaikan up awal"
+        },
+        "interval": {
+          "help": "Seberapa sering probe dilakukan, dalam format waktu RouterOS: 30s, 5m, 1h.",
+          "label": "Interval",
+          "placeholder": "10s"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "isp-gateway"
+        },
+        "packet-count": {
+          "help": "Jumlah paket ICMP yang dikirim per tes.",
+          "label": "Jumlah paket",
+          "placeholder": "10"
+        },
+        "packet-interval": {
+          "help": "Jeda antarpaket dalam satu tes.",
+          "label": "Interval paket",
+          "placeholder": "50ms"
+        },
+        "packet-size": {
+          "help": "Ukuran total paket IP, dikirim dengan don't-fragment aktif.",
+          "label": "Ukuran paket",
+          "placeholder": "50"
+        },
+        "port": {
+          "label": "Port"
+        },
+        "record-type": {
+          "label": "Jenis record"
+        },
+        "src-address": {
+          "help": "Probe dari alamat ini. Jika router tidak memilikinya, host dibaca sebagai down.",
+          "label": "Alamat sumber"
+        },
+        "start-delay": {
+          "help": "Tunggu sebelum probe pertama setelah entri ditambahkan atau diaktifkan.",
+          "label": "Jeda mulai",
+          "placeholder": "3s"
+        },
+        "startup-delay": {
+          "help": "Tunggu sebelum probe setelah router boot.",
+          "label": "Jeda startup",
+          "placeholder": "5m"
+        },
+        "thr-avg": {
+          "help": "Down bila rata-rata round trip melebihi nilai ini.",
+          "label": "RTT rata-rata maks",
+          "placeholder": "100ms"
+        },
+        "thr-http-time": {
+          "help": "Down bila respons memakan waktu lebih lama.",
+          "label": "Waktu respons maks",
+          "placeholder": "10s"
+        },
+        "thr-jitter": {
+          "help": "Down bila selisih maks dan min round trip melebihi nilai ini.",
+          "label": "Jitter maks",
+          "placeholder": "1s"
+        },
+        "thr-loss-count": {
+          "help": "Down bila sejumlah paket ini hilang.",
+          "label": "Paket hilang maks",
+          "placeholder": "tanpa batas"
+        },
+        "thr-loss-percent": {
+          "help": "Down bila persentase paket hilang mencapai nilai ini.",
+          "label": "Kehilangan maks %",
+          "placeholder": "85"
+        },
+        "thr-max": {
+          "help": "Down bila ada round trip yang melebihi nilai ini.",
+          "label": "RTT maks",
+          "placeholder": "1s"
+        },
+        "thr-stdev": {
+          "help": "Down bila standar deviasi round trip melebihi nilai ini.",
+          "label": "Deviasi RTT maks",
+          "placeholder": "250ms"
+        },
+        "thr-tcp-conn-time": {
+          "help": "Down bila handshake TCP memakan waktu lebih lama. Hingga 30s.",
+          "label": "Waktu koneksi maks",
+          "placeholder": "1s"
+        },
+        "timeout": {
+          "label": "Timeout",
+          "placeholder": "1s"
+        },
+        "ttl": {
+          "label": "TTL",
+          "placeholder": "255"
+        },
+        "type": {
+          "label": "Probe"
+        }
+      },
+      "label": "Host NetWatch",
+      "tab": {
+        "general": "Umum",
+        "probe": "Probe"
+      },
+      "title": "Host NetWatch"
+    },
+    "ntpClient": {
+      "field": {
+        "enabled": {
+          "label": "Aktif"
+        },
+        "freqDrift": {
+          "label": "Frequency Drift"
+        },
+        "mode": {
+          "label": "Mode"
+        },
+        "servers": {
+          "help": "Alamat atau nama host, dipisahkan koma. Opsi per server ada di tab Servers.",
+          "label": "Server",
+          "placeholder": "pool.ntp.org"
+        },
+        "status": {
+          "label": "Status"
+        },
+        "syncedServer": {
+          "label": "Server Tersinkron"
+        },
+        "systemOffset": {
+          "label": "System Offset"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "Klien NTP",
+      "title": "Klien NTP"
+    },
+    "ntpServer": {
+      "field": {
+        "address": {
+          "help": "Alamat atau nama host.",
+          "label": "Alamat",
+          "placeholder": "pool.ntp.org"
+        },
+        "authKey": {
+          "label": "Kunci Auth"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "iburst": {
+          "label": "Initial Burst"
+        },
+        "maxPoll": {
+          "label": "Poll Maks",
+          "placeholder": "10"
+        },
+        "minPoll": {
+          "label": "Poll Min",
+          "placeholder": "6"
+        }
+      },
+      "label": "Server NTP",
+      "title": "Server NTP"
+    },
+    "ospfArea": {
+      "field": {
+        "areaId": {
+          "help": "Format bertitik. 0.0.0.0 adalah backbone.",
+          "label": "ID Area",
+          "placeholder": "0.0.0.0"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "defaultCost": {
+          "label": "Cost Default"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "inactive": {
+          "label": "Tidak aktif"
+        },
+        "instance": {
+          "label": "Instans"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "backbone"
+        },
+        "noSummaries": {
+          "label": "Tanpa Summary"
+        },
+        "nssaTranslator": {
+          "label": "NSSA Translator"
+        },
+        "type": {
+          "label": "Jenis"
+        }
+      },
+      "label": "Area OSPF",
+      "title": "Area OSPF"
+    },
+    "ospfInstance": {
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "inFilterChain": {
+          "label": "Chain Filter Masuk"
+        },
+        "inactive": {
+          "label": "Tidak aktif"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "default-v2"
+        },
+        "originateDefault": {
+          "label": "Originate Default"
+        },
+        "outFilterChain": {
+          "label": "Chain Filter Keluar"
+        },
+        "redistribute": {
+          "label": "Redistribusi"
+        },
+        "routerId": {
+          "help": "Sebuah alamat, atau nama entri /routing/id. Kosong berarti dipilih otomatis.",
+          "label": "ID Router",
+          "placeholder": "10.0.0.1"
+        },
+        "version": {
+          "help": "2 untuk IPv4, 3 untuk IPv6.",
+          "label": "Versi"
+        }
+      },
+      "label": "Instance OSPF",
+      "title": "Instance OSPF"
+    },
+    "ospfNeighbor": {
+      "field": {
+        "address": {
+          "label": "Alamat"
+        },
+        "adjacency": {
+          "label": "Adjacent Selama"
+        },
+        "area": {
+          "label": "Area"
+        },
+        "instance": {
+          "label": "Instans"
+        },
+        "interface": {
+          "label": "Antarmuka"
+        },
+        "routerId": {
+          "label": "ID Router"
+        },
+        "state": {
+          "label": "Kondisi"
+        },
+        "stateChanges": {
+          "label": "Perubahan State"
+        }
+      },
+      "label": "Neighbor OSPF",
+      "title": "Neighbor OSPF"
+    },
+    "ospfTemplate": {
+      "field": {
+        "area": {
+          "label": "Area"
+        },
+        "auth": {
+          "label": "Autentikasi"
+        },
+        "authId": {
+          "label": "ID Kunci"
+        },
+        "authKey": {
+          "label": "Kunci Autentikasi"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "cost": {
+          "label": "Cost"
+        },
+        "deadInterval": {
+          "label": "Dead Interval",
+          "placeholder": "40s"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "helloInterval": {
+          "label": "Hello Interval",
+          "placeholder": "10s"
+        },
+        "inactive": {
+          "label": "Tidak aktif"
+        },
+        "interfaces": {
+          "help": "Dipisahkan koma, atau all, static, atau dynamic.",
+          "label": "Antarmuka",
+          "placeholder": "ether1,bridge"
+        },
+        "networks": {
+          "help": "Antarmuka yang memiliki alamat dalam jaringan ini.",
+          "label": "Jaringan",
+          "placeholder": "192.168.88.0/24"
+        },
+        "passive": {
+          "help": "Umumkan jaringan antarmuka tanpa menjalankan OSPF di dalamnya.",
+          "label": "Pasif"
+        },
+        "priority": {
+          "label": "Prioritas"
+        },
+        "type": {
+          "label": "Jenis Jaringan"
+        }
+      },
+      "label": "Template Antarmuka OSPF",
+      "title": "Template Antarmuka OSPF"
+    },
+    "ovpnClient": {
+      "field": {
+        "addDefaultRoute": {
+          "help": "Kirim semua lalu lintas melalui tunnel.",
+          "label": "Tambah Rute Default"
+        },
+        "auth": {
+          "label": "Auth"
+        },
+        "certificate": {
+          "label": "Sertifikat",
+          "placeholder": "none"
+        },
+        "cipher": {
+          "label": "Cipher"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "connectTo": {
+          "label": "Hubungkan Ke",
+          "placeholder": "vpn.example.com"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "mode": {
+          "label": "Mode"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "ovpn-out1"
+        },
+        "password": {
+          "label": "Kata Sandi"
+        },
+        "port": {
+          "label": "Port",
+          "placeholder": "1194"
+        },
+        "profile": {
+          "label": "Profil"
+        },
+        "protocol": {
+          "label": "Protokol"
+        },
+        "routeNopull": {
+          "label": "Abaikan Rute yang Di-push"
+        },
+        "running": {
+          "label": "Berjalan"
+        },
+        "tlsVersion": {
+          "label": "Versi TLS"
+        },
+        "usePeerDns": {
+          "label": "Gunakan DNS Peer"
+        },
+        "user": {
+          "label": "Pengguna"
+        },
+        "verifyServerCertificate": {
+          "label": "Verifikasi Sertifikat Server"
+        }
+      },
+      "label": "Klien OpenVPN",
+      "title": "Klien OpenVPN"
+    },
+    "ovpnServer": {
+      "field": {
+        "auth": {
+          "label": "Auth"
+        },
+        "certificate": {
+          "label": "Sertifikat"
+        },
+        "cipher": {
+          "label": "Cipher"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "defaultProfile": {
+          "label": "Profil Default"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "inactive": {
+          "label": "Tidak aktif"
+        },
+        "mode": {
+          "label": "Mode"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "ovpn-server1"
+        },
+        "netmask": {
+          "label": "Netmask"
+        },
+        "port": {
+          "label": "Port",
+          "placeholder": "1194"
+        },
+        "protocol": {
+          "label": "Protokol"
+        },
+        "pushRoutes": {
+          "label": "Push Rute",
+          "placeholder": "192.168.88.0 255.255.255.0"
+        },
+        "redirectGateway": {
+          "label": "Redirect Gateway"
+        },
+        "requireClientCertificate": {
+          "label": "Wajibkan Sertifikat Klien"
+        },
+        "tlsVersion": {
+          "label": "Versi TLS"
+        },
+        "userAuthMethod": {
+          "label": "Metode Autentikasi Pengguna"
+        }
+      },
+      "label": "Server OpenVPN",
+      "title": "Server OpenVPN"
+    },
+    "pppProfile": {
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "localAddress": {
+          "help": "alamat IP, atau nama IP pool",
+          "label": "Alamat Lokal"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "for-pppoe"
+        },
+        "onlyOne": {
+          "label": "Hanya Satu Sesi"
+        },
+        "rateLimit": {
+          "label": "Batas Kecepatan",
+          "placeholder": "10M/10M"
+        },
+        "remoteAddress": {
+          "help": "alamat IP, atau nama IP pool",
+          "label": "Alamat Remote"
+        },
+        "useEncryption": {
+          "label": "Gunakan Enkripsi"
+        }
+      },
+      "label": "Profil PPP",
+      "title": "Profil PPP"
+    },
+    "pppSecret": {
+      "action": {
+        "disable": "Nonaktifkan",
+        "enable": "Aktifkan"
+      },
+      "field": {
+        "callerId": {
+          "help": "Alamat MAC untuk PPPoE, alamat IP untuk PPTP dan L2TP",
+          "label": "Caller ID"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "limitBytesIn": {
+          "label": "Batas Masuk (byte)",
+          "placeholder": "0"
+        },
+        "limitBytesOut": {
+          "label": "Batas Keluar (byte)",
+          "placeholder": "0"
+        },
+        "localAddress": {
+          "label": "Alamat Lokal"
+        },
+        "name": {
+          "label": "Pengguna",
+          "placeholder": "subscriber01"
+        },
+        "password": {
+          "help": "kosongkan untuk mempertahankan kata sandi saat ini",
+          "label": "Kata Sandi"
+        },
+        "profile": {
+          "label": "Profil",
+          "placeholder": "default"
+        },
+        "remoteAddress": {
+          "label": "Alamat Remote"
+        },
+        "remoteIpv6Prefix": {
+          "help": "diumumkan ke klien untuk SLAAC",
+          "label": "Prefiks IPv6 Remote",
+          "placeholder": "2001:db8:1::/64"
+        },
+        "routes": {
+          "help": "dst-address gateway metric, beberapa dipisahkan koma. Diabaikan untuk OpenVPN",
+          "label": "Rute"
+        },
+        "service": {
+          "label": "Layanan",
+          "placeholder": "any"
+        }
+      },
+      "label": "PPP Secret",
+      "title": "PPP Secret"
+    },
+    "pppoeClient": {
+      "field": {
+        "acName": {
+          "label": "Nama AC"
+        },
+        "addDefaultRoute": {
+          "label": "Tambah Rute Default"
+        },
+        "allow": {
+          "label": "Izinkan"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "defaultRouteDistance": {
+          "label": "Jarak Rute Default"
+        },
+        "dialOnDemand": {
+          "label": "Dial On Demand"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "interface": {
+          "label": "Antarmuka"
+        },
+        "invalid": {
+          "label": "Tidak valid"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "pppoe-out1"
+        },
+        "password": {
+          "label": "Kata Sandi"
+        },
+        "profile": {
+          "label": "Profil"
+        },
+        "running": {
+          "label": "Berjalan"
+        },
+        "serviceName": {
+          "label": "Nama Layanan"
+        },
+        "usePeerDns": {
+          "label": "Gunakan DNS Peer"
+        },
+        "user": {
+          "label": "Pengguna"
+        }
+      },
+      "label": "Klien PPPoE",
+      "title": "Klien PPPoE"
+    },
+    "queueTree": {
+      "action": {
+        "disable": "Nonaktifkan",
+        "enable": "Aktifkan",
+        "reset": "Reset Penghitung"
+      },
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "limitAt": {
+          "label": "Limit At",
+          "placeholder": "5M"
+        },
+        "maxLimit": {
+          "help": "0 berarti tanpa batas.",
+          "label": "Max Limit",
+          "placeholder": "10M"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "nama antrean"
+        },
+        "packetMark": {
+          "label": "Penanda Paket"
+        },
+        "parent": {
+          "help": "global, sebuah antarmuka, atau antrean tree lainnya.",
+          "label": "Parent",
+          "placeholder": "global"
+        },
+        "priority": {
+          "label": "Prioritas",
+          "placeholder": "8"
+        }
+      },
+      "label": "Queue Tree",
+      "title": "Queue Tree"
+    },
+    "rosGroup": {
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "group-name"
+        },
+        "policy": {
+          "label": "Izin"
+        }
+      },
+      "label": "Grup Pengguna",
+      "title": "Grup Pengguna"
+    },
+    "rosUser": {
+      "action": {
+        "disable": "Nonaktifkan",
+        "enable": "Aktifkan"
+      },
+      "field": {
+        "address": {
+          "help": "Hanya boleh login dari alamat ini. Kosong mengizinkan semua alamat.",
+          "label": "\"Allowed Address\" (Alamat yang Diizinkan)",
+          "placeholder": "10.0.0.0/24"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "group": {
+          "label": "Grup"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "nama pengguna"
+        },
+        "password": {
+          "help": "Wajib untuk pengguna baru. Kosongkan saat mengedit untuk mempertahankan kata sandi saat ini. Router menerapkan panjang minimumnya sendiri.",
+          "label": "Kata Sandi"
+        }
+      },
+      "label": "Pengguna Router",
+      "title": "Pengguna Router"
+    },
+    "route": {
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "distance": {
+          "label": "Jarak",
+          "placeholder": "1"
+        },
+        "dstAddress": {
+          "label": "Tujuan",
+          "placeholder": "0.0.0.0/0"
+        },
+        "gateway": {
+          "label": "Gateway",
+          "placeholder": "192.168.88.1 atau ether1"
+        },
+        "routingTable": {
+          "label": "Tabel Routing",
+          "placeholder": "main"
+        }
+      },
+      "label": "Rute",
+      "title": "Rute IPv4"
+    },
+    "route6": {
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "distance": {
+          "label": "Jarak",
+          "placeholder": "1"
+        },
+        "dstAddress": {
+          "label": "Tujuan",
+          "placeholder": "::/0"
+        },
+        "gateway": {
+          "label": "Gateway",
+          "placeholder": "fe80::1%ether1"
+        },
+        "routingTable": {
+          "label": "Tabel Routing",
+          "placeholder": "main"
+        }
+      },
+      "label": "Rute IPv6",
+      "title": "Rute IPv6"
+    },
+    "routingRule": {
+      "field": {
+        "action": {
+          "label": "Aksi"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dstAddress": {
+          "label": "Tujuan",
+          "placeholder": "0.0.0.0/0"
+        },
+        "inactive": {
+          "label": "Tidak aktif"
+        },
+        "interface": {
+          "help": "Antarmuka tempat paket tiba. Lalu lintas milik router sendiri tidak memilikinya.",
+          "label": "Antarmuka"
+        },
+        "minPrefix": {
+          "help": "Abaikan rute di tabel yang lebih pendek dari panjang prefiks ini.",
+          "label": "Prefiks Min"
+        },
+        "routingMark": {
+          "label": "Penanda Routing"
+        },
+        "srcAddress": {
+          "label": "Sumber",
+          "placeholder": "192.168.88.0/24"
+        },
+        "table": {
+          "label": "Tabel"
+        }
+      },
+      "label": "Aturan Routing",
+      "title": "Aturan Routing"
+    },
+    "routingTable": {
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "dynamic": {
+          "label": "Dinamis"
+        },
+        "fib": {
+          "help": "Pasang rute tabel ini untuk forwarding. Policy routing memerlukannya.",
+          "label": "FIB"
+        },
+        "invalid": {
+          "label": "Tidak valid"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "isp2"
+        }
+      },
+      "label": "Tabel Routing",
+      "title": "Tabel Routing"
+    },
+    "scheduler": {
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "interval": {
+          "help": "Seberapa sering diulang. 0s menjalankannya sekali.",
+          "label": "Interval",
+          "placeholder": "1d"
+        },
+        "name": {
+          "label": "Nama"
+        },
+        "nextRun": {
+          "label": "Jalan Berikutnya"
+        },
+        "onEvent": {
+          "help": "Skrip RouterOS, atau nama skrip, yang dijalankan. Perubahan hanya dibatasi untuk administrator global.",
+          "label": "On Event"
+        },
+        "owner": {
+          "label": "Pemilik"
+        },
+        "policy": {
+          "help": "Apa yang boleh dilakukan kode tugas, dipisahkan koma.",
+          "label": "Kebijakan",
+          "placeholder": "read,write,test"
+        },
+        "runCount": {
+          "label": "Eksekusi"
+        },
+        "startDate": {
+          "label": "Tanggal Mulai",
+          "placeholder": "2026-01-01"
+        },
+        "startTime": {
+          "help": "Waktu dalam sehari, atau startup untuk dijalankan sekali saat boot.",
+          "label": "Waktu Mulai",
+          "placeholder": "03:00:00"
+        }
+      },
+      "label": "Tugas Terjadwal",
+      "title": "Tugas Terjadwal"
+    },
+    "script": {
+      "action": {
+        "run": "Jalankan"
+      },
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "dontRequirePermissions": {
+          "help": "Jalankan dengan kebijakan milik skrip itu sendiri, meskipun dimulai oleh pengguna atau scheduler yang tidak memilikinya.",
+          "label": "Jangan Wajibkan Izin"
+        },
+        "invalid": {
+          "label": "Tidak valid"
+        },
+        "lastStarted": {
+          "label": "Terakhir Dimulai"
+        },
+        "name": {
+          "label": "Nama"
+        },
+        "owner": {
+          "label": "Pemilik"
+        },
+        "policy": {
+          "help": "Apa yang boleh dilakukan skrip, dipisahkan koma: ftp, reboot, read, write, policy, test, password, sniff, sensitive, romon.",
+          "label": "Kebijakan",
+          "placeholder": "read,write,test"
+        },
+        "runCount": {
+          "label": "Eksekusi"
+        },
+        "source": {
+          "help": "Skrip RouterOS. Perubahan hanya dibatasi untuk administrator global.",
+          "label": "Sumber"
+        }
+      },
+      "label": "Skrip",
+      "title": "Skrip"
+    },
+    "simpleQueue": {
+      "action": {
+        "disable": "Nonaktifkan",
+        "enable": "Aktifkan",
+        "reset": "Reset Penghitung"
+      },
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "limitAt": {
+          "help": "Kecepatan unggah/unduh yang dijamin.",
+          "label": "Limit At",
+          "placeholder": "5M/5M"
+        },
+        "maxLimit": {
+          "help": "Batas unggah/unduh. 0 berarti tanpa batas.",
+          "label": "Max Limit",
+          "placeholder": "15M/20M"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "nama antrean"
+        },
+        "packetMarks": {
+          "label": "Penanda Paket"
+        },
+        "priority": {
+          "help": "1 adalah tertinggi, 8 terendah.",
+          "label": "Prioritas",
+          "placeholder": "8/8"
+        },
+        "target": {
+          "label": "Target",
+          "placeholder": "10.0.0.5/32 atau sebuah antarmuka"
+        }
+      },
+      "label": "Simple Queue",
+      "title": "Simple Queue"
+    },
+    "snmp": {
+      "field": {
+        "contact": {
+          "label": "Kontak"
+        },
+        "enabled": {
+          "label": "Aktif"
+        },
+        "engineId": {
+          "label": "Engine ID"
+        },
+        "engineIdSuffix": {
+          "label": "Suffix Engine ID"
+        },
+        "location": {
+          "label": "Lokasi"
+        },
+        "srcAddress": {
+          "label": "Alamat Sumber"
+        },
+        "trapCommunity": {
+          "label": "Trap Community"
+        },
+        "trapGenerators": {
+          "label": "Trap Generator",
+          "placeholder": "interfaces,start-trap,temp-exception"
+        },
+        "trapInterfaces": {
+          "label": "Antarmuka Trap"
+        },
+        "trapTarget": {
+          "help": "Alamat tujuan pengiriman trap, dipisahkan koma.",
+          "label": "Target Trap"
+        },
+        "trapVersion": {
+          "label": "Versi Trap"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "SNMP",
+      "title": "SNMP"
+    },
+    "snmpCommunity": {
+      "field": {
+        "addresses": {
+          "help": "Asal permintaan yang diterima, dipisahkan koma.",
+          "label": "Alamat",
+          "placeholder": "192.0.2.0/24"
+        },
+        "authenticationPassword": {
+          "label": "Kata Sandi Auth"
+        },
+        "authenticationProtocol": {
+          "label": "Protokol Auth",
+          "placeholder": "SHA1"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "encryptionPassword": {
+          "label": "Kata Sandi Enkripsi"
+        },
+        "encryptionProtocol": {
+          "label": "Protokol Enkripsi",
+          "placeholder": "AES"
+        },
+        "isDefault": {
+          "label": "Default"
+        },
+        "name": {
+          "label": "Nama"
+        },
+        "readAccess": {
+          "label": "Akses Baca"
+        },
+        "security": {
+          "label": "Keamanan"
+        },
+        "writeAccess": {
+          "help": "Akses tulis memungkinkan SNMP mengubah konfigurasi router ini.",
+          "label": "Akses Tulis"
+        }
+      },
+      "label": "Komunitas SNMP",
+      "title": "Komunitas SNMP"
+    },
+    "veth": {
+      "field": {
+        "address": {
+          "help": "Dipisahkan koma.",
+          "label": "Alamat",
+          "placeholder": "172.17.0.2/24"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "gateway": {
+          "label": "Gateway",
+          "placeholder": "172.17.0.1"
+        },
+        "gateway6": {
+          "label": "Gateway IPv6"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "veth1"
+        },
+        "running": {
+          "label": "Berjalan"
+        }
+      },
+      "label": "VETH",
+      "title": "Antarmuka VETH"
+    },
+    "vlan": {
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "interface": {
+          "label": "Antarmuka",
+          "placeholder": "bridge"
+        },
+        "mtu": {
+          "label": "MTU"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "vlan10"
+        },
+        "vlanId": {
+          "label": "VLAN ID"
+        }
+      },
+      "label": "VLAN",
+      "title": "Antarmuka VLAN"
+    },
+    "vrrp": {
+      "field": {
+        "authentication": {
+          "label": "Autentikasi"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "interface": {
+          "label": "Antarmuka"
+        },
+        "interval": {
+          "label": "Interval",
+          "placeholder": "1s"
+        },
+        "invalid": {
+          "label": "Tidak valid"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "vrrp1"
+        },
+        "onBackup": {
+          "label": "On Backup"
+        },
+        "onFail": {
+          "label": "On Fail"
+        },
+        "onMaster": {
+          "label": "On Master"
+        },
+        "password": {
+          "label": "Kata Sandi"
+        },
+        "preemptionMode": {
+          "label": "Preemption"
+        },
+        "priority": {
+          "help": "Prioritas tertinggi memegang alamat.",
+          "label": "Prioritas"
+        },
+        "running": {
+          "label": "Berjalan"
+        },
+        "syncConnectionTracking": {
+          "label": "Sinkronisasi Connection Tracking"
+        },
+        "v3Protocol": {
+          "label": "Protokol v3"
+        },
+        "version": {
+          "label": "Versi"
+        },
+        "vrid": {
+          "label": "VRID"
+        }
+      },
+      "label": "Antarmuka VRRP",
+      "title": "Antarmuka VRRP"
+    },
+    "wgInterface": {
+      "field": {
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "listenPort": {
+          "help": "port UDP tempat klien terhubung",
+          "label": "Listen Port",
+          "placeholder": "13231"
+        },
+        "mtu": {
+          "label": "MTU",
+          "placeholder": "1420"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "wireguard1"
+        },
+        "privateKey": {
+          "help": "kosongkan: RouterOS membuatnya saat antarmuka ditambahkan, dan mempertahankan kunci saat ini saat diedit",
+          "label": "Kunci Privat"
+        },
+        "publicKey": {
+          "label": "Kunci Publik"
+        },
+        "running": {
+          "label": "Berjalan"
+        }
+      },
+      "label": "Antarmuka WireGuard",
+      "title": "Antarmuka WireGuard"
+    },
+    "wgPeer": {
+      "field": {
+        "allowedAddress": {
+          "label": "Alamat yang Diizinkan",
+          "placeholder": "10.0.0.2/32, fd00::2/128"
+        },
+        "clientAddress": {
+          "help": "alamat yang diberikan klien ke antarmuka tunnel miliknya",
+          "label": "Alamat Klien",
+          "placeholder": "10.0.0.2/32"
+        },
+        "clientAllowedAddress": {
+          "help": "RouterOS 7.21 dan yang lebih baru. Apa yang diarahkan klien ke dalam tunnel; router yang lebih lama selalu mengirim semuanya.",
+          "label": "Alamat Klien yang Diizinkan"
+        },
+        "clientDns": {
+          "label": "DNS Klien"
+        },
+        "clientEndpoint": {
+          "help": "hanya host: router menambahkan listen port antarmuka. Port yang diisi di sini akan tertulis dua kali dan klien tidak dapat terhubung.",
+          "label": "Endpoint Klien",
+          "placeholder": "vpn.example.com"
+        },
+        "clientKeepalive": {
+          "label": "Keepalive Klien",
+          "placeholder": "25s"
+        },
+        "clientMtu": {
+          "help": "RouterOS 7.25 dan yang lebih baru. MTU yang ditulis ke konfigurasi klien. Kosongkan untuk mempertahankan nilai router; router yang lebih lama tidak pernah dikirimi nilai ini.",
+          "label": "MTU Klien",
+          "placeholder": "1420"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "endpointAddress": {
+          "label": "Endpoint",
+          "placeholder": "vpn.example.com atau 2001:db8::7"
+        },
+        "endpointPort": {
+          "label": "Port Endpoint"
+        },
+        "interface": {
+          "label": "Antarmuka",
+          "placeholder": "wireguard1"
+        },
+        "name": {
+          "help": "RouterOS 7.15 dan yang lebih baru. Tidak unik, lihat catatan di atas.",
+          "label": "Nama"
+        },
+        "persistentKeepalive": {
+          "label": "Keepalive",
+          "placeholder": "25s"
+        },
+        "presharedKey": {
+          "help": "kosongkan untuk mempertahankan kunci saat ini",
+          "label": "Pre-shared Key"
+        },
+        "privateKey": {
+          "help": "kosongkan untuk mempertahankan kunci saat ini; ketik `auto` agar router membuatnya. RouterOS menyimpan ini agar dapat menampilkan konfigurasi klien.",
+          "label": "Kunci Privat Klien"
+        },
+        "publicKey": {
+          "label": "Kunci Publik"
+        },
+        "responder": {
+          "label": "Responder"
+        }
+      },
+      "label": "Peer WireGuard",
+      "title": "Peer WireGuard"
+    },
+    "wifiNet": {
+      "action": {
+        "disable": "Nonaktifkan",
+        "enable": "Aktifkan"
+      },
+      "field": {
+        "authTypes": {
+          "help": "kosong berarti jaringan terbuka (tanpa kata sandi)",
+          "label": "Keamanan"
+        },
+        "band": {
+          "label": "Band"
+        },
+        "bridge": {
+          "label": "Bridge"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "country": {
+          "label": "Negara"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "frequency": {
+          "label": "Frekuensi",
+          "placeholder": "auto, atau 5180"
+        },
+        "hideSsid": {
+          "label": "Sembunyikan SSID"
+        },
+        "masterInterface": {
+          "help": "radio yang dipakai SSID ini",
+          "label": "Radio"
+        },
+        "name": {
+          "label": "Nama Antarmuka",
+          "placeholder": "wifi1-guest"
+        },
+        "passphrase": {
+          "help": "kosongkan untuk mempertahankan frasa sandi saat ini",
+          "label": "Frasa Sandi"
+        },
+        "ssid": {
+          "label": "SSID"
+        },
+        "vlanId": {
+          "label": "VLAN ID"
+        },
+        "width": {
+          "label": "Lebar Kanal"
+        }
+      },
+      "label": "Jaringan Wi-Fi",
+      "title": "Jaringan Wi-Fi"
+    },
+    "wlNet": {
+      "action": {
+        "disable": "Nonaktifkan",
+        "enable": "Aktifkan"
+      },
+      "field": {
+        "band": {
+          "label": "Band"
+        },
+        "channelWidth": {
+          "label": "Lebar Kanal"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "disabled": {
+          "label": "Nonaktif"
+        },
+        "frequency": {
+          "label": "Frekuensi",
+          "placeholder": "auto, atau 5180"
+        },
+        "hideSsid": {
+          "label": "Sembunyikan SSID"
+        },
+        "masterInterface": {
+          "help": "radio yang dipakai SSID ini",
+          "label": "Radio"
+        },
+        "mode": {
+          "label": "Mode"
+        },
+        "name": {
+          "label": "Nama Antarmuka",
+          "placeholder": "wlan1-guest"
+        },
+        "securityProfile": {
+          "help": "frasa sandi ada di profil, bukan di sini",
+          "label": "Profil Keamanan"
+        },
+        "ssid": {
+          "label": "SSID"
+        },
+        "vlanId": {
+          "label": "VLAN ID"
+        },
+        "vlanMode": {
+          "label": "Mode VLAN"
+        }
+      },
+      "label": "Jaringan Wi-Fi",
+      "title": "Jaringan Wi-Fi (legacy)"
+    },
+    "wlSecProfile": {
+      "field": {
+        "authenticationTypes": {
+          "label": "Autentikasi"
+        },
+        "comment": {
+          "label": "Komentar"
+        },
+        "mode": {
+          "label": "Mode"
+        },
+        "name": {
+          "label": "Nama",
+          "placeholder": "guest-wpa2"
+        },
+        "wpa2PreSharedKey": {
+          "help": "kosongkan untuk mempertahankan frasa sandi saat ini",
+          "label": "Frasa Sandi WPA2"
+        },
+        "wpaPreSharedKey": {
+          "help": "kosongkan untuk mempertahankan frasa sandi saat ini",
+          "label": "Frasa Sandi WPA"
+        }
+      },
+      "label": "Profil Keamanan",
+      "title": "Profil Keamanan Wi-Fi"
+    }
+  },
+  "scan": {
+    "acct": {
+      "admin-user": {
+        "fix": "Buat akun penuh pribadi, lalu nonaktifkan atau hapus admin.",
+        "title": "Akun admin bawaan diaktifkan",
+        "why": "Setiap serangan terhadap router MikroTik mencoba \"admin\" lebih dulu."
+      },
+      "full-users": {
+        "fix": "Berikan akun harian sebuah grup tanpa hak policy.",
+        "title": "Lebih dari dua akun memiliki hak penuh",
+        "why": "Setiap akun yang dapat mengubah policy adalah satu kata sandi lagi yang bisa menyerahkan router."
+      },
+      "no-address": {
+        "fix": "Atur \"Allowed Address\" (Alamat yang Diizinkan) pada tiap akun ke jaringan tempat akun itu dipakai.",
+        "title": "Akun dapat login dari alamat mana pun",
+        "why": "Kata sandi yang dicuri berfungsi dari mana saja; daftar alamat yang diizinkan membatasi tempat kata sandi itu berfungsi."
+      },
+      "password-policy": {
+        "fix": "/user settings set minimum-password-length=12 minimum-categories=2",
+        "title": "Panjang kata sandi minimum kurang dari 8",
+        "why": "Tanpa kebijakan, RouterOS menerima kata sandi apa pun, termasuk yang satu huruf."
+      },
+      "plaintext-sessions": {
+        "fix": "Ubah kata sandi akun tersebut, dan nonaktifkan telnet dan ftp.",
+        "title": "Ada pengguna yang login melalui protokol plaintext",
+        "why": "Kata sandi sesi telnet atau FTP melintasi jaringan dalam keadaan terbaca."
+      }
+    },
+    "category": {
+      "accounts": "Akun",
+      "certificates": "Sertifikat",
+      "exposed-services": "Layanan yang terekspos",
+      "firewall": "Firewall",
+      "management-access": "Akses manajemen",
+      "system": "Sistem",
+      "wireless": "Nirkabel"
+    },
+    "cert": {
+      "expiring": {
+        "fix": "Perbarui atau ganti sertifikat yang tercantum.",
+        "title": "Sertifikat sudah kedaluwarsa atau kedaluwarsa dalam 30 hari",
+        "why": "Sertifikat kedaluwarsa merusak layanan SSL dan VPN yang memakainya, dan mendorong orang mematikan verifikasi."
+      }
+    },
+    "fw": {
+      "dns-open-resolver": {
+        "fix": "Drop input ke port 53 dari WAN, atau akhiri chain input dengan drop; atau matikan \"Allow Remote Requests\" (Izinkan Permintaan Remote).",
+        "title": "Server DNS menjawab permintaan remote tanpa ada yang memblokir WAN",
+        "why": "Open resolver dipakai untuk memperkuat serangan denial-of-service terhadap pihak lain, dari alamat Anda."
+      },
+      "forward-invalid": {
+        "fix": "Tambahkan drop connection-state=invalid ke chain forward.",
+        "title": "Chain forward tidak men-drop paket invalid",
+        "why": "Paket invalid cacat atau di luar state, dan LAN tidak seharusnya melihatnya."
+      },
+      "forward-wan": {
+        "fix": "Tambahkan ke chain forward: drop connection-nat-state=!dstnat in-interface-list=WAN (aturan defconf).",
+        "title": "Lalu lintas terusan dari WAN tidak di-drop",
+        "why": "Tanpa itu, apa pun di internet yang dapat merutekan ke LAN akan menjangkaunya, bukan hanya layanan yang di-port-forward."
+      },
+      "input-default-drop": {
+        "fix": "Akhiri chain input dengan drop untuk semua yang bukan dari LAN (drop in-interface-list=!LAN milik defconf).",
+        "title": "Chain input tidak men-drop apa yang belum diterimanya",
+        "why": "Tanpa drop terakhir, setiap layanan di router dapat dijangkau dari setiap antarmuka, termasuk internet."
+      },
+      "input-established": {
+        "fix": "Letakkan accept connection-state=established,related,untracked di bagian atas chain input.",
+        "title": "Chain input tidak menerima koneksi established",
+        "why": "Tanpa itu, balasan untuk lalu lintas milik router sendiri dinilai aturan demi aturan, dan drop terakhir merusaknya."
+      },
+      "input-invalid": {
+        "fix": "Tambahkan drop connection-state=invalid di dekat bagian atas chain input.",
+        "title": "Chain input tidak men-drop paket invalid",
+        "why": "Paket invalid cacat atau di luar state, dan sering dipakai untuk probing."
+      },
+      "ipv6-forward": {
+        "fix": "Akhiri chain forward IPv6 dengan drop untuk semua yang bukan dari LAN (drop in-interface-list=!LAN milik defconf), atau nonaktifkan IPv6.",
+        "title": "IPv6 diaktifkan dan chain forward-nya tidak men-drop sisanya",
+        "why": "Host LAN IPv6 memiliki alamat yang dapat dirutekan secara global tanpa NAT di depannya: tanpa drop terakhir, internet menjangkau setiap host."
+      },
+      "ipv6-forward-invalid": {
+        "fix": "Tambahkan drop connection-state=invalid ke chain forward IPv6.",
+        "title": "IPv6 diaktifkan dan chain forward-nya tidak men-drop paket invalid",
+        "why": "Paket invalid cacat atau di luar state, dan LAN tidak seharusnya melihatnya."
+      },
+      "ipv6-input": {
+        "fix": "Akhiri chain input IPv6 dengan drop untuk semua yang bukan dari LAN, atau nonaktifkan IPv6.",
+        "title": "IPv6 diaktifkan dan chain input-nya tidak men-drop sisanya",
+        "why": "Alamat IPv6 dapat dirutekan secara global: chain input IPv6 yang terbuka mengekspos router seketat apa pun chain IPv4-nya."
+      },
+      "ipv6-input-established": {
+        "fix": "Letakkan accept connection-state=established,related,untracked di bagian atas chain input IPv6.",
+        "title": "IPv6 diaktifkan dan chain input-nya tidak menerima koneksi established",
+        "why": "Tanpa itu, balasan untuk lalu lintas IPv6 milik router sendiri dinilai aturan demi aturan, dan drop terakhir merusaknya."
+      },
+      "ipv6-input-invalid": {
+        "fix": "Tambahkan drop connection-state=invalid di dekat bagian atas chain input IPv6.",
+        "title": "IPv6 diaktifkan dan chain input-nya tidak men-drop paket invalid",
+        "why": "Paket invalid cacat atau di luar state, dan sering dipakai untuk probing."
+      },
+      "rp-filter": {
+        "fix": "/ip settings set rp-filter=loose (atau strict pada router single-homed).",
+        "title": "Reverse-path filtering nonaktif",
+        "why": "Tanpa itu, router menerima paket dengan alamat sumber palsu pada antarmuka yang salah."
+      },
+      "syncookies": {
+        "fix": "/ip settings set tcp-syncookies=yes",
+        "title": "TCP SYN cookies nonaktif",
+        "why": "SYN cookies menjaga router tetap menjawab selama SYN flood."
+      },
+      "wan-in-lan": {
+        "fix": "Hapus antarmuka WAN dari daftar antarmuka LAN.",
+        "title": "Sebuah antarmuka ada di daftar WAN dan LAN sekaligus",
+        "why": "Aturan yang ditulis sebagai \"bukan LAN\" atau \"dari WAN\" lalu saling bertentangan soal antarmuka itu, dan drop input defconf tidak pernah berlaku padanya."
+      }
+    },
+    "mgmt": {
+      "bandwidth-server": {
+        "fix": "/tool bandwidth-server set enabled=no bila tidak ada tes yang sedang dijalankan.",
+        "title": "Server bandwidth-test diaktifkan",
+        "why": "Siapa pun yang dapat menjangkaunya bisa memenuhi link dan CPU router; tanpa autentikasi, tanpa login sama sekali."
+      },
+      "discovery": {
+        "fix": "Atur IP › Neighbors › Discovery Settings ke daftar antarmuka LAN.",
+        "title": "Neighbour discovery berjalan pada daftar yang menyertakan WAN",
+        "why": "MNDP, CDP dan LLDP mengumumkan model, versi dan identitas ke siapa pun yang terhubung."
+      },
+      "mac-ping": {
+        "fix": "/tool mac-server ping set enabled=no",
+        "title": "MAC Ping diaktifkan",
+        "why": "Memungkinkan neighbor layer-2 menemukan router."
+      },
+      "mac-telnet": {
+        "fix": "Atur \"Allowed Interface List\" ke daftar LAN (atau none).",
+        "title": "MAC Telnet diizinkan pada setiap antarmuka",
+        "why": "MAC Telnet memberi prompt login kepada apa pun di segmen layer-2 yang sama, melewati firewall IP."
+      },
+      "mac-winbox": {
+        "fix": "Atur \"Allowed Interface List\" ke daftar LAN (atau none).",
+        "title": "MAC WinBox diizinkan pada setiap antarmuka",
+        "why": "MAC WinBox memberi manajemen penuh kepada apa pun di segmen layer-2 yang sama, melewati firewall IP."
+      },
+      "plaintext-services": {
+        "fix": "Nonaktifkan telnet, ftp, www dan api; kelola dengan SSH, WinBox, www-ssl dan api-ssl.",
+        "title": "Layanan manajemen plaintext diaktifkan",
+        "why": "Telnet, FTP, HTTP dan API biasa mengirim login dan semua setelahnya tanpa enkripsi."
+      },
+      "romon": {
+        "fix": "/tool romon set enabled=no, kecuali RoMON bagian dari cara jaringan dikelola.",
+        "title": "RoMON diaktifkan",
+        "why": "RoMON memungkinkan neighbor mana pun yang mampu RoMON mengelola router ini lewat layer 2, di luar firewall IP."
+      },
+      "ssh-crypto": {
+        "fix": "/ip ssh set strong-crypto=yes",
+        "title": "SSH mengizinkan kriptografi lemah",
+        "why": "Tanpa strong-crypto, SSH tetap menawarkan SHA-1 dan cipher yang lebih lama."
+      },
+      "ssh-forwarding": {
+        "fix": "/ip ssh set forwarding-enabled=no",
+        "title": "Port forwarding SSH diizinkan",
+        "why": "Pengguna yang sudah login dapat membuat tunnel melalui router ke apa pun yang dapat dijangkaunya."
+      },
+      "ssl-no-certificate": {
+        "fix": "Tetapkan sertifikat ke www-ssl dan api-ssl, atau nonaktifkan keduanya.",
+        "title": "Layanan SSL diaktifkan tanpa sertifikat",
+        "why": "www-ssl dan api-ssl tanpa sertifikat tidak berfungsi, dan mendorong orang kembali memakai layanan plaintext."
+      },
+      "unrestricted-services": {
+        "fix": "Atur \"Available From\" (Tersedia Dari) pada setiap layanan yang aktif ke jaringan manajemen.",
+        "title": "Layanan manajemen menerima koneksi dari alamat mana pun",
+        "why": "Layanan tanpa alamat yang diizinkan menjawab seluruh internet jika firewall suatu saat meloloskannya."
+      }
+    },
+    "svc": {
+      "cloud-ddns": {
+        "fix": "/ip cloud set ddns-enabled=no jika tidak ada yang bergantung padanya.",
+        "title": "IP Cloud DDNS memublikasikan alamat router",
+        "why": "Alamat publik router dipublikasikan di bawah nama host MikroTik yang dapat ditebak."
+      },
+      "l2tp-no-ipsec": {
+        "fix": "/interface l2tp-server server set use-ipsec=required",
+        "title": "Server L2TP berjalan tanpa IPsec",
+        "why": "L2TP saja tidak mengenkripsi: lalu lintas tunnel dan login melintasi jaringan secara terbuka."
+      },
+      "pptp": {
+        "fix": "Nonaktifkan server PPTP dan pindahkan klien ke WireGuard, IKEv2 atau L2TP/IPsec.",
+        "title": "Server PPTP diaktifkan",
+        "why": "Autentikasi MS-CHAPv2 milik PPTP sudah bobol: login yang tertangkap dapat dipecahkan secara offline."
+      },
+      "proxy": {
+        "fix": "/ip proxy set enabled=no, atau batasi dengan aturan akses.",
+        "title": "Web proxy diaktifkan",
+        "why": "Web proxy yang dapat dijangkau dari luar menjadi open relay untuk lalu lintas siapa pun."
+      },
+      "smb": {
+        "fix": "/ip smb set enabled=no",
+        "title": "Server berkas SMB berjalan",
+        "why": "SMB memiliki riwayat panjang kerentanan remote dan tidak seharusnya berjalan di router."
+      },
+      "snmp-anywhere": {
+        "fix": "Batasi alamat tiap community ke host pemantauan.",
+        "title": "Komunitas SNMP terbuka untuk alamat mana pun",
+        "why": "Community dengan alamat 0.0.0.0/0 atau ::/0 menjawab seluruh internet jika firewall meloloskan SNMP."
+      },
+      "snmp-public": {
+        "fix": "Ganti nama atau nonaktifkan community public, dan atur security ke authorized atau private.",
+        "title": "SNMP menjawab community default atau tanpa keamanan",
+        "why": "Community default \"public\", atau security=none, memungkinkan siapa pun yang dapat menjangkau SNMP membaca konfigurasi router."
+      },
+      "snmp-write": {
+        "fix": "Matikan write-access pada setiap community.",
+        "title": "Komunitas SNMP memiliki akses tulis",
+        "why": "Akses tulis SNMP dapat mengubah konfigurasi router."
+      },
+      "socks": {
+        "fix": "/ip socks set enabled=no",
+        "title": "Proxy SOCKS diaktifkan",
+        "why": "Proxy SOCKS terbuka meneruskan lalu lintas siapa pun melalui alamat Anda."
+      },
+      "upnp": {
+        "fix": "/ip upnp set enabled=no",
+        "title": "UPnP diaktifkan",
+        "why": "UPnP memungkinkan perangkat mana pun di LAN membuka port di router ke internet, termasuk malware."
+      }
+    },
+    "sys": {
+      "device-mode": {
+        "fix": "Pertimbangkan /system device-mode update mode=home, dikonfirmasi dengan tombol reset.",
+        "title": "Device mode mengizinkan setiap fitur",
+        "why": "Device mode (RouterOS 7.17+) dapat mematikan fitur yang akan dipakai penyerang, seperti scheduler, fetch dan sniffer."
+      },
+      "firmware": {
+        "fix": "Upgrade firmware dari halaman Paket, lalu reboot.",
+        "title": "Firmware RouterBOARD tertinggal dari RouterOS",
+        "why": "Firmware boot diperbarui secara terpisah, dan membawa perbaikannya sendiri."
+      },
+      "ntp": {
+        "fix": "Aktifkan klien NTP dengan setidaknya dua server.",
+        "title": "Klien NTP dinonaktifkan",
+        "why": "Jam yang salah merusak pemeriksaan sertifikat dan membuat log tidak berguna dalam investigasi."
+      },
+      "remote-log": {
+        "fix": "Arahkan sebuah aksi logging ke server syslog, dan kirim topik info, warning, error dan critical ke sana.",
+        "title": "Log tidak dikirim keluar dari router",
+        "why": "Log milik router sendiri hilang saat reboot dan dapat dihapus oleh siapa pun yang berhasil masuk."
+      },
+      "script-permissions": {
+        "fix": "Kosongkan \"Don't Require Permissions\" pada setiap skrip yang tercantum.",
+        "title": "Sebuah skrip berjalan tanpa pemeriksaan izin",
+        "why": "dont-require-permissions memungkinkan skrip melakukan hal yang tidak diizinkan policy pemiliknya, ketika sesuatu dengan hak lebih rendah memulainya."
+      },
+      "update": {
+        "fix": "Pasang pembaruan dari halaman Paket.",
+        "title": "RouterOS yang lebih baru tersedia",
+        "why": "Rilis RouterOS membawa perbaikan keamanan, sebagian untuk bug yang dapat dieksploitasi dari jarak jauh."
+      }
+    },
+    "wifi": {
+      "open": {
+        "fix": "Atur WPA2 atau WPA3 pada setiap profil keamanan.",
+        "title": "Jaringan nirkabel tanpa enkripsi",
+        "why": "Siapa pun dalam jangkauan dapat bergabung ke jaringan terbuka dan membaca lalu lintasnya."
+      },
+      "weak": {
+        "fix": "Gunakan WPA2-PSK atau WPA3 dengan CCMP saja.",
+        "title": "Jaringan nirkabel mengizinkan WPA atau TKIP",
+        "why": "WPA (versi 1) dan TKIP sudah bobol, dan memungkinkan klien menurunkan (downgrade) seluruh jaringan."
+      },
+      "wps": {
+        "fix": "Atur WPS ke disable pada setiap profil keamanan wifi.",
+        "title": "WPS diaktifkan",
+        "why": "WPS memungkinkan perangkat bergabung dengan menekan tombol, atau dengan brute-force PIN-nya, tanpa frasa sandi."
+      }
+    }
+  },
+  "tpl": {
+    "anti-bufferbloat": {
+      "description": "Menjaga latensi tetap rendah saat jalur sibuk: CAKE pada queue yang diatur sedikit di bawah kecepatan sebenarnya jalur, sehingga antrean terbentuk di router, bukan di modem.",
+      "name": "Anti-bufferbloat (CAKE)",
+      "var": {
+        "download": "Batas unduh (sekitar 90% dari jalur)",
+        "lan_network": "Jaringan LAN",
+        "upload": "Batas unggah (sekitar 90% dari jalur)"
+      }
+    },
+    "bridge-vlan": {
+      "description": "Satu VLAN pada bridge dengan VLAN filtering: tagged di port trunk, untagged di port akses, setiap port akses dipindahkan ke VLAN, lalu VLAN filtering diaktifkan. Deploy sekali per VLAN. Memindahkan port antar-VLAN dapat memutus MikroDash, jadi setiap deploy mengaktifkan auto-revert.",
+      "name": "Bridge VLAN (port trunk dan akses)",
+      "var": {
+        "access_ports": "Port akses (untagged), jika ada",
+        "bridge": "Bridge",
+        "tagged_ports": "Tagged: bridge itu sendiri (jika router memiliki alamat di VLAN ini) dan setiap port trunk",
+        "vlan_id": "VLAN ID"
+      }
+    },
+    "dns-and-time": {
+      "description": "DNS server mana yang ditanya router, apakah router menjawab DNS untuk LAN, dan server NTP yang dipakai untuk menjaga jamnya.",
+      "name": "DNS dan waktu",
+      "var": {
+        "answer_lan": "Jawab DNS untuk LAN",
+        "dns_servers": "Server DNS",
+        "ntp_primary": "Server NTP",
+        "ntp_secondary": "Server NTP kedua"
+      }
+    },
+    "fair-share": {
+      "description": "Setiap perangkat LAN mendapat bagian jalur yang sama saat sibuk, dan seluruhnya saat tidak sibuk (PCQ).",
+      "name": "Pembagian adil per perangkat",
+      "var": {
+        "download": "Unduhan jalur",
+        "lan_network": "Jaringan LAN",
+        "upload": "Unggahan jalur"
+      }
+    },
+    "family-safe-dns": {
+      "description": "Resolver yang menyaring situs dewasa dan berbahaya, dengan setiap kueri DNS dari LAN dialihkan ke router sehingga perangkat yang diatur ke resolver lain tetap tersaring. Padukan dengan template firewall: ini membuat router menjawab DNS.",
+      "name": "DNS aman keluarga",
+      "var": {
+        "family_dns": "Server DNS penyaring"
+      }
+    },
+    "guest-network": {
+      "description": "VLAN tamu dengan alamat, DHCP dan DNS publik sendiri, yang menjangkau internet tetapi tidak LAN dan tidak router. VLAN ini tidak masuk daftar LAN, dan perangkatnya mendapat resolver publik karena template firewall men-drop DNS ke router dari apa pun yang bukan LAN.",
+      "name": "Jaringan tamu",
+      "var": {
+        "gateway": "Alamat router di jaringan tamu",
+        "guest_dns": "Server DNS untuk tamu",
+        "network": "Jaringan tamu, misalnya 192.168.30.0/24",
+        "parent_iface": "Trunk: antarmuka atau bridge tempat VLAN di-tag",
+        "pool_end": "Alamat terakhir yang dibagikan DHCP",
+        "pool_start": "Alamat pertama yang dibagikan DHCP",
+        "prefix": "Panjang prefiks",
+        "vlan_id": "VLAN ID",
+        "vlan_name": "Nama untuk antarmuka VLAN"
+      }
+    },
+    "home-firewall": {
+      "description": "Firewall default bawaan MikroTik: router hanya menjawab LAN, internet tidak menjangkau apa pun yang tidak diminta, dan LAN di-masquerade. Alamat MikroDash diterima sebelum drop.",
+      "name": "Firewall rumah",
+      "var": {
+        "lan_iface": "Antarmuka atau bridge LAN",
+        "wan_iface": "Antarmuka internet"
+      }
+    },
+    "iot-isolation": {
+      "description": "Untuk perangkat IoT atau tamu: jaringan menjangkau internet tetapi tidak sisa LAN, dan tidak layanan manajemen router.",
+      "name": "Isolasi sebuah jaringan",
+      "var": {
+        "isolated_iface": "Antarmuka atau VLAN yang diisolasi"
+      }
+    },
+    "ip-blocklist": {
+      "description": "Men-drop lalu lintas dari penyerang yang dikenal dan ke server malware yang dikenal, memakai daftar agregat per jam dari gitlab.com/multiduplikator-group/mikrotik_blocklist. Skrip pembaruan milik proyek itu menjaga address list prod_blocklist tetap mutakhir setiap 3 jam, dan membatalkan sebelum perubahan apa pun jika unduhan tidak lengkap atau daftar bergeser lebih dari 30%. Dua aturan RAW men-drop lalu lintas dari sumber terdaftar di WAN dan ke tujuan terdaftar dari LAN; aturan ini ditambahkan di akhir tabel RAW, jadi chain RAW yang sudah berakhir dengan accept atau drop umum perlu memindahkannya ke atasnya. Pembaruan pertama berjalan pada kelipatan 3 jam berikutnya dari 00:10. Hanya IPv4.",
+      "name": "Blocklist IP ancaman",
+      "var": {
+        "blocklist_file": "Berkas daftar (_l adalah Large, _xl Extra Large)",
+        "lan_iface": "Antarmuka atau bridge LAN",
+        "wan_iface": "Antarmuka internet"
+      }
+    },
+    "ipv6-firewall": {
+      "description": "Firewall IPv6 default MikroTik: balasan ICMPv6 dan DHCPv6 diizinkan, semua yang lain dari luar LAN di-drop.",
+      "name": "Firewall IPv6"
+    },
+    "management-lockdown": {
+      "description": "Akses Telnet, FTP dan web biasa dimatikan; WinBox, SSH dan API hanya dapat dijangkau dari jaringan admin, dengan alamat MikroDash sendiri tetap diizinkan; kriptografi SSH kuat.",
+      "name": "Penguncian manajemen",
+      "var": {
+        "admin_network": "Jaringan admin"
+      }
+    },
+    "office-firewall": {
+      "description": "Baseline rumah, ditambah drop RAW untuk alamat sumber yang tidak mungkin datang secara sah dari internet. Rentang privat dan carrier NAT sengaja tidak disertakan: banyak link WAN memakainya.",
+      "name": "Firewall kantor",
+      "var": {
+        "lan_iface": "Antarmuka atau bridge LAN",
+        "wan_iface": "Antarmuka internet"
+      }
+    },
+    "password-policy": {
+      "description": "Panjang dan variasi yang harus dimiliki kata sandi akun router yang baru atau diubah. Kata sandi yang sudah ada tidak diperiksa sampai diganti.",
+      "name": "Kebijakan kata sandi",
+      "var": {
+        "min_categories": "Jenis karakter yang diwajibkan (huruf besar, huruf kecil, angka, simbol)",
+        "min_length": "Panjang minimum"
+      }
+    },
+    "privacy-essentials": {
+      "description": "Mematikan UPnP, proxy web dan SOCKS, serta server bandwidth-test, dan membatasi neighbour discovery dan akses MAC ke LAN.",
+      "name": "Dasar privasi"
+    },
+    "remote-syslog": {
+      "description": "Mengirim baris log info, warning, error dan critical milik router ke server syslog selain menyimpannya di memori.",
+      "name": "Syslog remote",
+      "var": {
+        "syslog_port": "Port syslog",
+        "syslog_server": "Server syslog"
+      }
+    },
+    "server": {
+      "var": {
+        "api_service": "Layanan API yang dipakai MikroDash",
+        "api_user": "Akun yang dipakai MikroDash untuk login",
+        "mgmt_src": "Alamat MikroDash, seperti yang dilihat router ini"
+      }
+    },
+    "site-ntp-server": {
+      "description": "Router menjaga waktu dari server upstream dan melayaninya ke LAN, sehingga perangkat tanpa akses internet tetap sepakat soal waktu.",
+      "name": "Server NTP situs",
+      "var": {
+        "upstream_ntp": "Server NTP upstream"
+      }
+    },
+    "snmp-v3": {
+      "description": "Komunitas SNMP hanya-baca dengan autentikasi dan enkripsi, hanya dapat dibaca dari server pemantauan.",
+      "name": "SNMPv3 hanya-baca",
+      "var": {
+        "auth_password": "Kata sandi autentikasi",
+        "contact": "Kontak",
+        "location": "Lokasi",
+        "monitor_address": "Server pemantauan (alamat/32)",
+        "priv_password": "Kata sandi enkripsi"
+      }
+    },
+    "stack-hardening": {
+      "description": "SYN cookies aktif, source routing dan ICMP redirect ditolak, reverse-path filtering longgar (strict akan merusak multi-WAN).",
+      "name": "Penguatan IP stack"
+    },
+    "three-vlan-home": {
+      "description": "Seluruh jaringan rumah pada satu bridge: VLAN \"Home\", \"IoT\" dan \"Guest\", masing-masing dengan alamat dan DHCP sendiri, di belakang firewall lengkap yang MENGGANTIKAN aturan filter router. \"Home\" menjangkau internet, router dan \"IoT\"; \"IoT\" menjangkau internet dan \"Home\" hanya pada port yang Anda pilih; \"Guest\" hanya menjangkau internet. Aturan untuk hal lain, seperti port VPN, dihapus: tambahkan kembali sesudahnya. Kelola router dari \"Home\" sesudahnya. Wi-Fi bergabung ke sebuah VLAN melalui pengaturan VLAN-nya sendiri.",
+      "name": "VLAN Home, IoT dan Guest",
+      "var": {
+        "bridge": "Bridge",
+        "guest_gateway": "Alamat router di Guest",
+        "guest_network": "Jaringan Guest",
+        "guest_pool_end": "Alamat terakhir yang dibagikan DHCP di Guest",
+        "guest_pool_start": "Alamat pertama yang dibagikan DHCP di Guest",
+        "guest_ports": "Port akses Guest (untagged), jika ada",
+        "guest_vlan": "VLAN ID Guest",
+        "home_gateway": "Alamat router di Home",
+        "home_network": "Jaringan Home",
+        "home_pool_end": "Alamat terakhir yang dibagikan DHCP di Home",
+        "home_pool_start": "Alamat pertama yang dibagikan DHCP di Home",
+        "home_ports": "Port akses Home (untagged), jika ada",
+        "home_vlan": "VLAN ID Home",
+        "iot_gateway": "Alamat router di IoT",
+        "iot_home_ports": "Port TCP yang boleh dibuka perangkat IoT di Home (Home Assistant, MQTT)",
+        "iot_network": "Jaringan IoT",
+        "iot_pool_end": "Alamat terakhir yang dibagikan DHCP di IoT",
+        "iot_pool_start": "Alamat pertama yang dibagikan DHCP di IoT",
+        "iot_ports": "Port akses IoT (untagged), jika ada",
+        "iot_vlan": "VLAN ID IoT",
+        "prefix": "Panjang prefiks setiap jaringan",
+        "tagged_ports": "Tagged di ketiga VLAN: bridge itu sendiri dan port trunk mana pun",
+        "wan_iface": "Antarmuka internet"
+      }
+    },
+    "vlan-network": {
+      "description": "VLAN tagged pada trunk, dengan alamat router di dalamnya, pool dan server DHCP, serta VLAN dimasukkan ke daftar LAN agar template firewall memperlakukannya sebagai LAN. Deploy sekali per VLAN: masing-masing di-tag dengan id sendiri, sehingga menerapkan ulang satu VLAN tidak mengganggu yang lain. Perangkatnya memakai router untuk DNS; padukan dengan template \"DNS dan waktu\".",
+      "name": "Tambah jaringan VLAN",
+      "var": {
+        "gateway": "Alamat router di VLAN",
+        "network": "Jaringan VLAN, misalnya 192.168.10.0/24",
+        "parent_iface": "Trunk: antarmuka atau bridge tempat VLAN di-tag",
+        "pool_end": "Alamat terakhir yang dibagikan DHCP",
+        "pool_start": "Alamat pertama yang dibagikan DHCP",
+        "prefix": "Panjang prefiks",
+        "vlan_id": "VLAN ID",
+        "vlan_name": "Nama untuk antarmuka VLAN, misalnya vlan10"
+      }
+    },
+    "wireguard-remote-access": {
+      "description": "Antarmuka WireGuard untuk staf remote, alamatnya, dan portnya dibuka melalui hook mdcfg-allow milik template firewall (deploy firewall rumah atau kantor lebih dulu). Tambahkan peer di halaman WireGuard. Menerapkan ulang mempertahankan kunci antarmuka.",
+      "name": "Akses remote WireGuard",
+      "var": {
+        "listen_port": "Listen port",
+        "tunnel_address": "Alamat tunnel router"
+      }
+    }
+  }
+}

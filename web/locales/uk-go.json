@@ -1,0 +1,6131 @@
+{
+  "alert": {
+    "auth_lockout": {
+      "desc": "Хтось ввів забагато хибних кодів двофакторної автентифікації, і другий крок цього облікового запису заблоковано",
+      "label": "Блокування входу"
+    },
+    "backup_drift": {
+      "desc": "Запланована резервна копія виявила, що конфігурація змінилася з часу попередньої",
+      "label": "Розбіжність резервної копії"
+    },
+    "backup_fail": {
+      "desc": "Запланована резервна копія не завершилася",
+      "label": "Помилка резервної копії"
+    },
+    "bgp_hold_timer_warning": {
+      "desc": "Hold timer сеансу BGP наблизився до спливання",
+      "label": "Hold-таймер BGP",
+      "name": "Попередження BGP Hold Timer"
+    },
+    "bgp_peer_down": {
+      "desc": "Сеанс BGP припинився або відновився",
+      "label": "Пір BGP",
+      "name": "Пір BGP недоступний"
+    },
+    "bgp_prefix_change": {
+      "desc": "Кількість префіксів, які оголошує пір BGP, різко змінилася",
+      "label": "Зміна префіксів BGP",
+      "name": "Зміна префіксів BGP"
+    },
+    "bgp_session_flapping": {
+      "desc": "Сеанс BGP багаторазово підіймався й падав",
+      "label": "Флаппінг сеансу BGP",
+      "name": "Флаппінг сеансу BGP"
+    },
+    "connectivity": {
+      "name": "Підключення маршрутизатора"
+    },
+    "device_absent": {
+      "desc": "Спостережуваний пристрій залишив мережу довше за свій пільговий час або повернувся",
+      "label": "Спостережуваний пристрій",
+      "name": "Пристрій відсутній"
+    },
+    "domain_routing_down": {
+      "desc": "Маршрут, на який позначено список адрес із доменною маршрутизацією, припинив працювати або відновився",
+      "label": "Доменна маршрутизація",
+      "name": "Доменна маршрутизація не працює"
+    },
+    "high_cpu": {
+      "desc": "Навантаження ЦП перевищило поріг",
+      "label": "Високе навантаження ЦП",
+      "name": "Високе навантаження ЦП"
+    },
+    "host_down": {
+      "desc": "Хост NetWatch перестав відповідати або почав відповідати",
+      "label": "Хост NetWatch",
+      "name": "Хост недоступний"
+    },
+    "interface_down": {
+      "desc": "Відстежуваний інтерфейс утратив або відновив з'єднання",
+      "label": "Інтерфейс увімкнено/вимкнено",
+      "name": "Інтерфейс не працює"
+    },
+    "ping_loss": {
+      "desc": "Втрата пакетів до цілі ping маршрутизатора перевищила поріг",
+      "label": "Втрата ping",
+      "name": "Втрата ping"
+    },
+    "router_offline": {
+      "desc": "MikroDash утратив або відновив з'єднання з маршрутизатором",
+      "label": "Досяжність маршрутизатора",
+      "name": "Маршрутизатор недоступний"
+    },
+    "routeros_update": {
+      "desc": "Стало доступне оновлення RouterOS або його було застосовано",
+      "label": "Оновлення RouterOS",
+      "name": "Доступне оновлення"
+    },
+    "routeros_updated": {
+      "name": "Актуальна версія"
+    },
+    "vpn_disconnected": {
+      "desc": "Пір VPN відключився або підключився знову",
+      "label": "Пір VPN",
+      "name": "VPN відключено"
+    }
+  },
+  "area": {
+    "address-lists": {
+      "tab": {
+        "addressList": "IPv4",
+        "addressList6": "IPv6"
+      }
+    },
+    "arp": {
+      "tab": {
+        "arp": "ARP",
+        "ipv6Neighbor": "IPv6"
+      }
+    },
+    "certificates": {
+      "tab": {
+        "certificate": "Сертифікат"
+      }
+    },
+    "clock": {
+      "tab": {
+        "clock": "Годинник"
+      }
+    },
+    "containers": {
+      "tab": {
+        "apps": "Застосунки",
+        "container": "Контейнери",
+        "containerConfig": "Налаштування",
+        "containerEnv": "Змінні середовища",
+        "containerMount": "Монтування",
+        "veth": "VETH"
+      }
+    },
+    "dhcp-clients": {
+      "tab": {
+        "dhcpClient": "IPv4",
+        "dhcpv6Client": "IPv6"
+      }
+    },
+    "dhcp-servers": {
+      "tab": {
+        "dhcpNetwork": "Мережі",
+        "dhcpServer": "Сервери",
+        "dhcpv6Binding": "Прив'язки DHCPv6",
+        "dhcpv6Server": "Сервери DHCPv6"
+      }
+    },
+    "files": {
+      "tab": {
+        "file": "Файл",
+        "transfer": "Передавання"
+      }
+    },
+    "interface-lists": {
+      "tab": {
+        "ifList": "Списки",
+        "ifListMember": "Учасники"
+      }
+    },
+    "ip-addresses": {
+      "tab": {
+        "ipAddress": "IPv4",
+        "ipv6Address": "IPv6",
+        "ipv6Nd": "Router Advertisements",
+        "ipv6NdPrefix": "Префікси, що оголошуються"
+      }
+    },
+    "ip-pools": {
+      "tab": {
+        "ipPool": "IPv4",
+        "ipv6Pool": "IPv6",
+        "ipv6PoolUsed": "IPv6 використано"
+      }
+    },
+    "ip-services": {
+      "tab": {
+        "ipService": "Служба IP"
+      }
+    },
+    "ipsec": {
+      "tab": {
+        "ipsecIdentity": "Ідентифікатори",
+        "ipsecPeer": "Піри",
+        "ipsecPolicy": "Політики"
+      }
+    },
+    "logging": {
+      "tab": {
+        "logAction": "Дії",
+        "logRule": "Правила"
+      }
+    },
+    "ntp-client": {
+      "tab": {
+        "ntpClient": "Налаштування",
+        "ntpServer": "Сервери"
+      }
+    },
+    "openvpn": {
+      "tab": {
+        "ovpnClient": "Клієнти",
+        "ovpnServer": "Сервери"
+      }
+    },
+    "ospf": {
+      "tab": {
+        "ospfArea": "Області",
+        "ospfInstance": "Екземпляри",
+        "ospfNeighbor": "Сусіди",
+        "ospfTemplate": "Шаблони інтерфейсів"
+      }
+    },
+    "pppoe-clients": {
+      "tab": {
+        "pppoeClient": "Клієнт PPPoE"
+      }
+    },
+    "routing-rules": {
+      "tab": {
+        "routingRule": "Правило маршрутизації"
+      }
+    },
+    "routing-tables": {
+      "tab": {
+        "routingTable": "Таблиця маршрутизації"
+      }
+    },
+    "scheduler": {
+      "tab": {
+        "scheduler": "Заплановане завдання"
+      }
+    },
+    "scripts": {
+      "tab": {
+        "script": "Скрипт"
+      }
+    },
+    "snmp": {
+      "tab": {
+        "snmp": "Налаштування",
+        "snmpCommunity": "Спільноти"
+      }
+    },
+    "vrrp": {
+      "tab": {
+        "vrrp": "Інтерфейс VRRP"
+      }
+    },
+    "wireguard": {
+      "tab": {
+        "peers": "Піри",
+        "wgInterface": "Інтерфейси"
+      }
+    }
+  },
+  "card": {
+    "card-connections": {
+      "title": "Підключення"
+    },
+    "card-network": {
+      "title": "Мережа"
+    },
+    "card-system": {
+      "title": "Система"
+    },
+    "card-toptalkers": {
+      "title": "Top Talkers"
+    },
+    "card-traffic": {
+      "title": "Трафік"
+    },
+    "card-wireguard": {
+      "title": "WireGuard"
+    },
+    "dc-card-agent": {
+      "title": "Огляд агента"
+    },
+    "dc-card-apps": {
+      "title": "Використання застосунків"
+    },
+    "dc-card-band": {
+      "title": "Розподіл діапазонів"
+    },
+    "dc-card-bgp": {
+      "title": "Піри BGP"
+    },
+    "dc-card-bw": {
+      "title": "Пропускна здатність"
+    },
+    "dc-card-clients": {
+      "title": "Використання клієнтами"
+    },
+    "dc-card-destcc": {
+      "title": "Карта підключень"
+    },
+    "dc-card-diagnostics": {
+      "title": "Діагностика API"
+    },
+    "dc-card-domainroute": {
+      "title": "Доменна маршрутизація"
+    },
+    "dc-card-flow": {
+      "title": "Потік підкл."
+    },
+    "dc-card-fwaction": {
+      "title": "Дії FW"
+    },
+    "dc-card-iputil": {
+      "title": "Використання IP"
+    },
+    "dc-card-logs": {
+      "title": "Журнали"
+    },
+    "dc-card-netflow": {
+      "title": "Мережевий потік"
+    },
+    "dc-card-netwatch": {
+      "title": "NetWatch"
+    },
+    "dc-card-physports": {
+      "title": "Фізичні порти"
+    },
+    "dc-card-ping": {
+      "title": "Ping"
+    },
+    "dc-card-routes": {
+      "title": "Маршрути"
+    },
+    "dc-card-secscore": {
+      "title": "Оцінка безпеки"
+    },
+    "dc-card-signal": {
+      "title": "Стан сигналу"
+    },
+    "dc-card-topcc": {
+      "title": "Топ країн"
+    },
+    "dc-card-topports": {
+      "title": "Топ портів"
+    },
+    "dc-card-wanflow": {
+      "title": "Потік WAN"
+    }
+  },
+  "page": {
+    "address-lists": {
+      "title": "Списки адрес"
+    },
+    "ai-agent": {
+      "title": "ШІ-агент"
+    },
+    "apps": {
+      "title": "Використання застосунків"
+    },
+    "arp": {
+      "title": "Сусіди"
+    },
+    "audit-trail": {
+      "title": "Журнал аудиту"
+    },
+    "backups": {
+      "title": "Резервні копії"
+    },
+    "bandwidth": {
+      "title": "Пропускна здатність"
+    },
+    "bridges": {
+      "title": "Мости"
+    },
+    "capsman": {
+      "title": "CAPsMAN"
+    },
+    "certificates": {
+      "title": "Сертифікати"
+    },
+    "clients": {
+      "title": "Клієнти"
+    },
+    "clock": {
+      "title": "Годинник"
+    },
+    "config-management": {
+      "title": "Керування конфігурацією"
+    },
+    "connections": {
+      "title": "Підключення"
+    },
+    "containers": {
+      "title": "Контейнери"
+    },
+    "dashboard": {
+      "title": "Панель"
+    },
+    "devices": {
+      "title": "Пристрої"
+    },
+    "dhcp": {
+      "title": "DHCP"
+    },
+    "dhcp-clients": {
+      "title": "Клієнти DHCP"
+    },
+    "dhcp-servers": {
+      "title": "Сервери DHCP"
+    },
+    "dns": {
+      "title": "DNS"
+    },
+    "files": {
+      "title": "Файли"
+    },
+    "firewall": {
+      "title": "Firewall"
+    },
+    "interface-lists": {
+      "title": "Списки інтерфейсів"
+    },
+    "interfaces": {
+      "title": "Інтерфейси"
+    },
+    "ip-addresses": {
+      "title": "IP-адреси"
+    },
+    "ip-pools": {
+      "title": "Пули IP"
+    },
+    "ip-services": {
+      "title": "Служби"
+    },
+    "ipsec": {
+      "title": "IPsec"
+    },
+    "logging": {
+      "title": "Журналювання"
+    },
+    "logs": {
+      "title": "Журнали"
+    },
+    "netwatch": {
+      "title": "NetWatch"
+    },
+    "network-topology": {
+      "title": "Топологія мережі"
+    },
+    "ntp-client": {
+      "title": "Клієнт NTP"
+    },
+    "openvpn": {
+      "title": "OpenVPN"
+    },
+    "ospf": {
+      "title": "OSPF"
+    },
+    "packages": {
+      "title": "Пакети"
+    },
+    "ppp": {
+      "title": "PPP"
+    },
+    "pppoe-clients": {
+      "title": "Клієнти PPPoE"
+    },
+    "queues": {
+      "title": "Черги"
+    },
+    "reports": {
+      "title": "Звіти"
+    },
+    "routing": {
+      "title": "Маршрутизація"
+    },
+    "routing-rules": {
+      "title": "Правила маршрутизації"
+    },
+    "routing-tables": {
+      "title": "Таблиці маршрутизації"
+    },
+    "scheduler": {
+      "title": "Планувальник"
+    },
+    "scripts": {
+      "title": "Скрипти"
+    },
+    "security-scan": {
+      "title": "Сканування безпеки"
+    },
+    "settings": {
+      "title": "Налаштування"
+    },
+    "snmp": {
+      "title": "SNMP"
+    },
+    "terminal": {
+      "title": "Термінал"
+    },
+    "tools-btest": {
+      "title": "Тест пропускної здатності"
+    },
+    "tools-ping": {
+      "title": "Ping"
+    },
+    "tools-sniffer": {
+      "title": "Аналізатор пакетів"
+    },
+    "tools-torch": {
+      "title": "Torch"
+    },
+    "tools-traceroute": {
+      "title": "Traceroute"
+    },
+    "users": {
+      "title": "Користувачі"
+    },
+    "vlans": {
+      "title": "VLAN"
+    },
+    "vpn": {
+      "title": "VPN"
+    },
+    "vrrp": {
+      "title": "VRRP"
+    },
+    "wan": {
+      "title": "WAN"
+    },
+    "wifi-clients": {
+      "title": "Клієнти Wi-Fi"
+    },
+    "wifi-map": {
+      "title": "Карта Wi-Fi"
+    },
+    "wifi-networks": {
+      "title": "Мережі Wi-Fi"
+    },
+    "wireguard": {
+      "title": "WireGuard"
+    }
+  },
+  "res": {
+    "addressList": {
+      "field": {
+        "address": {
+          "help": "Хост, префікс (192.0.2.0/24), діапазон (192.0.2.10-192.0.2.20) або ім'я DNS.",
+          "label": "Адреса",
+          "placeholder": "192.0.2.10"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "creationTime": {
+          "label": "Створено"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "list": {
+          "label": "Список",
+          "placeholder": "blocklist"
+        },
+        "timeout": {
+          "help": "Залиште порожнім для постійного запису. Запис із тайм-аутом є динамічним: він вилучається, коли тайм-аут спливає, і не зберігається в конфігурації.",
+          "label": "Тайм-аут",
+          "placeholder": "1d"
+        }
+      },
+      "label": "Запис списку адрес",
+      "title": "Запис списку адрес"
+    },
+    "addressList6": {
+      "field": {
+        "address": {
+          "help": "Адреса IPv6, префікс (2001:db8::/48) або ім'я DNS.",
+          "label": "Адреса",
+          "placeholder": "2001:db8::10"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "list": {
+          "label": "Список",
+          "placeholder": "blocklist"
+        },
+        "timeout": {
+          "help": "Залиште порожнім для постійного запису. Запис із тайм-аутом є динамічним: він вилучається, коли тайм-аут спливає, і не зберігається в конфігурації.",
+          "label": "Тайм-аут",
+          "placeholder": "1d"
+        }
+      },
+      "label": "Запис списку адрес IPv6",
+      "title": "Запис списку адрес IPv6"
+    },
+    "arp": {
+      "field": {
+        "address": {
+          "label": "Адреса"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "complete": {
+          "label": "Повний"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "interface": {
+          "label": "Інтерфейс"
+        },
+        "macAddress": {
+          "label": "MAC-адреса"
+        },
+        "published": {
+          "help": "Відповідати на ARP для цієї адреси на інтерфейсі (proxy ARP для одного хоста).",
+          "label": "Опублікований"
+        },
+        "status": {
+          "label": "Стан"
+        }
+      },
+      "label": "Запис ARP",
+      "title": "Запис ARP"
+    },
+    "bridge": {
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "dhcpSnooping": {
+          "label": "DHCP Snooping"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "igmpSnooping": {
+          "label": "IGMP Snooping"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "bridge1"
+        },
+        "protocolMode": {
+          "label": "Режим протоколу"
+        },
+        "vlanFiltering": {
+          "label": "Фільтрація VLAN"
+        }
+      },
+      "label": "Міст",
+      "title": "Міст"
+    },
+    "bridgePort": {
+      "field": {
+        "bridge": {
+          "label": "Міст"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "frameTypes": {
+          "label": "Типи кадрів"
+        },
+        "interface": {
+          "label": "Інтерфейс"
+        },
+        "pvid": {
+          "label": "PVID"
+        }
+      },
+      "label": "Порт моста",
+      "title": "Порт моста"
+    },
+    "capsChannel": {
+      "field": {
+        "band": {
+          "label": "Діапазон"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "frequency": {
+          "label": "Частота",
+          "placeholder": "5180,5260 або 5180-5730"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "5Ghz Channels"
+        },
+        "secondaryFrequency": {
+          "label": "Вторинна частота"
+        },
+        "skipDfsChannels": {
+          "label": "Пропускати канали DFS"
+        },
+        "width": {
+          "label": "Ширина каналу"
+        }
+      },
+      "label": "Профіль каналу",
+      "title": "Профіль каналу CAPsMAN"
+    },
+    "capsConfig": {
+      "field": {
+        "channel": {
+          "label": "Профіль каналу"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "country": {
+          "label": "Країна"
+        },
+        "datapath": {
+          "label": "Профіль Datapath"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "hideSsid": {
+          "label": "Приховати SSID"
+        },
+        "mode": {
+          "label": "Режим"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "Guest WiFi 5Ghz"
+        },
+        "security": {
+          "label": "Профіль безпеки"
+        },
+        "ssid": {
+          "label": "SSID"
+        }
+      },
+      "label": "Профіль конфігурації",
+      "title": "Профіль конфігурації CAPsMAN"
+    },
+    "capsDatapath": {
+      "field": {
+        "bridge": {
+          "label": "Міст"
+        },
+        "clientIsolation": {
+          "label": "Ізоляція клієнтів"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "datapath"
+        },
+        "trafficProcessing": {
+          "label": "Обробка трафіку"
+        },
+        "vlanId": {
+          "label": "VLAN ID"
+        }
+      },
+      "label": "Профіль Datapath",
+      "title": "Профіль Datapath CAPsMAN"
+    },
+    "capsProvisioning": {
+      "action": {
+        "disable": "Вимкнути",
+        "enable": "Увімкнути"
+      },
+      "field": {
+        "action": {
+          "label": "Дія"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "identityRegexp": {
+          "label": "Regexp ідентичності"
+        },
+        "masterConfiguration": {
+          "label": "Головна конфігурація"
+        },
+        "nameFormat": {
+          "label": "Формат імені",
+          "placeholder": "%I-%N"
+        },
+        "radioMac": {
+          "help": "збігатися лише з одним радіомодулем; залиште порожнім, щоб збігатися з будь-яким",
+          "label": "MAC радіомодуля"
+        },
+        "slaveConfigurations": {
+          "help": "список через кому: додаткові SSID, що призначаються через провізіонінг тому самому радіомодулю",
+          "label": "Підпорядковані конфігурації"
+        },
+        "supportedBands": {
+          "help": "список через кому: правило збігається з радіомодулем, що пропонує будь-який з них",
+          "label": "Підтримувані діапазони"
+        }
+      },
+      "label": "Правило провізіонінгу",
+      "title": "Правило провізіонінгу CAPsMAN"
+    },
+    "capsSecurity": {
+      "field": {
+        "authenticationTypes": {
+          "help": "порожньо означає відкриту мережу",
+          "label": "Автентифікація"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "ft": {
+          "label": "Швидкий роумінг 802.11r"
+        },
+        "ftOverDs": {
+          "label": "FT over DS"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "Guest WiFi"
+        },
+        "passphrase": {
+          "help": "залиште порожнім, щоб зберегти поточну парольну фразу",
+          "label": "Парольна фраза"
+        },
+        "wps": {
+          "label": "WPS"
+        }
+      },
+      "label": "Профіль безпеки",
+      "title": "Профіль безпеки CAPsMAN"
+    },
+    "certificate": {
+      "action": {
+        "sign": "Підписати"
+      },
+      "field": {
+        "authority": {
+          "label": "Центр сертифікації"
+        },
+        "commonName": {
+          "label": "Common Name",
+          "placeholder": "router.lan"
+        },
+        "daysValid": {
+          "label": "Днів чинності"
+        },
+        "expiresAfter": {
+          "label": "Спливає через"
+        },
+        "fingerprint": {
+          "label": "Відбиток"
+        },
+        "invalidAfter": {
+          "label": "Недійсний після"
+        },
+        "keySize": {
+          "label": "Розмір ключа"
+        },
+        "keyType": {
+          "label": "Тип ключа"
+        },
+        "keyUsage": {
+          "help": "Через кому, наприклад key-cert-sign,crl-sign для CA. Порожньо залишає типове значення RouterOS.",
+          "label": "Призначення ключа",
+          "placeholder": "digital-signature,key-encipherment,tls-server"
+        },
+        "name": {
+          "label": "Назва"
+        },
+        "privateKey": {
+          "label": "Закритий ключ"
+        },
+        "subjectAltName": {
+          "help": "Інші імена, для яких чинний сертифікат, кожне як DNS:, IP: або email:.",
+          "label": "Альтернативні імена",
+          "placeholder": "DNS:router.lan,IP:192.168.88.1"
+        },
+        "trustStore": {
+          "help": "Які функції можуть довіряти цьому сертифікату, через кому: all або, наприклад, ipsec, fetch, dns.",
+          "label": "Сховище довіри",
+          "placeholder": "all"
+        },
+        "trusted": {
+          "label": "Довірений"
+        }
+      },
+      "label": "Сертифікат",
+      "title": "Сертифікат"
+    },
+    "clock": {
+      "field": {
+        "date": {
+          "label": "Дата"
+        },
+        "dstActive": {
+          "label": "Літній час"
+        },
+        "gmtOffset": {
+          "label": "Зсув GMT"
+        },
+        "time": {
+          "label": "Час"
+        },
+        "timeZoneAutodetect": {
+          "label": "Визначати часовий пояс"
+        },
+        "timeZoneName": {
+          "help": "Назва часового поясу IANA або manual.",
+          "label": "Часовий пояс",
+          "placeholder": "Europe/Berlin"
+        }
+      },
+      "label": "Годинник",
+      "title": "Годинник"
+    },
+    "container": {
+      "action": {
+        "start": "Запустити",
+        "stop": "Зупинити"
+      },
+      "field": {
+        "cmd": {
+          "label": "Команда"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "dns": {
+          "label": "DNS"
+        },
+        "entrypoint": {
+          "label": "Entrypoint"
+        },
+        "envlists": {
+          "label": "Списки змінних"
+        },
+        "hostname": {
+          "label": "Ім'я хоста"
+        },
+        "interface": {
+          "label": "Інтерфейс"
+        },
+        "logging": {
+          "label": "Журналювання"
+        },
+        "memoryHigh": {
+          "label": "Верхня межа пам'яті",
+          "placeholder": "unlimited"
+        },
+        "mountlists": {
+          "label": "Списки монтування"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "pihole"
+        },
+        "remoteImage": {
+          "label": "Образ",
+          "placeholder": "library/alpine:latest"
+        },
+        "restartCount": {
+          "label": "Перезапуски"
+        },
+        "restartPolicy": {
+          "label": "Політика перезапуску"
+        },
+        "rootDir": {
+          "label": "Кореневий каталог",
+          "placeholder": "disk1/pihole"
+        },
+        "running": {
+          "label": "Працює"
+        },
+        "startOnBoot": {
+          "label": "Запуск під час завантаження"
+        },
+        "tag": {
+          "label": "Тег"
+        }
+      },
+      "label": "Контейнер",
+      "title": "Контейнер"
+    },
+    "containerConfig": {
+      "field": {
+        "layerDir": {
+          "label": "Каталог шарів"
+        },
+        "memoryCurrent": {
+          "label": "Використано пам'яті"
+        },
+        "memoryHigh": {
+          "label": "Верхня межа пам'яті",
+          "placeholder": "unlimited"
+        },
+        "password": {
+          "label": "Пароль реєстру"
+        },
+        "registryUrl": {
+          "label": "Реєстр",
+          "placeholder": "https://registry-1.docker.io"
+        },
+        "tmpdir": {
+          "label": "Каталог завантаження",
+          "placeholder": "disk1/pull"
+        },
+        "username": {
+          "label": "Користувач реєстру"
+        }
+      },
+      "label": "Налаштування контейнерів",
+      "title": "Налаштування контейнерів"
+    },
+    "containerEnv": {
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "key": {
+          "label": "Ключ",
+          "placeholder": "TZ"
+        },
+        "list": {
+          "label": "Список",
+          "placeholder": "pihole-env"
+        },
+        "value": {
+          "help": "Після збереження більше не показується: значення змінних середовища часто містять паролі. Залиште порожнім, щоб зберегти.",
+          "label": "Значення"
+        }
+      },
+      "label": "Змінна середовища контейнера",
+      "title": "Змінна середовища контейнера"
+    },
+    "containerMount": {
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dst": {
+          "label": "Призначення",
+          "placeholder": "/etc/pihole"
+        },
+        "list": {
+          "label": "Список",
+          "placeholder": "pihole-mounts"
+        },
+        "mode": {
+          "label": "Режим"
+        },
+        "src": {
+          "label": "Джерело",
+          "placeholder": "disk1/pihole-data"
+        }
+      },
+      "label": "Монтування контейнера",
+      "title": "Монтування контейнера"
+    },
+    "dhcpClient": {
+      "field": {
+        "addDefaultRoute": {
+          "label": "Додати маршрут за замовчуванням"
+        },
+        "address": {
+          "label": "Адреса"
+        },
+        "checkGateway": {
+          "label": "Перевіряти шлюз"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "defaultRouteDistance": {
+          "label": "Дистанція маршруту за замовчуванням"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "expiresAfter": {
+          "label": "Спливає через"
+        },
+        "gateway": {
+          "label": "Шлюз"
+        },
+        "interface": {
+          "label": "Інтерфейс"
+        },
+        "script": {
+          "label": "Скрипт"
+        },
+        "status": {
+          "label": "Стан"
+        },
+        "usePeerDns": {
+          "label": "Використовувати DNS піра"
+        },
+        "usePeerNtp": {
+          "label": "Використовувати NTP піра"
+        }
+      },
+      "label": "Клієнт DHCP",
+      "title": "Клієнт DHCP"
+    },
+    "dhcpLease": {
+      "action": {
+        "makeStatic": "Зробити статичним"
+      },
+      "field": {
+        "address": {
+          "label": "Адреса"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "macAddress": {
+          "label": "MAC-адреса"
+        },
+        "server": {
+          "label": "Сервер",
+          "placeholder": "all"
+        }
+      },
+      "label": "Lease",
+      "title": "DHCP lease"
+    },
+    "dhcpNetwork": {
+      "field": {
+        "address": {
+          "label": "Мережа",
+          "placeholder": "192.168.88.0/24"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "dnsServer": {
+          "help": "Через кому.",
+          "label": "Сервери DNS",
+          "placeholder": "192.168.88.1"
+        },
+        "domain": {
+          "label": "Домен"
+        },
+        "gateway": {
+          "label": "Шлюз",
+          "placeholder": "192.168.88.1"
+        },
+        "netmask": {
+          "help": "Порожнє значення бере власну маску мережі.",
+          "label": "Маска мережі"
+        },
+        "ntpServer": {
+          "label": "Сервери NTP"
+        }
+      },
+      "label": "Мережа DHCP",
+      "title": "Мережа DHCP"
+    },
+    "dhcpServer": {
+      "field": {
+        "addArp": {
+          "label": "Додавати ARP для lease"
+        },
+        "addressPool": {
+          "help": "Пул зі сторінки «Пули IP» або static-only, щоб видавати лише статичні lease.",
+          "label": "Пул адрес"
+        },
+        "authoritative": {
+          "label": "Authoritative"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "conflictDetection": {
+          "label": "Виявлення конфліктів"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "interface": {
+          "label": "Інтерфейс"
+        },
+        "invalid": {
+          "label": "Недійсний"
+        },
+        "ipv6OnlyPreferred": {
+          "help": "RouterOS 7.25 і новіші. Враховувати опцію DHCP 108, щоб клієнт, здатний працювати лише з IPv6, відмовився від свого lease IPv4. Залиште порожнім, щоб зберегти налаштування маршрутизатора; старішому маршрутизатору воно не надсилається.",
+          "label": "Перевага IPv6-only"
+        },
+        "leaseScript": {
+          "label": "Скрипт lease"
+        },
+        "leaseTime": {
+          "label": "Час lease",
+          "placeholder": "30m"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "dhcp1"
+        }
+      },
+      "label": "Сервер DHCP",
+      "title": "Сервер DHCP"
+    },
+    "dhcpv6Binding": {
+      "action": {
+        "makeStatic": "Зробити статичним"
+      },
+      "field": {
+        "address": {
+          "help": "Префікс (або адреса), який отримує цей клієнт.",
+          "label": "Адреса",
+          "placeholder": "2001:db8:100:1::/64"
+        },
+        "clientAddress": {
+          "label": "Адреса клієнта"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "duid": {
+          "help": "Унікальний ідентифікатор DHCP клієнта, як його показує RouterOS.",
+          "label": "DUID",
+          "placeholder": "0x00030001..."
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "expiresAfter": {
+          "label": "Спливає через"
+        },
+        "iaType": {
+          "label": "Тип"
+        },
+        "iaid": {
+          "label": "IAID"
+        },
+        "lastSeen": {
+          "label": "Востаннє бачили"
+        },
+        "server": {
+          "label": "Сервер"
+        },
+        "status": {
+          "label": "Стан"
+        }
+      },
+      "label": "Прив'язка DHCPv6",
+      "title": "Прив'язка DHCPv6"
+    },
+    "dhcpv6Client": {
+      "field": {
+        "addDefaultRoute": {
+          "help": "Додає ::/0 через сервер DHCPv6.",
+          "label": "Додати маршрут за замовчуванням"
+        },
+        "address": {
+          "label": "Адреса"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "dhcpServerV6": {
+          "label": "Сервер"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "interface": {
+          "label": "Інтерфейс"
+        },
+        "invalid": {
+          "label": "Недійсний"
+        },
+        "poolName": {
+          "help": "Динамічний пул, до якого додається делегований префікс.",
+          "label": "Пул",
+          "placeholder": "isp6"
+        },
+        "poolPrefixLength": {
+          "help": "Розмір кожної частини, яку видає пул.",
+          "label": "Довжина префікса пулу",
+          "placeholder": "64"
+        },
+        "prefix": {
+          "label": "Префікс"
+        },
+        "request": {
+          "help": "address: адреса для цього інтерфейсу; prefix: делегований префікс, у пул нижче; info: лише інші налаштування.",
+          "label": "Запит"
+        },
+        "status": {
+          "label": "Стан"
+        },
+        "usePeerDns": {
+          "label": "Використовувати DNS піра"
+        }
+      },
+      "label": "Клієнт DHCPv6",
+      "title": "Клієнт DHCPv6"
+    },
+    "dhcpv6Server": {
+      "field": {
+        "addressPool": {
+          "help": "Пул, з якого видаються окремі адреси, якщо він є.",
+          "label": "Пул адрес"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "interface": {
+          "label": "Інтерфейс"
+        },
+        "invalid": {
+          "label": "Недійсний"
+        },
+        "leaseTime": {
+          "label": "Час lease",
+          "placeholder": "30m"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "dhcp6-lan"
+        },
+        "prefixPool": {
+          "help": "Пул, з якого делегуються префікси.",
+          "label": "Пул префіксів"
+        }
+      },
+      "label": "Сервер DHCPv6",
+      "title": "Сервер DHCPv6"
+    },
+    "dnsAdlist": {
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "file": {
+          "help": "Список, що вже є на маршрутизаторі, замість URL. Задається під час додавання списку.",
+          "label": "Файл"
+        },
+        "matchCount": {
+          "label": "Збіги"
+        },
+        "nameCount": {
+          "label": "Імена"
+        },
+        "sslVerify": {
+          "label": "Перевіряти сертифікат"
+        },
+        "url": {
+          "help": "Список у форматі hosts, що перечитується кожні 4 години. Задається під час додавання списку; нове джерело - це новий список.",
+          "label": "URL",
+          "placeholder": "https://example.com/hosts.txt"
+        }
+      },
+      "label": "Adlist",
+      "title": "DNS Adlist"
+    },
+    "dnsForwarder": {
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dnsServers": {
+          "help": "Адреси або імена хостів, через кому. Запити надходять до них і до серверів DoH по черзі, по одному.",
+          "label": "Сервери DNS",
+          "placeholder": "198.51.100.53,198.51.100.54",
+          "suggest": {
+            "1-1-1-1-1-0-0-1": "Cloudflare",
+            "208-67-222-222-208-67-220-220": "OpenDNS",
+            "77-88-8-8-77-88-8-1": "Yandex",
+            "8-8-8-8-8-8-4-4": "Google",
+            "9-9-9-9-149-112-112-112": "Quad9",
+            "94-140-14-14-94-140-15-15": "AdGuard"
+          }
+        },
+        "dohServers": {
+          "help": "URL-адреси DNS over HTTPS, через кому. Їхні імена хостів розв'язуються через власні сервери резолвера.",
+          "label": "Сервери DoH",
+          "placeholder": "https://dns.example/dns-query",
+          "suggest": {
+            "https-cloudflare-dns-com-dns-query": "Cloudflare",
+            "https-common-dot-dns-yandex-net-dns-query": "Yandex",
+            "https-dns-adguard-dns-com-dns-query": "AdGuard",
+            "https-dns-google-dns-query": "Google",
+            "https-dns-quad9-net-dns-query": "Quad9",
+            "https-doh-opendns-com-dns-query": "OpenDNS"
+          }
+        },
+        "name": {
+          "help": "Те, що запис FWD записує в Forward To.",
+          "label": "Назва",
+          "placeholder": "corp"
+        },
+        "verifyDohCert": {
+          "label": "Перевіряти сертифікат DoH"
+        }
+      },
+      "label": "DNS-форвардер",
+      "title": "DNS-форвардер"
+    },
+    "dnsSettings": {
+      "action": {
+        "flushCache": "Очистити кеш",
+        "reloadAdlists": "Перезавантажити Adlists"
+      },
+      "field": {
+        "addressListExtraTime": {
+          "help": "Наскільки довше за TTL відповіді залишається адреса, яку статичний запис додав до списку адрес.",
+          "label": "Додатковий час списку адрес",
+          "placeholder": "0s"
+        },
+        "allowRemoteRequests": {
+          "help": "Відповідати на DNS для інших пристроїв. Закрийте його Firewall від інтернету.",
+          "label": "Allow Remote Requests"
+        },
+        "cacheMaxTtl": {
+          "label": "Макс. TTL кешу",
+          "placeholder": "1w"
+        },
+        "cacheSize": {
+          "label": "Розмір кешу (KiB)"
+        },
+        "cacheUsed": {
+          "label": "Використано кешу (KiB)"
+        },
+        "dohMaxConcurrentQueries": {
+          "label": "Макс. одночасних запитів",
+          "placeholder": "50"
+        },
+        "dohMaxServerConnections": {
+          "label": "Макс. підключень до сервера",
+          "placeholder": "5"
+        },
+        "dohTimeout": {
+          "label": "Тайм-аут",
+          "placeholder": "5s"
+        },
+        "dynamicServers": {
+          "label": "Динамічні сервери"
+        },
+        "maxConcurrentQueries": {
+          "label": "Макс. одночасних запитів",
+          "placeholder": "100"
+        },
+        "maxConcurrentTcpSessions": {
+          "label": "Макс. одночасних сеансів TCP",
+          "placeholder": "20"
+        },
+        "maxUdpPacketSize": {
+          "label": "Макс. розмір пакета UDP",
+          "placeholder": "4096"
+        },
+        "mdnsRepeatIfaces": {
+          "help": "Інтерфейси, між якими повторюється mDNS, через кому. Лише IPv4, і ланцюжок input має приймати UDP 5353 на них.",
+          "label": "Інтерфейси повтору mDNS"
+        },
+        "queryServerTimeout": {
+          "label": "Тайм-аут запиту до сервера",
+          "placeholder": "2s"
+        },
+        "queryTotalTimeout": {
+          "label": "Загальний тайм-аут запиту",
+          "placeholder": "10s"
+        },
+        "servers": {
+          "help": "Висхідні резолвери, через кому.",
+          "label": "Сервери",
+          "placeholder": "1.1.1.1,9.9.9.9",
+          "suggest": {
+            "1-1-1-1-1-0-0-1": "Cloudflare",
+            "208-67-222-222-208-67-220-220": "OpenDNS",
+            "77-88-8-8-77-88-8-1": "Yandex",
+            "8-8-8-8-8-8-4-4": "Google",
+            "9-9-9-9-149-112-112-112": "Quad9",
+            "94-140-14-14-94-140-15-15": "AdGuard"
+          }
+        },
+        "useDohServer": {
+          "help": "DNS over HTTPS. Порожньо означає звичайний DNS. Поки це задано, повернення до звичайного DNS немає; його ім'я хоста розв'язується через Servers або статичний запис для нього.",
+          "label": "Сервер DoH",
+          "placeholder": "https://cloudflare-dns.com/dns-query",
+          "suggest": {
+            "https-cloudflare-dns-com-dns-query": "Cloudflare",
+            "https-common-dot-dns-yandex-net-dns-query": "Yandex",
+            "https-dns-adguard-dns-com-dns-query": "AdGuard",
+            "https-dns-google-dns-query": "Google",
+            "https-dns-quad9-net-dns-query": "Quad9",
+            "https-doh-opendns-com-dns-query": "OpenDNS"
+          }
+        },
+        "verifyDohCert": {
+          "label": "Перевіряти сертифікат DoH"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "Налаштування DNS",
+      "tab": {
+        "cache": "Кеш",
+        "doh": "DoH",
+        "general": "Загальні",
+        "limits": "Ліміти"
+      },
+      "title": "Налаштування DNS"
+    },
+    "dnsStatic": {
+      "field": {
+        "address": {
+          "label": "Адреса"
+        },
+        "addressList": {
+          "help": "Список адрес Firewall, до якого додаються адреси з відповіді. Кожна залишається на TTL відповіді плюс Address List Extra Time резолвера.",
+          "label": "Список адрес",
+          "placeholder": "to_vpn"
+        },
+        "cname": {
+          "label": "Канонічне ім'я"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "forwardTo": {
+          "help": "Назва форвардера або адреса чи ім'я хоста сервера. Порожньо використовує власні сервери резолвера.",
+          "label": "Forward To",
+          "placeholder": "198.51.100.53"
+        },
+        "matchSubdomain": {
+          "label": "Враховувати піддомени"
+        },
+        "mxExchange": {
+          "label": "Поштовий обмінник",
+          "placeholder": "mx1.lan"
+        },
+        "mxPreference": {
+          "label": "Пріоритет",
+          "placeholder": "10"
+        },
+        "name": {
+          "help": "Домен, на який відповідає цей запис. Залиште порожнім для запису Regexp.",
+          "label": "Назва",
+          "placeholder": "server.lan"
+        },
+        "ns": {
+          "label": "Сервер імен",
+          "placeholder": "ns1.lan"
+        },
+        "regexp": {
+          "help": "Використовується замість Name. Пишіть малими літерами: запити приводяться до нижнього регістру перед зіставленням.",
+          "label": "Regexp",
+          "placeholder": "^host[0-9]+\\.example\\.com$"
+        },
+        "srvPort": {
+          "label": "Порт",
+          "placeholder": "0"
+        },
+        "srvPriority": {
+          "label": "Пріоритет",
+          "placeholder": "0"
+        },
+        "srvTarget": {
+          "help": "Без кінцевої крапки. Name вище має бути _service._proto.name, наприклад _sip._tcp.office.lan",
+          "label": "Ціль",
+          "placeholder": "host.lan"
+        },
+        "srvWeight": {
+          "label": "Вага",
+          "placeholder": "0"
+        },
+        "text": {
+          "label": "Текст"
+        },
+        "ttl": {
+          "label": "TTL",
+          "placeholder": "1d"
+        },
+        "type": {
+          "label": "Тип"
+        }
+      },
+      "label": "Запис DNS",
+      "title": "Статичний запис DNS"
+    },
+    "file": {
+      "field": {
+        "contents": {
+          "help": "Текст, до 60000 байтів. Записується один раз; MikroDash не читає його назад.",
+          "label": "Вміст"
+        },
+        "lastModified": {
+          "label": "Остання зміна"
+        },
+        "name": {
+          "help": "Спочатку можна вказати папку, як у flash/notes.txt.",
+          "label": "Назва",
+          "placeholder": "notes.txt"
+        },
+        "size": {
+          "label": "Розмір"
+        },
+        "type": {
+          "label": "Тип"
+        }
+      },
+      "label": "Файл",
+      "title": "Файл"
+    },
+    "fwFilter": {
+      "action": {
+        "disable": "Вимкнути",
+        "enable": "Увімкнути"
+      },
+      "field": {
+        "action": {
+          "label": "Дія"
+        },
+        "addressList": {
+          "label": "Список адрес"
+        },
+        "addressListTimeout": {
+          "help": "Тривалість або none-dynamic / none-static, щоб зберегти запис.",
+          "label": "Тайм-аут",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Байти"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "connectionBytes": {
+          "label": "Байти підключення",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Ліміт підключень",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Назва мітки або no-mark, якщо її немає.",
+          "label": "Мітка з'єднання"
+        },
+        "connectionNatState": {
+          "help": "Список через кому з: srcnat, dstnat, ein-snat, ein-dnat.",
+          "label": "Стан NAT підключення"
+        },
+        "connectionRate": {
+          "label": "Швидкість підключення",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Список через кому з: invalid, established, related, new, untracked.",
+          "label": "Стан підключення",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Тип підключення"
+        },
+        "content": {
+          "label": "Вміст"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Адреса призначення"
+        },
+        "dstAddressList": {
+          "label": "Список адрес призначення"
+        },
+        "dstAddressType": {
+          "label": "Тип адреси призначення"
+        },
+        "dstLimit": {
+          "help": "Швидкість, сплеск, режим і, за бажання, строк дії.",
+          "label": "Ліміт призначення",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Порт призначення",
+          "placeholder": "443 або 1000-2000"
+        },
+        "fragment": {
+          "label": "Фрагмент"
+        },
+        "hotspot": {
+          "help": "Список через кому з: auth, from-client, http, local-dst, to-client. Додайте ! перед елементом, щоб заперечити його.",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "Тип:код. Потребує протоколу ICMP.",
+          "label": "Параметри ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Вхідний порт моста"
+        },
+        "inBridgePortList": {
+          "label": "Список вхідних портів моста"
+        },
+        "inInterface": {
+          "label": "Вхідний інтерфейс"
+        },
+        "inInterfaceList": {
+          "label": "Список вхідних інтерфейсів"
+        },
+        "ingressPriority": {
+          "label": "Вхідний пріоритет"
+        },
+        "ipsecPolicy": {
+          "help": "Напрямок і політика: in або out, потім ipsec або none.",
+          "label": "Політика IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "Параметри IPv4"
+        },
+        "jumpTarget": {
+          "label": "Ціль переходу"
+        },
+        "layer7Protocol": {
+          "label": "Протокол Layer7"
+        },
+        "limit": {
+          "help": "Швидкість, сплеск і одиниця: 10/1s,5:packet.",
+          "label": "Ліміт",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Журнал"
+        },
+        "logPrefix": {
+          "label": "Префікс журналу"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Вихідний порт моста"
+        },
+        "outBridgePortList": {
+          "label": "Список вихідних портів моста"
+        },
+        "outInterface": {
+          "label": "Вихідний інтерфейс"
+        },
+        "outInterfaceList": {
+          "label": "Список вихідних інтерфейсів"
+        },
+        "p2p": {
+          "label": "P2P"
+        },
+        "packetMark": {
+          "help": "Назва мітки або no-mark, якщо її немає.",
+          "label": "Мітка пакета"
+        },
+        "packetSize": {
+          "label": "Розмір пакета",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Пакети"
+        },
+        "perConnectionClassifier": {
+          "label": "Per Connection Classifier",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Збігається з портом джерела або призначення.",
+          "label": "Будь-який порт"
+        },
+        "priority": {
+          "label": "Пріоритет"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "psd": {
+          "help": "Виявлення сканування портів: поріг ваги, затримка, ваги нижніх і верхніх портів.",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "Відсоток, від 1 до 99.",
+          "label": "Random"
+        },
+        "realm": {
+          "label": "Realm"
+        },
+        "rejectWith": {
+          "label": "Відхиляти з"
+        },
+        "routingMark": {
+          "label": "Мітка маршрутизації"
+        },
+        "srcAddress": {
+          "label": "Адреса джерела",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Список адрес джерела"
+        },
+        "srcAddressType": {
+          "label": "Тип адреси джерела"
+        },
+        "srcMacAddress": {
+          "label": "MAC-адреса джерела"
+        },
+        "srcPort": {
+          "label": "Порт джерела"
+        },
+        "tcpFlags": {
+          "help": "Список через кому з: ack, cwr, ece, fin, psh, rst, syn, urg. Додайте ! перед прапорцем, щоб збігатися з його відсутністю.",
+          "label": "Прапорці TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Час",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Хост TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal, not-equal, less-than або greater-than, потім число.",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "Правило фільтра",
+      "tab": {
+        "action": "Дія",
+        "advanced": "Додатково",
+        "extra": "Додатково",
+        "general": "Загальні",
+        "statistics": "Статистика"
+      },
+      "title": "Правило фільтра Firewall"
+    },
+    "fwFilter6": {
+      "action": {
+        "disable": "Вимкнути",
+        "enable": "Увімкнути"
+      },
+      "field": {
+        "action": {
+          "label": "Дія"
+        },
+        "addressList": {
+          "label": "Список адрес"
+        },
+        "addressListTimeout": {
+          "help": "Тривалість або none-dynamic / none-static, щоб зберегти запис.",
+          "label": "Тайм-аут",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Байти"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "connectionBytes": {
+          "label": "Байти підключення",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Ліміт підключень",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Назва мітки або no-mark, якщо її немає.",
+          "label": "Мітка з'єднання"
+        },
+        "connectionNatState": {
+          "help": "Список через кому з: srcnat, dstnat, ein-snat, ein-dnat.",
+          "label": "Стан NAT підключення"
+        },
+        "connectionRate": {
+          "label": "Швидкість підключення",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Список через кому з: invalid, established, related, new, untracked.",
+          "label": "Стан підключення",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Тип підключення"
+        },
+        "content": {
+          "label": "Вміст"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Адреса призначення"
+        },
+        "dstAddressList": {
+          "label": "Список адрес призначення"
+        },
+        "dstAddressType": {
+          "label": "Тип адреси призначення"
+        },
+        "dstLimit": {
+          "help": "Швидкість, сплеск, режим і, за бажання, строк дії.",
+          "label": "Ліміт призначення",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Порт призначення",
+          "placeholder": "443 або 1000-2000"
+        },
+        "headers": {
+          "help": "Список через кому з: hop, dst, route, frag, ah, esp, none, proto.",
+          "label": "Заголовки IPv6"
+        },
+        "hopLimit": {
+          "help": "equal, not-equal, less-than або greater-than, потім число.",
+          "label": "Hop Limit",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "Тип:код. Потребує протоколу ICMP.",
+          "label": "Параметри ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Вхідний порт моста"
+        },
+        "inBridgePortList": {
+          "label": "Список вхідних портів моста"
+        },
+        "inInterface": {
+          "label": "Вхідний інтерфейс"
+        },
+        "inInterfaceList": {
+          "label": "Список вхідних інтерфейсів"
+        },
+        "ingressPriority": {
+          "label": "Вхідний пріоритет"
+        },
+        "ipsecPolicy": {
+          "help": "Напрямок і політика: in або out, потім ipsec або none.",
+          "label": "Політика IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "Ціль переходу"
+        },
+        "limit": {
+          "help": "Швидкість, сплеск і одиниця: 10/1s,5:packet.",
+          "label": "Ліміт",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Журнал"
+        },
+        "logPrefix": {
+          "label": "Префікс журналу"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Вихідний порт моста"
+        },
+        "outBridgePortList": {
+          "label": "Список вихідних портів моста"
+        },
+        "outInterface": {
+          "label": "Вихідний інтерфейс"
+        },
+        "outInterfaceList": {
+          "label": "Список вихідних інтерфейсів"
+        },
+        "packetMark": {
+          "help": "Назва мітки або no-mark, якщо її немає.",
+          "label": "Мітка пакета"
+        },
+        "packetSize": {
+          "label": "Розмір пакета",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Пакети"
+        },
+        "perConnectionClassifier": {
+          "label": "Per Connection Classifier",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Збігається з портом джерела або призначення.",
+          "label": "Будь-який порт"
+        },
+        "priority": {
+          "label": "Пріоритет"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "random": {
+          "help": "Відсоток, від 1 до 99.",
+          "label": "Random"
+        },
+        "rejectWith": {
+          "label": "Відхиляти з"
+        },
+        "routingMark": {
+          "label": "Мітка маршрутизації"
+        },
+        "srcAddress": {
+          "label": "Адреса джерела",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Список адрес джерела"
+        },
+        "srcAddressType": {
+          "label": "Тип адреси джерела"
+        },
+        "srcMacAddress": {
+          "label": "MAC-адреса джерела"
+        },
+        "srcPort": {
+          "label": "Порт джерела"
+        },
+        "tcpFlags": {
+          "help": "Список через кому з: ack, cwr, ece, fin, psh, rst, syn, urg. Додайте ! перед прапорцем, щоб збігатися з його відсутністю.",
+          "label": "Прапорці TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Час",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Хост TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "Правило фільтра IPv6",
+      "tab": {
+        "action": "Дія",
+        "advanced": "Додатково",
+        "extra": "Додатково",
+        "general": "Загальні",
+        "statistics": "Статистика"
+      },
+      "title": "Правило фільтра Firewall IPv6"
+    },
+    "fwMangle": {
+      "action": {
+        "disable": "Вимкнути",
+        "enable": "Увімкнути"
+      },
+      "field": {
+        "action": {
+          "label": "Дія"
+        },
+        "addressList": {
+          "label": "Список адрес"
+        },
+        "addressListTimeout": {
+          "help": "Тривалість або none-dynamic / none-static, щоб зберегти запис.",
+          "label": "Тайм-аут",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Байти"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "connectionBytes": {
+          "label": "Байти підключення",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Ліміт підключень",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Назва мітки або no-mark, якщо її немає.",
+          "label": "Мітка з'єднання"
+        },
+        "connectionNatState": {
+          "help": "Список через кому з: srcnat, dstnat, ein-snat, ein-dnat.",
+          "label": "Стан NAT підключення"
+        },
+        "connectionRate": {
+          "label": "Швидкість підключення",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Список через кому з: invalid, established, related, new, untracked.",
+          "label": "Стан підключення",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Тип підключення"
+        },
+        "content": {
+          "label": "Вміст"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Адреса призначення"
+        },
+        "dstAddressList": {
+          "label": "Список адрес призначення"
+        },
+        "dstAddressType": {
+          "label": "Тип адреси призначення"
+        },
+        "dstLimit": {
+          "help": "Швидкість, сплеск, режим і, за бажання, строк дії.",
+          "label": "Ліміт призначення",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Порт призначення",
+          "placeholder": "443 або 1000-2000"
+        },
+        "fragment": {
+          "label": "Фрагмент"
+        },
+        "hotspot": {
+          "help": "Список через кому з: auth, from-client, http, local-dst, to-client. Додайте ! перед елементом, щоб заперечити його.",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "Тип:код. Потребує протоколу ICMP.",
+          "label": "Параметри ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Вхідний порт моста"
+        },
+        "inBridgePortList": {
+          "label": "Список вхідних портів моста"
+        },
+        "inInterface": {
+          "label": "Вхідний інтерфейс"
+        },
+        "inInterfaceList": {
+          "label": "Список вхідних інтерфейсів"
+        },
+        "ingressPriority": {
+          "label": "Вхідний пріоритет"
+        },
+        "ipsecPolicy": {
+          "help": "Напрямок і політика: in або out, потім ipsec або none.",
+          "label": "Політика IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "Параметри IPv4"
+        },
+        "jumpTarget": {
+          "label": "Ціль переходу"
+        },
+        "layer7Protocol": {
+          "label": "Протокол Layer7"
+        },
+        "limit": {
+          "help": "Швидкість, сплеск і одиниця: 10/1s,5:packet.",
+          "label": "Ліміт",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Журнал"
+        },
+        "logPrefix": {
+          "label": "Префікс журналу"
+        },
+        "newConnectionMark": {
+          "label": "Нова мітка з'єднання"
+        },
+        "newDscp": {
+          "help": "Від 0 до 63 або from-priority / from-priority-to-high-3-bits.",
+          "label": "Новий DSCP"
+        },
+        "newMss": {
+          "help": "Розмір у байтах або clamp-to-pmtu.",
+          "label": "Новий MSS",
+          "placeholder": "clamp-to-pmtu"
+        },
+        "newPacketMark": {
+          "label": "Нова мітка пакета"
+        },
+        "newPriority": {
+          "help": "Від 0 до 7 або from-dscp / from-dscp-high-3-bits / from-ingress.",
+          "label": "Новий пріоритет"
+        },
+        "newRoutingMark": {
+          "label": "Нова мітка маршрутизації"
+        },
+        "newTtl": {
+          "help": "set, increment або decrement, потім число.",
+          "label": "Новий TTL",
+          "placeholder": "set:64"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Вихідний порт моста"
+        },
+        "outBridgePortList": {
+          "label": "Список вихідних портів моста"
+        },
+        "outInterface": {
+          "label": "Вихідний інтерфейс"
+        },
+        "outInterfaceList": {
+          "label": "Список вихідних інтерфейсів"
+        },
+        "p2p": {
+          "label": "P2P"
+        },
+        "packetMark": {
+          "help": "Назва мітки або no-mark, якщо її немає.",
+          "label": "Мітка пакета"
+        },
+        "packetSize": {
+          "label": "Розмір пакета",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Пакети"
+        },
+        "passthrough": {
+          "label": "Passthrough"
+        },
+        "perConnectionClassifier": {
+          "label": "Per Connection Classifier",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Збігається з портом джерела або призначення.",
+          "label": "Будь-який порт"
+        },
+        "priority": {
+          "label": "Пріоритет"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "psd": {
+          "help": "Виявлення сканування портів: поріг ваги, затримка, ваги нижніх і верхніх портів.",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "Відсоток, від 1 до 99.",
+          "label": "Random"
+        },
+        "realm": {
+          "label": "Realm"
+        },
+        "routeDst": {
+          "label": "Призначення маршруту"
+        },
+        "routingMark": {
+          "label": "Мітка маршрутизації"
+        },
+        "sniffId": {
+          "label": "ID сніфера"
+        },
+        "sniffTarget": {
+          "label": "Ціль сніфера"
+        },
+        "sniffTargetPort": {
+          "label": "Порт цілі сніфера"
+        },
+        "srcAddress": {
+          "label": "Адреса джерела",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Список адрес джерела"
+        },
+        "srcAddressType": {
+          "label": "Тип адреси джерела"
+        },
+        "srcMacAddress": {
+          "label": "MAC-адреса джерела"
+        },
+        "srcPort": {
+          "label": "Порт джерела"
+        },
+        "tcpFlags": {
+          "help": "Список через кому з: ack, cwr, ece, fin, psh, rst, syn, urg. Додайте ! перед прапорцем, щоб збігатися з його відсутністю.",
+          "label": "Прапорці TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Час",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Хост TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal, not-equal, less-than або greater-than, потім число.",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "Правило Mangle",
+      "tab": {
+        "action": "Дія",
+        "advanced": "Додатково",
+        "extra": "Додатково",
+        "general": "Загальні",
+        "statistics": "Статистика"
+      },
+      "title": "Правило Mangle Firewall"
+    },
+    "fwMangle6": {
+      "action": {
+        "disable": "Вимкнути",
+        "enable": "Увімкнути"
+      },
+      "field": {
+        "action": {
+          "label": "Дія"
+        },
+        "addressList": {
+          "label": "Список адрес"
+        },
+        "addressListTimeout": {
+          "help": "Тривалість або none-dynamic / none-static, щоб зберегти запис.",
+          "label": "Тайм-аут",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Байти"
+        },
+        "chain": {
+          "label": "Chain"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "connectionBytes": {
+          "label": "Байти підключення",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Ліміт підключень",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Назва мітки або no-mark, якщо її немає.",
+          "label": "Мітка з'єднання"
+        },
+        "connectionNatState": {
+          "help": "Список через кому з: srcnat, dstnat, ein-snat, ein-dnat.",
+          "label": "Стан NAT підключення"
+        },
+        "connectionRate": {
+          "label": "Швидкість підключення",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Список через кому з: invalid, established, related, new, untracked.",
+          "label": "Стан підключення",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Тип підключення"
+        },
+        "content": {
+          "label": "Вміст"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Адреса призначення"
+        },
+        "dstAddressList": {
+          "label": "Список адрес призначення"
+        },
+        "dstAddressType": {
+          "label": "Тип адреси призначення"
+        },
+        "dstLimit": {
+          "help": "Швидкість, сплеск, режим і, за бажання, строк дії.",
+          "label": "Ліміт призначення",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Порт призначення",
+          "placeholder": "443 або 1000-2000"
+        },
+        "dstPrefix": {
+          "label": "Префікс призначення"
+        },
+        "headers": {
+          "help": "Список через кому з: hop, dst, route, frag, ah, esp, none, proto.",
+          "label": "Заголовки IPv6"
+        },
+        "hopLimit": {
+          "help": "equal, not-equal, less-than або greater-than, потім число.",
+          "label": "Hop Limit",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "Тип:код. Потребує протоколу ICMP.",
+          "label": "Параметри ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Вхідний порт моста"
+        },
+        "inBridgePortList": {
+          "label": "Список вхідних портів моста"
+        },
+        "inInterface": {
+          "label": "Вхідний інтерфейс"
+        },
+        "inInterfaceList": {
+          "label": "Список вхідних інтерфейсів"
+        },
+        "ingressPriority": {
+          "label": "Вхідний пріоритет"
+        },
+        "ipsecPolicy": {
+          "help": "Напрямок і політика: in або out, потім ipsec або none.",
+          "label": "Політика IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "Ціль переходу"
+        },
+        "limit": {
+          "help": "Швидкість, сплеск і одиниця: 10/1s,5:packet.",
+          "label": "Ліміт",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Журнал"
+        },
+        "logPrefix": {
+          "label": "Префікс журналу"
+        },
+        "newConnectionMark": {
+          "label": "Нова мітка з'єднання"
+        },
+        "newDscp": {
+          "help": "Від 0 до 63 або from-priority / from-priority-to-high-3-bits.",
+          "label": "Новий DSCP"
+        },
+        "newHopLimit": {
+          "help": "set, increment або decrement, потім число.",
+          "label": "Новий Hop Limit",
+          "placeholder": "set:64"
+        },
+        "newMss": {
+          "help": "Розмір у байтах або clamp-to-pmtu.",
+          "label": "Новий MSS",
+          "placeholder": "clamp-to-pmtu"
+        },
+        "newPacketMark": {
+          "label": "Нова мітка пакета"
+        },
+        "newPriority": {
+          "help": "Від 0 до 7 або from-dscp / from-dscp-high-3-bits / from-ingress.",
+          "label": "Новий пріоритет"
+        },
+        "newRoutingMark": {
+          "label": "Нова мітка маршрутизації"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Вихідний порт моста"
+        },
+        "outBridgePortList": {
+          "label": "Список вихідних портів моста"
+        },
+        "outInterface": {
+          "label": "Вихідний інтерфейс"
+        },
+        "outInterfaceList": {
+          "label": "Список вихідних інтерфейсів"
+        },
+        "packetMark": {
+          "help": "Назва мітки або no-mark, якщо її немає.",
+          "label": "Мітка пакета"
+        },
+        "packetSize": {
+          "label": "Розмір пакета",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Пакети"
+        },
+        "passthrough": {
+          "label": "Passthrough"
+        },
+        "perConnectionClassifier": {
+          "label": "Per Connection Classifier",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Збігається з портом джерела або призначення.",
+          "label": "Будь-який порт"
+        },
+        "priority": {
+          "label": "Пріоритет"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "random": {
+          "help": "Відсоток, від 1 до 99.",
+          "label": "Random"
+        },
+        "routingMark": {
+          "label": "Мітка маршрутизації"
+        },
+        "sniffId": {
+          "label": "ID сніфера"
+        },
+        "sniffTarget": {
+          "label": "Ціль сніфера"
+        },
+        "sniffTargetPort": {
+          "label": "Порт цілі сніфера"
+        },
+        "srcAddress": {
+          "label": "Адреса джерела",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Список адрес джерела"
+        },
+        "srcAddressType": {
+          "label": "Тип адреси джерела"
+        },
+        "srcMacAddress": {
+          "label": "MAC-адреса джерела"
+        },
+        "srcPort": {
+          "label": "Порт джерела"
+        },
+        "srcPrefix": {
+          "label": "Префікс джерела"
+        },
+        "tcpFlags": {
+          "help": "Список через кому з: ack, cwr, ece, fin, psh, rst, syn, urg. Додайте ! перед прапорцем, щоб збігатися з його відсутністю.",
+          "label": "Прапорці TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Час",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Хост TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "Правило Mangle IPv6",
+      "tab": {
+        "action": "Дія",
+        "advanced": "Додатково",
+        "extra": "Додатково",
+        "general": "Загальні",
+        "statistics": "Статистика"
+      },
+      "title": "Правило Mangle Firewall IPv6"
+    },
+    "fwNat": {
+      "action": {
+        "disable": "Вимкнути",
+        "enable": "Увімкнути"
+      },
+      "field": {
+        "action": {
+          "label": "Дія"
+        },
+        "addressList": {
+          "label": "Список адрес"
+        },
+        "addressListTimeout": {
+          "help": "Тривалість або none-dynamic / none-static, щоб зберегти запис.",
+          "label": "Тайм-аут",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Байти"
+        },
+        "chain": {
+          "label": "Ланцюжок"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "connectionBytes": {
+          "label": "Байти з'єднання",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Ліміт з'єднань",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Назва мітки або no-mark, якщо мітки немає.",
+          "label": "Мітка з'єднання"
+        },
+        "connectionRate": {
+          "label": "Швидкість з'єднання",
+          "placeholder": "0-100k"
+        },
+        "connectionType": {
+          "label": "Тип з'єднання"
+        },
+        "content": {
+          "label": "Вміст"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Адреса призначення"
+        },
+        "dstAddressList": {
+          "label": "Список адрес призначення"
+        },
+        "dstAddressType": {
+          "label": "Тип адреси призначення"
+        },
+        "dstLimit": {
+          "help": "Швидкість, сплеск, режим і, за потреби, термін дії.",
+          "label": "Ліміт призначення",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Порт призначення",
+          "placeholder": "443 або 1000-2000"
+        },
+        "fragment": {
+          "label": "Фрагмент"
+        },
+        "hotspot": {
+          "help": "Список через кому: auth, from-client, http, local-dst, to-client. Додайте перед значенням !, щоб заперечити його.",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "Тип:код. Потрібен протокол ICMP.",
+          "label": "Параметри ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Вхідний порт моста"
+        },
+        "inBridgePortList": {
+          "label": "Список вхідних портів моста"
+        },
+        "inInterface": {
+          "label": "Вхідний інтерфейс"
+        },
+        "inInterfaceList": {
+          "label": "Список вхідних інтерфейсів"
+        },
+        "ingressPriority": {
+          "label": "Вхідний пріоритет"
+        },
+        "ipsecPolicy": {
+          "help": "Напрямок і політика: in або out, потім ipsec або none.",
+          "label": "Політика IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "Параметри IPv4"
+        },
+        "jumpTarget": {
+          "label": "Ціль переходу"
+        },
+        "layer7Protocol": {
+          "label": "Протокол Layer7"
+        },
+        "limit": {
+          "help": "Швидкість, сплеск і одиниця: 10/1s,5:packet.",
+          "label": "Ліміт",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Журнал"
+        },
+        "logPrefix": {
+          "label": "Префікс журналу"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Вихідний порт моста"
+        },
+        "outBridgePortList": {
+          "label": "Список вихідних портів моста"
+        },
+        "outInterface": {
+          "label": "Вихідний інтерфейс"
+        },
+        "outInterfaceList": {
+          "label": "Список вихідних інтерфейсів"
+        },
+        "packetMark": {
+          "help": "Назва мітки або no-mark, якщо мітки немає.",
+          "label": "Мітка пакета"
+        },
+        "packetSize": {
+          "label": "Розмір пакета",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Пакети"
+        },
+        "perConnectionClassifier": {
+          "label": "Класифікатор за з'єднанням",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Збігається з портом джерела або призначення.",
+          "label": "Будь-який порт"
+        },
+        "priority": {
+          "label": "Пріоритет"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "psd": {
+          "help": "Виявлення сканування портів: поріг ваги, затримка, ваги низьких і високих портів.",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "Відсоток, від 1 до 99.",
+          "label": "Випадково"
+        },
+        "randomisePorts": {
+          "label": "Випадкові порти"
+        },
+        "realm": {
+          "label": "Realm"
+        },
+        "routingMark": {
+          "label": "Мітка маршрутизації"
+        },
+        "sameNotByDst": {
+          "label": "Same Not By Dst."
+        },
+        "socks5Port": {
+          "label": "Порт SOCKS5"
+        },
+        "socks5Server": {
+          "label": "Сервер SOCKS5"
+        },
+        "socksifyService": {
+          "label": "Сервіс Socksify"
+        },
+        "srcAddress": {
+          "label": "Адреса джерела",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Список адрес джерела"
+        },
+        "srcAddressType": {
+          "label": "Тип адреси джерела"
+        },
+        "srcMacAddress": {
+          "label": "MAC-адреса джерела"
+        },
+        "srcPort": {
+          "label": "Порт джерела"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Час",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "toAddresses": {
+          "label": "До адрес"
+        },
+        "toPorts": {
+          "label": "До портів"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal, not-equal, less-than або greater-than, потім число.",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "Правило NAT",
+      "tab": {
+        "action": "Дія",
+        "advanced": "Додатково",
+        "extra": "Додаткове",
+        "general": "Загальні",
+        "statistics": "Статистика"
+      },
+      "title": "Правило NAT у Firewall"
+    },
+    "fwNat6": {
+      "action": {
+        "disable": "Вимкнути",
+        "enable": "Увімкнути"
+      },
+      "field": {
+        "action": {
+          "label": "Дія"
+        },
+        "addressList": {
+          "label": "Список адрес"
+        },
+        "addressListTimeout": {
+          "help": "Тривалість або none-dynamic / none-static, щоб зберегти запис.",
+          "label": "Тайм-аут",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Байти"
+        },
+        "chain": {
+          "label": "Ланцюжок"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "connectionBytes": {
+          "label": "Байти з'єднання",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "Ліміт з'єднань",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "Назва мітки або no-mark, якщо мітки немає.",
+          "label": "Мітка з'єднання"
+        },
+        "connectionRate": {
+          "label": "Швидкість з'єднання",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "Список через кому: invalid, established, related, new, untracked.",
+          "label": "Стан з'єднання",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "Тип з'єднання"
+        },
+        "content": {
+          "label": "Вміст"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Адреса призначення"
+        },
+        "dstAddressList": {
+          "label": "Список адрес призначення"
+        },
+        "dstAddressType": {
+          "label": "Тип адреси призначення"
+        },
+        "dstLimit": {
+          "help": "Швидкість, сплеск, режим і, за потреби, термін дії.",
+          "label": "Ліміт призначення",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Порт призначення",
+          "placeholder": "443 або 1000-2000"
+        },
+        "headers": {
+          "help": "Список через кому: hop, dst, route, frag, ah, esp, none, proto.",
+          "label": "Заголовки IPv6"
+        },
+        "hopLimit": {
+          "help": "equal, not-equal, less-than або greater-than, потім число.",
+          "label": "Ліміт hop",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "Тип:код. Потрібен протокол ICMP.",
+          "label": "Параметри ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Вхідний порт моста"
+        },
+        "inBridgePortList": {
+          "label": "Список вхідних портів моста"
+        },
+        "inInterface": {
+          "label": "Вхідний інтерфейс"
+        },
+        "inInterfaceList": {
+          "label": "Список вхідних інтерфейсів"
+        },
+        "ingressPriority": {
+          "label": "Вхідний пріоритет"
+        },
+        "ipsecPolicy": {
+          "help": "Напрямок і політика: in або out, потім ipsec або none.",
+          "label": "Політика IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "Ціль переходу"
+        },
+        "limit": {
+          "help": "Швидкість, сплеск і одиниця: 10/1s,5:packet.",
+          "label": "Ліміт",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Журнал"
+        },
+        "logPrefix": {
+          "label": "Префікс журналу"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Вихідний порт моста"
+        },
+        "outBridgePortList": {
+          "label": "Список вихідних портів моста"
+        },
+        "outInterface": {
+          "label": "Вихідний інтерфейс"
+        },
+        "outInterfaceList": {
+          "label": "Список вихідних інтерфейсів"
+        },
+        "packetMark": {
+          "help": "Назва мітки або no-mark, якщо мітки немає.",
+          "label": "Мітка пакета"
+        },
+        "packetSize": {
+          "label": "Розмір пакета",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Пакети"
+        },
+        "perConnectionClassifier": {
+          "label": "Класифікатор за з'єднанням",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Збігається з портом джерела або призначення.",
+          "label": "Будь-який порт"
+        },
+        "priority": {
+          "label": "Пріоритет"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "random": {
+          "help": "Відсоток, від 1 до 99.",
+          "label": "Випадково"
+        },
+        "routingMark": {
+          "label": "Мітка маршрутизації"
+        },
+        "srcAddress": {
+          "label": "Адреса джерела",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Список адрес джерела"
+        },
+        "srcAddressType": {
+          "label": "Тип адреси джерела"
+        },
+        "srcMacAddress": {
+          "label": "MAC-адреса джерела"
+        },
+        "srcPort": {
+          "label": "Порт джерела"
+        },
+        "tcpFlags": {
+          "help": "Список через кому: ack, cwr, ece, fin, psh, rst, syn, urg. Додайте перед прапорцем !, щоб шукати збіг, коли його не встановлено.",
+          "label": "Прапорці TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Час",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "toAddress": {
+          "label": "До адреси"
+        },
+        "toPorts": {
+          "label": "До портів"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "Правило IPv6 NAT",
+      "tab": {
+        "action": "Дія",
+        "advanced": "Додатково",
+        "extra": "Додаткове",
+        "general": "Загальні",
+        "statistics": "Статистика"
+      },
+      "title": "Правило IPv6 NAT у Firewall"
+    },
+    "fwRaw": {
+      "action": {
+        "disable": "Вимкнути",
+        "enable": "Увімкнути"
+      },
+      "field": {
+        "action": {
+          "label": "Дія"
+        },
+        "addressList": {
+          "label": "Список адрес"
+        },
+        "addressListTimeout": {
+          "help": "Тривалість або none-dynamic / none-static, щоб зберегти запис.",
+          "label": "Тайм-аут",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Байти"
+        },
+        "chain": {
+          "label": "Ланцюжок"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "content": {
+          "label": "Вміст"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Адреса призначення"
+        },
+        "dstAddressList": {
+          "label": "Список адрес призначення"
+        },
+        "dstAddressType": {
+          "label": "Тип адреси призначення"
+        },
+        "dstLimit": {
+          "help": "Швидкість, сплеск, режим і, за потреби, термін дії.",
+          "label": "Ліміт призначення",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Порт призначення",
+          "placeholder": "443 або 1000-2000"
+        },
+        "fragment": {
+          "label": "Фрагмент"
+        },
+        "hotspot": {
+          "help": "Список через кому: auth, from-client, http, local-dst, to-client. Додайте перед значенням !, щоб заперечити його.",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "Тип:код. Потрібен протокол ICMP.",
+          "label": "Параметри ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Вхідний порт моста"
+        },
+        "inBridgePortList": {
+          "label": "Список вхідних портів моста"
+        },
+        "inInterface": {
+          "label": "Вхідний інтерфейс"
+        },
+        "inInterfaceList": {
+          "label": "Список вхідних інтерфейсів"
+        },
+        "ingressPriority": {
+          "label": "Вхідний пріоритет"
+        },
+        "ipsecPolicy": {
+          "help": "Напрямок і політика: in або out, потім ipsec або none.",
+          "label": "Політика IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "Параметри IPv4"
+        },
+        "jumpTarget": {
+          "label": "Ціль переходу"
+        },
+        "limit": {
+          "help": "Швидкість, сплеск і одиниця: 10/1s,5:packet.",
+          "label": "Ліміт",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Журнал"
+        },
+        "logPrefix": {
+          "label": "Префікс журналу"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Вихідний порт моста"
+        },
+        "outBridgePortList": {
+          "label": "Список вихідних портів моста"
+        },
+        "outInterface": {
+          "label": "Вихідний інтерфейс"
+        },
+        "outInterfaceList": {
+          "label": "Список вихідних інтерфейсів"
+        },
+        "packetMark": {
+          "help": "Назва мітки або no-mark, якщо мітки немає.",
+          "label": "Мітка пакета"
+        },
+        "packetSize": {
+          "label": "Розмір пакета",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Пакети"
+        },
+        "perConnectionClassifier": {
+          "label": "Класифікатор за з'єднанням",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Збігається з портом джерела або призначення.",
+          "label": "Будь-який порт"
+        },
+        "priority": {
+          "label": "Пріоритет"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "psd": {
+          "help": "Виявлення сканування портів: поріг ваги, затримка, ваги низьких і високих портів.",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "Відсоток, від 1 до 99.",
+          "label": "Випадково"
+        },
+        "srcAddress": {
+          "label": "Адреса джерела",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Список адрес джерела"
+        },
+        "srcAddressType": {
+          "label": "Тип адреси джерела"
+        },
+        "srcMacAddress": {
+          "label": "MAC-адреса джерела"
+        },
+        "srcPort": {
+          "label": "Порт джерела"
+        },
+        "tcpFlags": {
+          "help": "Список через кому: ack, cwr, ece, fin, psh, rst, syn, urg. Додайте перед прапорцем !, щоб шукати збіг, коли його не встановлено.",
+          "label": "Прапорці TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Час",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Хост TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal, not-equal, less-than або greater-than, потім число.",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "Правило Raw",
+      "tab": {
+        "action": "Дія",
+        "advanced": "Додатково",
+        "extra": "Додаткове",
+        "general": "Загальні",
+        "statistics": "Статистика"
+      },
+      "title": "Правило Raw у Firewall"
+    },
+    "fwRaw6": {
+      "action": {
+        "disable": "Вимкнути",
+        "enable": "Увімкнути"
+      },
+      "field": {
+        "action": {
+          "label": "Дія"
+        },
+        "addressList": {
+          "label": "Список адрес"
+        },
+        "addressListTimeout": {
+          "help": "Тривалість або none-dynamic / none-static, щоб зберегти запис.",
+          "label": "Тайм-аут",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "Байти"
+        },
+        "chain": {
+          "label": "Ланцюжок"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "content": {
+          "label": "Вміст"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "Адреса призначення"
+        },
+        "dstAddressList": {
+          "label": "Список адрес призначення"
+        },
+        "dstAddressType": {
+          "label": "Тип адреси призначення"
+        },
+        "dstLimit": {
+          "help": "Швидкість, сплеск, режим і, за потреби, термін дії.",
+          "label": "Ліміт призначення",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "Порт призначення",
+          "placeholder": "443 або 1000-2000"
+        },
+        "headers": {
+          "help": "Список через кому: hop, dst, route, frag, ah, esp, none, proto.",
+          "label": "Заголовки IPv6"
+        },
+        "hopLimit": {
+          "help": "equal, not-equal, less-than або greater-than, потім число.",
+          "label": "Ліміт hop",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "Тип:код. Потрібен протокол ICMP.",
+          "label": "Параметри ICMP",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "Вхідний порт моста"
+        },
+        "inBridgePortList": {
+          "label": "Список вхідних портів моста"
+        },
+        "inInterface": {
+          "label": "Вхідний інтерфейс"
+        },
+        "inInterfaceList": {
+          "label": "Список вхідних інтерфейсів"
+        },
+        "ingressPriority": {
+          "label": "Вхідний пріоритет"
+        },
+        "ipsecPolicy": {
+          "help": "Напрямок і політика: in або out, потім ipsec або none.",
+          "label": "Політика IPsec",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "Ціль переходу"
+        },
+        "limit": {
+          "help": "Швидкість, сплеск і одиниця: 10/1s,5:packet.",
+          "label": "Ліміт",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "Журнал"
+        },
+        "logPrefix": {
+          "label": "Префікс журналу"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "Вихідний порт моста"
+        },
+        "outBridgePortList": {
+          "label": "Список вихідних портів моста"
+        },
+        "outInterface": {
+          "label": "Вихідний інтерфейс"
+        },
+        "outInterfaceList": {
+          "label": "Список вихідних інтерфейсів"
+        },
+        "packetMark": {
+          "help": "Назва мітки або no-mark, якщо мітки немає.",
+          "label": "Мітка пакета"
+        },
+        "packetSize": {
+          "label": "Розмір пакета",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "Пакети"
+        },
+        "perConnectionClassifier": {
+          "label": "Класифікатор за з'єднанням",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "Збігається з портом джерела або призначення.",
+          "label": "Будь-який порт"
+        },
+        "priority": {
+          "label": "Пріоритет"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "random": {
+          "help": "Відсоток, від 1 до 99.",
+          "label": "Випадково"
+        },
+        "srcAddress": {
+          "label": "Адреса джерела",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "Список адрес джерела"
+        },
+        "srcAddressType": {
+          "label": "Тип адреси джерела"
+        },
+        "srcMacAddress": {
+          "label": "MAC-адреса джерела"
+        },
+        "srcPort": {
+          "label": "Порт джерела"
+        },
+        "tcpFlags": {
+          "help": "Список через кому: ack, cwr, ece, fin, psh, rst, syn, urg. Додайте перед прапорцем !, щоб шукати збіг, коли його не встановлено.",
+          "label": "Прапорці TCP",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "Час",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "Хост TLS",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "Правило IPv6 Raw",
+      "tab": {
+        "action": "Дія",
+        "advanced": "Додатково",
+        "extra": "Додаткове",
+        "general": "Загальні",
+        "statistics": "Статистика"
+      },
+      "title": "Правило IPv6 Raw у Firewall"
+    },
+    "ifList": {
+      "field": {
+        "builtin": {
+          "label": "Вбудований"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "exclude": {
+          "help": "Списки, інтерфейси яких ніколи не входять до складу, через кому.",
+          "label": "Виключити"
+        },
+        "include": {
+          "help": "Інші списки, інтерфейси яких також входять до складу, через кому: all, dynamic, static, none або власний список.",
+          "label": "Включити",
+          "placeholder": "dynamic"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "LAN"
+        }
+      },
+      "label": "Список інтерфейсів",
+      "title": "Список інтерфейсів"
+    },
+    "ifListMember": {
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "interface": {
+          "label": "Інтерфейс"
+        },
+        "list": {
+          "label": "Список"
+        }
+      },
+      "label": "Елемент списку інтерфейсів",
+      "title": "Елемент списку інтерфейсів"
+    },
+    "iface": {
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "name": {
+          "label": "Назва"
+        }
+      },
+      "label": "Інтерфейс",
+      "title": "Інтерфейс"
+    },
+    "ipAddress": {
+      "field": {
+        "address": {
+          "label": "Адреса",
+          "placeholder": "192.168.88.1/24"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "interface": {
+          "label": "Інтерфейс",
+          "placeholder": "bridge"
+        },
+        "invalid": {
+          "label": "Недійсний"
+        },
+        "network": {
+          "label": "Мережа"
+        }
+      },
+      "label": "Адреса IPv4",
+      "title": "Адреса IPv4"
+    },
+    "ipPool": {
+      "field": {
+        "available": {
+          "label": "Доступно"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "dhcp-pool"
+        },
+        "nextPool": {
+          "help": "Звідки беруться адреси, коли цей пул вичерпано. Порожнє значення означає, що такого немає.",
+          "label": "Наступний пул"
+        },
+        "ranges": {
+          "help": "Один або кілька діапазонів чи префіксів через кому.",
+          "label": "Діапазони",
+          "placeholder": "10.0.0.50-10.0.0.254"
+        },
+        "total": {
+          "label": "Усього"
+        },
+        "used": {
+          "label": "Використано"
+        }
+      },
+      "label": "Пул IP",
+      "title": "Пул IP"
+    },
+    "ipService": {
+      "field": {
+        "availableFrom": {
+          "help": "Адреси або префікси, яким дозволено підключатися, через кому. Порожнє значення допускає будь-яку адресу.",
+          "label": "«Available From» (доступно з)",
+          "placeholder": "192.0.2.0/24"
+        },
+        "certificate": {
+          "help": "Сертифікат, який пред'являє сервіс TLS. Порожнє значення означає, що сертифіката немає.",
+          "label": "Сертифікат"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "maxSessions": {
+          "label": "Макс. сеансів"
+        },
+        "name": {
+          "label": "Сервіс"
+        },
+        "port": {
+          "label": "Порт"
+        },
+        "proto": {
+          "label": "Протокол"
+        },
+        "remote": {
+          "label": "Віддалений"
+        },
+        "tlsVersion": {
+          "label": "Версія TLS",
+          "placeholder": "any"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "Сервіс IP",
+      "title": "Сервіс IP"
+    },
+    "ipsecIdentity": {
+      "field": {
+        "authMethod": {
+          "label": "Автентифікація"
+        },
+        "certificate": {
+          "label": "Сертифікат"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "generatePolicy": {
+          "label": "Створювати політику"
+        },
+        "matchBy": {
+          "label": "Збіг за"
+        },
+        "modeConfig": {
+          "label": "Mode Config"
+        },
+        "myId": {
+          "help": "auto, address:…, fqdn:…, user-fqdn:…, key-id:… або dn",
+          "label": "Мій ID",
+          "placeholder": "auto"
+        },
+        "password": {
+          "label": "Пароль"
+        },
+        "peer": {
+          "label": "Пір"
+        },
+        "policyTemplateGroup": {
+          "label": "Група шаблонів політик"
+        },
+        "remoteCertificate": {
+          "label": "Віддалений сертифікат"
+        },
+        "remoteId": {
+          "label": "Віддалений ID",
+          "placeholder": "auto"
+        },
+        "secret": {
+          "label": "Попередньо спільний ключ"
+        },
+        "username": {
+          "label": "Ім'я користувача"
+        }
+      },
+      "label": "Ідентичність IPsec",
+      "title": "Ідентичність IPsec"
+    },
+    "ipsecPeer": {
+      "field": {
+        "address": {
+          "help": "Віддалена сторона: адреса, префікс або ім'я для розв'язання.",
+          "label": "Адреса",
+          "placeholder": "203.0.113.10"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "exchangeMode": {
+          "label": "Режим обміну"
+        },
+        "localAddress": {
+          "label": "Локальна адреса"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "branch-office"
+        },
+        "passive": {
+          "help": "Чекати підключення віддаленої сторони, а не ініціювати його.",
+          "label": "Пасивний"
+        },
+        "port": {
+          "label": "Порт"
+        },
+        "ppkSecret": {
+          "label": "Секрет PPK"
+        },
+        "profile": {
+          "label": "Профіль"
+        },
+        "responder": {
+          "label": "Респондер"
+        },
+        "sendInitialContact": {
+          "label": "Надсилати Initial Contact"
+        }
+      },
+      "label": "Пір IPsec",
+      "title": "Пір IPsec"
+    },
+    "ipsecPolicy": {
+      "field": {
+        "action": {
+          "label": "Дія"
+        },
+        "active": {
+          "label": "Активний"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dstAddress": {
+          "label": "Призначення",
+          "placeholder": "192.168.99.0/24"
+        },
+        "dstPort": {
+          "label": "Порт призначення",
+          "placeholder": "any"
+        },
+        "invalid": {
+          "label": "Недійсний"
+        },
+        "ipsecProtocols": {
+          "label": "Протоколи IPsec",
+          "placeholder": "esp"
+        },
+        "level": {
+          "label": "Рівень"
+        },
+        "peer": {
+          "label": "Пір"
+        },
+        "ph2State": {
+          "label": "Фаза 2"
+        },
+        "proposal": {
+          "label": "Пропозиція"
+        },
+        "protocol": {
+          "label": "Протокол",
+          "placeholder": "all"
+        },
+        "srcAddress": {
+          "label": "Джерело",
+          "placeholder": "192.168.88.0/24"
+        },
+        "srcPort": {
+          "label": "Порт джерела",
+          "placeholder": "any"
+        },
+        "template": {
+          "label": "Шаблон"
+        },
+        "tunnel": {
+          "label": "Тунель"
+        }
+      },
+      "label": "Політика IPsec",
+      "title": "Політика IPsec"
+    },
+    "ipv6Address": {
+      "field": {
+        "address": {
+          "label": "Адреса",
+          "placeholder": "2001:db8::1/64"
+        },
+        "advertise": {
+          "help": "Оголошувати цей префікс хостам на інтерфейсі.",
+          "label": "Оголошувати"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "eui64": {
+          "help": "Сформувати останні 64 біти з ідентифікатора інтерфейсу. Залиште їх нульовими в адресі.",
+          "label": "EUI-64"
+        },
+        "interface": {
+          "label": "Інтерфейс",
+          "placeholder": "bridge"
+        },
+        "invalid": {
+          "label": "Недійсний"
+        }
+      },
+      "label": "Адреса IPv6",
+      "title": "Адреса IPv6"
+    },
+    "ipv6Nd": {
+      "field": {
+        "advertiseDns": {
+          "label": "Оголошувати DNS"
+        },
+        "advertiseMacAddress": {
+          "label": "Оголошувати MAC"
+        },
+        "default": {
+          "label": "За замовчуванням"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dns": {
+          "help": "Оголошується, коли Advertise DNS має значення yes; якщо порожньо, оголошуються власні DNS-сервери маршрутизатора.",
+          "label": "DNS-сервери",
+          "placeholder": "2001:db8::53"
+        },
+        "hopLimit": {
+          "label": "Ліміт hop",
+          "placeholder": "unspecified"
+        },
+        "interface": {
+          "help": "Інтерфейс або all для кожного інтерфейсу без власного запису.",
+          "label": "Інтерфейс",
+          "placeholder": "bridge"
+        },
+        "invalid": {
+          "label": "Недійсний"
+        },
+        "managedAddressConfiguration": {
+          "help": "Вказує хостам отримувати адреси від DHCPv6.",
+          "label": "Керована адреса"
+        },
+        "mtu": {
+          "label": "MTU",
+          "placeholder": "unspecified"
+        },
+        "otherConfiguration": {
+          "help": "Вказує хостам отримувати інші параметри, наприклад DNS, від DHCPv6.",
+          "label": "Інша конфігурація"
+        },
+        "raInterval": {
+          "help": "Діапазон, у межах якого надсилаються непрохані оголошення.",
+          "label": "Інтервал RA",
+          "placeholder": "3m20s-10m"
+        },
+        "raLifetime": {
+          "help": "Як довго хости вважають цей маршрутизатор маршрутизатором за замовчуванням; none означає, що він ним не є.",
+          "label": "Час життя RA",
+          "placeholder": "30m"
+        },
+        "raPreference": {
+          "label": "Пріоритет RA"
+        }
+      },
+      "label": "Оголошення маршрутизатора",
+      "title": "Оголошення маршрутизатора"
+    },
+    "ipv6NdPrefix": {
+      "field": {
+        "autonomous": {
+          "help": "Дозволяє хостам формувати власну адресу з префікса (SLAAC).",
+          "label": "Автономний"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "interface": {
+          "label": "Інтерфейс"
+        },
+        "invalid": {
+          "label": "Недійсний"
+        },
+        "onLink": {
+          "help": "Повідомляє хостам, що префікс досяжний у цьому каналі без маршрутизатора.",
+          "label": "У каналі"
+        },
+        "preferredLifetime": {
+          "label": "Бажаний час життя",
+          "placeholder": "1w"
+        },
+        "prefix": {
+          "help": "Префікс для оголошення або none, щоб оголошувати лише параметри.",
+          "label": "Префікс",
+          "placeholder": "2001:db8:1::/64"
+        },
+        "validLifetime": {
+          "label": "Дійсний час життя",
+          "placeholder": "4w2d"
+        }
+      },
+      "label": "Оголошений префікс",
+      "title": "Оголошений префікс"
+    },
+    "ipv6Neighbor": {
+      "field": {
+        "address": {
+          "label": "Адреса"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "interface": {
+          "label": "Інтерфейс"
+        },
+        "macAddress": {
+          "label": "MAC-адреса"
+        },
+        "router": {
+          "label": "Маршрутизатор"
+        },
+        "status": {
+          "label": "Стан"
+        }
+      },
+      "label": "Сусід IPv6",
+      "title": "Сусід IPv6"
+    },
+    "ipv6Pool": {
+      "field": {
+        "actualPrefix": {
+          "label": "Фактичний префікс"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "inactive": {
+          "label": "Неактивний"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "lan-pd"
+        },
+        "preferredLifetime": {
+          "label": "Бажаний час життя"
+        },
+        "prefix": {
+          "help": "Префікс, частини якого роздає пул.",
+          "label": "Префікс",
+          "placeholder": "2001:db8:100::/48"
+        },
+        "prefixLength": {
+          "help": "Розмір кожної виданої частини, зазвичай 64.",
+          "label": "Довжина префікса",
+          "placeholder": "64"
+        },
+        "validLifetime": {
+          "label": "Дійсний час життя"
+        }
+      },
+      "label": "Пул IPv6",
+      "title": "Пул IPv6"
+    },
+    "ipv6PoolUsed": {
+      "field": {
+        "info": {
+          "label": "Інформація"
+        },
+        "owner": {
+          "label": "Власник"
+        },
+        "pool": {
+          "label": "Пул"
+        },
+        "prefix": {
+          "label": "Префікс"
+        }
+      },
+      "label": "Використання пулу IPv6",
+      "title": "Використання пулу IPv6"
+    },
+    "logAction": {
+      "field": {
+        "diskFileCount": {
+          "label": "Кількість файлів"
+        },
+        "diskFileName": {
+          "label": "Назва файлу"
+        },
+        "diskLinesPerFile": {
+          "label": "Рядків на файл"
+        },
+        "diskStopOnFull": {
+          "label": "Зупинитися, коли заповнено"
+        },
+        "emailTo": {
+          "label": "Кому надсилати"
+        },
+        "isDefault": {
+          "label": "За замовчуванням"
+        },
+        "memoryLines": {
+          "label": "Рядків у пам'яті"
+        },
+        "memoryStopOnFull": {
+          "label": "Зупинитися, коли заповнено"
+        },
+        "name": {
+          "label": "Назва"
+        },
+        "remote": {
+          "label": "Віддалена адреса"
+        },
+        "remoteLogFormat": {
+          "label": "Формат"
+        },
+        "remotePort": {
+          "label": "Віддалений порт"
+        },
+        "remoteProtocol": {
+          "label": "Протокол"
+        },
+        "script": {
+          "help": "Скрипт, що виконується для кожного відповідного рядка. Змінювати його можуть лише глобальні адміністратори.",
+          "label": "Скрипт"
+        },
+        "srcAddress": {
+          "label": "Адреса джерела"
+        },
+        "target": {
+          "label": "Ціль"
+        }
+      },
+      "label": "Дія журналювання",
+      "title": "Дія журналювання"
+    },
+    "logRule": {
+      "field": {
+        "action": {
+          "label": "Дія"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "isDefault": {
+          "label": "За замовчуванням"
+        },
+        "prefix": {
+          "label": "Префікс"
+        },
+        "regex": {
+          "help": "Лише рядки, повідомлення яких збігається.",
+          "label": "Регулярний вираз"
+        },
+        "topics": {
+          "help": "Теми через кому; ! виключає тему.",
+          "label": "Теми",
+          "placeholder": "info,!debug"
+        }
+      },
+      "label": "Правило журналювання",
+      "title": "Правило журналювання"
+    },
+    "netwatch": {
+      "field": {
+        "accept-icmp-time-exceeded": {
+          "help": "Вважати відповідь time-exceeded відповіддю, для перевірки з низьким TTL.",
+          "label": "Приймати ICMP time exceeded"
+        },
+        "certificate": {
+          "help": "Назва сертифіката в /certificate.",
+          "label": "Сертифікат клієнта",
+          "placeholder": "none"
+        },
+        "check-certificate": {
+          "help": "Перевіряти ланцюжок сервера за сховищем сертифікатів маршрутизатора.",
+          "label": "Перевіряти сертифікат"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dns-server": {
+          "help": "Запитувати цей сервер, а не власний сервер маршрутизатора.",
+          "label": "DNS-сервер",
+          "placeholder": "з /ip/dns"
+        },
+        "early-failure-detection": {
+          "help": "Повідомляти down, щойно перевірка не може пройти, не чекаючи кожного пакета.",
+          "label": "Раннє виявлення збою"
+        },
+        "early-success-detection": {
+          "help": "Повідомляти up, щойно перевірка не може провалитися, не чекаючи кожного пакета.",
+          "label": "Раннє виявлення успіху"
+        },
+        "host": {
+          "help": "Адреса для перевірки. Для перевірки DNS це ім'я для розв'язання.",
+          "label": "Хост",
+          "placeholder": "8.8.8.8"
+        },
+        "http-codes": {
+          "help": "Коди стану, що вважаються up: діапазони через кому, наприклад 200-299,301-302.",
+          "label": "Прийнятні коди HTTP",
+          "placeholder": "100-299"
+        },
+        "ignore-initial-down": {
+          "help": "Не запускати скрипт down, якщо перший результат down.",
+          "label": "Ігнорувати початковий down"
+        },
+        "ignore-initial-up": {
+          "help": "Не запускати скрипт up, якщо перший результат up.",
+          "label": "Ігнорувати початковий up"
+        },
+        "interval": {
+          "help": "Як часто перевіряти, у форматі часу RouterOS: 30s, 5m, 1h.",
+          "label": "Інтервал",
+          "placeholder": "10s"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "isp-gateway"
+        },
+        "packet-count": {
+          "help": "Кількість пакетів ICMP за одну перевірку.",
+          "label": "Кількість пакетів",
+          "placeholder": "10"
+        },
+        "packet-interval": {
+          "help": "Час між пакетами однієї перевірки.",
+          "label": "Інтервал між пакетами",
+          "placeholder": "50ms"
+        },
+        "packet-size": {
+          "help": "Загальний розмір IP-пакета, надсилається з прапорцем don't-fragment.",
+          "label": "Розмір пакета",
+          "placeholder": "50"
+        },
+        "port": {
+          "label": "Порт"
+        },
+        "record-type": {
+          "label": "Тип запису"
+        },
+        "src-address": {
+          "help": "Перевіряти з цієї адреси. Якщо маршрутизатор її не має, хост вважається down.",
+          "label": "Адреса джерела"
+        },
+        "start-delay": {
+          "help": "Затримка перед першою перевіркою після додавання або вмикання запису.",
+          "label": "Затримка запуску",
+          "placeholder": "3s"
+        },
+        "startup-delay": {
+          "help": "Затримка перед перевіркою після завантаження маршрутизатора.",
+          "label": "Затримка після завантаження",
+          "placeholder": "5m"
+        },
+        "thr-avg": {
+          "help": "Down, коли середній час відповіді перевищує це значення.",
+          "label": "Макс. середній RTT",
+          "placeholder": "100ms"
+        },
+        "thr-http-time": {
+          "help": "Down, коли відповідь триває довше.",
+          "label": "Макс. час відповіді",
+          "placeholder": "10s"
+        },
+        "thr-jitter": {
+          "help": "Down, коли різниця між макс. і мін. часом відповіді перевищує це значення.",
+          "label": "Макс. джитер",
+          "placeholder": "1s"
+        },
+        "thr-loss-count": {
+          "help": "Down, коли втрачено стільки пакетів.",
+          "label": "Макс. втрачених пакетів",
+          "placeholder": "без обмеження"
+        },
+        "thr-loss-percent": {
+          "help": "Down, коли втрачено таку частку пакетів.",
+          "label": "Макс. втрат, %",
+          "placeholder": "85"
+        },
+        "thr-max": {
+          "help": "Down, коли будь-який час відповіді перевищує це значення.",
+          "label": "Макс. RTT",
+          "placeholder": "1s"
+        },
+        "thr-stdev": {
+          "help": "Down, коли стандартне відхилення часу відповіді перевищує це значення.",
+          "label": "Макс. відхилення RTT",
+          "placeholder": "250ms"
+        },
+        "thr-tcp-conn-time": {
+          "help": "Down, коли TCP-рукостискання триває довше. До 30s.",
+          "label": "Макс. час підключення",
+          "placeholder": "1s"
+        },
+        "timeout": {
+          "label": "Тайм-аут",
+          "placeholder": "1s"
+        },
+        "ttl": {
+          "label": "TTL",
+          "placeholder": "255"
+        },
+        "type": {
+          "label": "Перевірка"
+        }
+      },
+      "label": "Хост NetWatch",
+      "tab": {
+        "general": "Загальні",
+        "probe": "Перевірка"
+      },
+      "title": "Хост NetWatch"
+    },
+    "ntpClient": {
+      "field": {
+        "enabled": {
+          "label": "Увімкнено"
+        },
+        "freqDrift": {
+          "label": "Дрейф частоти"
+        },
+        "mode": {
+          "label": "Режим"
+        },
+        "servers": {
+          "help": "Адреси або імена хостів через кому. Параметри окремих серверів на вкладці Servers.",
+          "label": "Сервери",
+          "placeholder": "pool.ntp.org"
+        },
+        "status": {
+          "label": "Стан"
+        },
+        "syncedServer": {
+          "label": "Синхронізований сервер"
+        },
+        "systemOffset": {
+          "label": "Зсув системи"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "Клієнт NTP",
+      "title": "Клієнт NTP"
+    },
+    "ntpServer": {
+      "field": {
+        "address": {
+          "help": "Адреса або ім'я хоста.",
+          "label": "Адреса",
+          "placeholder": "pool.ntp.org"
+        },
+        "authKey": {
+          "label": "Ключ автентифікації"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "iburst": {
+          "label": "Початковий сплеск"
+        },
+        "maxPoll": {
+          "label": "Макс. опитування",
+          "placeholder": "10"
+        },
+        "minPoll": {
+          "label": "Мін. опитування",
+          "placeholder": "6"
+        }
+      },
+      "label": "Сервер NTP",
+      "title": "Сервер NTP"
+    },
+    "ospfArea": {
+      "field": {
+        "areaId": {
+          "help": "У крапковій формі. 0.0.0.0 це магістральна область.",
+          "label": "ID області",
+          "placeholder": "0.0.0.0"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "defaultCost": {
+          "label": "Вартість за замовчуванням"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "inactive": {
+          "label": "Неактивний"
+        },
+        "instance": {
+          "label": "Екземпляр"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "backbone"
+        },
+        "noSummaries": {
+          "label": "Без підсумків"
+        },
+        "nssaTranslator": {
+          "label": "Транслятор NSSA"
+        },
+        "type": {
+          "label": "Тип"
+        }
+      },
+      "label": "Область OSPF",
+      "title": "Область OSPF"
+    },
+    "ospfInstance": {
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "inFilterChain": {
+          "label": "Вхідний ланцюжок фільтрів"
+        },
+        "inactive": {
+          "label": "Неактивний"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "default-v2"
+        },
+        "originateDefault": {
+          "label": "Originate Default"
+        },
+        "outFilterChain": {
+          "label": "Вихідний ланцюжок фільтрів"
+        },
+        "redistribute": {
+          "label": "Редистрибуція"
+        },
+        "routerId": {
+          "help": "Адреса або назва запису /routing/id. Порожнє значення обирає автоматично.",
+          "label": "ID маршрутизатора",
+          "placeholder": "10.0.0.1"
+        },
+        "version": {
+          "help": "2 для IPv4, 3 для IPv6.",
+          "label": "Версія"
+        }
+      },
+      "label": "Екземпляр OSPF",
+      "title": "Екземпляр OSPF"
+    },
+    "ospfNeighbor": {
+      "field": {
+        "address": {
+          "label": "Адреса"
+        },
+        "adjacency": {
+          "label": "У суміжності"
+        },
+        "area": {
+          "label": "Область"
+        },
+        "instance": {
+          "label": "Екземпляр"
+        },
+        "interface": {
+          "label": "Інтерфейс"
+        },
+        "routerId": {
+          "label": "ID маршрутизатора"
+        },
+        "state": {
+          "label": "Стан"
+        },
+        "stateChanges": {
+          "label": "Зміни стану"
+        }
+      },
+      "label": "Сусід OSPF",
+      "title": "Сусід OSPF"
+    },
+    "ospfTemplate": {
+      "field": {
+        "area": {
+          "label": "Область"
+        },
+        "auth": {
+          "label": "Автентифікація"
+        },
+        "authId": {
+          "label": "ID ключа"
+        },
+        "authKey": {
+          "label": "Ключ автентифікації"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "cost": {
+          "label": "Вартість"
+        },
+        "deadInterval": {
+          "label": "Dead Interval",
+          "placeholder": "40s"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "helloInterval": {
+          "label": "Hello Interval",
+          "placeholder": "10s"
+        },
+        "inactive": {
+          "label": "Неактивний"
+        },
+        "interfaces": {
+          "help": "Через кому або all, static чи dynamic.",
+          "label": "Інтерфейси",
+          "placeholder": "ether1,bridge"
+        },
+        "networks": {
+          "help": "Інтерфейси з адресою в цих мережах.",
+          "label": "Мережі",
+          "placeholder": "192.168.88.0/24"
+        },
+        "passive": {
+          "help": "Оголошувати мережу інтерфейсу, не використовуючи на ньому OSPF.",
+          "label": "Пасивний"
+        },
+        "priority": {
+          "label": "Пріоритет"
+        },
+        "type": {
+          "label": "Тип мережі"
+        }
+      },
+      "label": "Шаблон інтерфейсу OSPF",
+      "title": "Шаблон інтерфейсу OSPF"
+    },
+    "ovpnClient": {
+      "field": {
+        "addDefaultRoute": {
+          "help": "Надсилати весь трафік через тунель.",
+          "label": "Додати маршрут за замовчуванням"
+        },
+        "auth": {
+          "label": "Автентифікація"
+        },
+        "certificate": {
+          "label": "Сертифікат",
+          "placeholder": "none"
+        },
+        "cipher": {
+          "label": "Шифр"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "connectTo": {
+          "label": "Підключитися до",
+          "placeholder": "vpn.example.com"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "mode": {
+          "label": "Режим"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "ovpn-out1"
+        },
+        "password": {
+          "label": "Пароль"
+        },
+        "port": {
+          "label": "Порт",
+          "placeholder": "1194"
+        },
+        "profile": {
+          "label": "Профіль"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "routeNopull": {
+          "label": "Ігнорувати надіслані маршрути"
+        },
+        "running": {
+          "label": "Працює"
+        },
+        "tlsVersion": {
+          "label": "Версія TLS"
+        },
+        "usePeerDns": {
+          "label": "Використовувати DNS піра"
+        },
+        "user": {
+          "label": "Користувач"
+        },
+        "verifyServerCertificate": {
+          "label": "Перевіряти сертифікат сервера"
+        }
+      },
+      "label": "Клієнт OpenVPN",
+      "title": "Клієнт OpenVPN"
+    },
+    "ovpnServer": {
+      "field": {
+        "auth": {
+          "label": "Автентифікація"
+        },
+        "certificate": {
+          "label": "Сертифікат"
+        },
+        "cipher": {
+          "label": "Шифр"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "defaultProfile": {
+          "label": "Профіль за замовчуванням"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "inactive": {
+          "label": "Неактивний"
+        },
+        "mode": {
+          "label": "Режим"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "ovpn-server1"
+        },
+        "netmask": {
+          "label": "Маска мережі"
+        },
+        "port": {
+          "label": "Порт",
+          "placeholder": "1194"
+        },
+        "protocol": {
+          "label": "Протокол"
+        },
+        "pushRoutes": {
+          "label": "Надсилати маршрути",
+          "placeholder": "192.168.88.0 255.255.255.0"
+        },
+        "redirectGateway": {
+          "label": "Redirect Gateway"
+        },
+        "requireClientCertificate": {
+          "label": "Вимагати сертифікат клієнта"
+        },
+        "tlsVersion": {
+          "label": "Версія TLS"
+        },
+        "userAuthMethod": {
+          "label": "Метод автентифікації користувача"
+        }
+      },
+      "label": "Сервер OpenVPN",
+      "title": "Сервер OpenVPN"
+    },
+    "pppProfile": {
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "localAddress": {
+          "help": "IP-адреса або назва пулу IP",
+          "label": "Локальна адреса"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "for-pppoe"
+        },
+        "onlyOne": {
+          "label": "Лише один сеанс"
+        },
+        "rateLimit": {
+          "label": "Обмеження швидкості",
+          "placeholder": "10M/10M"
+        },
+        "remoteAddress": {
+          "help": "IP-адреса або назва пулу IP",
+          "label": "Віддалена адреса"
+        },
+        "useEncryption": {
+          "label": "Використовувати шифрування"
+        }
+      },
+      "label": "Профіль PPP",
+      "title": "Профіль PPP"
+    },
+    "pppSecret": {
+      "action": {
+        "disable": "Вимкнути",
+        "enable": "Увімкнути"
+      },
+      "field": {
+        "callerId": {
+          "help": "MAC-адреса для PPPoE, IP-адреса для PPTP і L2TP",
+          "label": "Caller ID"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "limitBytesIn": {
+          "label": "Ліміт вхідного (байти)",
+          "placeholder": "0"
+        },
+        "limitBytesOut": {
+          "label": "Ліміт вихідного (байти)",
+          "placeholder": "0"
+        },
+        "localAddress": {
+          "label": "Локальна адреса"
+        },
+        "name": {
+          "label": "Користувач",
+          "placeholder": "subscriber01"
+        },
+        "password": {
+          "help": "залиште порожнім, щоб зберегти поточний пароль",
+          "label": "Пароль"
+        },
+        "profile": {
+          "label": "Профіль",
+          "placeholder": "default"
+        },
+        "remoteAddress": {
+          "label": "Віддалена адреса"
+        },
+        "remoteIpv6Prefix": {
+          "help": "оголошується клієнту для SLAAC",
+          "label": "Віддалений префікс IPv6",
+          "placeholder": "2001:db8:1::/64"
+        },
+        "routes": {
+          "help": "dst-address gateway metric, кілька через коми. Ігнорується для OpenVPN",
+          "label": "Маршрути"
+        },
+        "service": {
+          "label": "Сервіс",
+          "placeholder": "any"
+        }
+      },
+      "label": "Секрет PPP",
+      "title": "Секрет PPP"
+    },
+    "pppoeClient": {
+      "field": {
+        "acName": {
+          "label": "Назва AC"
+        },
+        "addDefaultRoute": {
+          "label": "Додати маршрут за замовчуванням"
+        },
+        "allow": {
+          "label": "Дозволити"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "defaultRouteDistance": {
+          "label": "Відстань маршруту за замовчуванням"
+        },
+        "dialOnDemand": {
+          "label": "Дзвінок на вимогу"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "interface": {
+          "label": "Інтерфейс"
+        },
+        "invalid": {
+          "label": "Недійсний"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "pppoe-out1"
+        },
+        "password": {
+          "label": "Пароль"
+        },
+        "profile": {
+          "label": "Профіль"
+        },
+        "running": {
+          "label": "Працює"
+        },
+        "serviceName": {
+          "label": "Назва сервісу"
+        },
+        "usePeerDns": {
+          "label": "Використовувати DNS піра"
+        },
+        "user": {
+          "label": "Користувач"
+        }
+      },
+      "label": "Клієнт PPPoE",
+      "title": "Клієнт PPPoE"
+    },
+    "queueTree": {
+      "action": {
+        "disable": "Вимкнути",
+        "enable": "Увімкнути",
+        "reset": "Скинути лічильники"
+      },
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "limitAt": {
+          "label": "Limit At",
+          "placeholder": "5M"
+        },
+        "maxLimit": {
+          "help": "0 означає без обмежень.",
+          "label": "Max Limit",
+          "placeholder": "10M"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "назва черги"
+        },
+        "packetMark": {
+          "label": "Мітка пакета"
+        },
+        "parent": {
+          "help": "global, інтерфейс або інша черга дерева.",
+          "label": "Батьківський",
+          "placeholder": "global"
+        },
+        "priority": {
+          "label": "Пріоритет",
+          "placeholder": "8"
+        }
+      },
+      "label": "Дерево черг",
+      "title": "Дерево черг"
+    },
+    "rosGroup": {
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "group-name"
+        },
+        "policy": {
+          "label": "Дозволи"
+        }
+      },
+      "label": "Група користувачів",
+      "title": "Група користувачів"
+    },
+    "rosUser": {
+      "action": {
+        "disable": "Вимкнути",
+        "enable": "Увімкнути"
+      },
+      "field": {
+        "address": {
+          "help": "Входити лише з цих адрес. Порожнє значення дозволяє будь-яку.",
+          "label": "«Allowed Address» (дозволена адреса)",
+          "placeholder": "10.0.0.0/24"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "group": {
+          "label": "Група"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "ім'я користувача"
+        },
+        "password": {
+          "help": "Обов'язково для нового користувача. Під час редагування залиште порожнім, щоб зберегти поточний пароль. Маршрутизатор сам задає мінімальну довжину.",
+          "label": "Пароль"
+        }
+      },
+      "label": "Користувач маршрутизатора",
+      "title": "Користувач маршрутизатора"
+    },
+    "route": {
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "distance": {
+          "label": "Відстань",
+          "placeholder": "1"
+        },
+        "dstAddress": {
+          "label": "Призначення",
+          "placeholder": "0.0.0.0/0"
+        },
+        "gateway": {
+          "label": "Шлюз",
+          "placeholder": "192.168.88.1 або ether1"
+        },
+        "routingTable": {
+          "label": "Таблиця маршрутизації",
+          "placeholder": "main"
+        }
+      },
+      "label": "Маршрут",
+      "title": "Маршрут IPv4"
+    },
+    "route6": {
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "distance": {
+          "label": "Відстань",
+          "placeholder": "1"
+        },
+        "dstAddress": {
+          "label": "Призначення",
+          "placeholder": "::/0"
+        },
+        "gateway": {
+          "label": "Шлюз",
+          "placeholder": "fe80::1%ether1"
+        },
+        "routingTable": {
+          "label": "Таблиця маршрутизації",
+          "placeholder": "main"
+        }
+      },
+      "label": "Маршрут IPv6",
+      "title": "Маршрут IPv6"
+    },
+    "routingRule": {
+      "field": {
+        "action": {
+          "label": "Дія"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dstAddress": {
+          "label": "Призначення",
+          "placeholder": "0.0.0.0/0"
+        },
+        "inactive": {
+          "label": "Неактивний"
+        },
+        "interface": {
+          "help": "Інтерфейс, на який надійшов пакет. Власний трафік маршрутизатора його не має.",
+          "label": "Інтерфейс"
+        },
+        "minPrefix": {
+          "help": "Ігнорувати маршрути в таблиці, коротші за цю довжину префікса.",
+          "label": "Мін. префікс"
+        },
+        "routingMark": {
+          "label": "Мітка маршрутизації"
+        },
+        "srcAddress": {
+          "label": "Джерело",
+          "placeholder": "192.168.88.0/24"
+        },
+        "table": {
+          "label": "Таблиця"
+        }
+      },
+      "label": "Правило маршрутизації",
+      "title": "Правило маршрутизації"
+    },
+    "routingTable": {
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "dynamic": {
+          "label": "Динамічний"
+        },
+        "fib": {
+          "help": "Встановлювати маршрути цієї таблиці для пересилання. Потрібно для політичної маршрутизації.",
+          "label": "FIB"
+        },
+        "invalid": {
+          "label": "Недійсний"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "isp2"
+        }
+      },
+      "label": "Таблиця маршрутизації",
+      "title": "Таблиця маршрутизації"
+    },
+    "scheduler": {
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "interval": {
+          "help": "Як часто повторюється. 0s виконує один раз.",
+          "label": "Інтервал",
+          "placeholder": "1d"
+        },
+        "name": {
+          "label": "Назва"
+        },
+        "nextRun": {
+          "label": "Наступний запуск"
+        },
+        "onEvent": {
+          "help": "Скрипт RouterOS або назва скрипта для запуску. Змінювати його можуть лише глобальні адміністратори.",
+          "label": "On Event"
+        },
+        "owner": {
+          "label": "Власник"
+        },
+        "policy": {
+          "help": "Що може робити код завдання, через кому.",
+          "label": "Політика",
+          "placeholder": "read,write,test"
+        },
+        "runCount": {
+          "label": "Запусків"
+        },
+        "startDate": {
+          "label": "Дата початку",
+          "placeholder": "2026-01-01"
+        },
+        "startTime": {
+          "help": "Час доби або startup, щоб запустити один раз під час завантаження.",
+          "label": "Час початку",
+          "placeholder": "03:00:00"
+        }
+      },
+      "label": "Заплановане завдання",
+      "title": "Заплановане завдання"
+    },
+    "script": {
+      "action": {
+        "run": "Запустити"
+      },
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "dontRequirePermissions": {
+          "help": "Виконувати з власною політикою скрипта, навіть якщо його запускає користувач або планувальник без неї.",
+          "label": "Не вимагати дозволів"
+        },
+        "invalid": {
+          "label": "Недійсний"
+        },
+        "lastStarted": {
+          "label": "Останній запуск"
+        },
+        "name": {
+          "label": "Назва"
+        },
+        "owner": {
+          "label": "Власник"
+        },
+        "policy": {
+          "help": "Що може робити скрипт, через кому: ftp, reboot, read, write, policy, test, password, sniff, sensitive, romon.",
+          "label": "Політика",
+          "placeholder": "read,write,test"
+        },
+        "runCount": {
+          "label": "Запусків"
+        },
+        "source": {
+          "help": "Скрипт RouterOS. Змінювати його можуть лише глобальні адміністратори.",
+          "label": "Джерело"
+        }
+      },
+      "label": "Скрипт",
+      "title": "Скрипт"
+    },
+    "simpleQueue": {
+      "action": {
+        "disable": "Вимкнути",
+        "enable": "Увімкнути",
+        "reset": "Скинути лічильники"
+      },
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "limitAt": {
+          "help": "Гарантована швидкість вивантаження/завантаження.",
+          "label": "Limit At",
+          "placeholder": "5M/5M"
+        },
+        "maxLimit": {
+          "help": "Ліміт вивантаження/завантаження. 0 означає без обмежень.",
+          "label": "Max Limit",
+          "placeholder": "15M/20M"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "назва черги"
+        },
+        "packetMarks": {
+          "label": "Мітки пакетів"
+        },
+        "priority": {
+          "help": "1 найвищий, 8 найнижчий.",
+          "label": "Пріоритет",
+          "placeholder": "8/8"
+        },
+        "target": {
+          "label": "Ціль",
+          "placeholder": "10.0.0.5/32 або інтерфейс"
+        }
+      },
+      "label": "Проста черга",
+      "title": "Проста черга"
+    },
+    "snmp": {
+      "field": {
+        "contact": {
+          "label": "Контакт"
+        },
+        "enabled": {
+          "label": "Увімкнено"
+        },
+        "engineId": {
+          "label": "Engine ID"
+        },
+        "engineIdSuffix": {
+          "label": "Суфікс Engine ID"
+        },
+        "location": {
+          "label": "Розташування"
+        },
+        "srcAddress": {
+          "label": "Адреса джерела"
+        },
+        "trapCommunity": {
+          "label": "Спільнота trap"
+        },
+        "trapGenerators": {
+          "label": "Генератори trap",
+          "placeholder": "interfaces,start-trap,temp-exception"
+        },
+        "trapInterfaces": {
+          "label": "Інтерфейси trap"
+        },
+        "trapTarget": {
+          "help": "Адреси, на які надсилаються trap, через кому.",
+          "label": "Ціль trap"
+        },
+        "trapVersion": {
+          "label": "Версія trap"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "SNMP",
+      "title": "SNMP"
+    },
+    "snmpCommunity": {
+      "field": {
+        "addresses": {
+          "help": "Звідки приймаються запити, через кому.",
+          "label": "Адреси",
+          "placeholder": "192.0.2.0/24"
+        },
+        "authenticationPassword": {
+          "label": "Пароль автентифікації"
+        },
+        "authenticationProtocol": {
+          "label": "Протокол автентифікації",
+          "placeholder": "SHA1"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "encryptionPassword": {
+          "label": "Пароль шифрування"
+        },
+        "encryptionProtocol": {
+          "label": "Протокол шифрування",
+          "placeholder": "AES"
+        },
+        "isDefault": {
+          "label": "За замовчуванням"
+        },
+        "name": {
+          "label": "Назва"
+        },
+        "readAccess": {
+          "label": "Доступ на читання"
+        },
+        "security": {
+          "label": "Безпека"
+        },
+        "writeAccess": {
+          "help": "Доступ на запис дозволяє SNMP змінювати конфігурацію цього маршрутизатора.",
+          "label": "Доступ на запис"
+        }
+      },
+      "label": "Спільнота SNMP",
+      "title": "Спільнота SNMP"
+    },
+    "veth": {
+      "field": {
+        "address": {
+          "help": "Через кому.",
+          "label": "Адреса",
+          "placeholder": "172.17.0.2/24"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "gateway": {
+          "label": "Шлюз",
+          "placeholder": "172.17.0.1"
+        },
+        "gateway6": {
+          "label": "Шлюз IPv6"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "veth1"
+        },
+        "running": {
+          "label": "Працює"
+        }
+      },
+      "label": "VETH",
+      "title": "Інтерфейс VETH"
+    },
+    "vlan": {
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "interface": {
+          "label": "Інтерфейс",
+          "placeholder": "bridge"
+        },
+        "mtu": {
+          "label": "MTU"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "vlan10"
+        },
+        "vlanId": {
+          "label": "VLAN ID"
+        }
+      },
+      "label": "VLAN",
+      "title": "Інтерфейс VLAN"
+    },
+    "vrrp": {
+      "field": {
+        "authentication": {
+          "label": "Автентифікація"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "interface": {
+          "label": "Інтерфейс"
+        },
+        "interval": {
+          "label": "Інтервал",
+          "placeholder": "1s"
+        },
+        "invalid": {
+          "label": "Недійсний"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "vrrp1"
+        },
+        "onBackup": {
+          "label": "On Backup"
+        },
+        "onFail": {
+          "label": "On Fail"
+        },
+        "onMaster": {
+          "label": "On Master"
+        },
+        "password": {
+          "label": "Пароль"
+        },
+        "preemptionMode": {
+          "label": "Витіснення"
+        },
+        "priority": {
+          "help": "Адресу утримує найвищий пріоритет.",
+          "label": "Пріоритет"
+        },
+        "running": {
+          "label": "Працює"
+        },
+        "syncConnectionTracking": {
+          "label": "Синхронізувати відстеження з'єднань"
+        },
+        "v3Protocol": {
+          "label": "Протокол v3"
+        },
+        "version": {
+          "label": "Версія"
+        },
+        "vrid": {
+          "label": "VRID"
+        }
+      },
+      "label": "Інтерфейс VRRP",
+      "title": "Інтерфейс VRRP"
+    },
+    "wgInterface": {
+      "field": {
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "listenPort": {
+          "help": "UDP-порт, до якого підключаються клієнти",
+          "label": "Порт прослуховування",
+          "placeholder": "13231"
+        },
+        "mtu": {
+          "label": "MTU",
+          "placeholder": "1420"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "wireguard1"
+        },
+        "privateKey": {
+          "help": "залиште порожнім: RouterOS створить ключ під час додавання інтерфейсу і збереже поточний під час редагування",
+          "label": "Приватний ключ"
+        },
+        "publicKey": {
+          "label": "Публічний ключ"
+        },
+        "running": {
+          "label": "Працює"
+        }
+      },
+      "label": "Інтерфейс WireGuard",
+      "title": "Інтерфейс WireGuard"
+    },
+    "wgPeer": {
+      "field": {
+        "allowedAddress": {
+          "label": "Дозволені адреси",
+          "placeholder": "10.0.0.2/32, fd00::2/128"
+        },
+        "clientAddress": {
+          "help": "адреса, яку клієнт призначає власному інтерфейсу тунелю",
+          "label": "Адреса клієнта",
+          "placeholder": "10.0.0.2/32"
+        },
+        "clientAllowedAddress": {
+          "help": "RouterOS 7.21 і новіші. Що клієнт спрямовує в тунель; старіші маршрутизатори завжди надсилають усе.",
+          "label": "Дозволені адреси клієнта"
+        },
+        "clientDns": {
+          "label": "DNS клієнта"
+        },
+        "clientEndpoint": {
+          "help": "лише хост: маршрутизатор сам додає порт прослуховування інтерфейсу. Порт тут буде вказано двічі, і клієнт не зможе підключитися.",
+          "label": "Endpoint клієнта",
+          "placeholder": "vpn.example.com"
+        },
+        "clientKeepalive": {
+          "label": "Keepalive клієнта",
+          "placeholder": "25s"
+        },
+        "clientMtu": {
+          "help": "RouterOS 7.25 і новіші. MTU, що записується в конфігурацію клієнта. Залиште порожнім, щоб зберегти значення маршрутизатора; старішому маршрутизатору його не надсилають.",
+          "label": "MTU клієнта",
+          "placeholder": "1420"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "endpointAddress": {
+          "label": "Endpoint",
+          "placeholder": "vpn.example.com або 2001:db8::7"
+        },
+        "endpointPort": {
+          "label": "Порт endpoint"
+        },
+        "interface": {
+          "label": "Інтерфейс",
+          "placeholder": "wireguard1"
+        },
+        "name": {
+          "help": "RouterOS 7.15 і новіші. Не є унікальним, див. примітку вище.",
+          "label": "Назва"
+        },
+        "persistentKeepalive": {
+          "label": "Keepalive",
+          "placeholder": "25s"
+        },
+        "presharedKey": {
+          "help": "залиште порожнім, щоб зберегти поточний ключ",
+          "label": "Попередньо спільний ключ"
+        },
+        "privateKey": {
+          "help": "залиште порожнім, щоб зберегти поточний ключ; введіть `auto`, щоб маршрутизатор створив новий. RouterOS зберігає його, щоб вивести конфігурацію клієнта.",
+          "label": "Приватний ключ клієнта"
+        },
+        "publicKey": {
+          "label": "Публічний ключ"
+        },
+        "responder": {
+          "label": "Респондер"
+        }
+      },
+      "label": "Пір WireGuard",
+      "title": "Пір WireGuard"
+    },
+    "wifiNet": {
+      "action": {
+        "disable": "Вимкнути",
+        "enable": "Увімкнути"
+      },
+      "field": {
+        "authTypes": {
+          "help": "порожнє значення означає відкриту мережу",
+          "label": "Безпека"
+        },
+        "band": {
+          "label": "Діапазон"
+        },
+        "bridge": {
+          "label": "Міст"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "country": {
+          "label": "Країна"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "frequency": {
+          "label": "Частота",
+          "placeholder": "auto або 5180"
+        },
+        "hideSsid": {
+          "label": "Приховати SSID"
+        },
+        "masterInterface": {
+          "help": "радіомодуль, на якому працює цей SSID",
+          "label": "Радіомодуль"
+        },
+        "name": {
+          "label": "Назва інтерфейсу",
+          "placeholder": "wifi1-guest"
+        },
+        "passphrase": {
+          "help": "залиште порожнім, щоб зберегти поточну парольну фразу",
+          "label": "Парольна фраза"
+        },
+        "ssid": {
+          "label": "SSID"
+        },
+        "vlanId": {
+          "label": "VLAN ID"
+        },
+        "width": {
+          "label": "Ширина каналу"
+        }
+      },
+      "label": "Мережа Wi-Fi",
+      "title": "Мережа Wi-Fi"
+    },
+    "wlNet": {
+      "action": {
+        "disable": "Вимкнути",
+        "enable": "Увімкнути"
+      },
+      "field": {
+        "band": {
+          "label": "Діапазон"
+        },
+        "channelWidth": {
+          "label": "Ширина каналу"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "disabled": {
+          "label": "Вимкнено"
+        },
+        "frequency": {
+          "label": "Частота",
+          "placeholder": "auto або 5180"
+        },
+        "hideSsid": {
+          "label": "Приховати SSID"
+        },
+        "masterInterface": {
+          "help": "радіомодуль, на якому працює цей SSID",
+          "label": "Радіомодуль"
+        },
+        "mode": {
+          "label": "Режим"
+        },
+        "name": {
+          "label": "Назва інтерфейсу",
+          "placeholder": "wlan1-guest"
+        },
+        "securityProfile": {
+          "help": "парольна фраза зберігається в профілі, а не тут",
+          "label": "Профіль безпеки"
+        },
+        "ssid": {
+          "label": "SSID"
+        },
+        "vlanId": {
+          "label": "VLAN ID"
+        },
+        "vlanMode": {
+          "label": "Режим VLAN"
+        }
+      },
+      "label": "Мережа Wi-Fi",
+      "title": "Мережа Wi-Fi (застаріла)"
+    },
+    "wlSecProfile": {
+      "field": {
+        "authenticationTypes": {
+          "label": "Автентифікація"
+        },
+        "comment": {
+          "label": "Коментар"
+        },
+        "mode": {
+          "label": "Режим"
+        },
+        "name": {
+          "label": "Назва",
+          "placeholder": "guest-wpa2"
+        },
+        "wpa2PreSharedKey": {
+          "help": "залиште порожнім, щоб зберегти поточну парольну фразу",
+          "label": "Парольна фраза WPA2"
+        },
+        "wpaPreSharedKey": {
+          "help": "залиште порожнім, щоб зберегти поточну парольну фразу",
+          "label": "Парольна фраза WPA"
+        }
+      },
+      "label": "Профіль безпеки",
+      "title": "Профіль безпеки Wi-Fi"
+    }
+  },
+  "scan": {
+    "acct": {
+      "admin-user": {
+        "fix": "Створіть особистий обліковий запис із повними правами, потім вимкніть або видаліть admin.",
+        "title": "Типовий обліковий запис admin увімкнено",
+        "why": "Кожна атака на маршрутизатор MikroTik спершу пробує «admin»."
+      },
+      "full-users": {
+        "fix": "Призначте повсякденним обліковим записам групу без права policy.",
+        "title": "Понад два облікові записи мають повні права",
+        "why": "Кожен обліковий запис, що може змінювати політику, це ще один пароль, який може віддати маршрутизатор зловмиснику."
+      },
+      "no-address": {
+        "fix": "Вкажіть у полі «Allowed Address» кожного облікового запису мережі, з яких він використовується.",
+        "title": "Облікові записи можуть входити з будь-якої адреси",
+        "why": "Викрадений пароль працює звідусіль; список дозволених адрес обмежує, де він працює."
+      },
+      "password-policy": {
+        "fix": "/user settings set minimum-password-length=12 minimum-categories=2",
+        "title": "Мінімальна довжина пароля менша за 8",
+        "why": "Без політики RouterOS приймає будь-який пароль, навіть з однієї літери."
+      },
+      "plaintext-sessions": {
+        "fix": "Змініть пароль цього облікового запису та вимкніть telnet і ftp.",
+        "title": "Хтось увійшов через незахищений протокол",
+        "why": "Пароль сеансу telnet або FTP пройшов мережею у відкритому вигляді."
+      }
+    },
+    "category": {
+      "accounts": "Облікові записи",
+      "certificates": "Сертифікати",
+      "exposed-services": "Відкриті сервіси",
+      "firewall": "Firewall",
+      "management-access": "Доступ до керування",
+      "system": "Система",
+      "wireless": "Бездротова мережа"
+    },
+    "cert": {
+      "expiring": {
+        "fix": "Поновіть або замініть перелічені сертифікати.",
+        "title": "Термін дії сертифіката минув або спливе протягом 30 днів",
+        "why": "Прострочений сертифікат ламає сервіси SSL і VPN, що його використовують, і спокушає вимкнути перевірку."
+      }
+    },
+    "fw": {
+      "dns-open-resolver": {
+        "fix": "Відкидайте вхідний трафік на порт 53 з WAN, або завершіть ланцюжок input правилом drop; або вимкніть «Allow Remote Requests» (дозволити віддалені запити).",
+        "title": "DNS-сервер відповідає на віддалені запити, і ніщо не блокує WAN",
+        "why": "Відкритий резолвер використовують для посилення атак відмови в обслуговуванні проти інших, з вашої адреси."
+      },
+      "forward-invalid": {
+        "fix": "Додайте drop connection-state=invalid до ланцюжка forward.",
+        "title": "Ланцюжок forward не відкидає недійсні пакети",
+        "why": "Недійсні пакети є пошкодженими або поза станом, і LAN не повинна їх бачити."
+      },
+      "forward-wan": {
+        "fix": "Додайте до ланцюжка forward: drop connection-nat-state=!dstnat in-interface-list=WAN (правило defconf).",
+        "title": "Трафік, що пересилається з WAN, не відкидається",
+        "why": "Без нього до LAN доходить усе з інтернету, що може до неї маршрутизуватися, а не лише сервіси з прокинутими портами."
+      },
+      "input-default-drop": {
+        "fix": "Завершіть ланцюжок input правилом drop для всього, що не з LAN (drop in-interface-list=!LAN з defconf).",
+        "title": "Ланцюжок input не відкидає те, що не прийняв",
+        "why": "Без завершального drop кожен сервіс маршрутизатора доступний з кожного інтерфейсу, зокрема з інтернету."
+      },
+      "input-established": {
+        "fix": "Розмістіть accept connection-state=established,related,untracked на початку ланцюжка input.",
+        "title": "Ланцюжок input не приймає встановлені з'єднання",
+        "why": "Без нього відповіді на власний трафік маршрутизатора перевіряються правило за правилом, а завершальний drop їх ламає."
+      },
+      "input-invalid": {
+        "fix": "Додайте drop connection-state=invalid ближче до початку ланцюжка input.",
+        "title": "Ланцюжок input не відкидає недійсні пакети",
+        "why": "Недійсні пакети є пошкодженими або поза станом, і це поширений спосіб зондування."
+      },
+      "ipv6-forward": {
+        "fix": "Завершіть ланцюжок IPv6 forward правилом drop для всього, що не з LAN (drop in-interface-list=!LAN з defconf), або вимкніть IPv6.",
+        "title": "IPv6 увімкнено, а його ланцюжок forward не відкидає решту",
+        "why": "Хости IPv6 у LAN мають глобально маршрутизовані адреси без NAT: без завершального drop інтернет досягає кожного з них."
+      },
+      "ipv6-forward-invalid": {
+        "fix": "Додайте drop connection-state=invalid до ланцюжка IPv6 forward.",
+        "title": "IPv6 увімкнено, а його ланцюжок forward не відкидає недійсні пакети",
+        "why": "Недійсні пакети є пошкодженими або поза станом, і LAN не повинна їх бачити."
+      },
+      "ipv6-input": {
+        "fix": "Завершіть ланцюжок IPv6 input правилом drop для всього, що не з LAN, або вимкніть IPv6.",
+        "title": "IPv6 увімкнено, а його ланцюжок input не відкидає решту",
+        "why": "Адреси IPv6 глобально маршрутизовані: відкритий ланцюжок IPv6 input відкриває маршрутизатор, наскільки б суворим не був ланцюжок IPv4."
+      },
+      "ipv6-input-established": {
+        "fix": "Розмістіть accept connection-state=established,related,untracked на початку ланцюжка IPv6 input.",
+        "title": "IPv6 увімкнено, а його ланцюжок input не приймає встановлені з'єднання",
+        "why": "Без нього відповіді на власний трафік IPv6 маршрутизатора перевіряються правило за правилом, а завершальний drop їх ламає."
+      },
+      "ipv6-input-invalid": {
+        "fix": "Додайте drop connection-state=invalid ближче до початку ланцюжка IPv6 input.",
+        "title": "IPv6 увімкнено, а його ланцюжок input не відкидає недійсні пакети",
+        "why": "Недійсні пакети є пошкодженими або поза станом, і це поширений спосіб зондування."
+      },
+      "rp-filter": {
+        "fix": "/ip settings set rp-filter=loose (або strict на маршрутизаторі з одним підключенням).",
+        "title": "Фільтрацію зворотного шляху вимкнено",
+        "why": "Без неї маршрутизатор приймає пакети з підробленими адресами джерела не на тому інтерфейсі."
+      },
+      "syncookies": {
+        "fix": "/ip settings set tcp-syncookies=yes",
+        "title": "TCP SYN cookies вимкнено",
+        "why": "SYN cookies дозволяють маршрутизатору відповідати під час SYN-флуду."
+      },
+      "wan-in-lan": {
+        "fix": "Видаліть інтерфейс WAN зі списку інтерфейсів LAN.",
+        "title": "Інтерфейс входить і до списку WAN, і до списку LAN",
+        "why": "Правила, записані як «не LAN» або «з WAN», тоді суперечать одне одному щодо нього, а input drop з defconf до нього ніколи не застосовується."
+      }
+    },
+    "mgmt": {
+      "bandwidth-server": {
+        "fix": "/tool bandwidth-server set enabled=no, коли тест не виконується.",
+        "title": "Сервер bandwidth-test увімкнено",
+        "why": "Будь-хто, хто до нього дістанеться, може завантажити канали та процесор маршрутизатора; без автентифікації, зовсім без входу."
+      },
+      "discovery": {
+        "fix": "Вкажіть у IP › Neighbors › Discovery Settings список інтерфейсів LAN.",
+        "title": "Виявлення сусідів працює на списку, що містить WAN",
+        "why": "MNDP, CDP і LLDP повідомляють модель, версію та ідентифікатор усім, хто підключений."
+      },
+      "mac-ping": {
+        "fix": "/tool mac-server ping set enabled=no",
+        "title": "MAC Ping увімкнено",
+        "why": "Він дозволяє сусідам на рівні 2 виявити маршрутизатор."
+      },
+      "mac-telnet": {
+        "fix": "Вкажіть у його «Allowed Interface List» список LAN (або none).",
+        "title": "MAC Telnet дозволено на кожному інтерфейсі",
+        "why": "MAC Telnet показує запит входу будь-кому в тому самому сегменті рівня 2, оминаючи IP Firewall."
+      },
+      "mac-winbox": {
+        "fix": "Вкажіть у його «Allowed Interface List» список LAN (або none).",
+        "title": "MAC WinBox дозволено на кожному інтерфейсі",
+        "why": "MAC WinBox дає повне керування будь-кому в тому самому сегменті рівня 2, оминаючи IP Firewall."
+      },
+      "plaintext-services": {
+        "fix": "Вимкніть telnet, ftp, www і api; керуйте через SSH, WinBox, www-ssl і api-ssl.",
+        "title": "Незахищені сервіси керування увімкнено",
+        "why": "Telnet, FTP, HTTP і звичайний API надсилають логіни та все після них без шифрування."
+      },
+      "romon": {
+        "fix": "/tool romon set enabled=no, якщо він не є частиною керування мережею.",
+        "title": "RoMON увімкнено",
+        "why": "RoMON дозволяє будь-якому сусідові з підтримкою RoMON керувати цим маршрутизатором на рівні 2, поза IP Firewall."
+      },
+      "ssh-crypto": {
+        "fix": "/ip ssh set strong-crypto=yes",
+        "title": "SSH допускає слабку криптографію",
+        "why": "Без strong-crypto SSH і далі пропонує SHA-1 та старіші шифри."
+      },
+      "ssh-forwarding": {
+        "fix": "/ip ssh set forwarding-enabled=no",
+        "title": "Переспрямування портів SSH дозволено",
+        "why": "Користувач, що увійшов, може тунелювати через маршрутизатор до всього, до чого той має доступ."
+      },
+      "ssl-no-certificate": {
+        "fix": "Призначте сертифікат для www-ssl і api-ssl або вимкніть їх.",
+        "title": "Сервіс SSL увімкнено без сертифіката",
+        "why": "www-ssl і api-ssl без сертифіката не працюють і спокушають повернутися до незахищеного сервісу."
+      },
+      "unrestricted-services": {
+        "fix": "Вкажіть у полі «Available From» кожного ввімкненого сервісу мережі керування.",
+        "title": "Сервіси керування приймають підключення з будь-якої адреси",
+        "why": "Сервіс без дозволених адрес відповідає всьому інтернету, якщо Firewall колись його пропустить."
+      }
+    },
+    "svc": {
+      "cloud-ddns": {
+        "fix": "/ip cloud set ddns-enabled=no, якщо ніщо на ньому не спирається.",
+        "title": "IP Cloud DDNS публікує адресу маршрутизатора",
+        "why": "Публічна адреса маршрутизатора публікується під передбачуваним іменем хоста MikroTik."
+      },
+      "l2tp-no-ipsec": {
+        "fix": "/interface l2tp-server server set use-ipsec=required",
+        "title": "Сервер L2TP працює без IPsec",
+        "why": "L2TP сам не шифрує: трафік тунелю та логіни проходять мережею у відкритому вигляді."
+      },
+      "pptp": {
+        "fix": "Вимкніть сервер PPTP і перенесіть клієнтів на WireGuard, IKEv2 або L2TP/IPsec.",
+        "title": "Сервер PPTP увімкнено",
+        "why": "Автентифікація MS-CHAPv2 у PPTP зламана: перехоплені логіни розкриваються офлайн."
+      },
+      "proxy": {
+        "fix": "/ip proxy set enabled=no або обмежте його правилами доступу.",
+        "title": "Вебпроксі увімкнено",
+        "why": "Вебпроксі, доступний ззовні, стає відкритим ретранслятором для чужого трафіку."
+      },
+      "smb": {
+        "fix": "/ip smb set enabled=no",
+        "title": "Файловий сервер SMB запущено",
+        "why": "SMB має довгу історію віддалених вразливостей і не повинен працювати на маршрутизаторі."
+      },
+      "snmp-anywhere": {
+        "fix": "Обмежте адреси кожної спільноти хостами моніторингу.",
+        "title": "Спільнота SNMP відкрита для будь-якої адреси",
+        "why": "Спільнота з адресами 0.0.0.0/0 або ::/0 відповідає всьому інтернету, якщо Firewall пропускає SNMP."
+      },
+      "snmp-public": {
+        "fix": "Перейменуйте або вимкніть спільноту public і встановіть security у authorized або private.",
+        "title": "SNMP відповідає для типової спільноти або без безпеки",
+        "why": "Типова спільнота \"public\" або security=none дозволяє будь-кому, хто має доступ до SNMP, читати конфігурацію маршрутизатора."
+      },
+      "snmp-write": {
+        "fix": "Вимкніть write-access для кожної спільноти.",
+        "title": "Спільнота SNMP має доступ на запис",
+        "why": "Доступ SNMP на запис може змінити конфігурацію маршрутизатора."
+      },
+      "socks": {
+        "fix": "/ip socks set enabled=no",
+        "title": "Проксі SOCKS увімкнено",
+        "why": "Відкритий проксі SOCKS ретранслює чужий трафік через вашу адресу."
+      },
+      "upnp": {
+        "fix": "/ip upnp set enabled=no",
+        "title": "UPnP увімкнено",
+        "why": "UPnP дозволяє будь-якому пристрою в LAN відкривати порти маршрутизатора в інтернет, зокрема шкідливому ПЗ."
+      }
+    },
+    "sys": {
+      "device-mode": {
+        "fix": "Розгляньте /system device-mode update mode=home, підтверджене кнопкою скидання.",
+        "title": "Режим пристрою дозволяє всі функції",
+        "why": "Режим пристрою (RouterOS 7.17+) може вимкнути функції, які використав би зловмисник, як-от планувальник, fetch і сніфер."
+      },
+      "firmware": {
+        "fix": "Оновіть прошивку на сторінці «Пакети», потім перезавантажте.",
+        "title": "Прошивка RouterBOARD відстає від RouterOS",
+        "why": "Завантажувальна прошивка оновлюється окремо та має власні виправлення."
+      },
+      "ntp": {
+        "fix": "Увімкніть клієнт NTP щонайменше з двома серверами.",
+        "title": "Клієнт NTP вимкнено",
+        "why": "Хибний годинник ламає перевірку сертифікатів і робить журнали марними під час розслідування."
+      },
+      "remote-log": {
+        "fix": "Спрямуйте дію журналювання на сервер syslog і надсилайте йому теми info, warning, error і critical.",
+        "title": "Журнали не надсилаються за межі маршрутизатора",
+        "why": "Власний журнал маршрутизатора втрачається після перезавантаження, і його може очистити будь-хто, хто потрапить усередину."
+      },
+      "script-permissions": {
+        "fix": "Зніміть «Don't Require Permissions» з кожного переліченого скрипта.",
+        "title": "Скрипт виконується без перевірки дозволів",
+        "why": "dont-require-permissions дозволяє скрипту робити те, чого не дозволила б політика його власника, коли його запускає щось із нижчими правами."
+      },
+      "update": {
+        "fix": "Установіть оновлення на сторінці «Пакети».",
+        "title": "Доступна новіша версія RouterOS",
+        "why": "Випуски RouterOS містять виправлення безпеки, деякі з них для вразливостей, що експлуатуються віддалено."
+      }
+    },
+    "wifi": {
+      "open": {
+        "fix": "Установіть WPA2 або WPA3 у кожному профілі безпеки.",
+        "title": "Бездротова мережа не має шифрування",
+        "why": "Будь-хто в зоні дії може приєднатися до відкритої мережі й читати її трафік."
+      },
+      "weak": {
+        "fix": "Використовуйте WPA2-PSK або WPA3 лише з CCMP.",
+        "title": "Бездротова мережа допускає WPA або TKIP",
+        "why": "WPA (версія 1) і TKIP зламані й дозволяють клієнту понизити рівень захисту всієї мережі."
+      },
+      "wps": {
+        "fix": "Установіть WPS у disable в кожному профілі безпеки wifi.",
+        "title": "WPS увімкнено",
+        "why": "WPS дозволяє пристрою приєднатися натисканням кнопки або підбором PIN-коду без парольної фрази."
+      }
+    }
+  },
+  "tpl": {
+    "anti-bufferbloat": {
+      "description": "Утримує низьку затримку, коли канал завантажений: CAKE на черзі, встановленій трохи нижче реальної швидкості каналу, щоб черга формувалася в маршрутизаторі, а не в модемі.",
+      "name": "Проти bufferbloat (CAKE)",
+      "var": {
+        "download": "Ліміт завантаження (близько 90% каналу)",
+        "lan_network": "Мережа LAN",
+        "upload": "Ліміт вивантаження (близько 90% каналу)"
+      }
+    },
+    "bridge-vlan": {
+      "description": "Один VLAN на мосту з фільтрацією VLAN: з тегом на транкових портах, без тега на портах доступу, кожен порт доступу переноситься в VLAN, потім вмикається фільтрація VLAN. Розгортайте його по одному разу для кожного VLAN. Перенесення портів між VLAN може відрізати MikroDash, тому кожне розгортання вмикає автоматичне повернення.",
+      "name": "VLAN на мості (транкові порти та порти доступу)",
+      "var": {
+        "access_ports": "Порти доступу (без тега), якщо є",
+        "bridge": "Міст",
+        "tagged_ports": "З тегом: сам міст (якщо маршрутизатор має адресу в цьому VLAN) і кожен транковий порт",
+        "vlan_id": "VLAN ID"
+      }
+    },
+    "dns-and-time": {
+      "description": "Які DNS-сервери опитує маршрутизатор, чи відповідає він на DNS для LAN і за якими серверами NTP тримає час.",
+      "name": "DNS і час",
+      "var": {
+        "answer_lan": "Відповідати на DNS для LAN",
+        "dns_servers": "DNS-сервери",
+        "ntp_primary": "Сервер NTP",
+        "ntp_secondary": "Другий сервер NTP"
+      }
+    },
+    "fair-share": {
+      "description": "Кожен пристрій LAN отримує рівну частку каналу, коли той завантажений, і весь канал, коли ні (PCQ).",
+      "name": "Рівний розподіл на пристрій",
+      "var": {
+        "download": "Завантаження каналу",
+        "lan_network": "Мережа LAN",
+        "upload": "Вивантаження каналу"
+      }
+    },
+    "family-safe-dns": {
+      "description": "Резолвери, що фільтрують сайти для дорослих і шкідливі, з перенаправленням кожного DNS-запиту з LAN на маршрутизатор, щоб фільтрувався й пристрій з іншим резолвером. Поєднуйте з шаблоном Firewall: він змушує маршрутизатор відповідати на DNS.",
+      "name": "Безпечний для родини DNS",
+      "var": {
+        "family_dns": "DNS-сервери з фільтрацією"
+      }
+    },
+    "guest-network": {
+      "description": "Гостьовий VLAN із власними адресами, DHCP і публічним DNS, що досягає інтернету, але не LAN і не маршрутизатора. Він не входить до списку LAN, а його пристрої отримують публічні резолвери, бо шаблон Firewall відкидає DNS до маршрутизатора від усього, що не є LAN.",
+      "name": "Гостьова мережа",
+      "var": {
+        "gateway": "Адреса маршрутизатора в гостьовій мережі",
+        "guest_dns": "DNS-сервери для гостей",
+        "network": "Гостьова мережа, наприклад 192.168.30.0/24",
+        "parent_iface": "Транк: інтерфейс або міст, на якому VLAN має тег",
+        "pool_end": "Остання адреса, яку видає DHCP",
+        "pool_start": "Перша адреса, яку видає DHCP",
+        "prefix": "Довжина префікса",
+        "vlan_id": "VLAN ID",
+        "vlan_name": "Назва інтерфейсу VLAN"
+      }
+    },
+    "home-firewall": {
+      "description": "Власний типовий Firewall від MikroTik: маршрутизатор відповідає лише LAN, інтернет не досягає нічого, про що не просили, а LAN маскарадується. Адреса MikroDash приймається до drop.",
+      "name": "Домашній Firewall",
+      "var": {
+        "lan_iface": "Інтерфейс або міст LAN",
+        "wan_iface": "Інтерфейс інтернету"
+      }
+    },
+    "iot-isolation": {
+      "description": "Для пристроїв IoT або гостей: мережа досягає інтернету, але не решти LAN і не сервісів керування маршрутизатора.",
+      "name": "Ізолювати мережу",
+      "var": {
+        "isolated_iface": "Інтерфейс або VLAN для ізоляції"
+      }
+    },
+    "ip-blocklist": {
+      "description": "Відкидає трафік від відомих зловмисників і до відомих серверів шкідливого ПЗ за погодинно агрегованим списком із gitlab.com/multiduplikator-group/mikrotik_blocklist. Власний скрипт оновлення проєкту підтримує актуальним список адрес prod_blocklist кожні 3 години й перериває роботу до будь-яких змін, якщо завантаження неповне або список змінився більш ніж на 30%. Два правила RAW відкидають трафік із зазначених джерел на WAN і до зазначених призначень з LAN; їх додають у кінець таблиці RAW, тому ланцюжок RAW, що вже закінчується загальним accept або drop, потребує перенесення цих правил вище. Перше оновлення виконується на найближчій позначці 3-годинного циклу, що починається о 00:10. Лише IPv4.",
+      "name": "Список блокування шкідливих IP",
+      "var": {
+        "blocklist_file": "Файл списку (_l це Large, _xl Extra Large)",
+        "lan_iface": "Інтерфейс або міст LAN",
+        "wan_iface": "Інтерфейс інтернету"
+      }
+    },
+    "ipv6-firewall": {
+      "description": "Типовий Firewall IPv6 від MikroTik: ICMPv6 і відповіді DHCPv6 дозволено, усе інше ззовні LAN відкидається.",
+      "name": "Firewall IPv6"
+    },
+    "management-lockdown": {
+      "description": "Telnet, FTP і звичайний вебдоступ вимкнено; WinBox, SSH і API доступні лише з мережі адміністратора, адреса MikroDash залишається в списку; сильна криптографія SSH.",
+      "name": "Блокування керування",
+      "var": {
+        "admin_network": "Мережа адміністратора"
+      }
+    },
+    "office-firewall": {
+      "description": "Домашня основа плюс RAW drop для адрес джерела, які ніколи не можуть легітимно надходити з інтернету. Приватні діапазони та carrier NAT навмисно не включено: багато каналів WAN їх використовують.",
+      "name": "Офісний Firewall",
+      "var": {
+        "lan_iface": "Інтерфейс або міст LAN",
+        "wan_iface": "Інтерфейс інтернету"
+      }
+    },
+    "password-policy": {
+      "description": "Довжина та різноманітність, яким має відповідати пароль нового або зміненого облікового запису маршрутизатора. Наявні паролі не перевіряються, доки їх не змінять.",
+      "name": "Політика паролів",
+      "var": {
+        "min_categories": "Потрібні види символів (великі, малі, цифри, символи)",
+        "min_length": "Мінімальна довжина"
+      }
+    },
+    "privacy-essentials": {
+      "description": "Вимикає UPnP, вебпроксі та проксі SOCKS і сервер bandwidth-test, а виявлення сусідів і MAC-доступ залишає лише для LAN.",
+      "name": "Основи приватності"
+    },
+    "remote-syslog": {
+      "description": "Надсилає рядки журналу маршрутизатора рівнів info, warning, error і critical на сервер syslog, а також зберігає їх у пам'яті.",
+      "name": "Віддалений syslog",
+      "var": {
+        "syslog_port": "Порт syslog",
+        "syslog_server": "Сервер syslog"
+      }
+    },
+    "server": {
+      "var": {
+        "api_service": "Сервіс API, який використовує MikroDash",
+        "api_user": "Обліковий запис, під яким MikroDash входить",
+        "mgmt_src": "Адреса MikroDash, як її бачить цей маршрутизатор"
+      }
+    },
+    "site-ntp-server": {
+      "description": "Маршрутизатор бере час із вищого сервера й роздає його в LAN, тож пристрої без доступу до інтернету узгоджують час.",
+      "name": "Сервер NTP сайту",
+      "var": {
+        "upstream_ntp": "Вищий сервер NTP"
+      }
+    },
+    "snmp-v3": {
+      "description": "Спільнота SNMP лише для читання з автентифікацією та шифруванням, доступна для читання лише з сервера моніторингу.",
+      "name": "SNMPv3 лише читання",
+      "var": {
+        "auth_password": "Пароль автентифікації",
+        "contact": "Контакт",
+        "location": "Розташування",
+        "monitor_address": "Сервер моніторингу (адреса/32)",
+        "priv_password": "Пароль шифрування"
+      }
+    },
+    "stack-hardening": {
+      "description": "SYN cookies увімкнено, маршрутизацію від джерела та ICMP-перенаправлення відхилено, вільна фільтрація зворотного шляху (сувора зламала б multi-WAN).",
+      "name": "Захист стека IP"
+    },
+    "three-vlan-home": {
+      "description": "Уся домашня мережа на одному мості: VLAN «Home», «IoT» і «Guest», кожен зі своїми адресами та DHCP, за повним Firewall, що ЗАМІНЮЄ правила фільтра маршрутизатора. «Home» досягає інтернету, маршрутизатора та «IoT»; «IoT» досягає інтернету та «Home» лише через обрані вами порти; «Guest» досягає лише інтернету. Правила для всього іншого, наприклад портів VPN, видаляються: додайте їх назад потім. Після цього керуйте маршрутизатором із «Home». Wi-Fi приєднується до VLAN через власне налаштування VLAN.",
+      "name": "VLAN «Home», «IoT» і «Guest»",
+      "var": {
+        "bridge": "Міст",
+        "guest_gateway": "Адреса маршрутизатора в «Guest»",
+        "guest_network": "Гостьова мережа",
+        "guest_pool_end": "Остання адреса, яку видає DHCP у «Guest»",
+        "guest_pool_start": "Перша адреса, яку видає DHCP у «Guest»",
+        "guest_ports": "Порти доступу «Guest» (без тега), якщо є",
+        "guest_vlan": "VLAN ID для «Guest»",
+        "home_gateway": "Адреса маршрутизатора в «Home»",
+        "home_network": "Мережа «Home»",
+        "home_pool_end": "Остання адреса, яку видає DHCP у «Home»",
+        "home_pool_start": "Перша адреса, яку видає DHCP у «Home»",
+        "home_ports": "Порти доступу «Home» (без тега), якщо є",
+        "home_vlan": "VLAN ID для «Home»",
+        "iot_gateway": "Адреса маршрутизатора в «IoT»",
+        "iot_home_ports": "TCP-порти, які пристрої «IoT» можуть відкривати в «Home» (Home Assistant, MQTT)",
+        "iot_network": "Мережа «IoT»",
+        "iot_pool_end": "Остання адреса, яку видає DHCP у «IoT»",
+        "iot_pool_start": "Перша адреса, яку видає DHCP у «IoT»",
+        "iot_ports": "Порти доступу «IoT» (без тега), якщо є",
+        "iot_vlan": "VLAN ID для «IoT»",
+        "prefix": "Довжина префікса кожної мережі",
+        "tagged_ports": "З тегом у всіх трьох VLAN: сам міст і будь-які транкові порти",
+        "wan_iface": "Інтерфейс інтернету"
+      }
+    },
+    "vlan-network": {
+      "description": "VLAN із тегом на транку з адресою маршрутизатора, пулом і сервером DHCP та самим VLAN у списку LAN, щоб шаблони Firewall вважали його LAN. Розгортайте по одному разу для кожного VLAN: кожен позначається власним id, тож повторне застосування одного не чіпає інші. Його пристрої використовують маршрутизатор для DNS; поєднуйте з «DNS і час».",
+      "name": "Додати мережу VLAN",
+      "var": {
+        "gateway": "Адреса маршрутизатора у VLAN",
+        "network": "Мережа VLAN, наприклад 192.168.10.0/24",
+        "parent_iface": "Транк: інтерфейс або міст, на якому VLAN має тег",
+        "pool_end": "Остання адреса, яку видає DHCP",
+        "pool_start": "Перша адреса, яку видає DHCP",
+        "prefix": "Довжина префікса",
+        "vlan_id": "VLAN ID",
+        "vlan_name": "Назва інтерфейсу VLAN, наприклад vlan10"
+      }
+    },
+    "wireguard-remote-access": {
+      "description": "Інтерфейс WireGuard для віддалених співробітників, його адреса та порт, відкритий через хук mdcfg-allow шаблонів Firewall (спершу розгорніть «Домашній Firewall» або «Офісний Firewall»). Додавайте піри на сторінці WireGuard. Повторне застосування зберігає ключ інтерфейсу.",
+      "name": "Віддалений доступ WireGuard",
+      "var": {
+        "listen_port": "Порт прослуховування",
+        "tunnel_address": "Адреса тунелю маршрутизатора"
+      }
+    }
+  }
+}

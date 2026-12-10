@@ -468,7 +468,8 @@
     "loginOwn": {
       "useItsOwnLogin": "Use its own login",
       "thisDevice": "This device",
-      "willSignInWith": "will sign in with the account below instead of the profile. The MikroDash account stays on the router."
+      "willSignInWith": "will sign in with the account below instead of the profile. The MikroDash account stays on the router.",
+      "switch": "Switch"
     },
     "apiSsl": {
       "switchToApiSsl": "Switch to API-SSL",

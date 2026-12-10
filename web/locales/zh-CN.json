@@ -462,7 +462,8 @@
     "loginOwn": {
       "useItsOwnLogin": "使用其自有登录账户",
       "thisDevice": "此设备",
-      "willSignInWith": "将使用下方的账户登录，而不是配置文件。MikroDash 账户仍保留在路由器上。"
+      "willSignInWith": "将使用下方的账户登录，而不是配置文件。MikroDash 账户仍保留在路由器上。",
+      "switch": "切换"
     },
     "apiSsl": {
       "switchToApiSsl": "切换到 API-SSL",
