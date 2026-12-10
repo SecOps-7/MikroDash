@@ -183,3 +183,58 @@ say('ok  dhcp-client-cutoff names the address MikroDash dials and the client tha
   assert.ok(!/Routing rules/.test(warningText('no-such-code', {}).headline));
   console.log('ok  table-in-use names the count, the change and the escaped table');
 }
+
+// ── EVERY VERB IS A WHOLE SENTENCE (task 16b) ───────────────────────────────
+// A translated verb dropped into a fixed sentence could not agree with it in
+// Polish, Russian, Italian and others, so each sentence now exists once per
+// verb. For every code and every action or variant warningText handles, the
+// English output is a finished sentence (no {{slot}} left) carrying the verb
+// that action implies.
+{
+  const base = { address: '10.0.0.5', interface: 'ether1', destination: '0.0.0.0/0', peer: 'hq', prefix: '10.0.0.1/24',
+    pool: 'isp6', target: 'all', ipsecAction: 'encrypt', ruleAction: 'lookup', table: 'isp2', list: 'LAN', ruleMatch: '!LAN', value: 'ether2' };
+  const three = { delete: 'removes', create: 'adds', update: 'changes' };
+  const two = { delete: 'removes', create: 'changes', update: 'changes' };
+  const disables = { delete: 'removes', disable: 'disables', update: 'changes' };
+  const cases: [string, Record<string, unknown>, Record<string, string>][] = [
+    ['self-cutoff', {}, { delete: 'removes', update: 'alters', create: 'alters' }],
+    ['route-cutoff', {}, three],
+    ['rule-cutoff', {}, three],
+    ['ipsec-cutoff', {}, three],
+    ['ipsec-peer-cutoff', {}, two],
+    ['dhcp-client-cutoff', {}, two],
+    ['address-cutoff', {}, two],
+    ['address-cutoff', { interface: '' }, two],
+    ['dhcpv6-client-cutoff', { via: 'address' }, disables],
+    ['dhcpv6-client-cutoff', { via: 'prefix' }, disables],
+    ['dhcpv6-client-cutoff', { via: 'pool' }, disables],
+    ['slaac-cutoff', { what: 'prefix' }, disables],
+    ['slaac-cutoff', { what: 'advertisement', validLifetime: '1d' }, disables],
+  ];
+  const verbs = ['removes', 'adds', 'changes', 'alters', 'disables'];
+  for (const [code, extra, byAction] of cases) {
+    for (const [action, verb] of Object.entries(byAction)) {
+      const why = warningText(code, { ...base, ...extra, action }).why;
+      assert.ok(!why.includes('{{'), `${code} ${action} leaves a slot: ${why}`);
+      const says = (word: string) => new RegExp('\\b' + word + '\\b').test(why);
+      assert.ok(says(verb), `${code} ${action} should say "${verb}": ${why}`);
+      for (const other of verbs) {
+        if (other !== verb) assert.ok(!says(other), `${code} ${action} also says "${other}": ${why}`);
+      }
+    }
+  }
+  for (const move of ['joins', 'leaves']) {
+    for (const [effect, says] of [['loses-accept', 'stop accepting its traffic'], ['starts-drop', 'drop its traffic']]) {
+      for (const kind of ['interface', 'address']) {
+        const why = warningText('list-cutoff', { ...base, kind, move, effect }).why;
+        assert.ok(!why.includes('{{') && why.includes('would then ' + says) &&
+          why.includes(move === 'joins' ? 'into the list' : 'out of the list'), `list-cutoff ${move} ${effect} ${kind}: ${why}`);
+      }
+    }
+  }
+  for (const [change, says] of [['delete', 'This deletes the list'], ['rename', 'This renames the list'], ['entries', 'This changes what is in the list']]) {
+    const why = warningText('list-redefine', { ...base, change }).why;
+    assert.ok(!why.includes('{{') && why.startsWith(says), `list-redefine ${change}: ${why}`);
+  }
+  say('ok  every guard warning is a whole sentence with the verb its action implies');
+}

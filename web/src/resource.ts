@@ -511,43 +511,47 @@ export function warningText(code: string, w: Record<string, unknown>): { headlin
     return m.html(text(m.vars));
   };
   const act = str(w.action);
-  const verb3 = act === 'delete' ? t('resourceForm.warn.removes') : act === 'create' ? t('resourceForm.warn.adds') : t('resourceForm.warn.changes');
-  const verb2 = act === 'delete' ? t('resourceForm.warn.removes') : t('resourceForm.warn.changes');
-  const verb3d = act === 'delete' ? t('resourceForm.warn.removes') : act === 'disable' ? t('resourceForm.warn.disables') : t('resourceForm.warn.changes');
+  // One whole sentence per verb, picked by the write's action: a verb dropped
+  // into a fixed sentence cannot agree with it in every language.
+  const verb3 = (remove: () => string, add: () => string, change: () => string): string =>
+    (act === 'delete' ? remove : act === 'create' ? add : change)();
+  const verb2 = (remove: () => string, change: () => string): string => (act === 'delete' ? remove : change)();
+  const verb3d = (remove: () => string, disable: () => string, change: () => string): string =>
+    (act === 'delete' ? remove : act === 'disable' ? disable : change)();
   const cut = t('resourceForm.warn.cut');
   const confirm = t('resourceForm.warn.needsConfirming');
   switch (code) {
     case 'self-cutoff':
-      return { headline: cut, why: say({ address: c(w.address), interface: c(w.interface) }, (v) => t('resourceForm.warn.selfCutoff', { ...v, verb: act === 'delete' ? t('resourceForm.warn.removes') : t('resourceForm.warn.alters') })) };
+      return { headline: cut, why: say({ address: c(w.address), interface: c(w.interface) }, (v) => verb2(() => t('resourceForm.warn.selfCutoffRemove', v), () => t('resourceForm.warn.selfCutoffAlter', v))) };
     case 'route-cutoff':
-      return { headline: cut, why: say({ address: c(w.address), destination: c(w.destination) }, (v) => t('resourceForm.warn.routeCutoff', { ...v, verb: verb3 })) };
+      return { headline: cut, why: say({ address: c(w.address), destination: c(w.destination) }, (v) => verb3(() => t('resourceForm.warn.routeCutoffRemove', v), () => t('resourceForm.warn.routeCutoffAdd', v), () => t('resourceForm.warn.routeCutoffChange', v))) };
     case 'route-cutoff-unknown':
       return { headline: cut, why: say({ destination: c(w.destination) }, (v) => t('resourceForm.warn.routeCutoffUnknown', v)) };
     case 'rule-cutoff': {
       const where = str(w.ruleAction) === 'drop' || str(w.ruleAction) === 'unreachable'
         ? say({ action: c(w.ruleAction) }, (v) => t('resourceForm.warn.ruleAnswers', v))
         : say({ table: c(w.table) }, (v) => t('resourceForm.warn.ruleLooksUp', v));
-      return { headline: cut, why: say({ address: c(w.address), destination: c(w.destination), where }, (v) => t('resourceForm.warn.ruleCutoff', { ...v, verb: verb3 })) };
+      return { headline: cut, why: say({ address: c(w.address), destination: c(w.destination), where }, (v) => verb3(() => t('resourceForm.warn.ruleCutoffRemove', v), () => t('resourceForm.warn.ruleCutoffAdd', v), () => t('resourceForm.warn.ruleCutoffChange', v))) };
     }
     case 'ipsec-cutoff':
-      return { headline: cut, why: say({ address: c(w.address), destination: c(w.destination), action: c(w.ipsecAction) }, (v) => t('resourceForm.warn.ipsecCutoff', { ...v, verb: verb3 })) };
+      return { headline: cut, why: say({ address: c(w.address), destination: c(w.destination), action: c(w.ipsecAction) }, (v) => verb3(() => t('resourceForm.warn.ipsecCutoffRemove', v), () => t('resourceForm.warn.ipsecCutoffAdd', v), () => t('resourceForm.warn.ipsecCutoffChange', v))) };
     case 'ipsec-cutoff-unknown':
       return { headline: cut, why: say({ destination: c(w.destination) }, (v) => t('resourceForm.warn.ipsecCutoffUnknown', v)) };
     case 'ipsec-peer-cutoff':
-      return { headline: cut, why: say({ address: c(w.address), peer: c(w.peer) }, (v) => t('resourceForm.warn.ipsecPeerCutoff', { ...v, verb: verb2 })) };
+      return { headline: cut, why: say({ address: c(w.address), peer: c(w.peer) }, (v) => verb2(() => t('resourceForm.warn.ipsecPeerCutoffRemove', v), () => t('resourceForm.warn.ipsecPeerCutoffChange', v))) };
     case 'ipsec-peer-cutoff-unknown':
       return { headline: cut, why: say({ peer: c(w.peer) }, (v) => t('resourceForm.warn.ipsecPeerCutoffUnknown', v)) };
     case 'dhcp-client-cutoff':
-      return { headline: cut, why: say({ address: c(w.address), interface: c(w.interface) }, (v) => t('resourceForm.warn.dhcpClientCutoff', { ...v, verb: verb2 })) };
+      return { headline: cut, why: say({ address: c(w.address), interface: c(w.interface) }, (v) => verb2(() => t('resourceForm.warn.dhcpClientCutoffRemove', v), () => t('resourceForm.warn.dhcpClientCutoffChange', v))) };
     case 'dhcpv6-client-cutoff': {
       const client = say({ interface: c(w.interface) }, (v) => t('resourceForm.warn.dhcpv6Client', v));
       if (str(w.via) === 'address') {
-        return { headline: cut, why: say({ address: c(w.address), client }, (v) => t('resourceForm.warn.dhcpv6Address', { ...v, verb: verb3d })) };
+        return { headline: cut, why: say({ address: c(w.address), client }, (v) => verb3d(() => t('resourceForm.warn.dhcpv6AddressRemove', v), () => t('resourceForm.warn.dhcpv6AddressDisable', v), () => t('resourceForm.warn.dhcpv6AddressChange', v))) };
       }
       const from = str(w.via) === 'pool'
         ? say({ pool: c(w.pool), prefix: c(w.prefix), client }, (v) => t('resourceForm.warn.dhcpv6FromPool', v))
         : say({ prefix: c(w.prefix), client }, (v) => t('resourceForm.warn.dhcpv6FromPrefix', v));
-      return { headline: cut, why: say({ address: c(w.address), from }, (v) => t('resourceForm.warn.dhcpv6Prefix', { ...v, verb: verb3d })) };
+      return { headline: cut, why: say({ address: c(w.address), from }, (v) => verb3d(() => t('resourceForm.warn.dhcpv6PrefixRemove', v), () => t('resourceForm.warn.dhcpv6PrefixDisable', v), () => t('resourceForm.warn.dhcpv6PrefixChange', v))) };
     }
     case 'slaac-cutoff': {
       // NOT IMMEDIATE (#172): a SLAAC address outlives the advertisements that
@@ -560,14 +564,15 @@ export function warningText(code: string, w: Record<string, unknown>): { headlin
         : esc(t('resourceForm.warn.slaacLifetime'));
       return {
         headline: t('resourceForm.warn.cutLater'),
-        why: say({ address: c(w.address), interface: c(w.interface), source, lifetime }, (v) => t('resourceForm.warn.slaacCutoff', { ...v, verb: verb3d })),
+        why: say({ address: c(w.address), interface: c(w.interface), source, lifetime }, (v) => verb3d(() => t('resourceForm.warn.slaacCutoffRemove', v), () => t('resourceForm.warn.slaacCutoffDisable', v), () => t('resourceForm.warn.slaacCutoffChange', v))),
       };
     }
     case 'rule-cutoff-unknown':
       return { headline: cut, why: say({ destination: c(w.destination) }, (v) => t('resourceForm.warn.ruleCutoffUnknown', v)) };
     case 'address-cutoff':
       return { headline: cut, why: say({ address: c(w.address), prefix: c(w.prefix), interface: c(w.interface) }, (v) => (str(w.interface)
-        ? t('resourceForm.warn.addressCutoffOn', { ...v, verb: verb2 }) : t('resourceForm.warn.addressCutoff', { ...v, verb: verb2 }))) };
+        ? verb2(() => t('resourceForm.warn.addressCutoffOnRemove', v), () => t('resourceForm.warn.addressCutoffOnChange', v))
+        : verb2(() => t('resourceForm.warn.addressCutoffRemove', v), () => t('resourceForm.warn.addressCutoffChange', v)))) };
     case 'address-cutoff-unknown':
       return { headline: cut, why: say({ prefix: c(w.prefix) }, (v) => t('resourceForm.warn.addressCutoffUnknown', v)) };
     case 'list-cutoff': {
@@ -581,15 +586,16 @@ export function warningText(code: string, w: Record<string, unknown>): { headlin
       return {
         headline: cut,
         why: say({ who, list: c(w.list), ruleMatch: c(w.ruleMatch) }, (v) => {
-          const effect = str(w.effect) === 'loses-accept' ? t('resourceForm.warn.stopAccepting') : t('resourceForm.warn.drop');
-          return joins ? t('resourceForm.warn.listJoins', { ...v, effect }) : t('resourceForm.warn.listLeaves', { ...v, effect });
+          const stops = str(w.effect) === 'loses-accept';
+          if (joins) return stops ? t('resourceForm.warn.listJoinsStopAccepting', v) : t('resourceForm.warn.listJoinsDrop', v);
+          return stops ? t('resourceForm.warn.listLeavesStopAccepting', v) : t('resourceForm.warn.listLeavesDrop', v);
         }),
       };
     }
     case 'list-redefine': {
-      const verb = str(w.change) === 'delete' ? t('resourceForm.warn.deletes')
-        : str(w.change) === 'rename' ? t('resourceForm.warn.renames') : t('resourceForm.warn.changesWhatIsIn');
-      return { headline: cut, why: say({ list: c(w.list), ruleMatch: c(w.ruleMatch) }, (v) => t('resourceForm.warn.listRedefine', { ...v, verb })) };
+      const change = str(w.change);
+      return { headline: cut, why: say({ list: c(w.list), ruleMatch: c(w.ruleMatch) }, (v) => (change === 'delete' ? t('resourceForm.warn.listRedefineDelete', v)
+        : change === 'rename' ? t('resourceForm.warn.listRedefineRename', v) : t('resourceForm.warn.listRedefineChangeContents', v))) };
     }
     case 'self-lockout': {
       // The matches the check could not evaluate, assumed to match. Named so
