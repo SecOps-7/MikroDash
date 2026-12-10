@@ -8,10 +8,10 @@
  */
 import test from 'node:test';
 import assert from 'node:assert';
-import { initI18n, tGo } from '../src/i18n.ts';
+import { initI18n, keySlug, tGo } from '../src/i18n.ts';
 import { fieldHtml } from '../src/resource.ts';
-import { words } from '../src/pages/security-scan-cards.ts';
-import { tplName, tplDescription, type LibTemplate } from '../src/pages/config-management-cards.ts';
+import { categoryName, words } from '../src/pages/security-scan-cards.ts';
+import { tplName, tplDescription, varLabel, type LibTemplate } from '../src/pages/config-management-cards.ts';
 import { cardLabel } from '../src/pages/dashboard-grid-store.ts';
 import { alertName } from '../src/alert-names.ts';
 import type { ResSchemaField } from '../src/events-hand.ts';
@@ -98,4 +98,30 @@ test('tGo keeps the English for an empty translation', async () => {
   served['/locales/de-go.json'] = { res: { x: { label: '' } } };
   await german();
   assert.strictEqual(tGo('res.x.label', 'Name'), 'Name');
+});
+
+// The same table as TestSlug in cmd/i18ngen: the generator writes the keys, this builds them.
+test('keySlug is the generator\'s slug', () => {
+  const cases: Record<string, string> = {
+    'General': 'general', 'Time Limits': 'time-limits', '1.1.1.1': '1-1-1-1',
+    '2606:4700::1111': '2606-4700-1111', 'Management access': 'management-access', '  a--b ': 'a-b', '': '',
+  };
+  for (const [from, want] of Object.entries(cases)) assert.strictEqual(keySlug(from), want, from);
+});
+
+test('form tabs, suggested names, categories and setting labels are translated for display', async () => {
+  served['/locales/de-go.json'] = {
+    res: { fwFilter: { tab: { general: 'Allgemein' } }, ipv6Pool: { field: { prefixLength: { suggest: { '1-1-1-1': 'Cloudflare-DE' } } } } },
+    scan: { category: { 'management-access': 'Verwaltungszugang' } },
+    tpl: { 'home-firewall': { var: { wan_if: 'WAN-Schnittstelle' } }, server: { var: { mgmt_src: 'Adresse von MikroDash' } } },
+  };
+  await german();
+  assert.strictEqual(categoryName('Management access'), 'Verwaltungszugang');
+  assert.strictEqual(categoryName('Firewall'), 'Firewall');
+  assert.strictEqual(varLabel('canned:home-firewall', { name: 'wan_if', label: 'WAN interface' }), 'WAN-Schnittstelle');
+  assert.strictEqual(varLabel('canned:home-firewall', { name: 'lan_if', label: 'LAN interface' }), 'LAN interface');
+  assert.strictEqual(varLabel('abc', { name: 'wan_if', label: 'Mine' }), 'Mine', 'an operator template is shown as typed');
+  assert.strictEqual(varLabel('abc', { name: 'mgmt_src', label: 'X' }), 'Adresse von MikroDash');
+  const html = fieldHtml('ipv6Pool', field({ suggest: true, input: 'text', suggestLabels: { '1.1.1.1': 'Cloudflare' } }), '', ['1.1.1.1']);
+  assert.match(html, /<option value="1.1.1.1" label="Cloudflare-DE">/);
 });

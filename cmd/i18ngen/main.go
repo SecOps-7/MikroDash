@@ -27,12 +27,22 @@
 //	res.<resKey>.label | .title                   internal/resource
 //	res.<resKey>.action.<actionKey>               internal/resource
 //	res.<resKey>.field.<name>.label|help|placeholder
+//	res.<resKey>.tab.<slug(tab)>                  a form's tab names
+//	res.<resKey>.field.<name>.suggest.<slug(value)>  the name beside a suggested value
 //	area.<pageKey>.tab.<resKey or panelKey>       internal/areas
 //	card.<cardId>.title                           internal/dashcards
 //	scan.<checkId>.title|why|fix                  internal/secscan
+//	scan.category.<slug(category)>                a check's category
+//	tpl.<cannedId>.var.<name>                     a canned template's setting labels
+//	tpl.server.var.<name>                         the settings MikroDash fills itself
 //	alert.<type>.label|desc                       internal/alert
 //	alert.<type>.name                             the report and bell name for a stored type
-//	tpl.<cannedId>.name|description|category      internal/cfgtpl
+//	tpl.<cannedId>.name|description               internal/cfgtpl
+//
+// A slug is the text lower-cased with every run of characters outside a-z0-9
+// turned into one hyphen, so a tab ("Time Limits") or a suggested value
+// ("1.1.1.1") is one key segment and not a path. web/src/i18n.ts keySlug is the
+// same function; both are pinned to one table of cases.
 //
 // The file is nested on the dots, like web/locales/en.json, because that is the
 // shape i18next reads; a check id that itself holds a dot (`mgmt.discovery`)
@@ -138,6 +148,14 @@ func Collect() (map[string]string, error) {
 			put(fb+".label", f.Label)
 			put(fb+".help", f.Help)
 			put(fb+".placeholder", f.Placeholder)
+			put(base+".tab."+slug(f.Tab), f.Tab)
+			if f.OptionsFrom != nil {
+				// The values are RouterOS's and stay as they are; only the name
+				// shown beside one is declared text.
+				for v, name := range f.OptionsFrom.Labels {
+					put(fb+".suggest."+slug(v), name)
+				}
+			}
 		}
 	}
 
@@ -164,6 +182,7 @@ func Collect() (map[string]string, error) {
 		put("scan."+c.ID+".title", c.Title)
 		put("scan."+c.ID+".why", c.Why)
 		put("scan."+c.ID+".fix", c.Fix)
+		put("scan.category."+slug(c.Category), c.Category)
 	}
 
 	// The report and the bell name a stored alert type with LabelFor, which is
@@ -186,7 +205,12 @@ func Collect() (map[string]string, error) {
 	for _, c := range cfgtpl.CannedTemplates() {
 		put("tpl."+c.ID+".name", c.Name)
 		put("tpl."+c.ID+".description", c.Description)
-		put("tpl."+c.ID+".category", c.Category)
+		for _, v := range c.Variables {
+			put("tpl."+c.ID+".var."+v.Name, v.Label)
+		}
+	}
+	for name, v := range cfgtpl.ServerVars {
+		put("tpl.server.var."+name, v.Label)
 	}
 
 	for k := range flat {
@@ -198,6 +222,25 @@ func Collect() (map[string]string, error) {
 		return nil, errors.Join(errs...)
 	}
 	return flat, nil
+}
+
+// slug is a key-safe segment for text that is not one. An empty result is
+// returned as is; put refuses nothing, so Collect checks the keys it builds.
+func slug(s string) string {
+	var b strings.Builder
+	dash := false
+	for _, r := range strings.ToLower(s) {
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+			if dash && b.Len() > 0 {
+				b.WriteByte('-')
+			}
+			dash = false
+			b.WriteRune(r)
+		} else {
+			dash = true
+		}
+	}
+	return b.String()
 }
 
 // Render nests the keys on their dots and writes them sorted, two-space

@@ -18,7 +18,7 @@
 
 import { fieldHtml as ffField, toggleHtml } from './form';
 import { esc, el, modalTabs } from './dom';
-import { t, tGo } from './i18n';
+import { keySlug, t, tGo } from './i18n';
 import type { Socket } from './socket';
 import type { HandEvents, ResSchema, ResSchemaField } from './events-hand';
 
@@ -182,6 +182,12 @@ function localField(resKey: string, f: SchemaField): SchemaField {
   };
 }
 
+/** A form tab's name for display. The raw tab string stays the tab's identity
+ *  (which fields it holds, its count); only the words shown are translated. */
+function tabLabel(resKey: string, tab: string): string {
+  return tGo('res.' + resKey + '.tab.' + keySlug(tab), tab);
+}
+
 /** The resource's name for one row ("DNS Entry"), as the Add button and Save say it. */
 function resLabel(s: Schema): string {
   return s.label ? tGo('res.' + s.key + '.label', s.label) : s.label;
@@ -245,7 +251,8 @@ export function fieldHtml(resKey: string, field: SchemaField, value: unknown, ch
       ' value="' + esc(v) + '" placeholder="' + esc(f.placeholder || '') + '" autocomplete="off">' +
       '<datalist id="' + listId + '">' +
       choices.map((o) => {
-        const name = f.suggestLabels[o];
+        const given = f.suggestLabels[o];
+        const name = given ? tGo('res.' + resKey + '.field.' + f.name + '.suggest.' + keySlug(o), given) : given;
         return '<option value="' + esc(o) + '"' + (name ? ' label="' + esc(name) + '"' : '') + '></option>';
       }).join('') + '</datalist>';
   } else if (choices && choices.length) {
@@ -406,7 +413,7 @@ function buildForm(schema: Schema, values: Record<string, unknown> | null,
   host.innerHTML = tabs.length
     ? '<div class="modal-tabs" id="res_tabs"><div class="stab-bar" role="tablist">' +
         tabs.map((t) => '<button type="button" class="stab" role="tab" data-modaltab="' + esc(t) + '">' +
-          esc(t) + '<span class="card-badge active-blue res-tab-count" data-res-count="' + esc(t) + '"></span>' +
+          esc(tabLabel(schema.key, t)) + '<span class="card-badge active-blue res-tab-count" data-res-count="' + esc(t) + '"></span>' +
           '</button>').join('') +
       '</div><div class="modal-panels">' +
         tabs.map((t) => '<div class="modal-panel res-tab-panel ff-grid" data-modalpanel="' + esc(t) + '">' +

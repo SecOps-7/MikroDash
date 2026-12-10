@@ -9,7 +9,7 @@
 // The catalogue's own words (title, why, fix) are ours, and escaped anyway.
 
 import { esc, pill } from '../dom';
-import { tGo } from '../i18n';
+import { keySlug, tGo } from '../i18n';
 import { scoreGrade } from './tools-ping-cards';
 import type { Finding, Report, CategoryScore } from '../gen/payloads';
 
@@ -20,6 +20,12 @@ import type { Finding, Report, CategoryScore } from '../gen/payloads';
 export function words(f: Finding, part: 'title' | 'why' | 'fix'): string {
   const english = f[part];
   return english ? tGo('scan.' + f.id + '.' + part, english) : english;
+}
+
+/** A category's name in the language in force. The raw name stays the identity
+ *  (grouping, the report's per-category scores); only the words shown change. */
+export function categoryName(name: string): string {
+  return name ? tGo('scan.category.' + keySlug(name), name) : name;
 }
 
 export const GRADE_WORD = { good: 'Good', fair: 'Fair', poor: 'At risk' } as const;
@@ -60,7 +66,7 @@ export function openLink(f: Finding): string {
 export function categoryRow(c: CategoryScore): string {
   const g = scoreGrade(c.score);
   return '<div class="sec-cat">' +
-    '<div class="sec-cat-head"><span class="sec-cat-name">' + esc(c.name) + '</span>' +
+    '<div class="sec-cat-head"><span class="sec-cat-name">' + esc(categoryName(c.name)) + '</span>' +
     '<span class="sec-cat-score grade-' + g + '">' + c.score + '</span></div>' +
     '<div class="sec-bar"><div class="sec-bar-fill grade-' + g + '" style="width:' + c.score + '%"></div></div>' +
     '<div class="sec-cat-counts">' + c.fail + ' issue' + (c.fail === 1 ? '' : 's') + ' · ' + c.pass + ' ok' +
@@ -169,14 +175,14 @@ export function findingRow(f: Finding): string {
     '<td><div class="sec-finding-title">' + esc(words(f, 'title')) + '</div>' +
     (f.detail.length ? '<div class="sec-finding-detail">' + esc(f.detail.join(', ')) + '</div>' : '') +
     '<div class="sec-finding-why">' + esc(words(f, 'why')) + '</div></td>' +
-    '<td>' + pill(f.category, 'rx') + '</td>' +
+    '<td>' + pill(categoryName(f.category), 'rx') + '</td>' +
     '<td class="sec-fix">' + esc(words(f, 'fix')) + '</td>' +
     '<td>' + openLink(f) + '</td></tr>';
 }
 
 /** One passed-check row. */
 export function passedRow(f: Finding): string {
-  return '<tr><td>' + esc(words(f, 'title')) + '</td><td>' + pill(f.category, 'rx') +
+  return '<tr><td>' + esc(words(f, 'title')) + '</td><td>' + pill(categoryName(f.category), 'rx') +
     '</td><td>' + sevPill(f.severity) + '</td></tr>';
 }
 
@@ -185,6 +191,6 @@ const SEV_RANK: Record<string, number> = { critical: 0, high: 1, medium: 2, low:
 /** A finding's sort value: severity sorts by rank, not alphabetically. */
 export function sortValue(f: Finding, col: string): string | number {
   if (col === 'severity') return SEV_RANK[f.severity] ?? 9;
-  if (col === 'category') return f.category;
+  if (col === 'category') return categoryName(f.category);
   return words(f, 'title');
 }

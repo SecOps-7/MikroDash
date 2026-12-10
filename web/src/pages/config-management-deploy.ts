@@ -3,7 +3,7 @@
 
 import { esc } from '../dom';
 import type { CfgDeployPayload, CfgDeployTarget } from '../gen/payloads';
-import { findingRow, highlight } from './config-management-cards';
+import { findingRow, highlight, varLabel } from './config-management-cards';
 import type { VarDef } from './config-management-editor';
 
 export interface RouterOpt { id: string; label: string; host?: string; model?: string; siteIds?: string[] }
@@ -56,7 +56,7 @@ export function defaultsFromValues(defs: VarDef[], values: Record<string, string
 /** The settings grid: a row per router, a column per setting, and a first row
  *  that fills them all. Passwords are hidden unless `reveal`. */
 export function valuesGrid(defs: VarDef[], routers: RouterOpt[], values: Record<string, Record<string, string>>,
-  reveal = false): string {
+  reveal = false, tplId = ''): string {
   if (!defs.length) return '<div class="cfg-meta">This template asks for no settings.</div>';
   if (!routers.length) return '<div class="cfg-meta">Pick routers first.</div>';
   const kind = (d: VarDef): string => (d.type === 'secret' && !reveal ? 'password' : 'text');
@@ -71,7 +71,7 @@ export function valuesGrid(defs: VarDef[], routers: RouterOpt[], values: Record<
     'whatever will use it)</span></label>' : '') +
     '<div class="cfg-scroll"><table class="table cfg-grid-vals"><thead><tr><th>Router</th>' +
     defs.map((d) => '<th><span class="cfg-var">{{' + esc(d.name) + '}}</span>' +
-      (d.label ? '<div class="cfg-meta">' + esc(d.label) + '</div>' : '') + '</th>').join('') +
+      (d.label ? '<div class="cfg-meta">' + esc(varLabel(tplId, d)) + '</div>' : '') + '</th>').join('') +
     '</tr></thead><tbody><tr class="cfg-grid-all"><td>All routers</td>' +
     defs.map((d) => '<td><input class="sform-input" data-dep-all-var="' + esc(d.name) + '" type="' +
       kind(d) + '" placeholder="fill every row" autocomplete="off"></td>').join('') +

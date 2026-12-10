@@ -141,6 +141,13 @@ export function tGo(key: string, english: string, vars?: Vars): string {
   return ready ? inst.t(key, { defaultValue: english, ...vars }) : english;
 }
 
+/** A key-safe segment for text that is not one: lower case, every run of
+ *  characters outside a-z0-9 one hyphen. The same function as `slug` in
+ *  cmd/i18ngen, which writes the keys this builds. */
+export function keySlug(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
 export function currentLanguage(): LangCode {
   return active;
 }

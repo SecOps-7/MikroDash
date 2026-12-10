@@ -31,6 +31,20 @@ function tplWords(t: LibTemplate, part: 'name' | 'description'): string {
   const english = t[part];
   return t.canned && english ? tGo('tpl.' + t.id.slice('canned:'.length) + '.' + part, english) : english;
 }
+/** The settings MikroDash fills in itself, which no template declares: their
+ *  labels are one set (`tpl.server.var.<name>`), whatever the template. */
+const SERVER_VARS: ReadonlySet<string> = new Set(['mgmt_src', 'api_service', 'api_user']);
+
+/** A setting's label in the language in force. A canned template's labels are
+ *  `tpl.<id>.var.<name>`; one an operator wrote is theirs and is shown as typed.
+ *  `tplId` is the library id (`canned:<id>`), or '' when the template is unknown. */
+export function varLabel(tplId: string, d: { name: string; label?: string }): string {
+  const english = d.label ?? '';
+  if (!english) return '';
+  if (SERVER_VARS.has(d.name)) return tGo('tpl.server.var.' + d.name, english);
+  return tplId.startsWith('canned:') ? tGo('tpl.' + tplId.slice('canned:'.length) + '.var.' + d.name, english) : english;
+}
+
 export const tplName = (t: LibTemplate): string => tplWords(t, 'name');
 export const tplDescription = (t: LibTemplate): string => tplWords(t, 'description');
 
@@ -181,11 +195,11 @@ export function findingRow(f: TemplateDetail['findings'][number]): string {
     '<span class="cfg-finding-msg">' + esc(f.message) + '</span></li>';
 }
 
-export function drawerBody(d: TemplateDetail): string {
+export function drawerBody(d: TemplateDetail, tplId = ''): string {
   const vars = d.variables.length
     ? '<table class="table cfg-vars"><thead><tr><th>Setting</th><th>Type</th><th>Default</th></tr></thead><tbody>' +
       d.variables.map((v) => '<tr><td><span class="cfg-var">{{' + esc(v.name) + '}}</span>' +
-        (v.label ? '<div class="cfg-meta">' + esc(v.label) + '</div>' : '') + '</td><td>' + esc(v.type) +
+        (v.label ? '<div class="cfg-meta">' + esc(varLabel(tplId, v)) + '</div>' : '') + '</td><td>' + esc(v.type) +
         (v.required ? ' <span class="cfg-meta">required</span>' : '') + '</td><td>' +
         (v.default ? '<code>' + esc(v.default) + '</code>' : '<span class="cfg-meta">-</span>') + '</td></tr>').join('') +
       '</tbody></table>'

@@ -44,6 +44,26 @@ func declared(t *testing.T) int {
 	for _, a := range areas.All() {
 		n += len(a.Tables) + len(a.Panels)
 	}
+	// Form tabs and suggestion names: distinct per resource (by slug).
+	for _, r := range resource.All() {
+		tabs, sugg := map[string]bool{}, map[string]bool{}
+		for _, f := range r.Fields {
+			if f.Tab != "" {
+				tabs[slug(f.Tab)] = true
+			}
+			if f.OptionsFrom != nil {
+				for v := range f.OptionsFrom.Labels {
+					sugg[f.Name+"/"+slug(v)] = true
+				}
+			}
+		}
+		n += len(tabs) + len(sugg)
+	}
+	cats := map[string]bool{}
+	for _, c := range secscan.Checks {
+		cats[slug(c.Category)] = true
+	}
+	n += len(cats)
 	for _, c := range dashcards.All {
 		add(c.Label)
 	}
@@ -152,5 +172,35 @@ func TestTheBellAndTheReportNameAnAlertAlike(t *testing.T) {
 	}
 	if n == 0 {
 		t.Error("no alert names were generated")
+	}
+}
+
+// The browser builds the same segment (web/src/i18n.ts keySlug); web/test pins
+// the same table.
+func TestSlug(t *testing.T) {
+	for in, want := range map[string]string{
+		"General": "general", "Time Limits": "time-limits", "1.1.1.1": "1-1-1-1",
+		"2606:4700::1111": "2606-4700-1111", "Management access": "management-access", "  a--b ": "a-b", "": "",
+	} {
+		if got := slug(in); got != want {
+			t.Errorf("slug(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestNewSourcesAreKeyed(t *testing.T) {
+	flat, err := Collect()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range []string{"res.fwFilter.tab.general", "scan.category.management-access", "tpl.server.var.mgmt_src"} {
+		if flat[k] == "" {
+			t.Errorf("no key %s", k)
+		}
+	}
+	for k := range flat {
+		if strings.HasSuffix(k, ".category") && strings.HasPrefix(k, "tpl.") {
+			t.Errorf("%s: nothing reads a template's category string", k)
+		}
 	}
 }

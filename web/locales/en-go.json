@@ -1403,12 +1403,28 @@
         "dnsServers": {
           "help": "Addresses or host names, comma separated. Queries go to these and the DoH servers in turn, one each.",
           "label": "DNS Servers",
-          "placeholder": "198.51.100.53,198.51.100.54"
+          "placeholder": "198.51.100.53,198.51.100.54",
+          "suggest": {
+            "1-1-1-1-1-0-0-1": "Cloudflare",
+            "208-67-222-222-208-67-220-220": "OpenDNS",
+            "77-88-8-8-77-88-8-1": "Yandex",
+            "8-8-8-8-8-8-4-4": "Google",
+            "9-9-9-9-149-112-112-112": "Quad9",
+            "94-140-14-14-94-140-15-15": "AdGuard"
+          }
         },
         "dohServers": {
           "help": "DNS over HTTPS URLs, comma separated. Their host names resolve through the resolver's own servers.",
           "label": "DoH Servers",
-          "placeholder": "https://dns.example/dns-query"
+          "placeholder": "https://dns.example/dns-query",
+          "suggest": {
+            "https-cloudflare-dns-com-dns-query": "Cloudflare",
+            "https-common-dot-dns-yandex-net-dns-query": "Yandex",
+            "https-dns-adguard-dns-com-dns-query": "AdGuard",
+            "https-dns-google-dns-query": "Google",
+            "https-dns-quad9-net-dns-query": "Quad9",
+            "https-doh-opendns-com-dns-query": "OpenDNS"
+          }
         },
         "name": {
           "help": "What a FWD entry writes in Forward To.",
@@ -1489,12 +1505,28 @@
         "servers": {
           "help": "Upstream resolvers, comma separated.",
           "label": "Servers",
-          "placeholder": "1.1.1.1,9.9.9.9"
+          "placeholder": "1.1.1.1,9.9.9.9",
+          "suggest": {
+            "1-1-1-1-1-0-0-1": "Cloudflare",
+            "208-67-222-222-208-67-220-220": "OpenDNS",
+            "77-88-8-8-77-88-8-1": "Yandex",
+            "8-8-8-8-8-8-4-4": "Google",
+            "9-9-9-9-149-112-112-112": "Quad9",
+            "94-140-14-14-94-140-15-15": "AdGuard"
+          }
         },
         "useDohServer": {
           "help": "DNS over HTTPS. Empty uses plain DNS. There is no fallback to plain DNS while it is set; its host name is looked up through Servers, or a static entry for it.",
           "label": "DoH Server",
-          "placeholder": "https://cloudflare-dns.com/dns-query"
+          "placeholder": "https://cloudflare-dns.com/dns-query",
+          "suggest": {
+            "https-cloudflare-dns-com-dns-query": "Cloudflare",
+            "https-common-dot-dns-yandex-net-dns-query": "Yandex",
+            "https-dns-adguard-dns-com-dns-query": "AdGuard",
+            "https-dns-google-dns-query": "Google",
+            "https-dns-quad9-net-dns-query": "Quad9",
+            "https-doh-opendns-com-dns-query": "OpenDNS"
+          }
         },
         "verifyDohCert": {
           "label": "Verify DoH Certificate"
@@ -1505,6 +1537,12 @@
         }
       },
       "label": "DNS Settings",
+      "tab": {
+        "cache": "Cache",
+        "doh": "DoH",
+        "general": "General",
+        "limits": "Limits"
+      },
       "title": "DNS Settings"
     },
     "dnsStatic": {
@@ -1852,6 +1890,13 @@
         }
       },
       "label": "Filter Rule",
+      "tab": {
+        "action": "Action",
+        "advanced": "Advanced",
+        "extra": "Extra",
+        "general": "General",
+        "statistics": "Statistics"
+      },
       "title": "Firewall Filter Rule"
     },
     "fwFilter6": {
@@ -2071,6 +2116,13 @@
         }
       },
       "label": "IPv6 Filter Rule",
+      "tab": {
+        "action": "Action",
+        "advanced": "Advanced",
+        "extra": "Extra",
+        "general": "General",
+        "statistics": "Statistics"
+      },
       "title": "IPv6 Firewall Filter Rule"
     },
     "fwMangle": {
@@ -2350,6 +2402,13 @@
         }
       },
       "label": "Mangle Rule",
+      "tab": {
+        "action": "Action",
+        "advanced": "Advanced",
+        "extra": "Extra",
+        "general": "General",
+        "statistics": "Statistics"
+      },
       "title": "Firewall Mangle Rule"
     },
     "fwMangle6": {
@@ -2611,6 +2670,13 @@
         }
       },
       "label": "IPv6 Mangle Rule",
+      "tab": {
+        "action": "Action",
+        "advanced": "Advanced",
+        "extra": "Extra",
+        "general": "General",
+        "statistics": "Statistics"
+      },
       "title": "IPv6 Firewall Mangle Rule"
     },
     "fwNat": {
@@ -2848,6 +2914,13 @@
         }
       },
       "label": "NAT Rule",
+      "tab": {
+        "action": "Action",
+        "advanced": "Advanced",
+        "extra": "Extra",
+        "general": "General",
+        "statistics": "Statistics"
+      },
       "title": "Firewall NAT Rule"
     },
     "fwNat6": {
@@ -3062,6 +3135,13 @@
         }
       },
       "label": "IPv6 NAT Rule",
+      "tab": {
+        "action": "Action",
+        "advanced": "Advanced",
+        "extra": "Extra",
+        "general": "General",
+        "statistics": "Statistics"
+      },
       "title": "IPv6 Firewall NAT Rule"
     },
     "fwRaw": {
@@ -3259,6 +3339,13 @@
         }
       },
       "label": "Raw Rule",
+      "tab": {
+        "action": "Action",
+        "advanced": "Advanced",
+        "extra": "Extra",
+        "general": "General",
+        "statistics": "Statistics"
+      },
       "title": "Firewall Raw Rule"
     },
     "fwRaw6": {
@@ -3444,6 +3531,13 @@
         }
       },
       "label": "IPv6 Raw Rule",
+      "tab": {
+        "action": "Action",
+        "advanced": "Advanced",
+        "extra": "Extra",
+        "general": "General",
+        "statistics": "Statistics"
+      },
       "title": "IPv6 Firewall Raw Rule"
     },
     "ifList": {
@@ -4239,6 +4333,10 @@
         }
       },
       "label": "NetWatch Host",
+      "tab": {
+        "general": "General",
+        "probe": "Probe"
+      },
       "title": "NetWatch Host"
     },
     "ntpClient": {
@@ -5578,6 +5676,15 @@
         "why": "A telnet or FTP session's password crossed the network readable."
       }
     },
+    "category": {
+      "accounts": "Accounts",
+      "certificates": "Certificates",
+      "exposed-services": "Exposed services",
+      "firewall": "Firewall",
+      "management-access": "Management access",
+      "system": "System",
+      "wireless": "Wireless"
+    },
     "cert": {
       "expiring": {
         "fix": "Renew or replace the listed certificates.",
@@ -5818,109 +5925,207 @@
   },
   "tpl": {
     "anti-bufferbloat": {
-      "category": "home",
       "description": "Keeps latency low while the line is busy: CAKE on a queue set a little below the line's real speed, so the queue forms in the router rather than the modem.",
-      "name": "Anti-bufferbloat (CAKE)"
+      "name": "Anti-bufferbloat (CAKE)",
+      "var": {
+        "download": "Download limit (about 90% of the line)",
+        "lan_network": "LAN network",
+        "upload": "Upload limit (about 90% of the line)"
+      }
     },
     "bridge-vlan": {
-      "category": "network",
       "description": "One VLAN on a VLAN-filtering bridge: tagged on the trunk ports, untagged on the access ports, each access port moved into the VLAN, then VLAN filtering switched on. Deploy it once per VLAN. Moving ports between VLANs can cut MikroDash off, so every deploy arms the automatic revert.",
-      "name": "Bridge VLAN (trunk and access ports)"
+      "name": "Bridge VLAN (trunk and access ports)",
+      "var": {
+        "access_ports": "Access ports (untagged), if any",
+        "bridge": "The bridge",
+        "tagged_ports": "Tagged: the bridge itself (if the router has an address on this VLAN) and each trunk port",
+        "vlan_id": "VLAN ID"
+      }
     },
     "dns-and-time": {
-      "category": "home",
       "description": "Which DNS servers the router asks, whether it answers DNS for the LAN, and the NTP servers it keeps its clock by.",
-      "name": "DNS and time"
+      "name": "DNS and time",
+      "var": {
+        "answer_lan": "Answer DNS for the LAN",
+        "dns_servers": "DNS servers",
+        "ntp_primary": "NTP server",
+        "ntp_secondary": "Second NTP server"
+      }
     },
     "fair-share": {
-      "category": "office",
       "description": "Every LAN device gets an equal part of the line when it is busy, and all of it when it is not (PCQ).",
-      "name": "Fair share per device"
+      "name": "Fair share per device",
+      "var": {
+        "download": "Line download",
+        "lan_network": "LAN network",
+        "upload": "Line upload"
+      }
     },
     "family-safe-dns": {
-      "category": "home",
       "description": "Resolvers that filter adult and malicious sites, with every DNS query from the LAN redirected to the router so a device set to another resolver is filtered too. Pair it with a firewall template: this makes the router answer DNS.",
-      "name": "Family-safe DNS"
+      "name": "Family-safe DNS",
+      "var": {
+        "family_dns": "Filtering DNS servers"
+      }
     },
     "guest-network": {
-      "category": "home",
       "description": "A guest VLAN with its own addresses, DHCP and public DNS, that reaches the internet but not the LAN and not the router. It stays out of the LAN list, and its devices get public resolvers because a firewall template drops DNS to the router from anything that is not LAN.",
-      "name": "Guest network"
+      "name": "Guest network",
+      "var": {
+        "gateway": "The router's address on the guest network",
+        "guest_dns": "DNS servers for guests",
+        "network": "The guest network, such as 192.168.30.0/24",
+        "parent_iface": "Trunk: the interface or bridge the VLAN is tagged on",
+        "pool_end": "Last address DHCP hands out",
+        "pool_start": "First address DHCP hands out",
+        "prefix": "Prefix length",
+        "vlan_id": "VLAN ID",
+        "vlan_name": "Name for the VLAN interface"
+      }
     },
     "home-firewall": {
-      "category": "home",
       "description": "MikroTik's own default firewall: the router answers only the LAN, the internet reaches nothing it did not ask for, and the LAN is masqueraded. MikroDash's address is accepted before the drop.",
-      "name": "Home firewall"
+      "name": "Home firewall",
+      "var": {
+        "lan_iface": "LAN interface or bridge",
+        "wan_iface": "Internet interface"
+      }
     },
     "iot-isolation": {
-      "category": "home",
       "description": "For IoT devices or guests: the network reaches the internet but not the rest of the LAN, and not the router's management services.",
-      "name": "Isolate a network"
+      "name": "Isolate a network",
+      "var": {
+        "isolated_iface": "Interface or VLAN to isolate"
+      }
     },
     "ip-blocklist": {
-      "category": "security",
       "description": "Drops traffic from known attackers and to known malware servers, using the hourly aggregated list from gitlab.com/multiduplikator-group/mikrotik_blocklist. The project's own update script keeps the address list prod_blocklist current every 3 hours, aborting before any change if a download is incomplete or the list moved by more than 30%. Two RAW rules drop traffic from listed sources on the WAN and to listed destinations from the LAN; they are added at the end of the RAW table, so a RAW chain that already ends in a general accept or drop needs them moved above it. The first update runs at the next 3-hour mark from 00:10. IPv4 only.",
-      "name": "Threat IP blocklist"
+      "name": "Threat IP blocklist",
+      "var": {
+        "blocklist_file": "List file (_l is Large, _xl Extra Large)",
+        "lan_iface": "LAN interface or bridge",
+        "wan_iface": "Internet interface"
+      }
     },
     "ipv6-firewall": {
-      "category": "security",
       "description": "MikroTik's default IPv6 firewall: ICMPv6 and DHCPv6 replies allowed, everything else from outside the LAN dropped.",
       "name": "IPv6 firewall"
     },
     "management-lockdown": {
-      "category": "security",
       "description": "Telnet, FTP and plain web access off; WinBox, SSH and the API reachable only from the admin network, with MikroDash's own address kept in; strong SSH crypto.",
-      "name": "Management lockdown"
+      "name": "Management lockdown",
+      "var": {
+        "admin_network": "Admin network"
+      }
     },
     "office-firewall": {
-      "category": "office",
       "description": "The home baseline, plus a RAW drop of source addresses that can never arrive from the internet legitimately. Private ranges and carrier NAT are left out on purpose: many WAN links use them.",
-      "name": "Office firewall"
+      "name": "Office firewall",
+      "var": {
+        "lan_iface": "LAN interface or bridge",
+        "wan_iface": "Internet interface"
+      }
     },
     "password-policy": {
-      "category": "security",
       "description": "The length and variety a new or changed router account password must have. Existing passwords are not checked until they change.",
-      "name": "Password policy"
+      "name": "Password policy",
+      "var": {
+        "min_categories": "Character kinds required (of upper, lower, digit, symbol)",
+        "min_length": "Minimum length"
+      }
     },
     "privacy-essentials": {
-      "category": "home",
       "description": "Switches off UPnP, the web and SOCKS proxies and the bandwidth-test server, and keeps neighbour discovery and MAC access to the LAN.",
       "name": "Privacy essentials"
     },
     "remote-syslog": {
-      "category": "monitoring",
       "description": "Sends the router's info, warning, error and critical log lines to a syslog server as well as keeping them in memory.",
-      "name": "Remote syslog"
+      "name": "Remote syslog",
+      "var": {
+        "syslog_port": "Syslog port",
+        "syslog_server": "Syslog server"
+      }
+    },
+    "server": {
+      "var": {
+        "api_service": "The API service MikroDash uses",
+        "api_user": "The account MikroDash logs in as",
+        "mgmt_src": "MikroDash's address, as this router sees it"
+      }
     },
     "site-ntp-server": {
-      "category": "network",
       "description": "The router keeps time from an upstream server and serves it to the LAN, so devices without internet access still agree on the time.",
-      "name": "Site NTP server"
+      "name": "Site NTP server",
+      "var": {
+        "upstream_ntp": "Upstream NTP server"
+      }
     },
     "snmp-v3": {
-      "category": "monitoring",
       "description": "A read-only SNMP community with authentication and encryption, readable only from the monitoring server.",
-      "name": "SNMPv3 read-only"
+      "name": "SNMPv3 read-only",
+      "var": {
+        "auth_password": "Authentication password",
+        "contact": "Contact",
+        "location": "Location",
+        "monitor_address": "Monitoring server (address/32)",
+        "priv_password": "Encryption password"
+      }
     },
     "stack-hardening": {
-      "category": "security",
       "description": "SYN cookies on, source routing and ICMP redirects refused, loose reverse-path filtering (strict would break multi-WAN).",
       "name": "IP stack hardening"
     },
     "three-vlan-home": {
-      "category": "home",
       "description": "A whole home network on one bridge: Home, IoT and Guest VLANs, each with its own addresses and DHCP, behind a complete firewall that REPLACES the router's filter rules. Home reaches the internet, the router and IoT; IoT reaches the internet and Home only on the ports you choose; Guest reaches the internet only. Rules for anything else, such as VPN ports, are removed: add them back afterwards. Manage the router from Home afterwards. Wi-Fi joins a VLAN through its own VLAN setting.",
-      "name": "Home, IoT and Guest VLANs"
+      "name": "Home, IoT and Guest VLANs",
+      "var": {
+        "bridge": "The bridge",
+        "guest_gateway": "The router's address on Guest",
+        "guest_network": "Guest network",
+        "guest_pool_end": "Last address DHCP hands out on Guest",
+        "guest_pool_start": "First address DHCP hands out on Guest",
+        "guest_ports": "Guest access ports (untagged), if any",
+        "guest_vlan": "Guest VLAN ID",
+        "home_gateway": "The router's address on Home",
+        "home_network": "Home network",
+        "home_pool_end": "Last address DHCP hands out on Home",
+        "home_pool_start": "First address DHCP hands out on Home",
+        "home_ports": "Home access ports (untagged), if any",
+        "home_vlan": "Home VLAN ID",
+        "iot_gateway": "The router's address on IoT",
+        "iot_home_ports": "TCP ports IoT devices may open on Home (Home Assistant, MQTT)",
+        "iot_network": "IoT network",
+        "iot_pool_end": "Last address DHCP hands out on IoT",
+        "iot_pool_start": "First address DHCP hands out on IoT",
+        "iot_ports": "IoT access ports (untagged), if any",
+        "iot_vlan": "IoT VLAN ID",
+        "prefix": "Prefix length of each network",
+        "tagged_ports": "Tagged on all three VLANs: the bridge itself and any trunk ports",
+        "wan_iface": "Internet interface"
+      }
     },
     "vlan-network": {
-      "category": "network",
       "description": "A tagged VLAN on a trunk, with the router's address on it, a DHCP pool and server, and the VLAN in the LAN list so the firewall templates treat it as LAN. Deploy it once per VLAN: each is tagged with its own id, so re-applying one leaves the others alone. Its devices use the router for DNS; pair it with DNS and time.",
-      "name": "Add a VLAN network"
+      "name": "Add a VLAN network",
+      "var": {
+        "gateway": "The router's address on the VLAN",
+        "network": "The VLAN's network, such as 192.168.10.0/24",
+        "parent_iface": "Trunk: the interface or bridge the VLAN is tagged on",
+        "pool_end": "Last address DHCP hands out",
+        "pool_start": "First address DHCP hands out",
+        "prefix": "Prefix length",
+        "vlan_id": "VLAN ID",
+        "vlan_name": "Name for the VLAN interface, such as vlan10"
+      }
     },
     "wireguard-remote-access": {
-      "category": "office",
       "description": "A WireGuard interface for remote staff, its address, and its port opened through the firewall templates' mdcfg-allow hook (deploy the Home or Office firewall first). Add peers on the WireGuard page. Re-applying keeps the interface's key.",
-      "name": "WireGuard remote access"
+      "name": "WireGuard remote access",
+      "var": {
+        "listen_port": "Listen port",
+        "tunnel_address": "Router's tunnel address"
+      }
     }
   }
 }

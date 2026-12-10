@@ -207,7 +207,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
     d.setAttribute('aria-hidden', 'false');
     try {
       const r = await fetchTemplate(id);
-      body.innerHTML = drawerBody({ ...r, description: t.canned ? tplDescription(t) : r.description, variables: varsOf(r.variables) });
+      body.innerHTML = drawerBody({ ...r, description: t.canned ? tplDescription(t) : r.description, variables: varsOf(r.variables) }, t.id);
     } catch (e) {
       body.innerHTML = '<div class="cfg-empty">' + esc(e instanceof Error ? e.message : 'Could not open it') + '</div>';
     }
@@ -1079,7 +1079,7 @@ export function initConfigManagementPage(socket: Socket, isVisible: (page: strin
       const v = (dep.values[id] ??= { ...defaultsFor() });
       for (const [k, secret] of Object.entries(dep.secrets)) if (!v[k]) v[k] = secret;
     }
-    if (values) values.innerHTML = valuesGrid(dep.defs, picked, dep.values, dep.reveal);
+    if (values) values.innerHTML = valuesGrid(dep.defs, picked, dep.values, dep.reveal, dep.tplId);
     const save = el('cfgDepSaveDefaults') as HTMLButtonElement | null;
     if (save) save.disabled = !dep.defs.length || !dep.picked.length;
     drawPreviews();
