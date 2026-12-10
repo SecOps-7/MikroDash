@@ -85,6 +85,15 @@ func TestCitedPathsExist(t *testing.T) {
 		if strings.HasPrefix(rel, ".temp/") {
 			return false
 		}
+		// `notes/` is the operator's gitignored plans and design notes, absent on
+		// a clone for the same reason. A plan names the files it is about to
+		// create, so until they land it reads as citing missing paths. Found
+		// 2026-12-10 when the translation plan failed this check locally.
+		// `.superpowers/` is the plan runner's gitignored workspace (briefs and
+		// reports quoting that plan), excluded for the same reason.
+		if strings.HasPrefix(rel, "notes/") || strings.HasPrefix(rel, ".superpowers/") {
+			return false
+		}
 		// `Changes.md` IS EXCLUDED, and the JavaScript original excluded it for
 		// the same reason: it is GITIGNORED and transient, reset to a bare
 		// header after every push, and on a fresh clone it does not exist at
