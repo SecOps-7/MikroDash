@@ -70,7 +70,7 @@ function loginNodes(): FakeNode[] {
 const g = globalThis as Record<string, any>;
 const flush = () => new Promise((r) => setTimeout(r, 20));
 
-async function mountLogin(opts: { lang?: string; de?: Record<string, unknown> | null }) {
+async function mountLogin(opts: { lang?: string; de?: Record<string, unknown> | null; applyThrows?: boolean }) {
   const nodes = loginNodes();
   const byId = (id: string) => nodes.find((n) => n.id === id) ?? null;
   const root = { classes: new Set<string>(), lang: '', classList: { add: (c: string) => root.classes.add(c) } };
@@ -81,6 +81,7 @@ async function mountLogin(opts: { lang?: string; de?: Record<string, unknown> | 
     body: { style: {} }, title: '', documentElement: root, head: { appendChild() {} },
     querySelector: () => null,
     querySelectorAll: (sel: string) => {
+      if (opts.applyThrows) throw new Error('boom');
       const attr = sel.slice(1, -1);
       return nodes.filter((n) => attr in n.attrs);
     },
@@ -100,6 +101,7 @@ async function mountLogin(opts: { lang?: string; de?: Record<string, unknown> | 
     return Promise.resolve({ ok: true, status: 200, json: async () => body });
   };
   console.warn = () => {};
+  console.error = () => {};
   delete require.cache[require.resolve(LOGIN)];
   require(LOGIN);
   const early = root.classes.has('i18n-ready');
@@ -135,6 +137,18 @@ test('a failed language fetch reads English and still reveals the page', async (
   const m = await mountLogin({ lang: 'de', de: null });
   assert.strictEqual(m.byId('loginBtn')!.textContent, 'Sign In');
   assert.ok(m.root.classes.has('i18n-ready'));
+});
+
+test('an applyI18n that throws does not stop the page: it is revealed and main runs', async () => {
+  const m = await mountLogin({ lang: 'de', de: DE, applyThrows: true });
+  assert.ok(m.root.classes.has('i18n-ready'), 'never revealed');
+  assert.ok(m.fetched.includes('/api/auth/status'), 'main() never ran');
+  assert.strictEqual(m.byId('loadingView')!.style['display'], 'none', 'still on Loading');
+});
+
+test('no translation reaches the sign-in page as markup', () => {
+  const src = fs.readFileSync(path.join(WEB, 'src', 'entry', 'login.ts'), 'utf8');
+  assert.ok(!/innerHTML[^;]*\bt\(/.test(src), 'a t() result is assigned to innerHTML');
 });
 
 test('the messages the page writes are in the stored language', async () => {

@@ -149,7 +149,13 @@ function renderSSO(): void {
       const list = Array.isArray(d.providers) ? d.providers : [];
       if (!list.length) return;
       const next = new URLSearchParams(window.location.search).get('next') || '';
-      host.innerHTML = '<div class="sso-sep">' + t('login.or') + '</div>';
+      // createElement and textContent: a translation is community text and
+      // never markup.
+      const sep = document.createElement('div');
+      sep.className = 'sso-sep';
+      sep.textContent = t('login.or');
+      host.textContent = '';
+      host.appendChild(sep);
       list.forEach((p) => {
         if (!p || typeof p.id !== 'string' || typeof p.name !== 'string') return;
         const btn = document.createElement('button');
@@ -714,7 +720,14 @@ function main(): void {
 void initI18n(publicEn, '/locales/public/', ['{lng}'])
   .catch(() => 'en')
   .then(() => {
-    applyI18n(document);
-    document.documentElement.classList.add('i18n-ready');
-    main();
+    // Whatever applying the language does, the page is revealed and main() runs:
+    // a sign-in page that stays on "Loading..." is a locked-out operator.
+    try {
+      applyI18n(document);
+    } catch (e) {
+      console.error('i18n: applying the language failed, the page stays as drawn', e);
+    } finally {
+      document.documentElement.classList.add('i18n-ready');
+      main();
+    }
   });

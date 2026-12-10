@@ -414,7 +414,13 @@ function boot(): void {
 void initI18n(publicEn, '/locales/public/', ['{lng}'])
   .catch(() => 'en')
   .then(() => {
-    applyI18n(document);
-    document.documentElement.classList.add('i18n-ready');
-    boot();
+    // Revealed and booted whatever applying the language does.
+    try {
+      applyI18n(document);
+    } catch (e) {
+      console.error('i18n: applying the language failed, the page stays as drawn', e);
+    } finally {
+      document.documentElement.classList.add('i18n-ready');
+      boot();
+    }
   });
