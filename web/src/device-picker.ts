@@ -59,10 +59,10 @@ export interface PickerConfig {
   info?: (id: string) => PillInfo | undefined;
   /** The order of picking matters: the first is the canary. */
   ordered?: boolean;
-  /** A function is read at each draw, so it follows a language switch. */
-  placeholder?: string | (() => string);
+  /** Read at each draw, so it follows a language switch. */
+  placeholder?: () => string;
   /** What the box says before anything is picked. */
-  emptyText?: string | (() => string);
+  emptyText?: () => string;
   onChange?: () => void;
   /** "Add all" and a site shortcut ask first above this many. */
   confirmAbove?: number;
@@ -217,7 +217,7 @@ export function pickedHtml(cfg: PickerConfig, st: PickerState): string {
   const byId = new Map(cfg.items().map((it) => [it.id, it]));
   const names = siteNameMap(cfg);
   const covered = coveredBySites(cfg, st);
-  if (!list.length) return `<div class="dp-empty">${esc(said(cfg.emptyText) ?? t('picker.emptyText'))}</div>`;
+  if (!list.length) return `<div class="dp-empty">${esc(cfg.emptyText?.() ?? t('picker.emptyText'))}</div>`;
   const shown = st.expanded ? list : list.slice(0, PILL_CAP);
   let itemAt = 0;
   const html = shown.map((p) => pillHtml(cfg, p, p.kind === 'item' ? itemAt++ : 0, byId, names, covered)).join('');
@@ -232,7 +232,7 @@ export function pickedHtml(cfg: PickerConfig, st: PickerState): string {
 export function pickerHtml(cfg: PickerConfig, st: PickerState): string {
   return '<div class="dp-box">'
     + `<input class="sform-input dp-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="${st.open}"`
-    + ` data-dp-q="1" autocomplete="off" spellcheck="false" placeholder="${esc(said(cfg.placeholder) ?? t('picker.placeholder'))}"`
+    + ` data-dp-q="1" autocomplete="off" spellcheck="false" placeholder="${esc(cfg.placeholder?.() ?? t('picker.placeholder'))}"`
     + ` value="${esc(st.q)}">`
     + `<div class="dp-res-host">${resultsHtml(cfg, st)}</div></div>`
     + `<div class="dp-picked-host">${pickedHtml(cfg, st)}</div>`;
@@ -247,10 +247,6 @@ export interface Picker {
 
 /** Mounts a picker in `host`. Every listener is on `host`, so a host whose
  *  markup is replaced wholesale takes its picker with it. */
-function said(v: string | (() => string) | undefined): string | undefined {
-  return typeof v === 'function' ? v() : v;
-}
-
 export function mountPicker(host: HTMLElement, cfg: PickerConfig): Picker {
   const st = newState();
   const limit = cfg.confirmAbove ?? 10;
@@ -365,7 +361,7 @@ export function mountPicker(host: HTMLElement, cfg: PickerConfig): Picker {
     if ((host as { isConnected?: boolean }).isConnected === false) { window.removeEventListener(LANG_EVENT, onLang); return; }
     drawResults();
     drawPicked();
-    q()?.setAttribute('placeholder', said(cfg.placeholder) ?? t('picker.placeholder'));
+    q()?.setAttribute('placeholder', cfg.placeholder?.() ?? t('picker.placeholder'));
   };
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener(LANG_EVENT, onLang);
   return {
