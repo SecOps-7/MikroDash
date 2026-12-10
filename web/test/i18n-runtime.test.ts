@@ -96,7 +96,7 @@ function setup(browser: string[] = ['en']) {
     setItem: (k: string, v: string) => { store[k] = String(v); },
   };
   g.window = win;
-  g.document = { documentElement: docEl };
+  g.document = { documentElement: docEl, querySelectorAll: () => [] };
   Object.defineProperty(globalThis, 'navigator', { value: { languages: browser }, configurable: true });
   g.fetch = async (url: string) => {
     fetched.push(url);
@@ -193,4 +193,27 @@ test('interpolated router data stays literal', async () => {
   setup(['en']);
   await initI18n(EN, '/locales/', ['{lng}']);
   assert.strictEqual(t('x' as never, { name: '<b>&{{y}}' }), 'Port <b>&{{y}}');
+});
+
+test('overlapping language switches: the last request wins, whatever order the fetches finish', async () => {
+  setup(['en']);
+  served['/locales/de.json'] = { common: { save: 'Speichern' } };
+  served['/locales/es.json'] = { common: { save: 'Guardar' } };
+  await initI18n(EN, '/locales/', ['{lng}']);
+  const release: Record<string, () => void> = {};
+  const inner = g.fetch as (u: string) => Promise<unknown>;
+  g.fetch = (u: string) => new Promise((res) => { release[u] = () => res(inner(u)); });
+  const seen: string[] = [];
+  win.addEventListener(LANG_EVENT, (e) => { seen.push((e as CustomEvent).detail); });
+  const first = setLanguage('de');
+  const second = setLanguage('es');
+  release['/locales/es.json']!();
+  await second;
+  release['/locales/de.json']!();
+  await first;
+  assert.strictEqual(currentLanguage(), 'es');
+  assert.strictEqual(docEl.lang, 'es');
+  assert.strictEqual(store[KEYS.lang], 'es');
+  assert.strictEqual(t('common.save' as never), 'Guardar');
+  assert.deepStrictEqual(seen, ['es']);
 });

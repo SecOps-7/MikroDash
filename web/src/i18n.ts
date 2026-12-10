@@ -33,6 +33,9 @@ let ready = false;
 let active: LangCode = 'en';
 let base: Base = '/locales/';
 let stems: readonly string[] = [];
+// Bumped by every language request; a request that is no longer the latest
+// when its fetch returns must not change anything.
+let request = 0;
 
 /** Every read and write is guarded: Safari's private mode throws on both. */
 function lsGet(key: string): string | null {
@@ -57,10 +60,11 @@ async function load(code: LangCode): Promise<Catalog[] | null> {
 }
 
 /** Adds a language's files and makes it current. False leaves things as they were. */
-async function activate(code: LangCode): Promise<boolean> {
+async function activate(code: LangCode, token: number): Promise<boolean> {
   if (code !== 'en') {
     const files = await load(code);
     if (!files) return false;
+    if (token !== request) return false;
     for (const f of files) inst.addResourceBundle(code, 'translation', f, true, true);
   }
   await inst.changeLanguage(code);
@@ -76,6 +80,7 @@ export async function initI18n(english: Catalog, root: Base, files: readonly str
   base = root;
   stems = files;
   active = 'en';
+  const token = ++request;
   await inst.init({
     lng: 'en',
     fallbackLng: 'en',
@@ -86,7 +91,7 @@ export async function initI18n(english: Catalog, root: Base, files: readonly str
   });
   ready = true;
   const want = matchLanguage(lsGet(KEYS.lang), typeof navigator === 'undefined' ? [] : navigator.languages);
-  if (!(await activate(want))) console.warn(`i18n: could not load ${want}, staying in English`);
+  if (!(await activate(want, token)) && token === request) console.warn(`i18n: could not load ${want}, staying in English`);
   markLang();
   return active;
 }
@@ -106,10 +111,12 @@ export function currentLanguage(): LangCode {
 }
 
 export async function setLanguage(code: LangCode): Promise<void> {
-  if (!(await activate(code))) {
-    console.warn(`i18n: could not load ${code}`);
+  const token = ++request;
+  if (!(await activate(code, token))) {
+    if (token === request) console.warn(`i18n: could not load ${code}`);
     return;
   }
+  if (token !== request) return;
   applyI18n(document);
   markLang();
   lsSet(KEYS.lang, code);
