@@ -12,6 +12,7 @@ package reports
 import (
 	"math"
 	"math/big"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -158,6 +159,18 @@ var alertLabels = map[string]string{
 // and "Ok".
 var labelAcronyms = map[string]string{
 	"bgp": "BGP", "vpn": "VPN", "cpu": "CPU", "ok": "OK", "os": "OS",
+}
+
+// LabelOverrideKeys are the alert types whose label is written out rather than
+// derived, in a stable order. cmd/i18ngen needs them: a stored type outside the
+// alert catalogue (`connectivity`) still has a fixed English name to translate.
+func LabelOverrideKeys() []string {
+	out := make([]string, 0, len(alertLabels))
+	for k := range alertLabels {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
 }
 
 // LabelFor is the human name for an alert type.
