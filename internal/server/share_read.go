@@ -273,3 +273,26 @@ func (s *Server) shareAppHistory(w http.ResponseWriter, q url.Values, _ *db.Shar
 	h.Recording = s.appUsage.recording(rid)
 	writeJSON(w, h)
 }
+
+// shareLocale serves the app's full translation catalogs to a holder of a valid
+// view ticket: the shared page mounts the app's page modules and needs their
+// strings, but has no session, so /locales/ is not open to it. It is
+// authorised as every share request is (shareFromTicket: signature, expiry,
+// then the link's revoked, expired and address checks) and refuses with the
+// same page. It does not need an open socket: the page asks before it opens
+// one, and a catalog holds nothing of any router.
+func (s *Server) shareLocale(w http.ResponseWriter, r *http.Request) {
+	shareHeaders(w)
+	setShareFraming(w, nil)
+	l, tk, reason := s.shareFromTicket(shareAuthTicket(r), r)
+	if l == nil {
+		s.shareDenied(r, "", reason)
+		shareInvalid(w)
+		return
+	}
+	if ok, _, _ := shareReadLimit.take(l.ID + "|" + tk.Viewer); !ok {
+		writeJSONErr(w, http.StatusTooManyRequests, "too many requests")
+		return
+	}
+	s.serveLocale(w, r, "/locales/", r.PathValue("name"))
+}

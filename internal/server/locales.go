@@ -25,14 +25,21 @@ func (s *Server) registerLocales(mux *http.ServeMux) {
 
 func (s *Server) localeCatalog(prefix string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		name := strings.TrimPrefix(r.URL.Path, prefix)
-		if !localeFile.MatchString(name) {
-			http.NotFound(w, r)
-			return
-		}
-		w.Header().Set("Cache-Control", "no-cache")
-		r = r.Clone(r.Context())
-		r.URL.Path = prefix + name
-		s.web.ServeHTTP(w, r)
+		s.serveLocale(w, r, prefix, strings.TrimPrefix(r.URL.Path, prefix))
 	})
+}
+
+// serveLocale serves dist/locales<prefix-relative> name if it has the shape of
+// a catalog file, and is the one place that shape is checked: /locales/ and
+// the share link's /share/api/locales/ both end here, each after its own
+// authorisation.
+func (s *Server) serveLocale(w http.ResponseWriter, r *http.Request, prefix, name string) {
+	if !localeFile.MatchString(name) {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-cache")
+	r = r.Clone(r.Context())
+	r.URL.Path = prefix + name
+	s.web.ServeHTTP(w, r)
 }

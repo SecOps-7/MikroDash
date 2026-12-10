@@ -31,7 +31,8 @@ const SHARE_ENTRY = path.join(OUTDIR, 'i18n-public-share-entry.ts');
 fs.writeFileSync(SHARE_ENTRY,
   `export { expiryNote } from '${path.join(WEB, 'src', 'share-logic.ts')}';\n` +
   `export { shareFetch } from '${path.join(WEB, 'src', 'share-fetch.ts')}';\n` +
-  `export { initI18n } from '${path.join(WEB, 'src', 'i18n.ts')}';\n`);
+  `export { initI18n, t } from '${path.join(WEB, 'src', 'i18n.ts')}';\n` +
+  `export { shareCatalogs } from '${path.join(WEB, 'src', 'share-i18n.ts')}';\n`);
 const SHARE = bundle(SHARE_ENTRY, 'i18n-public-share.cjs');
 fs.rmSync(SHARE_ENTRY, { force: true });
 
@@ -181,7 +182,46 @@ test("the share page's own sentences follow the language", async () => {
   assert.strictEqual((await r.json()).error, 'in der geteilten Ansicht nicht verfügbar');
 });
 
-test('the public bundles never contain the app catalog', () => {
+test('a shared page loads its translations with the share token', async () => {
+  const s = require(SHARE);
+  g.localStorage = { getItem: () => 'de', setItem() {} };
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { languages: ['en'] } });
+  g.document = { documentElement: { lang: '' }, querySelectorAll: () => [] };
+  g.window = { location: { origin: 'http://x' } };
+  console.warn = () => {};
+  const calls: Array<{ url: string; init: any }> = [];
+  const respond = (ok: boolean) => async (url: string, init: any) => {
+    calls.push({ url, init });
+    const body = url.startsWith('/locales/public/')
+      ? { share: { notAvailable: 'in der geteilten Ansicht nicht verfügbar' } }
+      : { common: { save: 'Speichern' } };
+    return { ok: ok || url.startsWith('/locales/public/'), status: ok ? 200 : 401, json: async () => body };
+  };
+  const EN = { share: { notAvailable: 'not available' }, common: { save: 'Save' } };
+  const init = () => s.initI18n(EN, '/locales/public/', ['{lng}'], 5000, [s.shareCatalogs(() => 'TICKET')]);
+
+  g.fetch = respond(true);
+  await init();
+  const pub = calls.find((c) => c.url === '/locales/public/de.json')!;
+  assert.ok(pub, 'the public catalog was not fetched');
+  assert.ok(!(pub.init?.headers && 'Authorization' in pub.init.headers), 'the public fetch carried the ticket');
+  const app = calls.find((c) => c.url === '/share/api/locales/de.json')!;
+  assert.ok(app, 'the app catalog was not fetched from the share route');
+  assert.deepStrictEqual(app.init.headers, { Authorization: 'Share TICKET' });
+  assert.strictEqual(app.init.credentials, 'omit');
+  assert.ok(!calls.some((c) => c.url === '/locales/de.json'), 'the session-gated catalog was asked for');
+  assert.strictEqual(s.t('common.save'), 'Speichern');
+  assert.strictEqual(s.t('share.notAvailable'), 'in der geteilten Ansicht nicht verfügbar');
+
+  // The token fetch fails: all or nothing, the page is English and not raw keys.
+  calls.length = 0;
+  g.fetch = respond(false);
+  await init();
+  assert.strictEqual(s.t('common.save'), 'Save');
+  assert.strictEqual(s.t('share.notAvailable'), 'not available');
+});
+
+test('the sign-in bundle never contains the app catalog; the share bundle does', () => {
   for (const entry of ['login.ts', 'share.ts']) {
     const meta = path.join(OUTDIR, 'i18n-public-meta.json');
     const js = path.join(OUTDIR, 'i18n-public-meta.js');
@@ -189,7 +229,9 @@ test('the public bundles never contain the app catalog', () => {
       '--outfile=' + js, '--metafile=' + meta, '--log-level=error'], { stdio: 'inherit' });
     const inputs = Object.keys(JSON.parse(fs.readFileSync(meta, 'utf8')).inputs);
     assert.ok(inputs.some((i) => i.endsWith('locales/public/en.json')), entry + ' lacks the public catalog');
-    assert.ok(!inputs.some((i) => /locales\/(en|en-go)\.json$/.test(i)), entry + ' bundles the app catalog');
+    const hasApp = inputs.some((i) => /locales\/(en|en-go)\.json$/.test(i));
+    // The shared page mounts the app's page modules, so it carries their English.
+    assert.strictEqual(hasApp, entry === 'share.ts', entry + (hasApp ? ' bundles the app catalog' : ' lacks the app catalog'));
     fs.rmSync(meta, { force: true });
     fs.rmSync(js, { force: true });
   }

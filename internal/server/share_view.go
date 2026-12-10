@@ -51,6 +51,8 @@ func (s *Server) registerShareView(mux *http.ServeMux) {
 	mux.HandleFunc("GET /share/ws", sockets(s.handleShareWS))
 	mux.HandleFunc("POST /share/api/ticket", s.shareTicketRenew)
 	mux.HandleFunc("GET /share/api/feed", s.shareFeed)
+	// The app's translation catalogs, for a holder of a view ticket.
+	mux.HandleFunc("GET /share/api/locales/{name}", s.shareLocale)
 	// The read routes a shared page makes: an allow list, see share_read.go.
 	mux.HandleFunc("GET /share/api/{route...}", s.shareReadRoute)
 	mux.Handle("GET /share.js", s.shareAsset("share.js"))

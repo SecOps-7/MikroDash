@@ -1028,3 +1028,73 @@ func TestALinkCanBeCopiedAgainWhileActive(t *testing.T) {
 		t.Errorf("a revoked link: %d %s, want 409 and no address", w.Code, w.Body.String())
 	}
 }
+
+// TestShareLocalesNeedAValidShareToken: the app's full catalogs reach a shared
+// page only through its view ticket, authorised as every share request is, and
+// only for catalog file names. No session opens them.
+func TestShareLocalesNeedAValidShareToken(t *testing.T) {
+	srv, h := shareServer(t)
+	for _, f := range []string{"app.js", "locales/de.json", "locales/de-go.json", "locales/x.txt"} {
+		p := filepath.Join(srv.webDir, f)
+		if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(`{"k":"v"}`), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	id, token := createLink(t, h, pageLink)
+	tk := ticketOf(t, shareReq(h, "GET", "/s/"+token, "", "", "", nil).Body.String())
+	auth := map[string]string{"Authorization": "Share " + tk}
+
+	for _, name := range []string{"de.json", "de-go.json"} {
+		w := shareReq(h, "GET", "/share/api/locales/"+name, "", "", "", auth)
+		if w.Code != 200 || !strings.HasPrefix(w.Header().Get("Content-Type"), "application/json") ||
+			!strings.Contains(w.Body.String(), `"k"`) {
+			t.Errorf("%s with a valid ticket: %d %q %q", name, w.Code, w.Header().Get("Content-Type"), w.Body.String())
+		}
+	}
+	// A name that is not a catalog is 404 even with a valid ticket.
+	for _, name := range []string{"x.txt", "de", "..%2Fapp.js", "de.json%00.txt"} {
+		if w := shareReq(h, "GET", "/share/api/locales/"+name, "", "", "", auth); w.Code != 404 {
+			t.Errorf("/share/api/locales/%s with a valid ticket: %d, want 404", name, w.Code)
+		}
+	}
+	if w := shareReq(h, "GET", "/share/api/locales/../app.js", "", "", "", auth); w.Code == 200 {
+		t.Error("a dot-dot name reached dist")
+	}
+
+	// Every refusal equals what another /share/api/ route gives in that case.
+	same := func(why string, hdr map[string]string, cookie, query string) {
+		t.Helper()
+		want := shareReq(h, "GET", "/share/api/router-doc?kind=topology-links"+query, "", cookie, "", hdr)
+		got := shareReq(h, "GET", "/share/api/locales/de.json"+strings.Replace(query, "&", "?", 1), "", cookie, "", hdr)
+		if got.Code == 200 || got.Code != want.Code || got.Body.String() != want.Body.String() {
+			t.Errorf("%s: locales %d, another route %d", why, got.Code, want.Code)
+		}
+	}
+	same("no ticket", nil, "", "")
+	same("a session cookie and no ticket", nil, "admin", "")
+	same("a malformed ticket", map[string]string{"Authorization": "Share nonsense"}, "", "")
+	same("a forged ticket", map[string]string{"Authorization": "Share " + tk + "x"}, "", "")
+	same("the ticket as a bearer token", map[string]string{"Authorization": "Bearer " + tk}, "", "")
+	if w := shareReq(h, "GET", "/share/api/locales/de.json?ticket="+tk, "", "", "", nil); w.Code != 404 {
+		t.Errorf("a ticket in the query string: %d", w.Code)
+	}
+	expiredTicket := sharelink.SignTicket(srv.shareKey, id, "v", time.Now().Add(-time.Minute))
+	same("an expired ticket", map[string]string{"Authorization": "Share " + expiredTicket}, "", "")
+
+	// An expired link, then a revoked one.
+	l, err := srv.auditDB.ShareLinkByID(id)
+	if err != nil || l == nil {
+		t.Fatal(err)
+	}
+	past := time.Now().Add(-time.Hour).UnixMilli()
+	l.ExpiresAt = &past
+	if err := srv.auditDB.UpdateShareLink(*l); err != nil {
+		t.Fatal(err)
+	}
+	same("an expired link", auth, "", "")
+	shareReq(h, "POST", "/api/share-links/"+id+"/revoke", "", "admin", "", nil)
+	same("a revoked link", auth, "", "")
+}

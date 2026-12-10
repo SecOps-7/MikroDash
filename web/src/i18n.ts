@@ -33,13 +33,19 @@ export type Key = AppPaths | PluralBase<AppPaths> | PublicPaths | PluralBase<Pub
 type Vars = Record<string, string | number>;
 type Base = '/locales/' | '/locales/public/';
 
+/** Where a language's files come from: `{lng}` in a stem is the language code.
+ *  `headers` is read at fetch time, so a credential that is renewed is sent
+ *  fresh (the shared page's view ticket). */
+export interface Source { base: string; stems: readonly string[]; headers?: () => Record<string, string>;
+  /** 'omit' for a document that must never lend its cookies to a request. */
+  credentials?: RequestCredentials }
+
 export const LANG_EVENT = 'mikrodash:langchange';
 
 const inst = i18next.createInstance();
 let ready = false;
 let active: LangCode = 'en';
-let base: Base = '/locales/';
-let stems: readonly string[] = [];
+let sources: readonly Source[] = [];
 let fetchTimeoutMs = 5000;
 // Bumped by every language request; a request that is no longer the latest
 // when its fetch returns must not change anything.
@@ -65,11 +71,14 @@ async function load(code: LangCode): Promise<Catalog[] | null> {
     timer = setTimeout(() => { ctl.abort(); reject(new Error('timeout')); }, fetchTimeoutMs);
   });
   try {
-    return await Promise.race([late, Promise.all(stems.map(async (stem) => {
-      const res = await fetch(base + stem.replace('{lng}', code) + '.json', { signal: ctl.signal });
+    return await Promise.race([late, Promise.all(sources.flatMap((src) => src.stems.map(async (stem) => {
+      const init: RequestInit = { signal: ctl.signal };
+      if (src.headers) init.headers = src.headers();
+      if (src.credentials) init.credentials = src.credentials;
+      const res = await fetch(src.base + stem.replace('{lng}', code) + '.json', init);
       if (!res.ok) throw new Error(`${res.status}`);
       return await res.json() as Catalog;
-    }))]);
+    })))]);
   } catch {
     return null;
   } finally {
@@ -94,11 +103,13 @@ function markLang(): void {
   if (typeof document !== 'undefined' && document.documentElement) document.documentElement.lang = active;
 }
 
-/** `timeoutMs` bounds each language fetch; a test passes a short one. */
-export async function initI18n(english: Catalog, root: Base, files: readonly string[], timeoutMs = 5000): Promise<LangCode> {
+/** `timeoutMs` bounds each language fetch; a test passes a short one. `more`
+ *  are further sources whose files must load too (all or nothing), for a page
+ *  whose full catalog sits behind a credential. */
+export async function initI18n(english: Catalog, root: Base, files: readonly string[], timeoutMs = 5000,
+  more: readonly Source[] = []): Promise<LangCode> {
   fetchTimeoutMs = timeoutMs;
-  base = root;
-  stems = files;
+  sources = [{ base: root, stems: files }, ...more];
   active = 'en';
   const token = ++request;
   // With the catalog inline i18next sets itself up synchronously, so English works

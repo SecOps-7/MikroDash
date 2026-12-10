@@ -20,7 +20,9 @@
 
 import { Socket } from '../socket';
 import { applyI18n, initI18n, t } from '../i18n';
+import { shareCatalogs } from '../share-i18n';
 import publicEn from '../../locales/public/en.json';
+import appEn from '../../locales/en.json';
 import { shareFetch } from '../share-fetch';
 import { el } from '../dom';
 import { pageTitle } from '../gen/pages';
@@ -404,14 +406,18 @@ function boot(): void {
 // First paint: share.html keeps the page hidden (html:not(.i18n-ready)) until the
 // stored language is applied. The wait is bounded by initI18n's 5 second
 // fetch limit, and the stylesheet reveals the page by itself a second later if
-// this script never gets that far. The public catalog only: the app's has no
-// business in a document served to somebody with no session.
+// this script never gets that far. The public catalog loads with no credential;
+// the app's loads only with the link's ticket.
 //
-// The page modules mounted by boot() are the app's own; a string of theirs
-// reads from this catalog until they are converted, so a page module that
-// calls t() with an app key needs its text in the public catalog or must not
-// run here.
-void initI18n(publicEn, '/locales/public/', ['{lng}'])
+// The page modules mounted by boot() are the app's own, so the page needs the
+// app's catalog too. Its English is bundled here (the page modules' code is in
+// this bundle already); the other languages come from /share/api/locales/,
+// which answers only to this link's view ticket, never from the session-gated
+// /locales/. The two catalogs have disjoint top-level namespaces.
+// en-go.json joins appEn here once the Go-side catalog exists (Task 8).
+const appCatalogs = shareCatalogs(() => readConfig()?.ticket ?? '');
+
+void initI18n({ ...publicEn, ...appEn }, '/locales/public/', ['{lng}'], 5000, [appCatalogs])
   .catch(() => 'en')
   .then(() => {
     // Revealed and booted whatever applying the language does.
