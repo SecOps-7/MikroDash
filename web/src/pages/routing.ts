@@ -16,6 +16,7 @@
 
 import { esc, el, resRow, sparkPoints, pill } from '../dom';
 import { paletteColour, paletteCss, onPaletteChange, type PaletteToken, type PillTone, monoFont } from '../palette';
+import { onLangChange, t } from '../i18n';
 import { mountAdds, mountRows } from '../resource';
 import type { Socket } from '../socket';
 import type { RoutingPayload, Peer, Route, RouteCounts, PeerSummary } from '../gen/payloads';
@@ -38,8 +39,9 @@ const DONUT_COLORS: Record<string, [PaletteToken, number]> = {
   ospf: ['--accent-err', 0.85],
   other: ['--border', 0.4],
 };
-const DONUT_LABELS: Record<string, string> = {
-  static: 'Static', dynamic: 'Dynamic', bgp: 'BGP', ospf: 'OSPF', other: 'Other',
+const DONUT_LABELS: Record<string, () => string> = {
+  static: () => t('pages.routing.static'), dynamic: () => t('pages.routing.dynamic'),
+  bgp: () => 'BGP', ospf: () => 'OSPF', other: () => t('common.other'),
 };
 
 // established first, then the rest of the BGP state machine in order.
@@ -65,7 +67,7 @@ const BGP_STATE_TONE: Record<string, PillTone> = {
 };
 
 function stateBadge(state: string, flapping: boolean): string {
-  if (flapping) return '<span class="pill pill-err pill-dot">Flapping</span>';
+  if (flapping) return '<span class="pill pill-err pill-dot">' + esc(t('pages.routing.flapping')) + '</span>';
   return pill(state, BGP_STATE_TONE[state.toLowerCase()] || 'muted');
 }
 
@@ -172,7 +174,7 @@ export function initRoutingPage(socket: Socket, isVisible: (page: string) => boo
       donut = new Chart(canvas, {
         type: 'doughnut',
         data: {
-          labels: dataKeys.map((k) => DONUT_LABELS[k] || k),
+          labels: dataKeys.map((k) => DONUT_LABELS[k]?.() || k),
           datasets: [{
             data: vals, backgroundColor: colors, borderWidth: 1,
             borderColor: 'rgba(0,0,0,.15)', hoverOffset: 4,
@@ -215,7 +217,7 @@ export function initRoutingPage(socket: Socket, isVisible: (page: string) => boo
         }],
       });
     } else {
-      donut.data.labels = dataKeys.map((k) => DONUT_LABELS[k] || k);
+      donut.data.labels = dataKeys.map((k) => DONUT_LABELS[k]?.() || k);
       const ds = donut.data.datasets[0];
       if (ds) {
         ds.data = vals;
@@ -253,14 +255,14 @@ export function initRoutingPage(socket: Socket, isVisible: (page: string) => boo
     const peers = sortPeers(filterPeers(data.peers || []));
 
     if (!peers.length) {
-      tbody.innerHTML = '<tr><td class="tbl-empty" colspan="10">No BGP peers' +
-        ((data.peers || []).length ? ' match current filter' : ' - BGP may not be configured') + '</td></tr>';
+      tbody.innerHTML = '<tr><td class="tbl-empty" colspan="10">' +
+        esc((data.peers || []).length ? t('pages.routing.noPeersMatch') : t('pages.routing.noPeers')) + '</td></tr>';
       return;
     }
 
     tbody.innerHTML = peers.map((p) => {
       const typeTone: Record<string, PillTone> = { upstream: 'rx', ix: 'alt', private: 'warn' };
-      const typeLabel: Record<string, string> = { upstream: 'Upstream', ix: 'IX', private: 'Private' };
+      const typeLabel: Record<string, string> = { upstream: t('pages.routing.upstream'), ix: 'IX', private: t('pages.routing.private') };
       const ptype = p.peerType || 'upstream';
       const typeBadge = pill(typeLabel[ptype] || ptype, typeTone[ptype] || 'muted');
       const nameCell = '<div class="rt-peer-name">' + esc(p.name) + ' ' + typeBadge + '</div>' +
@@ -358,17 +360,17 @@ export function initRoutingPage(socket: Socket, isVisible: (page: string) => boo
     if (!data || !routesTbody) return;
     const routes = sortRoutes(filterRoutes(data.routes || []));
     if (!routes.length) {
-      routesTbody.innerHTML = '<tr><td class="tbl-empty" colspan="6">No routes' +
-        ((data.routes || []).length ? ' match current filter' : '') + '</td></tr>';
+      routesTbody.innerHTML = '<tr><td class="tbl-empty" colspan="6">' +
+        esc((data.routes || []).length ? t('pages.routing.noRoutesMatch') : t('pages.routing.noRoutes')) + '</td></tr>';
       return;
     }
     routesTbody.innerHTML = routes.map((r) => {
       const activeCell = r.active
-        ? pill('active', 'ok')
+        ? pill(t('pages.routing.stateActive'), 'ok')
         : '<span style="color:var(--text-muted);font-size:.7rem">-</span>';
       const typeCell = r.type === 'static'
-        ? pill('Static', 'rx')
-        : pill(r.protocol !== r.type ? r.protocol.toUpperCase() : 'Dynamic', 'warn');
+        ? pill(t('pages.routing.static'), 'rx')
+        : pill(r.protocol !== r.type ? r.protocol.toUpperCase() : t('pages.routing.dynamic'), 'warn');
       const familyBadge = r.family === 'ipv6'
         ? '<span class="pill pill-alt" style="margin-right:.3rem">IPv6</span>'
         : '';
@@ -422,9 +424,9 @@ export function initRoutingPage(socket: Socket, isVisible: (page: string) => boo
   const RT_TABS: Record<string, () => void> = { routes: renderRoutes, bgp: render };
   // The card is shared, so its title and its filter group belong to whichever
   // tab is showing.
-  const RT_TAB_META: Record<string, { title: string; filters: string }> = {
-    routes: { title: 'Static & Dynamic Routes', filters: 'rtRoutesFilters' },
-    bgp: { title: 'BGP Peers', filters: 'rtPeersFilters' },
+  const RT_TAB_META: Record<string, { title: () => string; filters: string }> = {
+    routes: { title: () => t('pages.routing.staticDynamicRoutes'), filters: 'rtRoutesFilters' },
+    bgp: { title: () => t('pages.routing.bgpPeers'), filters: 'rtPeersFilters' },
   };
   let rtTab = 'routes';
 
@@ -459,7 +461,7 @@ export function initRoutingPage(socket: Socket, isVisible: (page: string) => boo
     }
     const title = el('rtCardTitle');
     const meta = RT_TAB_META[key];
-    if (title && meta) title.textContent = meta.title;
+    if (title && meta) title.textContent = meta.title();
     Object.entries(RT_TAB_META).forEach(([k, m]) => {
       const f = el(m.filters);
       if (f) f.hidden = k !== key;
@@ -470,8 +472,8 @@ export function initRoutingPage(socket: Socket, isVisible: (page: string) => boo
   const bar = el('rtTabBar');
   if (bar) {
     bar.addEventListener('click', (e) => {
-      const t = e.target as HTMLElement | null;
-      const btn = t && t.closest ? t.closest('[data-rttab]') : null;
+      const target = e.target as HTMLElement | null;
+      const btn = target && target.closest ? target.closest('[data-rttab]') : null;
       if (btn) setRtTab(btn.getAttribute('data-rttab') || 'routes');
     });
     // Arrow-key movement along the strip, per the ARIA tablist pattern.
@@ -488,6 +490,16 @@ export function initRoutingPage(socket: Socket, isVisible: (page: string) => boo
       next.focus();
     });
   }
+
+  // The card's title, the tables and the doughnut's labels are code-built or reset by
+  // applyI18n to the Routes wording: written again for the tab on screen.
+  onLangChange(() => {
+    const title = el('rtCardTitle');
+    const meta = RT_TAB_META[rtTab];
+    if (title && meta) title.textContent = meta.title();
+    if (donutCounts) updateDonut(donutCounts);
+    if (data) renderActiveTab();
+  });
 
   socket.on('routing:update', (d) => {
     data = d;

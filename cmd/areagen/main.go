@@ -108,6 +108,11 @@ type page struct {
 // The columns, the tabs and the rows are `web/src/pages/area.ts`'s, because they
 // are the declaration's and the payload's. Putting them here would be a second
 // place to change when a column moves, and the one nobody regenerates.
+//
+// THE TITLE IS NOT IN THE MARKUP. It is Go text with a catalog key of its own
+// (`page.<key>.title`, from cmd/i18ngen), which a `data-i18n` cannot name: those
+// keys are held to web/locales/en.json. area.ts writes it into `data-area-title`
+// in the language in force, and again on a language change.
 func renderMarkup() []page {
 	out := make([]page, 0, len(areas.All()))
 	for _, a := range areas.All() {
@@ -117,10 +122,10 @@ func renderMarkup() []page {
   <div class="page-view" id="page-%s">
     <div class="container-fluid px-0" style="width:100%%">
       <div class="card" id="areaCard-%s">
-        <div class="stale-overlay">&#9679; stale</div>
+        <div class="stale-overlay" data-i18n="common.stale">&#9679; stale</div>
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">%s</h3>
+            <h3 class="card-title mb-0" data-area-title="%s"></h3>
             <span id="areaBadge-%s" class="card-badge">0</span>
             <span id="areaTabs-%s" class="stab-bar rttab-bar" role="tablist"></span>
           </div>
@@ -130,13 +135,13 @@ func renderMarkup() []page {
         </div>
         <div class="card-body p-0">
           <div class="data-scroll" style="max-height:640px;overflow-y:auto" id="areaBody-%s">
-            <div class="empty-state">Waiting&hellip;</div>
+            <div class="empty-state" data-i18n="common.waiting">Waiting&hellip;</div>
           </div>
 %s        </div>
       </div>
     </div>
   </div>
-`, a.Key, a.Key, a.Key, htmlEscape(a.Title), a.Key, a.Key, a.Key, a.Key, panelSlots(a))
+`, a.Key, a.Key, a.Key, a.Key, a.Key, a.Key, a.Key, a.Key, panelSlots(a))
 		out = append(out, page{path: uiDir + "/page-" + a.Key + ".html", body: []byte(b.String())})
 	}
 	return out
@@ -150,15 +155,6 @@ func panelSlots(a areas.Area) string {
 		fmt.Fprintf(&b, "          <div class=\"area-panel\" id=\"areaPanel-%s-%s\" style=\"display:none\"></div>\n", a.Key, p.Key)
 	}
 	return b.String()
-}
-
-// htmlEscape is the four characters that matter in a title. Titles are declared
-// in Go and never come from a router, so this is belt and braces rather than the
-// load-bearing escape — `web/src/dom.ts`'s `esc` is that, for everything the page
-// renders at runtime.
-func htmlEscape(s string) string {
-	r := strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&quot;")
-	return r.Replace(s)
 }
 
 func render() []byte {

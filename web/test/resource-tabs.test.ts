@@ -21,7 +21,7 @@ fs.writeFileSync(ENTRY, "export { formTabs, splitNegation, joinNegation, warning
 const OUT = path.join(ROOT, 'web', 'dist', '_compare', 'resource-tabs.cjs');
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 execFileSync(path.join(ROOT, 'web', 'node_modules', '.bin', 'esbuild'),
-  [ENTRY, '--bundle', '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
+  [ENTRY, '--bundle', '--inject:' + path.join(ROOT, 'web', 'test', 'i18n-english.ts'), '--format=cjs', '--platform=node', '--outfile=' + OUT, '--log-level=warning'],
   { stdio: 'inherit' });
 fs.rmSync(ENTRY, { force: true });
 

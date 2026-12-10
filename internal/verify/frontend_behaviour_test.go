@@ -335,7 +335,8 @@ func TestTheUsersPageBusyKeyIsQualifiedAndShowsProgress(t *testing.T) {
 
 	// And the pending label, which is the whole of what the operator sees while
 	// the write is in flight.
-	if !strings.Contains(src, "Closing") {
+	// The label is a catalog key since the i18n migration (its English is "Closing…").
+	if !strings.Contains(src, "pages.users.closing") {
 		t.Error("no pending label for session-remove: the button stays on 'End Session' " +
 			"while the write runs, which is what made a refusal look like a dead button")
 	}

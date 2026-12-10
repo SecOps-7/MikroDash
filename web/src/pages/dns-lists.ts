@@ -8,6 +8,7 @@
 
 import { esc, el, pill, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
 import { confirmAction } from '../confirm';
+import { onLangChange, t } from '../i18n';
 import { featureOn, onFeatures } from '../caps';
 import { fieldHtml, toggleHtml } from '../form';
 import { mountPicker, type Picker } from '../device-picker';
@@ -38,14 +39,14 @@ interface Preview { domains: number; lastCount: number; refused: string; routers
 interface RouterRef { id: string; label: string; host: string; disabled?: boolean }
 
 const COLS_L: SortCol[] = [
-  { key: 'name', label: 'Name' },
-  { key: 'sourceUrl', label: 'Source' },
-  { key: 'addressList', label: 'Address list' },
-  { key: 'forwardTo', label: 'Forward to' },
-  { key: 'routers', label: 'Routers' },
-  { key: 'intervalHours', label: 'Every' },
-  { key: 'lastSyncAt', label: 'Last sync' },
-  { label: '' },
+  { key: 'name', label: () => t('common.name') },
+  { key: 'sourceUrl', label: () => t('pages.dns.source') },
+  { key: 'addressList', label: () => t('pages.dns.addressList') },
+  { key: 'forwardTo', label: () => t('pages.dns.forwardTo') },
+  { key: 'routers', label: () => t('pages.dns.routers') },
+  { key: 'intervalHours', label: () => t('pages.dns.every') },
+  { key: 'lastSyncAt', label: () => t('pages.dns.lastSync') },
+  { label: () => '' },
 ];
 
 function call<T>(url: string, init?: RequestInit): Promise<T> {
@@ -55,10 +56,10 @@ function call<T>(url: string, init?: RequestInit): Promise<T> {
 
 /** How the last sync went, as a pill: its state and, in its title, the detail. */
 function lastPill(l: DnsList): string {
-  if (l.running) return pill('syncing', 'rx');
-  if (!l.lastSyncAt) return pill('never', 'muted');
+  if (l.running) return pill(t('pages.dns.syncing'), 'rx');
+  if (!l.lastSyncAt) return pill(t('pages.dns.never'), 'muted');
   const tone = /^refused/.test(l.lastResult) ? 'warn' : /^failed/.test(l.lastResult) ? 'err' : 'ok';
-  const word = tone === 'warn' ? 'refused' : tone === 'err' ? 'failed' : 'synced';
+  const word = tone === 'warn' ? t('pages.dns.refused') : tone === 'err' ? t('pages.dns.failed') : t('pages.dns.synced');
   return '<span title="' + esc(l.lastResult) + '">' + pill(word, tone) + '</span> ' + esc(fmtTime(l.lastSyncAt));
 }
 
@@ -72,7 +73,7 @@ export function initDnsLists(): void {
   const sortL: SortState = { col: 'name', dir: 'asc' };
 
   const card = el('dnsListsCard');
-  const note = (t: string): void => { const n = el('dnsListsNote'); if (n) n.textContent = t; };
+  const note = (text: string): void => { const n = el('dnsListsNote'); if (n) n.textContent = text; };
   const name = (id: string): string => {
     const r = routers.find((x) => String(x.id) === id);
     return r ? (r.label || r.host || id) : id;
@@ -91,20 +92,20 @@ export function initDnsLists(): void {
     const rows = lists.map((l) => ({ ...l, routers: l.routerIds.map(name).join(', ') }));
     body.innerHTML = rows.length ? sortRows(rows, sortL.col, sortL.dir).map((l) =>
       '<tr><td>' + esc(l.name) + '</td>' +
-      '<td class="mono" style="word-break:break-all">' + (l.sourceUrl ? esc(l.sourceUrl) : pill('pasted', 'alt')) + '</td>' +
+      '<td class="mono" style="word-break:break-all">' + (l.sourceUrl ? esc(l.sourceUrl) : pill(t('pages.dns.pasted'), 'alt')) + '</td>' +
       '<td class="mono">' + esc(l.addressList || '-') + '</td>' +
-      '<td class="mono">' + esc(l.forwardTo || 'default servers') + '</td>' +
+      '<td class="mono">' + esc(l.forwardTo || t('pages.dns.defaultServers')) + '</td>' +
       '<td>' + esc(l.routers || '-') + '</td>' +
-      '<td>' + (l.intervalHours ? l.intervalHours + ' h' : 'by hand') + '</td>' +
+      '<td>' + esc(l.intervalHours ? t('pages.dns.hours', { n: l.intervalHours }) : t('pages.dns.byHand')) + '</td>' +
       '<td>' + lastPill(l) + '</td>' +
       '<td class="text-end" style="white-space:nowrap">' +
-        '<button class="sbtn sbtn-outline is-sm" type="button" data-dnslist="preview" data-id="' + l.id + '">Preview</button> ' +
+        '<button class="sbtn sbtn-outline is-sm" type="button" data-dnslist="preview" data-id="' + l.id + '">' + esc(t('pages.dns.preview')) + '</button> ' +
         '<button class="sbtn sbtn-outline is-sm" type="button" data-dnslist="sync" data-id="' + l.id + '"' +
-          (l.running ? ' disabled' : '') + '>Sync</button> ' +
-        '<button class="sbtn sbtn-outline is-sm" type="button" data-dnslist="edit" data-id="' + l.id + '">Edit</button> ' +
-        '<button class="sbtn sbtn-danger is-sm" type="button" data-dnslist="delete" data-id="' + l.id + '">Delete</button>' +
+          (l.running ? ' disabled' : '') + '>' + esc(t('pages.dns.sync')) + '</button> ' +
+        '<button class="sbtn sbtn-outline is-sm" type="button" data-dnslist="edit" data-id="' + l.id + '">' + esc(t('common.edit')) + '</button> ' +
+        '<button class="sbtn sbtn-danger is-sm" type="button" data-dnslist="delete" data-id="' + l.id + '">' + esc(t('common.delete')) + '</button>' +
       '</td></tr>').join('')
-      : '<tr><td colspan="8" class="empty-state">No domain lists.</td></tr>';
+      : '<tr><td colspan="8" class="empty-state">' + esc(t('pages.dns.noDomainLists')) + '</td></tr>';
     // While a sync runs, the card re-reads the lists until it is done.
     if (lists.some((l) => l.running) && poll === undefined) {
       poll = window.setTimeout(() => { poll = undefined; load(); }, 3000);
@@ -130,30 +131,30 @@ export function initDnsLists(): void {
       fieldHtml({ id, label, help }, '<input type="text" class="sform-input" id="' + id + '" value="' + esc(value) +
         '" placeholder="' + esc(placeholder) + '" autocomplete="off">');
     f.innerHTML = '<div class="ff-grid">' +
-      text('dnsListName', 'Name', l ? l.name : '', 'vpn-sites') +
-      text('dnsListUrl', 'Source URL', l ? l.sourceUrl : '', 'https://example.com/domains.txt',
-        'Fetched at every sync from a public address. Hosts, adblock and one-a-line lists are read.') +
-      fieldHtml({ id: 'dnsListDomains', label: 'Domains, one a line', full: true,
-        help: 'Added to what the source holds.' },
+      text('dnsListName', t('common.name'), l ? l.name : '', 'vpn-sites') +
+      text('dnsListUrl', t('pages.dns.sourceUrl'), l ? l.sourceUrl : '', 'https://example.com/domains.txt',
+        t('pages.dns.sourceUrlHelp')) +
+      fieldHtml({ id: 'dnsListDomains', label: t('pages.dns.domainsOneALine'), full: true,
+        help: t('pages.dns.domainsHelp') },
       '<textarea class="sform-input ff-code" id="dnsListDomains" rows="4" spellcheck="false">' +
         esc(l ? l.domains : '') + '</textarea>') +
-      text('dnsListAddr', 'Address list', l ? l.addressList : '', 'to_vpn_FWD') +
-      text('dnsListFwd', 'Forward to', l ? l.forwardTo : '', 'empty: the resolver\'s own servers') +
-      fieldHtml({ id: 'dnsListEvery', label: 'Sync every (hours)', help: '0 syncs only when you press Sync.' },
+      text('dnsListAddr', t('pages.dns.addressList'), l ? l.addressList : '', 'to_vpn_FWD') +
+      text('dnsListFwd', t('pages.dns.forwardTo'), l ? l.forwardTo : '', t('pages.dns.forwardPlaceholder')) +
+      fieldHtml({ id: 'dnsListEvery', label: t('pages.dns.syncEvery'), help: t('pages.dns.syncEveryHelp') },
         '<input type="number" class="sform-input" id="dnsListEvery" min="0" max="168" value="' +
         (l ? l.intervalHours : 0) + '">') +
-      fieldHtml({ id: 'dnsListSub', label: 'Match subdomains' }, toggleHtml('dnsListSub', l ? l.matchSubdomain : true)) +
-      fieldHtml({ label: 'Routers', full: true }, '<div class="dp" data-dnslist-routers="1"></div>') +
+      fieldHtml({ id: 'dnsListSub', label: t('pages.dns.matchSubdomains') }, toggleHtml('dnsListSub', l ? l.matchSubdomain : true)) +
+      fieldHtml({ label: t('pages.dns.routers'), full: true }, '<div class="dp" data-dnslist-routers="1"></div>') +
       '</div>' +
       '<div class="hdr-actions" style="margin-top:.6rem">' +
-        '<button class="sbtn sbtn-primary is-sm" id="dnsListSave" type="button">Save</button>' +
-        '<button class="sbtn sbtn-outline is-sm" id="dnsListCancel" type="button">Cancel</button>' +
+        '<button class="sbtn sbtn-primary is-sm" id="dnsListSave" type="button">' + esc(t('common.save')) + '</button>' +
+        '<button class="sbtn sbtn-outline is-sm" id="dnsListCancel" type="button">' + esc(t('common.cancel')) + '</button>' +
       '</div>';
     f.style.display = '';
     const host = f.querySelector<HTMLElement>('[data-dnslist-routers]');
     picker = host ? mountPicker(host, {
       items: () => routers.map((r) => ({ id: String(r.id), label: r.label || r.host || r.id, host: r.host })),
-      placeholder: 'Search routers', emptyText: 'No router picked: the list syncs nowhere.',
+      placeholder: t('pages.dns.searchRouters'), emptyText: t('pages.dns.noRouterPicked'),
     }) : null;
     picker?.set({ items: l ? l.routerIds : [] });
     el('dnsListSave')?.addEventListener('click', save);
@@ -176,17 +177,17 @@ export function initDnsLists(): void {
       .then((d) => {
         const f = el('dnsListForm');
         if (f) { f.style.display = 'none'; f.innerHTML = ''; }
-        note(!d.dropped ? 'saved' : d.purging ? 'saved; removing its entries from the ' + d.dropped + ' router(s) taken off'
-          : 'saved; its entries on the ' + d.dropped + ' router(s) taken off are removed by the next sync');
+        note(!d.dropped ? t('pages.dns.saved') : d.purging ? t('pages.dns.savedPurging', { n: d.dropped })
+          : t('pages.dns.savedDropped', { n: d.dropped }));
         load();
       })
-      .catch((e: Error) => note('not saved: ' + e.message));
+      .catch((e: Error) => note(t('pages.dns.notSaved', { error: e.message })));
   }
 
   function sync(l: DnsList, force: boolean): void {
     call('/api/dns/lists/sync?id=' + l.id + (force ? '&force=1' : ''), { method: 'POST' })
-      .then(() => { note('sync started'); load(); })
-      .catch((e: Error) => note('not started: ' + e.message));
+      .then(() => { note(t('pages.dns.syncStarted')); load(); })
+      .catch((e: Error) => note(t('pages.dns.notStarted', { error: e.message })));
   }
 
   el('dnsListAdd')?.addEventListener('click', () => openEditor(null));
@@ -200,42 +201,43 @@ export function initDnsLists(): void {
     switch (b.getAttribute('data-dnslist')) {
       case 'edit': openEditor(l); break;
       case 'delete': {
-        if (!(await confirmAction({ title: 'Forget the list?', message: 'This DNS list is forgotten.',
-          subject: l.name, confirmLabel: 'Forget', danger: true }))) return;
+        if (!(await confirmAction({ title: t('pages.dns.forgetTitle'), message: t('pages.dns.forgetMessage'),
+          subject: l.name, confirmLabel: t('pages.dns.forget'), danger: true }))) return;
         // Two questions, because the answers are not the same size: forgetting a
         // list is one row, taking its entries off the routers is a job per router.
-        const entries = await confirmAction({ title: 'Also remove its entries?',
-          message: 'Also remove the entries this list made from its routers? ' +
-            'Remove entries removes them first, and forgets the list once every router has. ' +
-            'Cancel leaves them where they are.',
-          subject: l.name, confirmLabel: 'Remove entries', danger: true });
+        const entries = await confirmAction({ title: t('pages.dns.alsoRemoveTitle'),
+          message: t('pages.dns.alsoRemoveMessage'),
+          subject: l.name, confirmLabel: t('pages.dns.removeEntries'), danger: true });
         call('/api/dns/lists?id=' + id + (entries ? '&entries=1' : ''), { method: 'DELETE' })
-          .then(() => { if (entries) note('removing the entries of ' + l.name + ' first'); load(); })
+          .then(() => { if (entries) note(t('pages.dns.removingEntries', { name: l.name })); load(); })
           .catch((e: Error) => note(e.message));
         break;
       }
       case 'preview':
       case 'sync': {
         const andSync = b.getAttribute('data-dnslist') === 'sync';
-        note('reading the list and the routers…');
+        note(t('pages.dns.readingList'));
         call<Preview>('/api/dns/lists/preview?id=' + id, { method: 'POST' })
           .then(async (d) => {
             const plan = d.routers.map((p) => p.label + (p.error ? ' ' + p.error
               : ' +' + p.add + ' ~' + p.change + ' -' + p.remove +
-                (p.skipped ? ' (' + p.skipped + ' held by other entries)' : ''))).join(' · ');
-            note(l.name + ': ' + d.domains + ' domains · ' + plan);
+                (p.skipped ? t('pages.dns.heldByOthers', { n: p.skipped }) : ''))).join(' · ');
+            note(t('pages.dns.previewLine', { name: l.name, n: d.domains, plan }));
             if (!andSync) return;
             if (d.domains === 0) { note(l.name + ': ' + d.refused); return; }
-            if (d.refused && !(await confirmAction({ title: 'Sync it anyway?',
+            if (d.refused && !(await confirmAction({ title: t('pages.dns.syncAnywayTitle'),
               message: d.refused[0]!.toUpperCase() + d.refused.slice(1) + '. ' + plan,
-              subject: l.name, confirmLabel: 'Sync anyway', danger: true }))) return;
+              subject: l.name, confirmLabel: t('pages.dns.syncAnyway'), danger: true }))) return;
             sync(l, d.refused !== '');
           })
-          .catch((e: Error) => note('preview failed: ' + e.message));
+          .catch((e: Error) => note(t('pages.dns.previewFailed', { error: e.message })));
         break;
       }
     }
   });
+
+  // The table is code-built: written again in the new language.
+  onLangChange(render);
 
   onFeatures(load);
   document.addEventListener('mikrodash:pagechange', (e) => { if ((e as CustomEvent).detail === 'dns') load(); });

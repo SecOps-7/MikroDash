@@ -27,6 +27,7 @@
 // are where a configuration count would be truthful.
 
 import { esc, el, fmtBytes, pill } from '../dom';
+import { onLangChange, t } from '../i18n';
 import type { Socket } from '../socket';
 import type { VPNPayload } from '../gen/payloads';
 
@@ -48,12 +49,12 @@ export function overviewRows(d: VPNPayload): OverviewRow[] {
   const tunnels = d.tunnels || [];
   const ppp = d.ppp || [];
   const ipsec = d.ipsec || [];
-  const wg = tunnels.filter((t) => t.type === 'WireGuard');
+  const wg = tunnels.filter((tun) => tun.type === 'WireGuard');
   // `ParsePppSessions` upper-cases the service, so OpenVPN sessions arrive as
   // `OVPN` - the spelling RouterOS uses in /ppp/active, not the product name.
   const ovpn = ppp.filter((s) => s.service === 'OVPN');
   return [
-    { label: 'WireGuard', page: 'wireguard', configured: wg.length, active: wg.filter((t) => t.state === 'active').length },
+    { label: 'WireGuard', page: 'wireguard', configured: wg.length, active: wg.filter((tun) => tun.state === 'active').length },
     { label: 'IPsec', page: 'ipsec', configured: null, active: ipsec.filter((p) => p.state === 'established').length },
     { label: 'OpenVPN', page: 'openvpn', configured: null, active: ovpn.length },
     { label: 'PPP / L2TP / SSTP', page: 'ppp', configured: null, active: ppp.length - ovpn.length },
@@ -134,17 +135,17 @@ export interface LiveConn {
  */
 export function liveConnections(d: VPNPayload): LiveConn[] {
   const out: LiveConn[] = [];
-  for (const t of (d.tunnels || [])) {
-    if (t.type !== 'WireGuard' || t.state !== 'active') continue;
+  for (const tun of (d.tunnels || [])) {
+    if (tun.type !== 'WireGuard' || tun.state !== 'active') continue;
     out.push({
-      key: 'wg|' + t.publicKey,
-      name: t.name || t.interface || t.publicKey.slice(0, 12),
+      key: 'wg|' + tun.publicKey,
+      name: tun.name || tun.interface || tun.publicKey.slice(0, 12),
       tech: 'WireGuard',
-      where: t.endpoint || t.interface || '',
-      age: t.lastHandshake ? 'handshake ' + t.lastHandshake : '',
+      where: tun.endpoint || tun.interface || '',
+      age: tun.lastHandshake ? t('pages.vpn.handshake', { age: tun.lastHandshake }) : '',
       detail: '',
       rated: true,
-      rxRate: t.rxRate || 0, txRate: t.txRate || 0, rx: t.rx || 0, tx: t.tx || 0,
+      rxRate: tun.rxRate || 0, txRate: tun.txRate || 0, rx: tun.rx || 0, tx: tun.tx || 0,
     });
   }
   for (const s of (d.ppp || [])) {
@@ -156,7 +157,7 @@ export function liveConnections(d: VPNPayload): LiveConn[] {
       // operator matches this against what RouterOS shows them.
       tech: s.service || 'PPP',
       where: s.address || '',
-      age: s.uptime ? 'up ' + s.uptime : '',
+      age: s.uptime ? t('pages.vpn.up', { uptime: s.uptime }) : '',
       detail: s.callerId || '',
       rated: false,
       rxRate: 0, txRate: 0, rx: s.rx || 0, tx: s.tx || 0,
@@ -169,7 +170,7 @@ export function liveConnections(d: VPNPayload): LiveConn[] {
       name: p.name || '-',
       tech: 'IPsec',
       where: p.side || '',
-      age: p.uptime ? 'up ' + p.uptime : '',
+      age: p.uptime ? t('pages.vpn.up', { uptime: p.uptime }) : '',
       // Cipher and authentication are the thing an IPsec operator checks, and
       // nothing else in the app shows them.
       detail: [p.enc, p.auth].filter(Boolean).join(' / '),
@@ -186,10 +187,8 @@ function count(n: number | null): string {
 }
 
 export function initVpnPage(socket: Socket, isVisible: (page: string) => boolean): void {
-  socket.on('vpn:update', (d) => {
-    // THE BLUR GUARD every other page carries: nothing is drawn while this page
-    // is off screen, and `resumePage` replays the payload on the way back in.
-    if (!isVisible('vpn')) return;
+  let last: VPNPayload | null = null;
+  function draw(d: VPNPayload): void {
     const rows = overviewRows(d);
     const live = rows.filter((r) => r.active > 0).length;
 
@@ -203,13 +202,13 @@ export function initVpnPage(socket: Socket, isVisible: (page: string) => boolean
     if (body) {
       body.innerHTML = rows.map((r) => {
         const state = r.active > 0
-          ? pill(r.active + ' active', 'ok')
-          : pill('idle', 'muted');
+          ? pill(t('pages.vpn.nActive', { n: r.active }), 'ok')
+          : pill(t('pages.vpn.idle'), 'muted');
         // THE LINK IS GATED. A row pointing at a page the viewer may not open
         // is an invitation to a permission error, so it renders as nothing
         // instead. See navReachable for why it is not `isVisible`.
         const link = navReachable(r.page)
-          ? '<a href="#" class="vpn-overview-link" data-vpn-page="' + esc(r.page) + '">Open &rsaquo;</a>'
+          ? '<a href="#" class="vpn-overview-link" data-vpn-page="' + esc(r.page) + '">' + esc(t('pages.vpn.open')) + '</a>'
           : '';
         return '<tr>' +
           '<td style="font-weight:600">' + esc(r.label) + '</td>' +
@@ -253,7 +252,7 @@ export function initVpnPage(socket: Socket, isVisible: (page: string) => boolean
             (traffic ? '<div class="vpn-tile-traffic">' + traffic + '</div>' : '') +
           '</div>';
         }).join('')
-        : '<div class="empty-state" style="grid-column:1/-1">Nothing is connected right now</div>';
+        : '<div class="empty-state" style="grid-column:1/-1">' + esc(t('pages.vpn.nothingConnected')) + '</div>';
     }
 
     // ── PPP and IPsec ────────────────────────────────────────────────────────
@@ -299,7 +298,18 @@ export function initVpnPage(socket: Socket, isVisible: (page: string) => boolean
         '<td>' + esc(p.auth || '-') + '</td>' +
         '</tr>').join('');
     }
+  }
+
+  socket.on('vpn:update', (d) => {
+    last = d;
+    // THE BLUR GUARD every other page carries: nothing is drawn while this page
+    // is off screen, and `resumePage` replays the payload on the way back in.
+    if (!isVisible('vpn')) return;
+    draw(d);
   });
+
+  // The overview, the cards and their words are code-built: written again in the new language.
+  onLangChange(() => { if (last && isVisible('vpn')) draw(last); });
 
   // ── GOING THROUGH TO A PAGE ─────────────────────────────────────────────
   //
@@ -308,8 +318,8 @@ export function initVpnPage(socket: Socket, isVisible: (page: string) => boolean
   // the only handle that exists for every one of these four. The same idiom the
   // Security Scan page and the Security Score card use.
   document.addEventListener('click', (e) => {
-    const t = (e as unknown as { target: HTMLElement | null }).target;
-    const a = t && t.closest ? t.closest('[data-vpn-page]') as HTMLElement | null : null;
+    const target = (e as unknown as { target: HTMLElement | null }).target;
+    const a = target && target.closest ? target.closest('[data-vpn-page]') as HTMLElement | null : null;
     if (!a) return;
     (e as unknown as { preventDefault: () => void }).preventDefault();
     const page = a.getAttribute('data-vpn-page');

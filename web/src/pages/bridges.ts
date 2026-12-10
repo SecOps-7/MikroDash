@@ -8,45 +8,46 @@
 
 import { esc, el, resRow, debounce, renderSortHeader, sortMul, fmtMbps, pill,
          type SortCol, type SortState } from '../dom';
+import { onLangChange, t } from '../i18n';
 import type { Socket } from '../socket';
 import { mountAdds, mountRows } from '../resource';
 import type { Bridge, BridgesPayload } from '../gen/payloads';
 
 const COLS_B: SortCol[] = [
-  { key: 'name', label: 'Bridge' },
-  { key: 'proto', label: 'Protocol' },
-  { key: 'vlan', label: 'VLAN Filter' },
-  { key: 'igmp', label: 'IGMP' },
-  { key: 'mac', label: 'MAC' },
-  { key: 'mtu', label: 'MTU' },
-  { key: 'ports', label: 'Ports' },
-  { key: 'rate', label: 'RX / TX' },
+  { key: 'name', label: () => t('pages.bridges.bridge') },
+  { key: 'proto', label: () => t('pages.bridges.protocol') },
+  { key: 'vlan', label: () => t('pages.bridges.vlanFilter') },
+  { key: 'igmp', label: () => 'IGMP' },
+  { key: 'mac', label: () => 'MAC' },
+  { key: 'mtu', label: () => 'MTU' },
+  { key: 'ports', label: () => t('pages.bridges.ports') },
+  { key: 'rate', label: () => 'RX / TX' },
 ];
 const COLS_P: SortCol[] = [
-  { key: 'interface', label: 'Interface' },
-  { key: 'bridge', label: 'Bridge' },
-  { key: 'pvid', label: 'PVID' },
-  { key: 'role', label: 'STP Role' },
-  { key: 'edge', label: 'Edge' },
-  { key: 'horizon', label: 'Horizon' },
-  { key: 'state', label: 'State' },
+  { key: 'interface', label: () => t('common.interface') },
+  { key: 'bridge', label: () => t('pages.bridges.bridge') },
+  { key: 'pvid', label: () => 'PVID' },
+  { key: 'role', label: () => t('pages.bridges.stpRole') },
+  { key: 'edge', label: () => t('pages.bridges.edge') },
+  { key: 'horizon', label: () => t('pages.bridges.horizon') },
+  { key: 'state', label: () => t('common.state') },
 ];
 const COLS_H: SortCol[] = [
-  { key: 'mac', label: 'MAC Address' },
-  { key: 'port', label: 'On Interface' },
-  { key: 'bridge', label: 'Bridge' },
-  { key: 'vid', label: 'VLAN' },
-  { key: 'type', label: 'Type' },
+  { key: 'mac', label: () => t('pages.bridges.macAddress') },
+  { key: 'port', label: () => t('pages.bridges.onInterface') },
+  { key: 'bridge', label: () => t('pages.bridges.bridge') },
+  { key: 'vid', label: () => 'VLAN' },
+  { key: 'type', label: () => t('pages.bridges.type') },
 ];
 
-function onOff(v: boolean, label: string): string {
-  return v ? pill(label, 'ok')
-    : pill('off', 'muted');
+function onOff(v: boolean): string {
+  return v ? pill(t('pages.bridges.on'), 'ok')
+    : pill(t('pages.bridges.off'), 'muted');
 }
 
 function rate(b: Bridge): string {
   if (b.rxMbps === null && b.txMbps === null) {
-    return '<span style="color:var(--text-muted)" title="Interface rates are unavailable">-</span>';
+    return '<span style="color:var(--text-muted)" title="' + esc(t('pages.bridges.ratesUnavailable')) + '">-</span>';
   }
   return '<span style="color:var(--accent-rx)">' + fmtMbps(b.rxMbps || 0) + '</span> / ' +
     '<span style="color:var(--accent-tx)">' + fmtMbps(b.txMbps || 0) + '</span>';
@@ -96,17 +97,17 @@ export function initBridgesPage(socket: Socket, isVisible: (page: string) => boo
     }
     tbody!.innerHTML = bridges.length ? bridges.map((b) =>
       '<tr' + (b.disabled ? ' style="opacity:.55"' : '') + resRow(b.id, b.name) + '>' +
-      '<td>' + esc(b.name) + (b.running ? '' : ' ' + pill('down', 'err')) + '</td>' +
+      '<td>' + esc(b.name) + (b.running ? '' : ' ' + pill(t('pages.bridges.down'), 'err')) + '</td>' +
       '<td>' + (b.protocolMode ? pill(b.protocolMode, 'rx')
         : '<span style="color:var(--text-muted)">-</span>') + '</td>' +
-      '<td>' + onOff(b.vlanFiltering, 'on') + '</td>' +
-      '<td>' + onOff(b.igmpSnooping, 'on') + '</td>' +
+      '<td>' + onOff(b.vlanFiltering) + '</td>' +
+      '<td>' + onOff(b.igmpSnooping) + '</td>' +
       '<td class="mono">' + esc(b.macAddress) + '</td>' +
       '<td>' + (b.mtu || '-') + '</td>' +
       '<td>' + b.portCount + '</td>' +
       '<td>' + rate(b) + '</td>' +
       '</tr>').join('') : '<tr><td colspan="8" class="empty-state">' +
-      (data.available ? 'No bridges configured on this router.' : 'This router has no bridge menu.') +
+      esc(data.available ? t('pages.bridges.noBridges') : t('pages.bridges.noBridgeMenu')) +
       '</td></tr>';
 
     // ── Ports ──
@@ -123,19 +124,19 @@ export function initBridgesPage(socket: Socket, isVisible: (page: string) => boo
       pTable.innerHTML = ports.length ? ports.map((p) => {
         const state = p.disabled ? pill('disabled', 'warn')
           : p.inactive ? pill('inactive', 'warn')
-          : pill('active', 'ok');
+          : pill(t('pages.bridges.active'), 'ok');
         return '<tr' + resRow(p.id, p.interface) + '>' +
           '<td>' + esc(p.interface) + (p.dynamic ? ' ' + pill('dyn', 'rx') : '') + '</td>' +
           '<td>' + esc(p.bridge) + '</td>' +
           '<td>' + (p.pvid === null ? '-' : pill(String(p.pvid), 'alt')) + '</td>' +
           // A bridge with protocol-mode=none reports no role at all, which is
           // not the same as a port whose role is unknown.
-          '<td>' + (p.role ? esc(p.role) : '<span style="color:var(--text-muted)">no STP</span>') + '</td>' +
+          '<td>' + (p.role ? esc(p.role) : '<span style="color:var(--text-muted)">' + esc(t('pages.bridges.noStp')) + '</span>') + '</td>' +
           '<td>' + esc(p.edge || '-') + '</td>' +
           '<td>' + esc(p.horizon || '-') + '</td>' +
           '<td>' + state + '</td>' +
           '</tr>';
-      }).join('') : '<tr><td colspan="7" class="empty-state">No bridge ports.</td></tr>';
+      }).join('') : '<tr><td colspan="7" class="empty-state">' + esc(t('pages.bridges.noPorts')) + '</td></tr>';
     }
 
     // ── Host table ──
@@ -158,18 +159,18 @@ export function initBridgesPage(socket: Socket, isVisible: (page: string) => boo
     const note = el('bridgesHostNote');
     if (note) {
       note.textContent = !data.hostsAvailable
-        ? 'the RouterOS user cannot read the host table'
+        ? t('pages.bridges.hostsDenied')
         : (data.hostTotal > (data.hostCap || 0)
-          ? 'showing ' + data.hostCap + ' of ' + data.hostTotal
+          ? t('pages.bridges.hostsShowing', { shown: data.hostCap, total: data.hostTotal })
           : '');
     }
     const hTable = el('bridgesHostTable');
     if (hTable) {
       hTable.innerHTML = hosts.length ? hosts.map((h) => {
-        const type = h.local ? pill('local', 'muted')
-          : h.external ? pill('external', 'alt')
-          : h.dynamic ? pill('learned', 'rx')
-          : pill('static', 'muted');
+        const type = h.local ? pill(t('pages.bridges.local'), 'muted')
+          : h.external ? pill(t('pages.bridges.external'), 'alt')
+          : h.dynamic ? pill(t('pages.bridges.learned'), 'rx')
+          : pill(t('pages.bridges.static'), 'muted');
         return '<tr>' +
           '<td class="mono">' + esc(h.mac) + '</td>' +
           '<td>' + esc(h.onInterface) + '</td>' +
@@ -178,7 +179,7 @@ export function initBridgesPage(socket: Socket, isVisible: (page: string) => boo
           '<td>' + type + '</td>' +
           '</tr>';
       }).join('') : '<tr><td colspan="5" class="empty-state">' +
-        (hq ? 'No hosts match that search.' : 'No learned hosts.') + '</td></tr>';
+        esc(hq ? t('pages.bridges.noHostsMatch') : t('pages.bridges.noHosts')) + '</td></tr>';
     }
   }
 
@@ -237,6 +238,9 @@ export function initBridgesPage(socket: Socket, isVisible: (page: string) => boo
   document.addEventListener('mikrodash:pagechange', (e) => {
     if ((e as CustomEvent).detail === 'bridges' && data) render();
   });
+
+  // Headers, empty states and pill words are code-built: written again in the new language.
+  onLangChange(() => { if (data) { renderSummary(); render(); } });
 
   const hs = el<HTMLInputElement>('bridgesHostSearch');
   if (hs) hs.addEventListener('input', debounce(render, 150));

@@ -7,19 +7,20 @@
 // router never sent.
 
 import { esc, el, resRow, debounce, renderSortHeader, sortMul, fmtMbps, pill, type SortCol, type SortState, sparkPoints } from '../dom';
+import { onLangChange, t } from '../i18n';
 import type { Socket } from '../socket';
 import { mountAdds, mountRows } from '../resource';
 import type { Vlan, VlansPayload } from '../gen/payloads';
 
 const COLS: SortCol[] = [
-  { key: 'vlanId', label: 'VLAN' },
-  { key: 'name', label: 'Interface' },
-  { key: 'parent', label: 'Parent' },
-  { key: 'mtu', label: 'MTU' },
-  { key: 'tagged', label: 'Tagged Ports' },
-  { key: 'untagged', label: 'Untagged Ports' },
-  { key: 'clients', label: 'Clients' },
-  { key: 'rate', label: 'RX / TX' },
+  { key: 'vlanId', label: () => 'VLAN' },
+  { key: 'name', label: () => t('common.interface') },
+  { key: 'parent', label: () => t('pages.vlans.parent') },
+  { key: 'mtu', label: () => 'MTU' },
+  { key: 'tagged', label: () => t('pages.vlans.taggedPorts') },
+  { key: 'untagged', label: () => t('pages.vlans.untaggedPorts') },
+  { key: 'clients', label: () => t('pages.vlans.clients') },
+  { key: 'rate', label: () => 'RX / TX' },
 ];
 
 const HIST_MAX = 40;
@@ -104,7 +105,7 @@ export function initVlansPage(socket: Socket, isVisible: (page: string) => boole
   // null is "the router did not report a rate", which is not the same as idle.
   function rate(v: Vlan): string {
     if (v.rxMbps === null && v.txMbps === null) {
-      return '<span style="color:var(--text-muted)" title="Interface rates are unavailable">-</span>';
+      return '<span style="color:var(--text-muted)" title="' + esc(t('pages.vlans.ratesUnavailable')) + '">-</span>';
     }
     const h = hist[v.vlanId] || { rx: [], tx: [] };
     return '<div class="vlan-rate">' + rateLine('rx', v.rxMbps, h.rx) +
@@ -141,7 +142,7 @@ export function initVlansPage(socket: Socket, isVisible: (page: string) => boole
       // data-id and is simply not clickable.
       return '<tr' + resRow(i0 ? i0.id : '', i0 ? i0.name : null) + '>' +
         '<td>' + pill(String(v.vlanId), 'alt') + '</td>' +
-        '<td>' + (v.name ? esc(v.name) : '<span style="color:var(--text-muted)">no L3 interface</span>') + '</td>' +
+        '<td>' + (v.name ? esc(v.name) : '<span style="color:var(--text-muted)">' + esc(t('pages.vlans.noL3')) + '</span>') + '</td>' +
         '<td>' + esc(i0 ? i0.parent : '') + '</td>' +
         '<td>' + (i0 && i0.mtu ? i0.mtu : '-') + '</td>' +
         '<td>' + ports(v.tagged) + '</td>' +
@@ -149,7 +150,7 @@ export function initVlansPage(socket: Socket, isVisible: (page: string) => boole
         '<td>' + (v.clients || 0) + '</td>' +
         '<td>' + rate(v) + '</td>' +
         '</tr>';
-    }).join('') : '<tr><td colspan="8" class="empty-state">No VLANs configured on this router.</td></tr>';
+    }).join('') : '<tr><td colspan="8" class="empty-state">' + esc(t('pages.vlans.noVlans')) + '</td></tr>';
 
     renderBridge();
   }
@@ -175,8 +176,8 @@ export function initVlansPage(socket: Socket, isVisible: (page: string) => boole
       '<td>' + ports(r.tagged) + '</td>' +
       '<td>' + ports(r.untagged) + '</td>' +
       '<td>' + (r.dynamic ? pill('dynamic', 'rx')
-        : pill('static', 'muted')) + '</td>' +
-      '</tr>').join('') : '<tr><td colspan="5" class="empty-state">No bridge VLAN entries.</td></tr>';
+        : pill(t('pages.vlans.static'), 'muted')) + '</td>' +
+      '</tr>').join('') : '<tr><td colspan="5" class="empty-state">' + esc(t('pages.vlans.noBridgeVlans')) + '</td></tr>';
   }
 
   function renderSummary(): void {
@@ -208,6 +209,9 @@ export function initVlansPage(socket: Socket, isVisible: (page: string) => boole
   document.addEventListener('mikrodash:pagechange', (e) => {
     if ((e as CustomEvent).detail === 'vlans' && data) render();
   });
+
+  // Headers, empty states and pill words are code-built: written again in the new language.
+  onLangChange(() => { if (data) { render(); renderSummary(); } });
 
   const se = el<HTMLInputElement>('vlansSearch');
   if (se) se.addEventListener('input', debounce(render, 150));

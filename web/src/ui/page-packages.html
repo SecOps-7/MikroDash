@@ -2,13 +2,13 @@
     <div class="container-fluid px-0" style="width:100%">
 
       <div class="wl-summary-row wl-summary-row-4">
-        <div class="wl-summary-card"><div class="wl-summary-title">Installed</div><div class="fa-stat-val" id="pkgSumInstalled">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Available</div><div class="fa-stat-val" id="pkgSumAvailable">-</div>
+        <div class="wl-summary-card"><div data-i18n="pages.packages.installed" class="wl-summary-title">Installed</div><div class="fa-stat-val" id="pkgSumInstalled">-</div></div>
+        <div class="wl-summary-card"><div data-i18n="pages.packages.available" class="wl-summary-title">Available</div><div class="fa-stat-val" id="pkgSumAvailable">-</div>
           <!-- Shown only when the router lists none: RouterOS learns what is
                available from an update check and lists nothing until one has
                succeeded (reported 2026-09-20). -->
-          <div class="pkg-avail-hint" id="pkgAvailHint" style="display:none">after an update check</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Disabled</div><div class="fa-stat-val" id="pkgSumDisabled">-</div></div>
+          <div data-i18n="pages.packages.afterAnUpdateCheck" class="pkg-avail-hint" id="pkgAvailHint" style="display:none">after an update check</div></div>
+        <div class="wl-summary-card"><div data-i18n="pages.packages.disabled" class="wl-summary-title">Disabled</div><div class="fa-stat-val" id="pkgSumDisabled">-</div></div>
         <div class="wl-summary-card"><div class="wl-summary-title">RouterOS</div><div class="fa-stat-val" id="pkgSumUpdate">-</div></div>
       </div>
 
@@ -16,27 +16,27 @@
         <div class="card-body">
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div>
-              <div class="pkg-pending-title">Changes waiting for a reboot</div>
+              <div data-i18n="pages.packages.changesWaitingForAReboot" class="pkg-pending-title">Changes waiting for a reboot</div>
               <div class="pkg-pending-body" id="pkgPendingList"></div>
             </div>
-            <button id="pkgApplyBtn" class="sbtn sbtn-danger" type="button">Apply changes &amp; reboot&hellip;</button>
+            <button data-i18n="pages.packages.applyChangesReboot" id="pkgApplyBtn" class="sbtn sbtn-danger" type="button">Apply changes &amp; reboot&hellip;</button>
           </div>
         </div>
       </div>
 
       <div class="card" id="packagesCard">
-        <div class="stale-overlay">&#9679; stale</div>
+        <div data-i18n="common.stale" class="stale-overlay">&#9679; stale</div>
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Packages</h3>
+            <h3 data-i18n="pages.packages.packages" class="card-title mb-0">Packages</h3>
             <span id="packagesBadge" class="card-badge">0</span>
             <span id="pkgActionNote" class="muted-note"></span>
             <span id="pkgStatus" class="muted-note"></span>
           </div>
           <div class="d-flex align-items-center gap-2">
-            <button id="pkgCheckBtn" class="sbtn sbtn-outline is-sm" type="button">Check for updates</button>
-            <button id="pkgRebootBtn" class="sbtn sbtn-warn is-sm" type="button">Reboot&hellip;</button>
-            <input id="packagesSearch" class="sform-input sform-sm"
+            <button data-i18n="pages.packages.checkForUpdates" id="pkgCheckBtn" class="sbtn sbtn-outline is-sm" type="button">Check for updates</button>
+            <button data-i18n="pages.packages.reboot" id="pkgRebootBtn" class="sbtn sbtn-warn is-sm" type="button">Reboot&hellip;</button>
+            <input data-i18n-attr="placeholder:pages.packages.searchPackage" id="packagesSearch" class="sform-input sform-sm"
                    placeholder="Search package&hellip;" style="flex:0 1 220px;width:220px"/>
           </div>
         </div>
@@ -47,7 +47,7 @@
                         <col style="width:17%"><col style="width:20%"></colgroup>
               <thead><tr id="packagesThead"></tr></thead>
               <tbody id="packagesTable">
-                <tr><td colspan="6" class="empty-state">Waiting for package data&hellip;</td></tr>
+                <tr><td data-i18n="pages.packages.waitingForPackageData" colspan="6" class="empty-state">Waiting for package data&hellip;</td></tr>
               </tbody>
             </table>
           </div>
@@ -63,9 +63,9 @@
            width on its own rather than leaving a hole. -->
       <div class="pkg-fw-pair">
         <div class="card" id="packagesFwCard">
-          <div class="card-header"><h3 class="card-title mb-0">Firmware &amp; Update</h3></div>
+          <div class="card-header"><h3 data-i18n="pages.packages.firmwareUpdate" class="card-title mb-0">Firmware &amp; Update</h3></div>
           <div class="card-body">
-            <div id="pkgFwBody" class="kv-grid"><span class="empty-state">Waiting for firmware data&hellip;</span></div>
+            <div id="pkgFwBody" class="kv-grid"><span data-i18n="pages.packages.waitingForFirmwareData" class="empty-state">Waiting for firmware data&hellip;</span></div>
           </div>
         </div>
 
@@ -73,9 +73,9 @@
              a reboot. Hidden until a payload says this device has one at all - a
              CHR and an x86 install do not. -->
         <div class="card" id="pkgRbCard" style="display:none">
-          <div class="card-header"><h3 class="card-title mb-0">RouterBOARD Firmware</h3></div>
+          <div class="card-header"><h3 data-i18n="pages.packages.routerboardFirmware" class="card-title mb-0">RouterBOARD Firmware</h3></div>
           <div class="card-body">
-            <div id="pkgRbBody"><span class="empty-state">Waiting for firmware data&hellip;</span></div>
+            <div id="pkgRbBody"><span data-i18n="pages.packages.waitingForFirmwareData" class="empty-state">Waiting for firmware data&hellip;</span></div>
           </div>
         </div>
       </div>

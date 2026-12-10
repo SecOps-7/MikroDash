@@ -39,8 +39,8 @@
 // kind, or naming one Go does not have, fails tsc.
 
 import type { PillTone } from '../palette';
-import { tGo } from '../i18n';
-import { el, esc, resRow, renderSortHeader, sortRows, addressKey, debounce, pill, type SortCol, type SortState } from '../dom';
+import { t, tGo } from '../i18n';
+import { el, esc, marks, resRow, renderSortHeader, sortRows, addressKey, debounce, pill, type SortCol, type SortState } from '../dom';
 import { mountAdds, mountRows } from '../resource';
 import { AREAS, type Area, type AreaPanel, type PillKind } from '../gen/areas';
 import { actionBadge } from './firewall';
@@ -315,20 +315,18 @@ function render(area: Area): void {
   if (!(table?.groupBy && openGroup[area.key + '#' + at])) body.removeAttribute('data-open-group');
 
   if (!payload) {
-    body.innerHTML = '<div class="empty-state">Waiting&hellip;</div>';
+    body.innerHTML = '<div class="empty-state">' + esc(t('common.waiting')) + '</div>';
     return;
   }
   // THREE DIFFERENT SENTENCES, because they have three different fixes: the
   // account cannot read the menu, this build has no such menu, or the router
   // genuinely holds none of these.
   if (payload.denied) {
-    body.innerHTML = '<div class="empty-state">This router’s MikroDash account cannot read ' +
-      esc(declared.resource) + '. RouterOS requires a user group with permission for this menu.</div>';
+    body.innerHTML = '<div class="empty-state">' + esc(t('pages.area.denied', { resource: declared.resource })) + '</div>';
     return;
   }
   if (table?.unsupported) {
-    body.innerHTML = '<div class="empty-state">This router does not have that menu. ' +
-      'It may need a package this RouterOS build does not include.</div>';
+    body.innerHTML = '<div class="empty-state">' + esc(t('pages.area.unsupported')) + '</div>';
     return;
   }
 
@@ -342,10 +340,10 @@ function render(area: Area): void {
       ? '<table class="table table-vcenter mb-0"><tbody data-res-rows="' + esc(declared.resource) + '">' +
         declared.columns.map((c) =>
           '<tr' + resRow(r.id, r.identity, declared.resource) + '>' +
-          '<th style="width:34%">' + esc(columnLabel(c)) + '</th>' +
+          '<th style="width:34%">' + esc(columnText(declared.resource, c)) + '</th>' +
           '<td>' + valueCell(declared.pills[c], r.values?.[c]) + '</td></tr>').join('') +
         '</tbody></table>'
-      : '<div class="empty-state">The router did not return these settings.</div>';
+      : '<div class="empty-state">' + esc(t('pages.area.noSettings')) + '</div>';
     syncAddSlot(area);
     return;
   }
@@ -364,7 +362,7 @@ function render(area: Area): void {
 function renderGrouped(area: Area, at: number, table: AreaTable, body: HTMLElement): void {
   const k = area.key + '#' + at;
   const g = openGroup[k];
-  const noun = columnLabel(table.groupBy);
+  const noun = columnText(area.tables[at]!.resource, table.groupBy);
   if (!g) {
     const sort = (groupSorts[k] = groupSorts[k] || { col: '', dir: 'asc' });
     const list = (table.groups || []).map((grp, pos) => ({ grp, pos }));
@@ -374,19 +372,17 @@ function renderGrouped(area: Area, at: number, table: AreaTable, body: HTMLEleme
       : list;
     const rows = shown.map(({ grp }) =>
       '<tr data-areagroup="' + esc(grp.name) + '" data-areagroupof="' + esc(area.key) + '" style="cursor:pointer"' +
-      ' title="Show the entries in ' + esc(grp.name) + '">' +
+      ' title="' + esc(t('pages.area.showEntries', { group: grp.name })) + '">' +
       '<td>' + pill(grp.name, 'rx') + '</td><td>' + grp.count.toLocaleString() + '</td>' +
       '<td>' + grp.dynamic.toLocaleString() + '</td><td>' + grp.disabled.toLocaleString() + '</td></tr>').join('');
     const declared = area.tables[at]!;
     body.innerHTML = '<table class="table table-vcenter mb-0">' +
       '<thead><tr id="areaThead-' + esc(area.key) + '"></tr></thead><tbody>' +
-      (rows || '<tr><td colspan="4" class="empty-state">Nothing here yet.' +
-        (writable[declared.resource] && creatable[declared.resource] !== false ? ' Use <strong>Add</strong> to create one.' : '') +
-        '</td></tr>') + '</tbody></table>';
+      (rows || '<tr><td colspan="4" class="empty-state">' + emptyText(declared.resource) + '</td></tr>') + '</tbody></table>';
     groupDrawn[k] = { col: sort.col, dir: sort.dir };
     renderSortHeader('areaThead-' + area.key, [
-      { key: 'name', label: esc(noun) }, { key: 'count', label: 'Entries' },
-      { key: 'dynamic', label: 'Dynamic' }, { key: 'disabled', label: 'Disabled' },
+      { key: 'name', label: () => noun }, { key: 'count', label: () => t('pages.area.entries') },
+      { key: 'dynamic', label: () => t('pages.area.dynamic') }, { key: 'disabled', label: () => t('pages.area.disabled') },
     ], sort, () => {
       const was = groupDrawn[k];
       if (was && was.col === sort.col && was.dir === 'desc') sort.col = '';
@@ -399,35 +395,36 @@ function renderGrouped(area: Area, at: number, table: AreaTable, body: HTMLEleme
   if (body.getAttribute('data-open-group') !== k + '|' + g) {
     body.setAttribute('data-open-group', k + '|' + g);
     body.innerHTML = '<div class="d-flex align-items-center flex-wrap gap-2 px-3 py-2" style="border-bottom:1px solid var(--border)">' +
-      '<button class="sbtn sbtn-outline" type="button" data-areagroupback="' + esc(area.key) + '">&larr; All ' +
-      esc(noun.toLowerCase()) + 's</button>' + pill(g, 'rx') +
+      '<button class="sbtn sbtn-outline" type="button" data-areagroupback="' + esc(area.key) + '">&larr; ' +
+      esc(t('pages.area.allGroups', { noun: noun.toLowerCase() })) + '</button>' + pill(g, 'rx') +
       '<input type="search" class="sform-input" style="max-width:260px;margin-left:auto" id="areaGroupSearch-' +
-      esc(area.key) + '" data-areagroupsearch="' + esc(area.key) + '" placeholder="Search" autocomplete="off" value="' +
+      esc(area.key) + '" data-areagroupsearch="' + esc(area.key) + '" placeholder="' + esc(t('common.search')) + '" autocomplete="off" value="' +
       esc(groupSearch[k] || '') + '">' +
       '<span id="areaGroupNote-' + esc(area.key) + '" style="color:var(--text-muted);font-size:.75rem"></span></div>' +
-      '<div id="areaGroupTable-' + esc(area.key) + '"><div class="empty-state">Loading&hellip;</div></div>';
+      '<div id="areaGroupTable-' + esc(area.key) + '"><div class="empty-state">' + esc(t('common.loading')) + '</div></div>';
   }
   const host = el('areaGroupTable-' + area.key);
   const note = el('areaGroupNote-' + area.key);
   const reply = groupRows[k];
   if (!host) return;
   if (!reply || reply.group !== g) {
-    host.innerHTML = '<div class="empty-state">Loading&hellip;</div>';
+    host.innerHTML = '<div class="empty-state">' + esc(t('common.loading')) + '</div>';
     if (note) note.textContent = '';
     return;
   }
   if (reply.error) {
-    host.innerHTML = '<div class="empty-state">The router did not return this ' + esc(noun.toLowerCase()) +
-      ': ' + esc(reply.error) + '</div>';
+    host.innerHTML = '<div class="empty-state">' +
+      esc(t('pages.area.groupError', { noun: noun.toLowerCase(), error: reply.error })) + '</div>';
     if (note) note.textContent = '';
     return;
   }
   // THE COUNT IS THE TRUTH, the rows a window on it: 500 of 37,111 says so.
   if (note) {
+    const vars = { shown: reply.rows.length.toLocaleString(), total: reply.total.toLocaleString() };
     note.textContent = reply.total > reply.rows.length
-      ? 'Showing ' + reply.rows.length.toLocaleString() + ' of ' + reply.total.toLocaleString() +
-        (reply.search ? ' matches' : '') + '. Search to narrow.'
-      : reply.total.toLocaleString() + (reply.search ? ' matching' : '') + (reply.total === 1 ? ' entry' : ' entries');
+      ? (reply.search ? t('pages.area.showingMatches', vars) : t('pages.area.showing', vars))
+      : reply.search ? t('pages.area.matching', { count: reply.total, total: vars.total })
+        : t('pages.area.total', { count: reply.total, total: vars.total });
   }
   drawRows(area, at, reply.rows, host);
 }
@@ -447,13 +444,13 @@ function drawRows(area: Area, at: number, list: AreaPayload['tables'][number]['r
   const cols: SortCol[] = [
     ...(arrows ? [{ label: '', style: 'width:1%' }] : []),
     ...declared.columns.map((c) => declared.ordered
-      ? { label: esc(columnLabel(c)) }
-      : { key: c, label: esc(columnLabel(c)) }),
+      ? { label: () => columnText(declared.resource, c) }
+      : { key: c, label: () => columnText(declared.resource, c) }),
   ];
   const last = list.length - 1;
   const move = (pos: number): string => '<td style="white-space:nowrap">' +
-    '<button class="fw-move" data-res-move="up" title="Move up"' + (pos === 0 ? ' disabled' : '') + '>&#9650;</button>' +
-    '<button class="fw-move" data-res-move="down" title="Move down"' + (pos === last ? ' disabled' : '') + '>&#9660;</button></td>';
+    '<button class="fw-move" data-res-move="up" title="' + esc(t('common.moveUp')) + '"' + (pos === 0 ? ' disabled' : '') + '>&#9650;</button>' +
+    '<button class="fw-move" data-res-move="down" title="' + esc(t('common.moveDown')) + '"' + (pos === last ? ' disabled' : '') + '>&#9660;</button></td>';
   const keys = sorted ? columnKeys(list, sort.col) : [];
   const shown = sorted
     ? sortRows(list.map((r, pos) => ({ k: keys[pos], r, pos })), 'k', sort.dir)
@@ -471,9 +468,7 @@ function drawRows(area: Area, at: number, list: AreaPayload['tables'][number]['r
     '<thead><tr id="areaThead-' + esc(area.key) + '"></tr></thead>' +
     '<tbody data-res-rows="' + esc(declared.resource) + '">' +
     (rows || '<tr><td colspan="' + (declared.columns.length + (arrows ? 1 : 0)) + '" class="empty-state">' +
-      'Nothing here yet.' + (writable[declared.resource] && creatable[declared.resource] !== false
-        ? ' Use <strong>Add</strong> to create one.' : '') +
-      '</td></tr>') +
+      emptyText(declared.resource) + '</td></tr>') +
     '</tbody></table>';
   drawn[area.key + '#' + at] = { col: sort.col, dir: sort.dir };
   renderSortHeader('areaThead-' + area.key, cols, sort, () => {
@@ -496,6 +491,83 @@ function drawRows(area: Area, at: number, list: AreaPayload['tables'][number]['r
 function columnLabel(name: string): string {
   const spaced = name.replace(/([a-z0-9])([A-Z])/g, '$1 $2');
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
+/**
+ * Columns whose header is the camelCase split and NOT the resource's own label
+ * (`Src Address` where the form says "Source"). The header's English did not change
+ * when headers were translated, so these keep their wording under keys of their own.
+ * Every other column takes the resource field's Go label, which is translated with
+ * the forms and is the same English as the split. `web/test/area-columns.test.ts`
+ * holds both halves: a column in neither place fails.
+ */
+const SPLIT_HEADERS: Record<string, () => string> = {
+  'arp.macAddress': () => t('pages.area.col.macAddress'),
+  'certificate.expiresAfter': () => t('pages.area.col.expiresAfter'),
+  'clock.dstActive': () => t('pages.area.col.dstActive'),
+  'clock.gmtOffset': () => t('pages.area.col.gmtOffset'),
+  'clock.timeZoneAutodetect': () => t('pages.area.col.timeZoneAutodetect'),
+  'clock.timeZoneName': () => t('pages.area.col.timeZoneName'),
+  'container.remoteImage': () => t('pages.area.col.remoteImage'),
+  'container.restartCount': () => t('pages.area.col.restartCount'),
+  'containerConfig.layerDir': () => t('pages.area.col.layerDir'),
+  'containerConfig.memoryCurrent': () => t('pages.area.col.memoryCurrent'),
+  'containerConfig.registryUrl': () => t('pages.area.col.registryUrl'),
+  'containerConfig.tmpdir': () => t('pages.area.col.tmpdir'),
+  'containerConfig.username': () => t('common.username'),
+  'containerMount.dst': () => t('pages.area.col.dst'),
+  'containerMount.src': () => t('pages.area.col.src'),
+  'dhcpNetwork.address': () => t('pages.area.col.address'),
+  'dhcpNetwork.dnsServer': () => t('pages.area.col.dnsServer'),
+  'dhcpv6Binding.duid': () => t('pages.area.col.duid'),
+  'dhcpv6Binding.iaType': () => t('pages.area.col.iaType'),
+  'dhcpv6Binding.iaid': () => t('pages.area.col.iaid'),
+  'dhcpv6Client.poolName': () => t('pages.area.col.poolName'),
+  'ifList.builtin': () => t('pages.area.col.builtin'),
+  'ipService.name': () => t('common.name'),
+  'ipService.proto': () => t('pages.area.col.proto'),
+  'ipsecIdentity.authMethod': () => t('pages.area.col.authMethod'),
+  'ipsecIdentity.myId': () => t('pages.area.col.myId'),
+  'ipsecIdentity.remoteId': () => t('pages.area.col.remoteId'),
+  'ipsecPolicy.dstAddress': () => t('pages.area.col.dstAddress'),
+  'ipsecPolicy.ph2State': () => t('pages.area.col.ph2State'),
+  'ipsecPolicy.srcAddress': () => t('pages.area.col.srcAddress'),
+  'ipv6Nd.advertiseDns': () => t('pages.area.col.advertiseDns'),
+  'ipv6Nd.managedAddressConfiguration': () => t('pages.area.col.managedAddressConfiguration'),
+  'ipv6Nd.raInterval': () => t('pages.area.col.raInterval'),
+  'ipv6Nd.raLifetime': () => t('pages.area.col.raLifetime'),
+  'ipv6Neighbor.macAddress': () => t('pages.area.col.macAddress'),
+  'logAction.isDefault': () => t('pages.area.col.isDefault'),
+  'logAction.remote': () => t('pages.area.col.remote'),
+  'logRule.isDefault': () => t('pages.area.col.isDefault'),
+  'ntpClient.vrf': () => t('pages.area.col.vrf'),
+  'ntpServer.iburst': () => t('pages.area.col.iburst'),
+  'ospfArea.areaId': () => t('pages.area.col.areaId'),
+  'ospfInstance.routerId': () => t('pages.area.col.routerId'),
+  'ospfNeighbor.adjacency': () => t('pages.area.col.adjacency'),
+  'ospfNeighbor.routerId': () => t('pages.area.col.routerId'),
+  'ospfTemplate.type': () => t('pages.area.col.type'),
+  'routingRule.dstAddress': () => t('pages.area.col.dstAddress'),
+  'routingRule.srcAddress': () => t('pages.area.col.srcAddress'),
+  'routingTable.fib': () => t('pages.area.col.fib'),
+  'scheduler.runCount': () => t('pages.area.col.runCount'),
+  'script.runCount': () => t('pages.area.col.runCount'),
+  'snmp.engineId': () => t('pages.area.col.engineId'),
+  'vrrp.vrid': () => t('pages.area.col.vrid'),
+  'wgInterface.mtu': () => t('pages.area.col.mtu'),
+};
+
+/** A column's header in the language in force. */
+export function columnText(resource: string, name: string): string {
+  const own = SPLIT_HEADERS[resource + '.' + name];
+  return own ? own() : tGo('res.' + resource + '.field.' + name + '.label', columnLabel(name));
+}
+
+/** The empty table's sentence: the Add hint only for a viewer who may add. */
+function emptyText(resource: string): string {
+  if (!(writable[resource] && creatable[resource] !== false)) return esc(t('pages.area.empty'));
+  const m = marks({ add: '<strong>' + esc(t('common.add')) + '</strong>' });
+  return m.html(t('pages.area.emptyAdd', m.vars));
 }
 
 /**
@@ -531,6 +603,7 @@ export function resetAreaPages(): void {
 
 export function mountAreaNav(): void {
   for (const area of AREAS) {
+    paintTitle(area);
     if (document.querySelector('.nav-item[data-page="' + area.key + '"]')) continue;
     const group = document.querySelector('#navgrp-' + area.navGroup);
     if (!group) continue;
@@ -551,6 +624,13 @@ export function mountAreaNav(): void {
   }
 }
 
+/** The page's own heading: the shell leaves it empty, as its text is Go text with a
+ *  catalog key (see cmd/areagen), written here in the language in force. */
+function paintTitle(area: Area): void {
+  const h = document.querySelector('[data-area-title="' + area.key + '"]');
+  if (h) h.textContent = areaNavTitle(area);
+}
+
 /** The nav's name for a generated page. `page.<key>.title` is generated beside the
  *  page list; until a language has it, the English the page declares shows. */
 function areaNavTitle(area: Area): string {
@@ -562,6 +642,7 @@ export function relabelAreaNav(): void {
   for (const area of AREAS) {
     const label = document.querySelector('.nav-item[data-page="' + area.key + '"] .nav-label');
     if (label && !label.hasAttribute('data-i18n')) label.textContent = areaNavTitle(area);
+    paintTitle(area);
     // The tab strip is code-built too: written again in the new language.
     renderTabs(area);
   }

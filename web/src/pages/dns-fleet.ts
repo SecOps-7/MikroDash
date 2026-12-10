@@ -30,6 +30,7 @@ import { openResource, registerExtra } from '../resource';
 import type { Socket } from '../socket';
 import type { RouterRecord } from '../events-hand';
 import { featureOn, onFeatures } from '../caps';
+import { onLangChange, t } from '../i18n';
 import { followJob, jobProgress, jobSummary } from './dns-bulk';
 
 /** One record as the fleet endpoint reports it. */
@@ -296,8 +297,8 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
       fleetPicker = mountPicker(host, {
         items: () => fleet.map((r) => ({ id: String(r.id), label: named(String(r.id)).label,
           host: String(r.host || ''), siteIds: (r as { siteIds?: string[] }).siteIds ?? [] })),
-        placeholder: 'Search routers to compare',
-        emptyText: 'No routers picked. Search to add the routers to compare.',
+        placeholder: t('pages.dns.searchToCompare'),
+        emptyText: t('pages.dns.noRoutersPicked'),
         onChange: () => {
           picked = fleetPicker!.get().items;
           lsSet(PICK_KEY, picked);
@@ -313,10 +314,10 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
     if (!tr) return;
     const live = data.filter((r) => r.ok);
     tr.innerHTML =
-      '<th class="th-sort" data-dnssort="name">Record</th>' +
-      '<th>Type</th><th>Value</th>' +
+      '<th class="th-sort" data-dnssort="name">' + esc(t('pages.dns.record')) + '</th>' +
+      '<th>' + esc(t('pages.dns.type')) + '</th><th>' + esc(t('pages.dns.value')) + '</th>' +
       live.map((r) => '<th class="dns-fleet-col">' + esc(r.label) + '</th>').join('') +
-      '<th class="th-sort" data-dnssort="presence">On</th>';
+      '<th class="th-sort" data-dnssort="presence">' + esc(t('pages.dns.on')) + '</th>';
   }
 
   function sorted(): FleetRow[] {
@@ -340,22 +341,21 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
   function cell(row: FleetRow, r: FleetRouter): string {
     const e = row.on[r.id];
     if (!e && !row.source) {
-      return '<td class="dns-fleet-col"><span class="muted-note" title="Added by a DHCP server where it exists, ' +
-        'so not copied">-</span></td>';
+      return '<td class="dns-fleet-col"><span class="muted-note" title="' + esc(t('pages.dns.dhcpAdded')) + '">-</span></td>';
     }
     if (!e) {
       return '<td class="dns-fleet-col">' +
         '<button class="sbtn sbtn-outline" data-dnscopy="' + esc(row.id) + '"' +
           ' data-dnsto="' + esc(r.id) + '"' + (busy ? ' disabled' : '') +
-          ' title="Copy this record to ' + esc(r.label) + '">copy &rarr;</button></td>';
+          ' title="' + esc(t('pages.dns.copyTo', { router: r.label })) + '">' + esc(t('pages.dns.copyArrow')) + '</button></td>';
     }
     const first = Object.values(row.on)[0]!;
     const odd = !same(e, first);
     return '<td class="dns-fleet-col">' +
       '<span class="dns-fleet-yes' + (odd ? ' is-odd' : '') + '" title="' +
-        esc(e.address + (e.ttl ? ' · ttl ' + e.ttl : '') +
-          (e.addressList ? ' · list ' + e.addressList : '') +
-          (e.matchSubdomain ? ' · subdomains' : '') + (e.disabled ? ' · disabled' : '')) +
+        esc(e.address + (e.ttl ? t('pages.dns.tipTtl', { ttl: e.ttl }) : '') +
+          (e.addressList ? t('pages.dns.tipList', { list: e.addressList }) : '') +
+          (e.matchSubdomain ? t('pages.dns.tipSubdomains') : '') + (e.disabled ? ' · disabled' : '')) +
         '">' + (odd ? '≠' : '✓') + '</span></td>';
   }
 
@@ -367,9 +367,9 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
     if (badge) badge.textContent = String(rows.length);
     if (note) {
       const failed = data.filter((r) => !r.ok);
-      note.textContent = notice || (loading ? 'reading…'
+      note.textContent = notice || (loading ? t('pages.dns.reading')
         : takenAt ? fmtTime(takenAt) +
-          (failed.length ? ' · ' + failed.length + ' unreachable' : '')
+          (failed.length ? t('pages.dns.unreachable', { n: failed.length }) : '')
         : '');
     }
     renderHead();
@@ -378,23 +378,23 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
     const cols = live.length + 4;
     if (!picked.length) {
       tb.innerHTML = '<tr><td colspan="' + cols + '" class="empty-state">' +
-        'Pick the routers to compare.</td></tr>';
+        esc(t('pages.dns.pickTheRoutersToCompare')) + '</td></tr>';
       return;
     }
     if (loading && !rows.length) {
-      tb.innerHTML = '<tr><td colspan="' + cols + '" class="empty-state">Reading…</td></tr>';
+      tb.innerHTML = '<tr><td colspan="' + cols + '" class="empty-state">' + esc(t('pages.dns.readingCap')) + '</td></tr>';
       return;
     }
     if (!rows.length) {
       tb.innerHTML = '<tr><td colspan="' + cols + '" class="empty-state">' +
-        'No static entries on the selected routers.</td></tr>';
+        esc(t('pages.dns.noStaticOnRouters')) + '</td></tr>';
       return;
     }
     tb.innerHTML = sorted().map((row) => {
       const any = Object.values(row.on)[0]!;
       return '<tr' + (row.missing.length ? ' class="is-partial"' : '') + '>' +
         '<td>' + esc(row.name) + (row.differs
-          ? '<span class="pill pill-warn" style="margin-left:.35rem">differs</span>'
+          ? '<span class="pill pill-warn" style="margin-left:.35rem">' + esc(t('pages.dns.differs')) + '</span>'
           : '') + '</td>' +
         '<td>' + esc(row.type) + '</td>' +
         '<td class="mono">' + esc(any.address) + '</td>' +
@@ -450,12 +450,12 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
           // THE FIELD ERRORS TOO: `invalid` alone says a record was refused
           // without saying which property the descriptor would not take.
           const errs = (d.errors || []) as Array<{ field?: string; message?: string }>;
-          return { results: [], refused: 'the write was refused' + (d.code ? ': ' + d.code : '') +
+          return { results: [], refused: t('pages.dns.writeRefused') + (d.code ? ': ' + d.code : '') +
             (errs.length ? ' - ' + errs.map((e) => e.message || e.field).join('; ') : '') };
         }
         return { refused: '', results: (d && d.results) || [] };
       })
-      .catch((): PushOutcome => ({ refused: 'the write did not reach the server', results: [] }));
+      .catch((): PushOutcome => ({ refused: t('pages.dns.writeNoServer'), results: [] }));
   }
 
   /** One write's outcome, for the card's note: only the routers that refused. */
@@ -520,10 +520,9 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
       if (ctx.readOnly || scope !== 'fleet' || !rest.length) return '';
       return '<div class="dns-extra">' +
         '<div class="muted-note" data-dnsalso-on style="display:none"></div>' +
-        '<div class="dns-extra-title">Also add it to</div>' +
+        '<div class="dns-extra-title">' + esc(t('pages.dns.alsoAddTo')) + '</div>' +
         '<div class="dp" data-dnsalso-host="1"></div>' +
-        '<div class="muted-note">Written after this router accepts it, one at a ' +
-          'time. A router that already has the record is left alone.</div>' +
+        '<div class="muted-note">' + esc(t('pages.dns.alsoAddNote')) + '</div>' +
       '</div>';
     },
     wire() {
@@ -534,8 +533,8 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
       if (!host) return;
       const also = mountPicker(host, {
         items: () => others(),
-        placeholder: 'Search the compared routers',
-        emptyText: 'Only this router.',
+        placeholder: t('pages.dns.searchCompared'),
+        emptyText: t('pages.dns.onlyThisRouter'),
         onChange: () => { alsoIDs = also.get().items; },
       });
     },
@@ -560,11 +559,11 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
     const box = el('res_extra')?.querySelector<HTMLElement>('[data-dnsalso-on]');
     if (!box) return;
     const held = heldElsewhere(data, activeID, formRecord());
-    const names = (ids: string[]): string => ids.map((id) => esc(named(id).label)).join(', ');
-    box.innerHTML = [
-      held.same.length ? 'Already on ' + names(held.same) + '.' : '',
-      held.differ.length ? 'With another value on ' + names(held.differ) + '.' : '',
-    ].filter(Boolean).join(' ');
+    const names = (ids: string[]): string => ids.map((id) => named(id).label).join(', ');
+    box.innerHTML = esc([
+      held.same.length ? t('pages.dns.alreadyOn', { names: names(held.same) }) : '',
+      held.differ.length ? t('pages.dns.otherValueOn', { names: names(held.differ) }) : '',
+    ].filter(Boolean).join(' '));
     box.style.display = box.innerHTML ? '' : 'none';
   }
   ['input', 'change'].forEach((ev) => document.addEventListener(ev, (e) => {
@@ -612,27 +611,28 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
     }).then((r) => r.json().then((d) => (r.ok && d.ok ? d.routers as Planned[]
       : Promise.reject(new Error((d && d.error) || r.statusText)))));
     busy = 'sync';
-    notice = 'planning…';
+    notice = t('pages.dns.planning');
     render();
     ask(true)
       .then(async (plans) => {
         const todo = plans.filter((p) => p.add + p.change + p.remove > 0);
-        if (!todo.length) { notice = 'every router already matches ' + named(refId).label; return; }
-        const lines = plans.map((p) => p.label + ': ' + (p.code || 'add ' + p.add + ', change ' + p.change +
-          (removeExtra ? ', remove ' + p.remove : '')));
-        if (!(await confirmAction({ title: 'Make these routers match?',
-          message: 'Make these routers match the reference?\n' + lines.join('\n'),
-          subject: named(refId).label, confirmLabel: 'Sync' }))) {
+        if (!todo.length) { notice = t('pages.dns.alreadyMatch', { name: named(refId).label }); return; }
+        const lines = plans.map((p) => p.label + ': ' + (p.code || (removeExtra
+          ? t('pages.dns.planRemove', { add: p.add, change: p.change, remove: p.remove })
+          : t('pages.dns.plan', { add: p.add, change: p.change }))));
+        if (!(await confirmAction({ title: t('pages.dns.matchTitle'),
+          message: t('pages.dns.matchMessage') + '\n' + lines.join('\n'),
+          subject: named(refId).label, confirmLabel: t('pages.dns.sync') }))) {
           notice = '';
           return;
         }
         return ask(false).then((started) => Promise.all(started.map((p) => (p.jobId
           ? followJob(p.jobId, (j) => { notice = p.label + ': ' + jobProgress(j); render(); })
             .then((j) => p.label + ': ' + jobSummary(j))
-          : Promise.resolve(p.label + ': ' + (p.code || 'nothing to do'))))))
+          : Promise.resolve(p.label + ': ' + (p.code || t('pages.dns.jobNothing')))))))
           .then((results) => { notice = results.join(' · '); });
       })
-      .catch((e: Error) => { notice = 'not synced: ' + e.message; })
+      .catch((e: Error) => { notice = t('pages.dns.notSynced', { error: e.message }); })
       .then(() => { busy = ''; load(); });
   });
   onFeatures(syncTools);
@@ -648,12 +648,11 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
     // `rate-limited` is left out of the rest of the run, and the note counts.
     const work = rows.filter((r) => r.missing.length && r.source);
     if (!work.length || busy) return;
-    if (!(await confirmAction({ title: 'Copy the missing records?',
-      message: 'Copy ' + work.length + ' record' + (work.length === 1 ? '' : 's') +
-        ' to every router that is missing it?', confirmLabel: 'Copy' }))) return;
+    if (!(await confirmAction({ title: t('pages.dns.copyMissingTitle'),
+      message: t('pages.dns.copyMissing', { count: work.length }), confirmLabel: t('common.copy') }))) return;
     if (busy) return;
     busy = 'all';
-    notice = 'copying…';
+    notice = t('pages.dns.copying');
     render();
     const limited = new Set<string>();
     let added = 0, left = 0;
@@ -670,15 +669,14 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
         o.results.forEach((x) => {
           if (x.code === 'added') added++;
           else if (x.code === 'rate-limited') { limited.add(x.id); left++; }
-          else if (!x.ok) failed.push(row.name + ' on ' + named(x.id).label + ': ' + x.code);
+          else if (!x.ok) failed.push(t('pages.dns.failedOn', { name: row.name, router: named(x.id).label, code: x.code }));
         });
       }).then(() => next(i + 1));
     };
     void next(0).then(() => {
-      notice = added + ' copied' +
-        (left ? ' · ' + left + ' left on ' + [...limited].map((id) => named(id).label).join(', ') +
-          ' (30 writes a minute per router): press Sync all missing again in a minute' : '') +
-        (failed.length ? ' · ' + failed.length + ' refused: ' + failed.slice(0, 3).join(' · ') +
+      notice = t('pages.dns.copied', { n: added }) +
+        (left ? t('pages.dns.copiedLeft', { n: left, names: [...limited].map((id) => named(id).label).join(', ') }) : '') +
+        (failed.length ? t('pages.dns.copiedRefused', { n: failed.length, list: failed.slice(0, 3).join(' · ') }) +
           (failed.length > 3 ? ' …' : '') : '');
       busy = '';
       load();
@@ -686,13 +684,13 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
   });
 
   document.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement | null;
-    const cp = t?.closest?.('[data-dnscopy]') as HTMLElement | null;
+    const target = e.target as HTMLElement | null;
+    const cp = target?.closest?.('[data-dnscopy]') as HTMLElement | null;
     if (cp) {
       copy(cp.getAttribute('data-dnscopy') || '', [cp.getAttribute('data-dnsto') || '']);
       return;
     }
-    const th = t?.closest?.('[data-dnssort]') as HTMLElement | null;
+    const th = target?.closest?.('[data-dnssort]') as HTMLElement | null;
     if (th && el('dnsFleetThead')?.contains(th)) {
       sortBy = (th.getAttribute('data-dnssort') as FleetSort) || 'name';
       render();
@@ -724,6 +722,9 @@ export function initDnsFleet(socket: Socket, isVisible: (page: string) => boolea
       if (scope === 'fleet') { renderPicker(); load(); }
     });
   });
+
+  // The table, its head and its notes are code-built: written again in the new language.
+  onLangChange(render);
 
   syncScope();
   void isVisible;

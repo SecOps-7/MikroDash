@@ -13,6 +13,7 @@
 
 import { netFlowUpdate } from './dashboard-card-netflow';
 import { esc, el, resRow, pill } from '../dom';
+import { onLangChange, t } from '../i18n';
 import { paletteCss } from '../palette';
 import type { Socket } from '../socket';
 import { mountAdds, mountRows } from '../resource';
@@ -37,6 +38,9 @@ export function initDhcpPage(socket: Socket, isVisible: (page: string) => boolea
   // null until the first lan:overview: see renderDhcpGauge for why the
   // fallback matters and why it is only a fallback.
   let totalLeases: number | null = null;
+  // Kept so a language change can write the code-built parts again.
+  let networks: Network[] | null = null;
+  let servers: LeaseServer[] | null = null;
 
   function refreshSortHeaders(): void {
     for (const c of SORT_COLS) {
@@ -119,8 +123,8 @@ export function initDhcpPage(socket: Socket, isVisible: (page: string) => boolea
     }
 
     if (!filtered.length) {
-      table.innerHTML = '<tr><td colspan="4" class="empty-state">No leases' +
-        ((leaseFilter || leaseServerFilter) ? ' matching filter' : '') + '…</td></tr>';
+      table.innerHTML = '<tr><td colspan="4" class="empty-state">' +
+        esc((leaseFilter || leaseServerFilter) ? t('pages.dhcp.noLeasesMatching') : t('pages.dhcp.noLeases')) + '</td></tr>';
       return;
     }
     table.innerHTML = sortLeases(filtered).map((l) => {
@@ -201,7 +205,7 @@ export function initDhcpPage(socket: Socket, isVisible: (page: string) => boolea
     if (!servers || !servers.length) { sel.style.display = 'none'; return; }
     sel.style.display = '';
 
-    let html = '<option value="">All leases (' + allLeases.length + ')</option>';
+    let html = '<option value="">' + esc(t('pages.dhcp.allLeasesCount', { n: allLeases.length })) + '</option>';
     html += servers.map((s) => {
       const bits = [s.name];
       if (s.iface && s.iface !== s.name) bits.push(s.iface);
@@ -227,7 +231,7 @@ export function initDhcpPage(socket: Socket, isVisible: (page: string) => boolea
     // router was selected before it.
     if (!nets.length) {
       host.innerHTML = '<div class="empty-state" style="font-size:.75rem;padding:.5rem 0">' +
-        'No DHCP networks on this device</div>';
+        esc(t('pages.dhcp.noNetworks')) + '</div>';
       return;
     }
     const rows = nets.map((n) => {
@@ -235,21 +239,22 @@ export function initDhcpPage(socket: Socket, isVisible: (page: string) => boolea
       const pool = n.poolSize || 0;
       const pct = pool > 0 ? Math.round((used / pool) * 100) : 0;
       const fillColour = paletteCss(pct >= 90 ? '--accent-err' : pct >= 70 ? '--accent-warn' : '--accent-tx');
-      const poolLabel = pool > 0 ? (used + ' / ' + pool) : ('' + used + ' leases');
+      const poolLabel = pool > 0 ? (used + ' / ' + pool) : t('pages.dhcp.leaseTotal', { n: used });
       const pctLabel = pool > 0 ? (' (' + pct + '%)') : '';
       return '<tr>' +
         '<td style="color:var(--accent-rx)">' + esc(n.cidr) + '</td>' +
         '<td class="td-label">' + esc(n.gateway || '-') + '</td>' +
         '<td class="td-label">' + esc(n.dns || '-') + '</td>' +
         '<td>' +
-          '<span style="font-size:.72rem;color:var(--text-main)">' + poolLabel +
+          '<span style="font-size:.72rem;color:var(--text-main)">' + esc(poolLabel) +
           '<span style="color:var(--text-muted)">' + pctLabel + '</span></span>' +
           (pool > 0 ? '<div class="dhcp-util-bar"><div class="dhcp-util-fill" style="width:' +
             Math.min(100, pct) + '%;background:' + fillColour + '"></div></div>' : '') + '</td>' +
       '</tr>';
     }).join('');
     host.innerHTML = '<table class="dhcp-subnet-table">' +
-      '<thead><tr><th>Subnet</th><th>Gateway</th><th>DNS</th><th>Leases</th></tr></thead>' +
+      '<thead><tr><th>' + esc(t('pages.dhcp.subnet')) + '</th><th>' + esc(t('pages.dhcp.gateway')) +
+      '</th><th>DNS</th><th>' + esc(t('pages.dhcp.leases')) + '</th></tr></thead>' +
       '<tbody>' + rows + '</tbody></table>';
   }
 
@@ -276,6 +281,7 @@ export function initDhcpPage(socket: Socket, isVisible: (page: string) => boolea
 
   socket.on('lan:overview', (d) => {
     const nets = (d && d.networks) ? d.networks : [];
+    networks = nets;
     // ── THIS USED TO RETURN EARLY ON AN EMPTY PAYLOAD ──────────────────────
     //
     // Faithfully, and the old comment here said why: the live app bailed before
@@ -303,6 +309,7 @@ export function initDhcpPage(socket: Socket, isVisible: (page: string) => boolea
 
   socket.on('leases:list', (d) => {
     allLeases = d.leases || [];
+    servers = d.servers;
     renderServerOptions(d.servers);
     renderDhcp(allLeases);
     renderDhcpGauge(); // update the gauge with the fresh lease count
@@ -317,6 +324,12 @@ export function initDhcpPage(socket: Socket, isVisible: (page: string) => boolea
     });
   }
   refreshSortHeaders();
+
+  // The table's empty states, the subnet header and the server menu are code-built.
+  onLangChange(() => {
+    if (networks) renderSubnets(networks);
+    if (servers) { renderServerOptions(servers); renderDhcp(allLeases); }
+  });
 
   const search = el<HTMLInputElement>('dhcpSearch');
   search?.addEventListener('input', () => {

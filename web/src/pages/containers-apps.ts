@@ -16,20 +16,21 @@
 // with write on Containers); without it the cards show what is installed and
 // how to open it, and no buttons.
 
-import { copyText, el, esc } from '../dom';
+import { copyText, el, esc, marks } from '../dom';
 import type { Socket } from '../socket';
 import type { AppsPayload } from '../gen/payloads';
 import { fieldHtml } from '../form';
+import { onLangChange, t } from '../i18n';
 import { registerAreaPanel } from './area';
 import {
   appCard, drawer, matches, categories, categoryLabel, order, type Pending, type View,
 } from './containers-apps-cards';
 
-const REFUSED: Record<string, string> = {
-  denied: 'You may not do that.',
-  unavailable: 'No router is connected.',
-  notfound: 'This router has no app of that name.',
-  timeout: 'Still not running after 10 minutes; it may still be downloading.',
+const REFUSED: Record<string, () => string> = {
+  denied: () => t('pages.containers.refusedDenied'),
+  unavailable: () => t('pages.containers.refusedUnavailable'),
+  notfound: () => t('pages.containers.refusedNotFound'),
+  timeout: () => t('pages.containers.refusedTimeout'),
 };
 
 export function initContainersApps(socket: Socket): void {
@@ -41,56 +42,59 @@ export function initContainersApps(socket: Socket): void {
   let open = '';        // the app in the drawer
   let removing = '';    // the app in the remove dialog
 
-  function layout(h: HTMLElement): void {
-    h.innerHTML =
-      '<div class="apps">' +
+  function markup(): string {
+    return '<div class="apps">' +
       '<div class="apps-hero" id="appsHero"></div>' +
       '<div class="apps-toolbar">' +
-      '<div class="apps-search"><input type="search" class="sform-input sform-sm" id="appsQ" placeholder="Search apps…" autocomplete="off" spellcheck="false"></div>' +
+      '<div class="apps-search"><input type="search" class="sform-input sform-sm" id="appsQ" placeholder="' + esc(t('pages.containers.searchApps')) + '" autocomplete="off" spellcheck="false"></div>' +
       '<div class="apps-seg" id="appsSeg"></div>' +
       '</div>' +
       '<div class="apps-cats" id="appsCats"></div>' +
-      '<div class="apps-grid" id="appsGrid"><div class="empty-state">Loading the app store…</div></div>' +
+      '<div class="apps-grid" id="appsGrid"><div class="empty-state">' + esc(t('pages.containers.loadingStore')) + '</div></div>' +
       '<aside class="apps-drawer" id="appsDrawer" hidden></aside>' +
       '<div class="apps-modal" id="appsModal" hidden></div>' +
       '</div>';
   }
 
+  function layout(h: HTMLElement): void {
+    h.innerHTML = markup();
+  }
+
   function hero(): string {
     const s = store;
     if (!s) return '';
-    if (s.code) return '<div class="apps-notice is-bad">' + esc(REFUSED[s.code] || s.message || 'The store could not be read.') + '</div>';
+    if (s.code) return '<div class="apps-notice is-bad">' + esc(REFUSED[s.code]?.() || s.message || t('pages.containers.storeUnreadable')) + '</div>';
     if (!s.supported) {
-      return '<div class="apps-notice">' + esc(s.reason || 'This router has no app store.') + '</div>';
+      return '<div class="apps-notice">' + esc(s.reason || t('pages.containers.noStore')) + '</div>';
     }
     const installed = s.apps.filter((a) => a.state !== 'available').length;
     const running = s.apps.filter((a) => a.state === 'running').length;
     const stats = '<div class="apps-stats">' +
-      '<div><b>' + s.apps.length + '</b><span>in the store</span></div>' +
-      '<div><b>' + installed + '</b><span>installed</span></div>' +
-      '<div><b>' + running + '</b><span>running</span></div></div>';
+      '<div><b>' + s.apps.length + '</b><span>' + esc(t('pages.containers.inStore')) + '</span></div>' +
+      '<div><b>' + installed + '</b><span>' + esc(t('pages.containers.installedLower')) + '</span></div>' +
+      '<div><b>' + running + '</b><span>' + esc(t('pages.containers.runningLower')) + '</span></div></div>';
     if (s.ready) {
-      return '<div class="apps-hero-card"><div class="apps-hero-text"><h4>App store</h4>' +
-        '<p>One click installs an app: RouterOS pulls its images and sets up its network and firewall. ' +
-        'Apps are stored on <b>' + esc(s.disk) + '</b>' + (s.lanBridge ? ', joined to <b>' + esc(s.lanBridge) + '</b>' : '') +
-        '. ' + (s.httpsLinks ? 'Each app gets an HTTPS link through IP Cloud.'
-          : 'Apps get plain HTTP links: HTTPS links need IP Cloud (IP › Cloud) to give this router a DNS name.') +
+      const m = marks({ disk: '<b>' + esc(s.disk) + '</b>', bridge: s.lanBridge ? '<b>' + esc(s.lanBridge) + '</b>' : '' });
+      return '<div class="apps-hero-card"><div class="apps-hero-text"><h4>' + esc(t('pages.containers.appStore')) + '</h4>' +
+        '<p>' + esc(t('pages.containers.heroIntro')) + ' ' +
+        m.html(s.lanBridge ? t('pages.containers.heroStoredBridge', m.vars) : t('pages.containers.heroStored', m.vars)) + ' ' +
+        esc(s.httpsLinks ? t('pages.containers.httpsLinks') : t('pages.containers.httpLinks')) +
         '</p></div>' + stats + '</div>';
     }
     // NOT SET UP: the disk (and bridge) apps live on.
     const disks = s.disks.map((d) => '<option value="' + esc(d.slot) + '">' + esc(d.slot + ' · ' + d.fs) + '</option>').join('');
-    const bridges = '<option value="">None (apps behind NAT only)</option>' +
+    const bridges = '<option value="">' + esc(t('pages.containers.noBridge')) + '</option>' +
       s.bridges.map((b) => '<option value="' + esc(b) + '"' + (b === s.lanBridge ? ' selected' : '') + '>' + esc(b) + '</option>').join('');
     const body = !s.mayManage
-      ? '<p>A global administrator must choose where apps are stored before any can be installed.</p>'
+      ? '<p>' + esc(t('pages.containers.needAdmin')) + '</p>'
       : !s.disks.length
-        ? '<p>Apps need a formatted, mounted disk (ext4 or btrfs). Add one under System › Disks, then come back.</p>'
+        ? '<p>' + esc(t('pages.containers.needDisk')) + '</p>'
         : '<div class="apps-setup-form ff-inline">' +
-          fieldHtml({ id: 'appsDisk', label: 'Store apps on' }, '<select class="sform-input" id="appsDisk">' + disks + '</select>') +
-          fieldHtml({ id: 'appsBridge', label: 'LAN bridge' }, '<select class="sform-input" id="appsBridge">' + bridges + '</select>') +
-          '<button type="button" class="sbtn sbtn-primary" data-apps-setup>Set up apps</button></div>';
-    return '<div class="apps-hero-card is-setup"><div class="apps-hero-text"><h4>Set up the app store</h4>' +
-      '<p>Choose where apps are stored. RouterOS then handles each app’s containers, network and firewall.</p>' +
+          fieldHtml({ id: 'appsDisk', label: t('pages.containers.storeAppsOn') }, '<select class="sform-input" id="appsDisk">' + disks + '</select>') +
+          fieldHtml({ id: 'appsBridge', label: t('pages.containers.lanBridge') }, '<select class="sform-input" id="appsBridge">' + bridges + '</select>') +
+          '<button type="button" class="sbtn sbtn-primary" data-apps-setup>' + esc(t('pages.containers.setUpApps')) + '</button></div>';
+    return '<div class="apps-hero-card is-setup"><div class="apps-hero-text"><h4>' + esc(t('pages.containers.setUpStore')) + '</h4>' +
+      '<p>' + esc(t('pages.containers.chooseStorage')) + '</p>' +
       body + '</div>' + stats + '</div>';
   }
 
@@ -103,7 +107,7 @@ export function initContainersApps(socket: Socket): void {
         if (e) e.innerHTML = '';
       }
       const g = el('appsGrid');
-      if (g) g.innerHTML = '<div class="empty-state">Loading the app store…</div>';
+      if (g) g.innerHTML = '<div class="empty-state">' + esc(t('pages.containers.loadingStore')) + '</div>';
       drawDrawer();
       drawModal();
       return;
@@ -113,13 +117,14 @@ export function initContainersApps(socket: Socket): void {
     const ok = !store.code && store.supported;
     const seg = el('appsSeg');
     if (seg) {
+      const segLabel = { all: t('common.all'), installed: t('pages.containers.installed'), running: t('pages.containers.running') };
       seg.innerHTML = ok ? (['all', 'installed', 'running'] as const).map((s) =>
         '<button type="button" class="apps-seg-btn' + (view.show === s ? ' active' : '') + '" data-show="' + s + '">' +
-        s.charAt(0).toUpperCase() + s.slice(1) + '</button>').join('') : '';
+        esc(segLabel[s]) + '</button>').join('') : '';
     }
     const cats = el('appsCats');
     if (cats) {
-      cats.innerHTML = ok ? '<button type="button" class="chip' + (view.cat === '' ? ' is-on' : '') + '" data-cat="">All <span class="chip-n">' +
+      cats.innerHTML = ok ? '<button type="button" class="chip' + (view.cat === '' ? ' is-on' : '') + '" data-cat="">' + esc(t('common.all')) + ' <span class="chip-n">' +
         store.apps.length + '</span></button>' + categories(store.apps).map(([c, n]) =>
         '<button type="button" class="chip' + (view.cat === c ? ' is-on' : '') + '" data-cat="' + esc(c) + '">' +
         esc(categoryLabel(c)) + ' <span class="chip-n">' + n + '</span></button>').join('') : '';
@@ -130,7 +135,7 @@ export function initContainersApps(socket: Socket): void {
       const shown = ok ? order(store.apps).filter((a) => matches(a, view)) : [];
       grid.innerHTML = !ok ? '' : shown.length
         ? shown.map((a) => appCard(a, may, pending[a.name])).join('')
-        : '<div class="empty-state">No app matches.</div>';
+        : '<div class="empty-state">' + esc(t('pages.containers.noMatch')) + '</div>';
     }
     drawDrawer();
   }
@@ -154,23 +159,25 @@ export function initContainersApps(socket: Socket): void {
       m.hidden = true;
       return;
     }
+    const warn = marks({ bold: '<b>' + esc(t('pages.containers.deleteDataBold')) + '</b>' });
+    const confirmHelp = marks({ name: '<code>' + esc(removing) + '</code>' });
     m.innerHTML = '<div class="apps-modal-card" role="dialog" aria-modal="true">' +
-      '<h4>Remove ' + esc(removing) + '?</h4>' +
-      '<p>This stops the app and <b>permanently deletes its data</b> and its image. It cannot be undone.</p>' +
+      '<h4>' + esc(t('pages.containers.removeTitle', { name: removing })) + '</h4>' +
+      '<p>' + warn.html(t('pages.containers.removeWarning', warn.vars)) + '</p>' +
       // Hand-written rather than fieldHtml(): the help line carries the name as
       // <code>, which fieldHtml would escape. It is the help, not the label,
       // because a label is uppercase and the name must be typed as written.
-      '<div class="ff-grid ff-one"><div class="ff"><label class="sform-label" for="appsConfirm">App name</label>' +
+      '<div class="ff-grid ff-one"><div class="ff"><label class="sform-label" for="appsConfirm">' + esc(t('pages.containers.appName')) + '</label>' +
       '<input type="text" class="sform-input" id="appsConfirm" autocomplete="off" spellcheck="false">' +
-      '<div class="ff-help">Type <code>' + esc(removing) + '</code> to confirm.</div></div></div>' +
-      '<div class="apps-modal-actions"><button type="button" class="sbtn sbtn-outline" data-apps-cancel>Cancel</button>' +
-      '<button type="button" class="sbtn sbtn-danger" id="appsRemove" data-apps-remove disabled>Remove app</button></div></div>';
+      '<div class="ff-help">' + confirmHelp.html(t('pages.containers.typeToConfirm', confirmHelp.vars)) + '</div></div></div>' +
+      '<div class="apps-modal-actions"><button type="button" class="sbtn sbtn-outline" data-apps-cancel>' + esc(t('common.cancel')) + '</button>' +
+      '<button type="button" class="sbtn sbtn-danger" id="appsRemove" data-apps-remove disabled>' + esc(t('pages.containers.removeApp')) + '</button></div></div>';
     m.hidden = false;
     el<HTMLInputElement>('appsConfirm')?.focus?.();
   }
 
   function act(name: string, verb: string, confirm = ''): void {
-    pending[name] = { verb, status: verb === 'install' ? 'Starting install…' : '', error: '' };
+    pending[name] = { verb, status: verb === 'install' ? t('pages.containers.startingInstall') : '', error: '' };
     draw();
     socket.emit('apps:do', { name, verb, confirm });
   }
@@ -184,12 +191,12 @@ export function initContainersApps(socket: Socket): void {
   socket.on('apps:progress', (d) => {
     if (routerId && d.routerId && d.routerId !== routerId) return;
     if (!d.done) {
-      pending[d.name] = { verb: d.verb, status: d.status || 'Working…', error: '' };
+      pending[d.name] = { verb: d.verb, status: d.status || t('common.working'), error: '' };
       draw();
       return;
     }
     if (d.code) {
-      pending[d.name] = { verb: d.verb, status: '', error: REFUSED[d.code] || d.message || 'That did not work.' };
+      pending[d.name] = { verb: d.verb, status: '', error: REFUSED[d.code]?.() || d.message || t('pages.containers.didNotWork') };
     } else {
       delete pending[d.name];
     }
@@ -209,18 +216,18 @@ export function initContainersApps(socket: Socket): void {
 
   function wire(h: HTMLElement): void {
     h.addEventListener('input', (e) => {
-      const t = e.target as HTMLInputElement;
-      if (t === el('appsQ')) {
-        view.q = t.value;
+      const tgt = e.target as HTMLInputElement;
+      if (tgt === el('appsQ')) {
+        view.q = tgt.value;
         draw();
-      } else if (t === el('appsConfirm')) {
+      } else if (tgt === el('appsConfirm')) {
         const btn = el<HTMLButtonElement>('appsRemove');
-        if (btn) btn.disabled = t.value !== removing;
+        if (btn) btn.disabled = tgt.value !== removing;
       }
     });
     h.addEventListener('click', (e) => {
-      const t = e.target as HTMLElement;
-      const doBtn = t.closest?.('[data-app-do]');
+      const tgt = e.target as HTMLElement;
+      const doBtn = tgt.closest?.('[data-app-do]');
       if (doBtn) {
         const name = doBtn.getAttribute('data-app') || '';
         const verb = doBtn.getAttribute('data-app-do') || '';
@@ -232,7 +239,7 @@ export function initContainersApps(socket: Socket): void {
         }
         return;
       }
-      if (t.closest?.('[data-apps-remove]')) {
+      if (tgt.closest?.('[data-apps-remove]')) {
         const typed = el<HTMLInputElement>('appsConfirm')?.value || '';
         if (typed === removing) {
           const name = removing;
@@ -242,51 +249,61 @@ export function initContainersApps(socket: Socket): void {
         }
         return;
       }
-      if (t.closest?.('[data-apps-cancel]') || t === el('appsModal')) {
+      if (tgt.closest?.('[data-apps-cancel]') || tgt === el('appsModal')) {
         removing = '';
         drawModal();
         return;
       }
-      const copy = t.closest?.('[data-app-copy]');
+      const copy = tgt.closest?.('[data-app-copy]');
       if (copy) {
         // Same insecure-origin trap as the ZTP script's button - see copyText.
         copyText(copy.getAttribute('data-app-copy') || '', (ok) => {
-          copy.textContent = ok ? 'Copied' : 'Copy failed';
-          setTimeout(() => { copy.textContent = 'Copy'; }, 1500);
+          copy.textContent = ok ? t('common.copied') : t('pages.containers.copyFailed');
+          setTimeout(() => { copy.textContent = t('common.copy'); }, 1500);
         });
         return;
       }
-      if (t.closest?.('[data-app-close]')) {
+      if (tgt.closest?.('[data-app-close]')) {
         open = '';
         drawDrawer();
         return;
       }
-      const cat = t.closest?.('[data-cat]');
+      const cat = tgt.closest?.('[data-cat]');
       if (cat) {
         view.cat = cat.getAttribute('data-cat') || '';
         draw();
         return;
       }
-      const show = t.closest?.('[data-show]');
+      const show = tgt.closest?.('[data-show]');
       if (show) {
         view.show = (show.getAttribute('data-show') || 'all') as View['show'];
         draw();
         return;
       }
-      if (t.closest?.('[data-apps-setup]')) {
+      if (tgt.closest?.('[data-apps-setup]')) {
         const disk = el<HTMLSelectElement>('appsDisk')?.value || '';
         const lanBridge = el<HTMLSelectElement>('appsBridge')?.value || '';
         socket.emit('apps:setup', { disk, lanBridge });
         return;
       }
-      if (t.closest?.('a')) return; // Open and the project page are ordinary links
-      const card = t.closest?.('[data-app-card]');
+      if (tgt.closest?.('a')) return; // Open and the project page are ordinary links
+      const card = tgt.closest?.('[data-app-card]');
       if (card) {
         open = card.getAttribute('data-app-card') || '';
         drawDrawer();
       }
     });
   }
+
+  // The tab's markup is built once, so a language change builds it again. The listeners sit
+  // on the host and survive; the search text is put back.
+  onLangChange(() => {
+    if (!host) return;
+    host.innerHTML = markup();
+    const q = el<HTMLInputElement>('appsQ');
+    if (q) q.value = view.q;
+    draw();
+  });
 
   registerAreaPanel('containers', 'apps', {
     show(h: HTMLElement) {

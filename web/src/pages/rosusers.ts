@@ -37,27 +37,28 @@
 // success, and reported that as ToDo item 5. `7e5ac8e` fixed it on all three
 // pages, and this follows. Reproduce, report, follow - three rounds of it.
 
-import { esc, el, renderSortHeader, sortMul, resRow, pill, type SortCol, type SortState, mutedDash } from '../dom';
+import { esc, el, marks, renderSortHeader, sortMul, resRow, pill, type SortCol, type SortState, mutedDash } from '../dom';
 import { mountAdds, mountRows } from '../resource';
 import { confirmAction } from '../confirm';
+import { onLangChange, t } from '../i18n';
 import type { Socket } from '../socket';
 import type { RosUsersPayload } from '../gen/payloads';
 
 // A KEYLESS COLUMN IS NOT SORTABLE - see renderSortHeader. The action column is
 // the only one here that must never be.
 const USER_COLS: SortCol[] = [
-  { key: 'name', label: 'User' }, { key: 'group', label: 'Group' },
-  { key: 'address', label: 'Allowed From' }, { key: 'lastLogin', label: 'Last Login' },
-  { key: 'disabled', label: 'Status' }, { key: '', label: '' },
+  { key: 'name', label: () => t('pages.users.colUser') }, { key: 'group', label: () => t('pages.users.colGroup') },
+  { key: 'address', label: () => t('pages.users.allowedFrom') }, { key: 'lastLogin', label: () => t('pages.users.lastLogin') },
+  { key: 'disabled', label: () => t('common.status') }, { key: '', label: () => '' },
 ];
 const GROUP_COLS: SortCol[] = [
-  { key: 'name', label: 'Group' }, { key: 'granted', label: 'Permissions' },
-  { key: 'members', label: 'Users' }, { key: '', label: '' },
+  { key: 'name', label: () => t('pages.users.colGroup') }, { key: 'granted', label: () => t('pages.users.permissions') },
+  { key: 'members', label: () => t('pages.users.users') }, { key: '', label: () => '' },
 ];
 const SESS_COLS: SortCol[] = [
-  { key: 'name', label: 'User' }, { key: 'address', label: 'From' },
-  { key: 'via', label: 'Via' }, { key: 'group', label: 'Group' },
-  { key: 'when', label: 'Since' }, { key: '', label: '' },
+  { key: 'name', label: () => t('pages.users.colUser') }, { key: 'address', label: () => t('pages.users.from') },
+  { key: 'via', label: () => t('pages.users.via') }, { key: 'group', label: () => t('pages.users.colGroup') },
+  { key: 'when', label: () => t('pages.users.since') }, { key: '', label: () => '' },
 ];
 
 export function initRosUsersPage(socket: Socket, isVisible: (page: string) => boolean): void {
@@ -126,10 +127,10 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
    * The padlock cell. It says WHICH of the two reasons applies, because "you
    * cannot edit this" without a why reads as a bug.
    */
-  function lockCell(what: string): string {
-    return '<span class="muted-note" title="MikroDash signs in to this router with this ' + what +
-      '. Editing it here could lock the dashboard out, so it is managed in WinBox.">' +
-      '&#128274; in use by MikroDash</span>';
+  function lockCell(what: 'account' | 'group' | 'session'): string {
+    const why = what === 'account' ? t('pages.users.lockAccount')
+      : what === 'group' ? t('pages.users.lockGroup') : t('pages.users.lockSession');
+    return '<span class="muted-note" title="' + esc(why) + '">&#128274; ' + esc(t('pages.users.inUse')) + '</span>';
   }
 
   /**
@@ -160,8 +161,8 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
    * refreshed payload, because a row that vanishes and comes back is worse than
    * one that takes a moment to go.
    */
-  const PENDING: Record<string, string> = {
-    'session-remove': 'Closing\u2026',
+  const PENDING: Record<string, () => string> = {
+    'session-remove': () => t('pages.users.closing'),
   };
 
   function btn(act: string, id: string, name: string, label: string, cls?: string): string {
@@ -169,7 +170,7 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
     return '<button class="sbtn ' + (cls === 'danger' ? 'sbtn-danger' : 'sbtn-outline') + ' ru-act" data-act="' + act +
       '" data-id="' + esc(id) + '" data-name="' + esc(name) + '"' +
       (pending ? ' disabled' : '') + '>' +
-      (pending ? (PENDING[act] || label) : label) + '</button>';
+      esc(pending ? (PENDING[act]?.() || label) : label) + '</button>';
   }
 
   function renderUsers(): void {
@@ -185,8 +186,8 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
 
     userTb.innerHTML = rows.length ? rows.map((u) => {
       const status = u.disabled ? pill('disabled', 'warn')
-        : u.expired ? pill('expired', 'muted')
-        : pill('enabled', 'ok');
+        : u.expired ? pill(t('pages.users.expired'), 'muted')
+        : pill(t('pages.users.enabled'), 'ok');
       return '<tr' + (u.protected ? '' : resRow(u.id, u.name, 'rosUser')) + '>' +
         '<td>' + esc(u.name) + (u.comment ? '<div class="muted-note">' + esc(u.comment) + '</div>' : '') + '</td>' +
         '<td>' + esc(u.group) + '</td>' +
@@ -196,7 +197,7 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
         '<td>' + (u.protected ? lockCell('account') : '') + '</td>' +
       '</tr>';
     }).join('') : '<tr><td colspan="6" class="empty-state">' +
-      (term ? 'No users match that search.' : 'Waiting for user data&hellip;') + '</td></tr>';
+      esc(term ? t('pages.users.noUsersMatch') : t('pages.users.waitingForUserData')) + '</td></tr>';
   }
 
   function renderGroups(): void {
@@ -215,7 +216,7 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
       // seventeen names per row would bury the four that matter.
       const pol = g.granted.length
         ? g.granted.map((p) => '<span class="pill pill-rx" style="margin:0 .15rem .15rem 0">' + esc(p) + '</span>').join('')
-        : '<span class="muted-note">no permissions</span>';
+        : '<span class="muted-note">' + esc(t('pages.users.noPermissions')) + '</span>';
       return '<tr' + (g.protected ? '' : resRow(g.id, g.name, 'rosGroup')) + '>' +
         '<td>' + esc(g.name) + (g.comment ? '<div class="muted-note">' + esc(g.comment) + '</div>' : '') + '</td>' +
         '<td>' + pol + '</td>' +
@@ -223,7 +224,7 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
         '<td>' + (g.protected ? lockCell('group') : '') + '</td>' +
       '</tr>';
     }).join('') : '<tr><td colspan="4" class="empty-state">' +
-      (term ? 'No groups match that search.' : 'Waiting for group data&hellip;') + '</td></tr>';
+      esc(term ? t('pages.users.noGroupsMatch') : t('pages.users.waitingForGroupData')) + '</td></tr>';
   }
 
   function renderSessions(): void {
@@ -246,9 +247,9 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
       '<td style="color:var(--text-muted)">' + (x.when ? esc(x.when) : mutedDash()) + '</td>' +
       '<td>' + (x.protected ? lockCell('session')
         : !writable.rosUser ? ''
-        : btn('session-remove', x.id, x.name, 'End Session', 'danger')) + '</td>' +
+        : btn('session-remove', x.id, x.name, t('pages.users.endSession'), 'danger')) + '</td>' +
       '</tr>').join('') : '<tr><td colspan="6" class="empty-state">' +
-      (term ? 'No sessions match that search.' : 'Nobody is logged in.') + '</td></tr>';
+      esc(term ? t('pages.users.noSessionsMatch') : t('pages.users.nobody')) + '</td></tr>';
   }
 
   /**
@@ -266,12 +267,12 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
     if (!card || !body) return;
     let msg = '';
     if (data && data.denied) {
-      msg = 'This router\'s MikroDash account cannot read <code>/user</code>. RouterOS requires the ' +
-        '<code>policy</code> permission for user management. To enable this page for this router: ' +
-        '<code>/user group set [find name=&lt;group&gt;] policy=read,write,policy,api,test</code>';
+      // The translation keeps {{user}}, {{policy}} and {{cmd}} where RouterOS text goes.
+      const m = marks({ user: '<code>/user</code>', policy: '<code>policy</code>',
+        cmd: '<code>/user group set [find name=&lt;group&gt;] policy=read,write,policy,api,test</code>' });
+      msg = m.html(t('pages.users.denied', m.vars));
     } else if (data && data.self && !data.self.resolved) {
-      msg = 'MikroDash cannot identify its own account on this router, so every change here is refused. ' +
-        'This is expected when the dashboard authenticates through RADIUS.';
+      msg = esc(t('pages.users.selfUnresolvedNotice'));
     }
     card.style.display = msg ? '' : 'none';
     body.innerHTML = msg;
@@ -306,7 +307,7 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
     const note = el('ruActionNote');
     // Never clears a message it did not write - see setStatus.
     if (note && !note.dataset.status) {
-      note.textContent = writable.rosUser ? '' : 'read-only - you do not have write access to this router';
+      note.textContent = writable.rosUser ? '' : t('pages.users.readOnly');
     }
     renderNotice();
     renderSummary();
@@ -341,9 +342,9 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
     const id = b.getAttribute('data-id') || '';
     const name = b.getAttribute('data-name') || '';
     if (act !== 'session-remove') return;
-    if (!(await confirmAction({ title: 'End the session?',
-      message: 'They will be disconnected from the router immediately.',
-      subject: name, confirmLabel: 'End session', danger: true }))) return;
+    if (!(await confirmAction({ title: t('pages.users.endTitle'),
+      message: t('pages.users.endMessage'),
+      subject: name, confirmLabel: t('pages.users.endConfirm'), danger: true }))) return;
     busy = busyKey(act, id);
     render();
     socket.emit('rossession:remove', { id, expectedName: name });
@@ -369,27 +370,26 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
   socket.on('rosusers:ok', (d) => {
     busy = '';
     const what: Record<string, string> = {
-      'session-remove': 'Ended the session for ',
+      'session-remove': t('pages.users.endedFor', { name: (d && d.name) || '' }),
     };
     // NO `render()` here, and that is the original's. It is the only reason this
     // message survives at all - until the next payload, which the write itself
     // asked for.
-    setStatus(((d && d.action && what[d.action]) || 'Done: ') + ((d && d.name) || ''));
+    setStatus((d && d.action && what[d.action]) || t('pages.users.done', { name: (d && d.name) || '' }));
   });
 
   socket.on('rosusers:error', (d) => {
     busy = '';
     const code = d && d.code;
     const msg: Record<string, string> = {
-      denied: 'You do not have write access to this router',
-      unavailable: 'Router user collection is not running for this router',
-      'bad-request': 'Invalid request',
-      'stale-row': 'That row changed on the router \u2014 the page has been refreshed',
-      'protected-account': 'That is the account MikroDash signs in with \u2014 manage it in WinBox',
-      'self-unresolved':
-        'MikroDash cannot identify its own account on this router, so changes are refused',
-      'router-write-policy': 'The RouterOS user needs the "policy" permission for this',
-      unsupported: 'This router does not support that command',
+      denied: t('pages.users.err.denied'),
+      unavailable: t('pages.users.err.unavailable'),
+      'bad-request': t('pages.users.err.badRequest'),
+      'stale-row': t('pages.users.err.staleRow'),
+      'protected-account': t('pages.users.err.protectedAccount'),
+      'self-unresolved': t('pages.users.err.selfUnresolved'),
+      'router-write-policy': t('pages.users.err.writePolicy'),
+      unsupported: t('pages.users.err.unsupported'),
       // MEASURED on RouterOS 7.24 and 7.24.1, 2026-09-01: `/user/active/remove`
       // answers `action failed (6)` for BOTH `via=rest-api` and `via=api` rows,
       // issued by a full-group user, with `numbers=[find ...]` as well as a bare
@@ -400,11 +400,9 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
       // NOT claimed here: that every session type is refused. winbox and ssh
       // were not tested, because the only ones available were the operator's own
       // and this session's. The wording says what was seen and no more.
-      'write-failed': 'The router refused to end that session ("action failed"). ' +
-        'RouterOS keeps some session types - API and REST API sessions among them - ' +
-        'and they have to be cleared from the router itself.',
+      'write-failed': t('pages.users.err.writeFailed'),
     };
-    const text = (code && msg[code]) || (d && d.message) || 'Action failed';
+    const text = (code && msg[code]) || (d && d.message) || t('pages.users.actionFailed');
     setStatus(text);
     if (isVisible('users')) render();
   });
@@ -418,6 +416,9 @@ export function initRosUsersPage(socket: Socket, isVisible: (page: string) => bo
     renderSummary();
     if (isVisible('users')) render();
   });
+
+  // Headers, empty states, notices and pill words are code-built: written again in the new language.
+  onLangChange(() => { if (data) render(); });
 
   const search = el<HTMLInputElement>('ruSearch');
   search?.addEventListener('input', () => render());

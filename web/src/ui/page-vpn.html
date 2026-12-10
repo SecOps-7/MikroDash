@@ -8,12 +8,12 @@
            once, with a way through to each. -->
       <div class="card">
         <div class="card-header d-flex align-items-center gap-2">
-          <h3 class="card-title">VPN</h3><span id="vpnOverviewCount" class="card-badge">0</span>
+          <h3 data-i18n="pages.vpn.vpn" class="card-title">VPN</h3><span id="vpnOverviewCount" class="card-badge">0</span>
         </div>
         <div class="card-body p-0">
           <div class="table-responsive">
             <table class="table table-vcenter mb-0">
-              <thead><tr><th>Technology</th><th>Configured</th><th>Active</th><th>Status</th><th></th></tr></thead>
+              <thead><tr><th data-i18n="pages.vpn.technology">Technology</th><th data-i18n="pages.vpn.configured">Configured</th><th data-i18n="pages.vpn.active">Active</th><th data-i18n="common.status">Status</th><th></th></tr></thead>
               <tbody id="vpnOverviewTbody"></tbody>
             </table>
           </div>
@@ -33,7 +33,7 @@
            `style.display`, which leaves the rest of the inline style alone. -->
       <div class="card" style="margin-top:.85rem">
         <div class="card-header d-flex align-items-center gap-2">
-          <h3 class="card-title">Live Connections</h3><span id="vpnLiveCount" class="card-badge">0</span>
+          <h3 data-i18n="pages.vpn.liveConnections" class="card-title">Live Connections</h3><span id="vpnLiveCount" class="card-badge">0</span>
         </div>
         <div class="card-body" style="padding:.65rem .75rem">
           <div class="vpn-tile-grid" id="vpnLiveGrid"></div>
@@ -43,11 +43,11 @@
       <!-- PPP sessions (L2TP / PPTP / SSTP / OpenVPN). Hidden unless the router
            actually has sessions, so a WireGuard-only setup is unchanged. -->
       <div class="card" id="vpnPppCard" style="display:none;margin-top:.85rem">
-        <div class="card-header d-flex align-items-center gap-2"><h3 class="card-title">PPP Sessions</h3><span id="vpnPppCount" class="card-badge">0</span></div>
+        <div class="card-header d-flex align-items-center gap-2"><h3 data-i18n="pages.vpn.pppSessions" class="card-title">PPP Sessions</h3><span id="vpnPppCount" class="card-badge">0</span></div>
         <div class="card-body p-0">
           <div class="table-responsive">
             <table class="table table-vcenter mb-0">
-              <thead><tr><th>User</th><th>Service</th><th>Address</th><th>Caller ID</th><th>Uptime</th><th style="text-align:right">RX / TX</th></tr></thead>
+              <thead><tr><th data-i18n="pages.vpn.user">User</th><th data-i18n="pages.vpn.service">Service</th><th data-i18n="pages.vpn.address">Address</th><th data-i18n="pages.vpn.callerId">Caller ID</th><th data-i18n="common.uptime">Uptime</th><th style="text-align:right">RX / TX</th></tr></thead>
               <tbody id="vpnPppTbody"></tbody>
             </table>
           </div>
@@ -56,11 +56,11 @@
 
       <!-- IPsec peers, joined to their installed SAs for the negotiated ciphers. -->
       <div class="card" id="vpnIpsecCard" style="display:none;margin-top:.85rem">
-        <div class="card-header d-flex align-items-center gap-2"><h3 class="card-title">IPsec Peers</h3><span id="vpnIpsecCount" class="card-badge">0</span></div>
+        <div class="card-header d-flex align-items-center gap-2"><h3 data-i18n="pages.vpn.ipsecPeers" class="card-title">IPsec Peers</h3><span id="vpnIpsecCount" class="card-badge">0</span></div>
         <div class="card-body p-0">
           <div class="table-responsive">
             <table class="table table-vcenter mb-0">
-              <thead><tr><th>Peer</th><th>State</th><th>Side</th><th>Uptime</th><th>Encryption</th><th>Authentication</th></tr></thead>
+              <thead><tr><th data-i18n="pages.vpn.peer">Peer</th><th data-i18n="common.state">State</th><th data-i18n="pages.vpn.side">Side</th><th data-i18n="common.uptime">Uptime</th><th data-i18n="pages.vpn.encryption">Encryption</th><th data-i18n="pages.vpn.authentication">Authentication</th></tr></thead>
               <tbody id="vpnIpsecTbody"></tbody>
             </table>
           </div>

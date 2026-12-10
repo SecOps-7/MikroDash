@@ -6,13 +6,13 @@
 
         <!-- Subnets card -->
         <div class="dhcp-card">
-          <div class="dhcp-card-title">Subnets</div>
-          <div id="dhcpSubnetTable"><div class="empty-state" style="font-size:.75rem;padding:.5rem 0">Waiting for network data…</div></div>
+          <div data-i18n="pages.dhcp.subnets" class="dhcp-card-title">Subnets</div>
+          <div id="dhcpSubnetTable"><div data-i18n="pages.dhcp.waitingForNetworkData" class="empty-state" style="font-size:.75rem;padding:.5rem 0">Waiting for network data…</div></div>
         </div>
 
         <!-- IP Utilisation gauge card -->
         <div class="dhcp-card" style="display:flex;flex-direction:column">
-          <div class="dhcp-card-title">IP Utilisation</div>
+          <div data-i18n="pages.dhcp.ipUtilisation" class="dhcp-card-title">IP Utilisation</div>
           <div class="dhcp-gauge-wrap">
             <svg class="dhcp-gauge-svg" id="dhcpGaugeSvg" viewBox="0 0 200 130">
               <!-- Track arc -->
@@ -22,7 +22,7 @@
               <!-- Percentage -->
               <text id="dhcpGaugePct"   class="dhcp-gauge-pct"   x="100" y="96">-</text>
               <!-- "used" label -->
-              <text id="dhcpGaugeLbl"   class="dhcp-gauge-label" x="100" y="116">used</text>
+              <text data-i18n="pages.dhcp.used" id="dhcpGaugeLbl"   class="dhcp-gauge-label" x="100" y="116">used</text>
             </svg>
           </div>
         </div>
@@ -32,7 +32,7 @@
       <div class="card">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">DHCP Leases</h3>
+            <h3 data-i18n="pages.dhcp.dhcpLeases" class="card-title mb-0">DHCP Leases</h3>
             <span id="dhcpTotalBadge" class="card-badge">0</span>
           </div>
           <!-- Tabler gives form controls width:100%, so inside a wrapping flex row
@@ -40,9 +40,9 @@
                flex basis so they sit side by side, and let them shrink (and only
                then wrap) on narrow screens. -->
           <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
-            <input id="dhcpSearch" class="sform-input sform-sm" placeholder="Search hostname, IP, MAC&#8230;" style="flex:0 1 240px;width:240px"/>
-            <select id="dhcpServerFilter" class="sform-input sform-sm" style="flex:0 1 240px;width:240px" title="Filter leases by DHCP server">
-              <option value="">All leases</option>
+            <input data-i18n-attr="placeholder:pages.dhcp.searchHostnameIpMac" id="dhcpSearch" class="sform-input sform-sm" placeholder="Search hostname, IP, MAC&#8230;" style="flex:0 1 240px;width:240px"/>
+            <select data-i18n-attr="title:pages.dhcp.filterLeasesByDhcpServer" id="dhcpServerFilter" class="sform-input sform-sm" style="flex:0 1 240px;width:240px" title="Filter leases by DHCP server">
+              <option data-i18n="pages.dhcp.allLeases" value="">All leases</option>
             </select>
             <span data-res-add="dhcpLease"></span>
           </div>
@@ -52,17 +52,17 @@
             <table class="table table-vcenter mb-0" style="table-layout:fixed;width:100%">
               <colgroup><col style="width:30%"><col style="width:20%"><col style="width:25%"><col style="width:25%"></colgroup>
               <thead><tr>
-                <th class="th-sort" id="dhcpThName">Hostname</th>
+                <th data-i18n="pages.dhcp.hostname" class="th-sort" id="dhcpThName">Hostname</th>
                 <th id="dhcpThIp" class="sort-asc th-sort">IP</th>
                 <th class="th-sort" id="dhcpThMac" >MAC</th>
-                <th class="th-sort" id="dhcpThStatus">Status</th>
+                <th data-i18n="common.status" class="th-sort" id="dhcpThStatus">Status</th>
               </tr></thead>
             </table>
           </div>
           <div class="data-scroll" id="dhcpScrollWrap" style="max-height:calc(100vh - 200px);overflow-y:auto">
             <table class="table table-vcenter mb-0" style="table-layout:fixed;width:100%">
               <colgroup><col style="width:30%"><col style="width:20%"><col style="width:25%"><col style="width:25%"></colgroup>
-              <tbody id="dhcpTable" data-res-rows="dhcpLease"><tr><td colspan="4" class="empty-state">Waiting for lease data&#8230;</td></tr></tbody>
+              <tbody id="dhcpTable" data-res-rows="dhcpLease"><tr><td data-i18n="pages.dhcp.waitingForLeaseData" colspan="4" class="empty-state">Waiting for lease data&#8230;</td></tr></tbody>
             </table>
           </div>
         </div>

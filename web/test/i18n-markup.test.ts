@@ -36,7 +36,7 @@ import { lex, read, srcHtml, srcTs, type Str } from './i18n-scan.ts';
 const UNTRANSLATED: ReadonlySet<string> = new Set([
   // brands and products
   // ("Mikro" and "Dash" are the logo's two halves, set apart so the second takes the accent colour.)
-  'MikroDash', 'Mikro', 'Dash', 'MikroTik', 'RouterOS', 'SwOS', 'WinBox', 'WireGuard', 'CHR',
+  'MikroDash', 'Mikro', 'Dash', 'MikroTik', 'RouterOS', 'RouterBOOT', 'SwOS', 'WinBox', 'WireGuard', 'CHR',
   // units
   'bps', 'Kbps', 'Mbps', 'Gbps', 'kbps', 'pps', 'ms', 'B', 'KB', 'MB', 'GB', 'TB', 'KiB', 'MiB', 'GiB',
   'dBm', 'dB', 'Hz', 'kHz', 'MHz', 'GHz', 'V', 'W', 'mA', 'RPM',
@@ -49,10 +49,10 @@ const UNTRANSLATED: ReadonlySet<string> = new Set([
 
 /** A token that is an address or an id, by its shape and nothing looser: a URI
  *  (tgram://x/y), an e-mail address, a lower-case host name (smtp.example.com), a
- *  snake_case id, or a letters-then-digits id (ether1). A slash or a colon between
+ *  snake_case id, a letters-then-digits id (ether1), or a file path with an extension (flash/notes.txt). A slash or a colon between
  *  two words (Enable/Disable, Yes/No, Name:Value) is prose and is NOT exempt, and
  *  neither is a full stop that ends a sentence. */
-const IDENTIFIER = /^[a-z][\w+.-]*:\/\/\S+$|^[^\s@]+@[^\s@]+\.[a-z]+$|^[a-z0-9-]+(\.[a-z0-9-]+)+$|^[a-z0-9]+(_[a-z0-9]+)+$|^[a-z]+\d+$|^(X+-)*X+$|^\*\.[a-z0-9-]+(\.[a-z0-9-]+)+$|^\d+\/(tcp|udp)$/i;
+const IDENTIFIER = /^[a-z][\w+.-]*:\/\/\S+$|^[^\s@]+@[^\s@]+\.[a-z]+$|^[a-z0-9-]+(\.[a-z0-9-]+)+$|^[a-z0-9]+(_[a-z0-9]+)+$|^[a-z]+\d+$|^(X+-)*X+$|^\*\.[a-z0-9-]+(\.[a-z0-9-]+)+$|^\d+\/(tcp|udp)$|^[a-z0-9-]+\/[\w.-]+\.[a-z0-9]+$/i;
 
 /** Account names the app shows as examples and defaults. They are identifiers only
  *  where they are typed or quoted: in an input's placeholder or value, or inside
@@ -244,63 +244,27 @@ export function rawEnglish(src: string, html = false): string[] {
 // conversion task deletes its own entries; nothing is added.
 const PENDING: readonly string[] = [
   // templates
-  'ui/page-address-lists.html',
   'ui/page-ai-agent.html',
-  'ui/page-arp.html',
   'ui/page-audit-trail.html',
   'ui/page-backups.html',
-  'ui/page-bridges.html',
-  'ui/page-certificates.html',
-  'ui/page-clock.html',
   'ui/page-config-management.html',
-  'ui/page-containers.html',
-  'ui/page-dhcp-clients.html',
-  'ui/page-dhcp-servers.html',
-  'ui/page-dhcp.html',
-  'ui/page-dns.html',
-  'ui/page-files.html',
-  'ui/page-interface-lists.html',
-  'ui/page-ip-addresses.html',
-  'ui/page-ip-pools.html',
-  'ui/page-ip-services.html',
-  'ui/page-ipsec.html',
-  'ui/page-logging.html',
-  'ui/page-ntp-client.html',
-  'ui/page-openvpn.html',
-  'ui/page-ospf.html',
-  'ui/page-packages.html',
-  'ui/page-ppp.html',
-  'ui/page-pppoe-clients.html',
   'ui/page-reports.html',
-  'ui/page-routing-rules.html',
-  'ui/page-routing-tables.html',
-  'ui/page-routing.html',
-  'ui/page-scheduler.html',
-  'ui/page-scripts.html',
   'ui/page-security-scan.html',
   'ui/page-settings.html',
-  'ui/page-snmp.html',
   'ui/page-terminal.html',
   'ui/page-tools-btest.html',
   'ui/page-tools-ping.html',
   'ui/page-tools-sniffer.html',
   'ui/page-tools-torch.html',
   'ui/page-tools-traceroute.html',
-  'ui/page-users.html',
-  'ui/page-vlans.html',
-  'ui/page-vpn.html',
-  'ui/page-vrrp.html',
-  'ui/page-wireguard.html',
   // modules
   'account-2fa.ts',
   'account.ts',
   'caps.ts',
   'pages/about.ts',
   'pages/ai-agent.ts',
-  'pages/area.ts',
   'pages/audit.ts',
   'pages/backups.ts',
-  'pages/bridges.ts',
   'pages/config-management-cards.ts',
   'pages/config-management-credentials.ts',
   'pages/config-management-deploy.ts',
@@ -308,29 +272,16 @@ const PENDING: readonly string[] = [
   'pages/config-management-history.ts',
   'pages/config-management-logins.ts',
   'pages/config-management.ts',
-  'pages/containers-apps-cards.ts',
-  'pages/containers-apps.ts',
   'pages/dbcleanup.ts',
   'pages/device-import.ts',
-  'pages/dhcp.ts',
-  'pages/dns-bulk.ts',
-  'pages/dns-fleet.ts',
-  'pages/dns-lists.ts',
-  'pages/dns-tools.ts',
-  'pages/dns.ts',
-  'pages/files-transfer.ts',
   'pages/notifications.ts',
-  'pages/packages.ts',
-  'pages/ppp.ts',
   'pages/principal-forms.ts',
   'pages/reports-alerts.ts',
   'pages/reports-ping.ts',
   'pages/reports-schedules.ts',
   'pages/reports-traffic.ts',
-  'pages/rosusers.ts',
   'pages/router-form.ts',
   'pages/router-modal.ts',
-  'pages/routing.ts',
   'pages/security-scan-cards.ts',
   'pages/security-scan.ts',
   'pages/settings-2fa.ts',
@@ -350,12 +301,8 @@ const PENDING: readonly string[] = [
   'pages/tools-trace-map.ts',
   'pages/tools.ts',
   'pages/upgrade.ts',
-  'pages/vlans.ts',
-  'pages/vpn.ts',
-  'pages/wireguard-peers.ts',
   'pages/ztp-views.ts',
   'pages/ztp.ts',
-  'resource.ts',
 ];
 
 const FILES = [...srcHtml(), ...srcTs()];

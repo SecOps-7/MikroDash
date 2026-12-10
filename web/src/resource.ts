@@ -17,7 +17,7 @@
 // authority on it.
 
 import { fieldHtml as ffField, toggleHtml } from './form';
-import { esc, el, modalTabs } from './dom';
+import { esc, el, marks, modalTabs } from './dom';
 import { keySlug, t, tGo } from './i18n';
 import type { Socket } from './socket';
 import type { HandEvents, ResSchema, ResSchemaField } from './events-hand';
@@ -309,7 +309,7 @@ function negToggle(f: SchemaField, on: boolean): string {
   const id = 'resn_' + f.name;
   return '<button type="button" class="res-neg' + (on ? ' on' : '') + '" id="' + esc(id) + '"' +
     ' aria-pressed="' + (on ? 'true' : 'false') + '"' +
-    ' title="Not: match everything except this">!</button>';
+    ' title="' + esc(t('resourceForm.notTitle')) + '">!</button>';
 }
 
 /**
@@ -502,165 +502,92 @@ function close(): void {
  */
 export function warningText(code: string, w: Record<string, unknown>): { headline: string; why: string } {
   const str = (v: unknown): string => (typeof v === 'string' ? v : '');
-  const cut = 'This may cut MikroDash off from this router.';
+  const c = (v: unknown): string => '<code>' + esc(str(v) || '?') + '</code>';
+  // Each sentence is one key; the router's values go in as {{name}} tags and keep their <code> and escaping.
+  const say = (tags: Record<string, string>, text: (v: Record<string, string>) => string): string => {
+    const m = marks(tags);
+    return m.html(text(m.vars));
+  };
+  const act = str(w.action);
+  const verb3 = act === 'delete' ? t('resourceForm.warn.removes') : act === 'create' ? t('resourceForm.warn.adds') : t('resourceForm.warn.changes');
+  const verb2 = act === 'delete' ? t('resourceForm.warn.removes') : t('resourceForm.warn.changes');
+  const verb3d = act === 'delete' ? t('resourceForm.warn.removes') : act === 'disable' ? t('resourceForm.warn.disables') : t('resourceForm.warn.changes');
+  const cut = t('resourceForm.warn.cut');
+  const confirm = t('resourceForm.warn.needsConfirming');
   switch (code) {
     case 'self-cutoff':
-      return {
-        headline: cut,
-        why: 'The router sees MikroDash at <code>' + esc(str(w.address) || '?') +
-          '</code>, which arrives on <code>' + esc(str(w.interface) || '?') + '</code>, the interface this ' +
-          'change ' + (str(w.action) === 'delete' ? 'removes' : 'alters') + '.',
-      };
-    case 'route-cutoff': {
-      const verb = str(w.action) === 'delete' ? 'removes' : str(w.action) === 'create' ? 'adds' : 'changes';
-      return {
-        headline: cut,
-        why: 'The router sees MikroDash at <code>' + esc(str(w.address) || '?') +
-          '</code>, an address it reaches through a route, and this change ' + verb +
-          ' the route <code>' + esc(str(w.destination) || '?') + '</code> that covers it.',
-      };
-    }
+      return { headline: cut, why: say({ address: c(w.address), interface: c(w.interface) }, (v) => t('resourceForm.warn.selfCutoff', { ...v, verb: act === 'delete' ? t('resourceForm.warn.removes') : t('resourceForm.warn.alters') })) };
+    case 'route-cutoff':
+      return { headline: cut, why: say({ address: c(w.address), destination: c(w.destination) }, (v) => t('resourceForm.warn.routeCutoff', { ...v, verb: verb3 })) };
     case 'route-cutoff-unknown':
-      return {
-        headline: cut,
-        why: 'MikroDash could not read where the router sees it connecting from, so it cannot tell ' +
-          'whether changing the route <code>' + esc(str(w.destination) || '?') + '</code> cuts its own connection.',
-      };
+      return { headline: cut, why: say({ destination: c(w.destination) }, (v) => t('resourceForm.warn.routeCutoffUnknown', v)) };
     case 'rule-cutoff': {
-      const verb = str(w.action) === 'delete' ? 'removes' : str(w.action) === 'create' ? 'adds' : 'changes';
       const where = str(w.ruleAction) === 'drop' || str(w.ruleAction) === 'unreachable'
-        ? 'answers <code>' + esc(str(w.ruleAction)) + '</code>'
-        : 'looks the route up in table <code>' + esc(str(w.table) || '?') + '</code>';
-      return {
-        headline: cut,
-        why: 'The router sees MikroDash at <code>' + esc(str(w.address) || '?') + '</code>, and this change ' +
-          verb + ' a routing rule for <code>' + esc(str(w.destination) || '?') + '</code> that ' + where +
-          ' before the main table is consulted, which can send the router\'s replies somewhere they never arrive.',
-      };
+        ? say({ action: c(w.ruleAction) }, (v) => t('resourceForm.warn.ruleAnswers', v))
+        : say({ table: c(w.table) }, (v) => t('resourceForm.warn.ruleLooksUp', v));
+      return { headline: cut, why: say({ address: c(w.address), destination: c(w.destination), where }, (v) => t('resourceForm.warn.ruleCutoff', { ...v, verb: verb3 })) };
     }
-    case 'ipsec-cutoff': {
-      const verb = str(w.action) === 'delete' ? 'removes' : str(w.action) === 'create' ? 'adds' : 'changes';
-      return {
-        headline: cut,
-        why: 'The router sees MikroDash at <code>' + esc(str(w.address) || '?') + '</code>, and this change ' + verb +
-          ' an IPsec policy for <code>' + esc(str(w.destination) || '?') + '</code> that would <code>' +
-          esc(str(w.ipsecAction) || '?') + '</code> the router\'s replies to it, or that MikroDash arrives through.',
-      };
-    }
+    case 'ipsec-cutoff':
+      return { headline: cut, why: say({ address: c(w.address), destination: c(w.destination), action: c(w.ipsecAction) }, (v) => t('resourceForm.warn.ipsecCutoff', { ...v, verb: verb3 })) };
     case 'ipsec-cutoff-unknown':
-      return {
-        headline: cut,
-        why: 'MikroDash could not read where the router sees it connecting from, so it cannot tell whether this ' +
-          'IPsec policy for <code>' + esc(str(w.destination) || '?') + '</code> carries its own connection.',
-      };
-    case 'ipsec-peer-cutoff': {
-      const verb = str(w.action) === 'delete' ? 'removes' : 'changes';
-      return {
-        headline: cut,
-        why: 'The router sees MikroDash at <code>' + esc(str(w.address) || '?') + '</code>, inside a policy that ' +
-          'encrypts through peer <code>' + esc(str(w.peer) || '?') + '</code>, and this change ' + verb +
-          ' that peer or its identity, which can drop the tunnel MikroDash arrives over.',
-      };
-    }
+      return { headline: cut, why: say({ destination: c(w.destination) }, (v) => t('resourceForm.warn.ipsecCutoffUnknown', v)) };
+    case 'ipsec-peer-cutoff':
+      return { headline: cut, why: say({ address: c(w.address), peer: c(w.peer) }, (v) => t('resourceForm.warn.ipsecPeerCutoff', { ...v, verb: verb2 })) };
     case 'ipsec-peer-cutoff-unknown':
-      return {
-        headline: cut,
-        why: 'MikroDash could not read where the router sees it connecting from, so it cannot tell whether peer <code>' +
-          esc(str(w.peer) || '?') + '</code> carries its own connection.',
-      };
-    case 'dhcp-client-cutoff': {
-      const verb = str(w.action) === 'delete' ? 'removes' : 'changes';
-      return {
-        headline: cut,
-        why: 'MikroDash reaches this router at <code>' + esc(str(w.address) || '?') + '</code>, the address the DHCP ' +
-          'client on <code>' + esc(str(w.interface) || '?') + '</code> holds, and this change ' + verb +
-          ' that client, which takes the address away.',
-      };
-    }
+      return { headline: cut, why: say({ peer: c(w.peer) }, (v) => t('resourceForm.warn.ipsecPeerCutoffUnknown', v)) };
+    case 'dhcp-client-cutoff':
+      return { headline: cut, why: say({ address: c(w.address), interface: c(w.interface) }, (v) => t('resourceForm.warn.dhcpClientCutoff', { ...v, verb: verb2 })) };
     case 'dhcpv6-client-cutoff': {
-      const verb = str(w.action) === 'delete' ? 'removes' : str(w.action) === 'disable' ? 'disables' : 'changes';
-      const client = 'the DHCPv6 client on <code>' + esc(str(w.interface) || '?') + '</code>';
+      const client = say({ interface: c(w.interface) }, (v) => t('resourceForm.warn.dhcpv6Client', v));
       if (str(w.via) === 'address') {
-        return {
-          headline: cut,
-          why: 'MikroDash reaches this router at <code>' + esc(str(w.address) || '?') + '</code>, the address ' +
-            client + ' holds, and this change ' + verb + ' that client, which takes the address away.',
-        };
+        return { headline: cut, why: say({ address: c(w.address), client }, (v) => t('resourceForm.warn.dhcpv6Address', { ...v, verb: verb3d })) };
       }
       const from = str(w.via) === 'pool'
-        ? 'the pool <code>' + esc(str(w.pool) || '?') + '</code> made from the prefix <code>' +
-          esc(str(w.prefix) || '?') + '</code> ' + client + ' was delegated'
-        : 'the prefix <code>' + esc(str(w.prefix) || '?') + '</code> ' + client + ' was delegated';
-      return {
-        headline: cut,
-        why: 'The router sees MikroDash at <code>' + esc(str(w.address) || '?') + '</code>, inside ' + from +
-          '. This change ' + verb + ' that client, which can give the prefix back or change it, and the ' +
-          'addresses drawn from it go with it.',
-      };
+        ? say({ pool: c(w.pool), prefix: c(w.prefix), client }, (v) => t('resourceForm.warn.dhcpv6FromPool', v))
+        : say({ prefix: c(w.prefix), client }, (v) => t('resourceForm.warn.dhcpv6FromPrefix', v));
+      return { headline: cut, why: say({ address: c(w.address), from }, (v) => t('resourceForm.warn.dhcpv6Prefix', { ...v, verb: verb3d })) };
     }
     case 'slaac-cutoff': {
       // NOT IMMEDIATE (#172): a SLAAC address outlives the advertisements that
       // made it until its valid lifetime runs out, so the sentence says when.
-      const verb = str(w.action) === 'delete' ? 'removes' : str(w.action) === 'disable' ? 'disables' : 'changes';
       const source = str(w.what) === 'prefix'
-        ? 'the advertised prefix <code>' + esc(str(w.target) || '?') + '</code>'
-        : 'the Router Advertisement on <code>' + esc(str(w.target) || '?') + '</code>';
+        ? say({ target: c(w.target) }, (v) => t('resourceForm.warn.slaacPrefix', v))
+        : say({ target: c(w.target) }, (v) => t('resourceForm.warn.slaacAdvert', v));
       const lifetime = str(w.validLifetime)
-        ? 'its valid lifetime (<code>' + esc(str(w.validLifetime)) + '</code> as advertised)'
-        : 'its valid lifetime';
+        ? say({ value: '<code>' + esc(str(w.validLifetime)) + '</code>' }, (v) => t('resourceForm.warn.slaacLifetimeAdvertised', v))
+        : esc(t('resourceForm.warn.slaacLifetime'));
       return {
-        headline: 'This may cut MikroDash off from this router later, not now.',
-        why: 'The router sees MikroDash at <code>' + esc(str(w.address) || '?') + '</code>, on <code>' +
-          esc(str(w.interface) || '?') + '</code>. If that address was formed by SLAAC from ' + source +
-          ', this change ' + verb + ' it and the address is no longer renewed. The connection carries on, ' +
-          'and is cut when ' + lifetime + ' runs out.',
+        headline: t('resourceForm.warn.cutLater'),
+        why: say({ address: c(w.address), interface: c(w.interface), source, lifetime }, (v) => t('resourceForm.warn.slaacCutoff', { ...v, verb: verb3d })),
       };
     }
     case 'rule-cutoff-unknown':
-      return {
-        headline: cut,
-        why: 'MikroDash could not read where the router sees it connecting from, so it cannot tell whether ' +
-          'this routing rule for <code>' + esc(str(w.destination) || '?') + '</code> reroutes its own connection.',
-      };
-    case 'address-cutoff': {
-      const verb = str(w.action) === 'delete' ? 'removes' : 'changes';
-      return {
-        headline: cut,
-        why: 'The router sees MikroDash at <code>' + esc(str(w.address) || '?') +
-          '</code>, on the subnet of <code>' + esc(str(w.prefix) || '?') + '</code>' +
-          (str(w.interface) ? ' on <code>' + esc(str(w.interface)) + '</code>' : '') +
-          ', and this change ' + verb + ' that address.',
-      };
-    }
+      return { headline: cut, why: say({ destination: c(w.destination) }, (v) => t('resourceForm.warn.ruleCutoffUnknown', v)) };
+    case 'address-cutoff':
+      return { headline: cut, why: say({ address: c(w.address), prefix: c(w.prefix), interface: c(w.interface) }, (v) => (str(w.interface)
+        ? t('resourceForm.warn.addressCutoffOn', { ...v, verb: verb2 }) : t('resourceForm.warn.addressCutoff', { ...v, verb: verb2 }))) };
     case 'address-cutoff-unknown':
-      return {
-        headline: cut,
-        why: 'MikroDash could not read where the router sees it connecting from, so it cannot tell ' +
-          'whether changing the address <code>' + esc(str(w.prefix) || '?') + '</code> cuts its own connection.',
-      };
+      return { headline: cut, why: say({ prefix: c(w.prefix) }, (v) => t('resourceForm.warn.addressCutoffUnknown', v)) };
     case 'list-cutoff': {
       // The RULE is untouched; who is IN the list moved, and the rule's verdict on
       // MikroDash's own traffic moved with it. An interface-list member IS the
       // interface MikroDash arrives on; an address-list entry COVERS its address.
-      const v = '<code>' + esc(str(w.value) || '?') + '</code>';
       const who = str(w.kind) === 'interface'
-        ? 'the interface MikroDash arrives on, ' + v + ','
-        : v + ', which covers the address the router sees MikroDash at,';
+        ? say({ value: c(w.value) }, (v) => t('resourceForm.warn.listWhoInterface', v))
+        : say({ value: c(w.value) }, (v) => t('resourceForm.warn.listWhoAddress', v));
+      const joins = str(w.move) === 'joins';
       return {
         headline: cut,
-        why: 'This ' + (str(w.move) === 'joins' ? 'puts ' : 'takes ') + who + ' ' +
-          (str(w.move) === 'joins' ? 'into' : 'out of') + ' the list <code>' + esc(str(w.list) || '?') +
-          '</code>, and the input rule matching <code>' + esc(str(w.ruleMatch) || '?') + '</code> would then ' +
-          (str(w.effect) === 'loses-accept' ? 'stop accepting' : 'drop') + ' its traffic.',
+        why: say({ who, list: c(w.list), ruleMatch: c(w.ruleMatch) }, (v) => {
+          const effect = str(w.effect) === 'loses-accept' ? t('resourceForm.warn.stopAccepting') : t('resourceForm.warn.drop');
+          return joins ? t('resourceForm.warn.listJoins', { ...v, effect }) : t('resourceForm.warn.listLeaves', { ...v, effect });
+        }),
       };
     }
     case 'list-redefine': {
-      const verb = str(w.change) === 'delete' ? 'deletes' : str(w.change) === 'rename' ? 'renames' : 'changes what is in';
-      return {
-        headline: cut,
-        why: 'This ' + verb + ' the list <code>' + esc(str(w.list) || '?') + '</code>, which the input rule matching <code>' +
-          esc(str(w.ruleMatch) || '?') + '</code> uses to decide on MikroDash\'s own traffic.',
-      };
+      const verb = str(w.change) === 'delete' ? t('resourceForm.warn.deletes')
+        : str(w.change) === 'rename' ? t('resourceForm.warn.renames') : t('resourceForm.warn.changesWhatIsIn');
+      return { headline: cut, why: say({ list: c(w.list), ruleMatch: c(w.ruleMatch) }, (v) => t('resourceForm.warn.listRedefine', { ...v, verb })) };
     }
     case 'self-lockout': {
       // The matches the check could not evaluate, assumed to match. Named so
@@ -669,9 +596,8 @@ export function warningText(code: string, w: Record<string, unknown>): { headlin
       const other = Array.isArray(w.unmodelled) ? w.unmodelled.filter((x): x is string => typeof x === 'string') : [];
       return {
         headline: cut,
-        why: 'This firewall rule could match MikroDash\'s own traffic to the router.' +
-          (other.length ? ' It also matches on <code>' + other.map(esc).join('</code>, <code>') +
-            '</code>, which this check cannot evaluate, so it may not apply to MikroDash at all.' : ''),
+        why: esc(t('resourceForm.warn.selfLockout')) +
+          (other.length ? ' ' + say({ list: '<code>' + other.map(esc).join('</code>, <code>') + '</code>' }, (v) => t('resourceForm.warn.selfLockoutOther', v)) : ''),
       };
     }
     case 'self-throttle': {
@@ -680,43 +606,36 @@ export function warningText(code: string, w: Record<string, unknown>): { headlin
       const cap = w.maxLimit && typeof w.maxLimit === 'object' ? w.maxLimit as Record<string, unknown> : {};
       const rate = (v: unknown): string => {
         if (typeof v !== 'number') return '?';
-        if (v === 0) return 'unlimited';
+        if (v === 0) return t('resourceForm.warn.unlimited');
         if (v >= 1e9 && v % 1e9 === 0) return (v / 1e9) + 'G';
         if (v >= 1e6 && v % 1e6 === 0) return (v / 1e6) + 'M';
         if (v >= 1e3 && v % 1e3 === 0) return (v / 1e3) + 'k';
         return String(v);
       };
       return {
-        headline: 'This queue covers MikroDash\'s own connection to this router.',
-        why: 'The router sees MikroDash at <code>' + esc(str(w.address) || '?') + '</code>, inside <code>' +
-          esc(str(w.target) || '?') + '</code>, and this queue caps it at <code>' +
-          esc(rate(cap.up) + '/' + rate(cap.down)) + '</code>. The dashboard may become slow; the queue ' +
-          'can still be edited or removed from its row.',
+        headline: t('resourceForm.warn.throttleHeadline'),
+        why: say({ address: c(w.address), target: c(w.target),
+          cap: '<code>' + esc(rate(cap.up) + '/' + rate(cap.down)) + '</code>' }, (v) => t('resourceForm.warn.selfThrottle', v)),
       };
     }
     case 'table-in-use': {
       // Measured on the CHR (7.24.1): a removed or disabled table leaves its
       // rules inactive; a table without FIB leaves them looking in an empty one.
       const n = Number(w.rules) || 0;
-      const them = n === 1 ? 'it' : 'them';
-      const what = str(w.change) === 'remove' ? 'Removing the table makes ' + them + ' inactive, as if ' +
-          (n === 1 ? 'it were' : 'they were') + ' not there.'
-        : str(w.change) === 'disable' ? 'Disabling the table makes ' + them + ' inactive, as if ' +
-          (n === 1 ? 'it were' : 'they were') + ' not there.'
-          : 'Without FIB the table\'s routes are not installed, so ' + (n === 1 ? 'its' : 'their') +
-            ' lookups find nothing.';
+      const what = str(w.change) === 'remove' ? t('resourceForm.warn.tableRemove', { count: n })
+        : str(w.change) === 'disable' ? t('resourceForm.warn.tableDisable', { count: n })
+          : t('resourceForm.warn.tableNoFib', { count: n });
       return {
-        headline: 'Routing rules use this table.',
-        why: (n === 1 ? 'A routing rule looks' : n + ' routing rules look') + ' routes up in <code>' +
-          esc(str(w.table) || '?') + '</code>. ' + what,
+        headline: t('resourceForm.warn.tableHeadline'),
+        why: say({ table: c(w.table) }, (v) => t('resourceForm.warn.tableInUse', { ...v, count: n, what })),
       };
     }
     case 'wifi-inherit':
-      return { headline: 'This change needs confirming.', why: 'It overrides a setting this network inherits from a shared configuration profile.' };
+      return { headline: confirm, why: esc(t('resourceForm.warn.wifiInherit')) };
     case 'capsman-push':
-      return { headline: 'This change needs confirming.', why: 'This profile is provisioned to managed access points, so the change will be pushed to them.' };
+      return { headline: confirm, why: esc(t('resourceForm.warn.capsmanPush')) };
     default:
-      return { headline: 'This change needs confirming.', why: 'A safety check flagged it (<code>' + esc(code || '?') + '</code>).' };
+      return { headline: confirm, why: say({ code: c(code) }, (v) => t('resourceForm.warn.safetyCheck', v)) };
   }
 }
 
@@ -727,23 +646,23 @@ export function warningText(code: string, w: Record<string, unknown>): { headlin
  */
 export function guardRefusedText(rule: unknown): string {
   switch (rule) {
-    case 'protected-account': return 'That is the account MikroDash signs in with. Manage it in WinBox.';
-    case 'protected-group': return 'That is the group MikroDash signs in with. Manage it in WinBox.';
-    case 'protected-name-value': return 'That name belongs to the account MikroDash signs in with.';
-    case 'protected-group-value': return 'Users cannot be placed in, or edited while in, the group MikroDash signs in with.';
-    case 'self-unresolved': return 'MikroDash cannot identify its own account on this router, so changes are refused.';
-    case 'service-disable': return 'That is the API service MikroDash connects through. Disabling it would cut MikroDash off; change it in WinBox.';
-    case 'service-port': return 'That is the API service MikroDash connects through. Moving its port would cut MikroDash off; change it in WinBox.';
-    case 'service-vrf': return 'That is the API service MikroDash connects through. Moving it to another VRF would cut MikroDash off; change it in WinBox.';
-    case 'service-address': return 'That address list would not admit the address the router sees MikroDash connecting from.';
-    case 'code-requires-admin': return 'Changing or running RouterOS code is limited to global administrators, as raw commands are.';
-    case 'certificate-in-use': return 'That is the certificate the API service MikroDash connects through presents. Removing it would cut MikroDash off; change it in WinBox.';
-    case 'certificate-unknown': return 'MikroDash cannot read which certificate its API service presents, so removing certificates is refused.';
-    case 'service-address-unknown': return 'MikroDash cannot read where the router sees it connecting from, so it cannot show that address list would still admit it.';
-    case 'file-runs': return 'A file named *.auto.* runs on the router as it lands, so it is not created here.';
-    case 'file-installs': return 'A .npk package is installed at the next reboot. Use the Packages page for that.';
-    case 'file-path': return 'A file name may not start with / or climb out with ..';
-    default: return 'A safety rule refused this change.';
+    case 'protected-account': return t('resourceForm.refused.protectedAccount');
+    case 'protected-group': return t('resourceForm.refused.protectedGroup');
+    case 'protected-name-value': return t('resourceForm.refused.protectedName');
+    case 'protected-group-value': return t('resourceForm.refused.protectedGroupValue');
+    case 'self-unresolved': return t('resourceForm.refused.selfUnresolved');
+    case 'service-disable': return t('resourceForm.refused.serviceDisable');
+    case 'service-port': return t('resourceForm.refused.servicePort');
+    case 'service-vrf': return t('resourceForm.refused.serviceVrf');
+    case 'service-address': return t('resourceForm.refused.serviceAddress');
+    case 'code-requires-admin': return t('resourceForm.refused.codeRequiresAdmin');
+    case 'certificate-in-use': return t('resourceForm.refused.certificateInUse');
+    case 'certificate-unknown': return t('resourceForm.refused.certificateUnknown');
+    case 'service-address-unknown': return t('resourceForm.refused.serviceAddressUnknown');
+    case 'file-runs': return t('resourceForm.refused.fileRuns');
+    case 'file-installs': return t('resourceForm.refused.fileInstalls');
+    case 'file-path': return t('resourceForm.refused.filePath');
+    default: return t('resourceForm.refused.default');
   }
 }
 
@@ -760,12 +679,12 @@ function showWarning(d: HandEvents['res:error']): void {
   if (d.code && d.code !== 'stale-warning') warnCode = d.code;
   const { headline, why } = warningText(warnCode, w);
   box.innerHTML =
-    '<strong>' + headline + '</strong><br>' + why +
+    '<strong>' + esc(headline) + '</strong><br>' + why +
     (d.code === 'stale-warning'
-      ? '<br><em>The values changed since you were asked, so please confirm again.</em>' : '') +
+      ? '<br><em>' + esc(t('resourceForm.warn.stale')) + '</em>' : '') +
     '<div style="display:flex;gap:.4rem;justify-content:flex-end;margin-top:.5rem">' +
-    '<button class="sbtn sbtn-outline is-sm" id="res_warnCancel">Cancel</button>' +
-    '<button class="sbtn sbtn-danger is-sm" id="res_warnGo">Do it anyway</button></div>';
+    '<button class="sbtn sbtn-outline is-sm" id="res_warnCancel">' + esc(t('common.cancel')) + '</button>' +
+    '<button class="sbtn sbtn-danger is-sm" id="res_warnGo">' + esc(t('resourceForm.warn.doItAnyway')) + '</button></div>';
   box.style.display = '';
 
   const ack = d.fingerprint || '';

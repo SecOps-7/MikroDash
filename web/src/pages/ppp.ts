@@ -10,6 +10,7 @@
 // correctly.
 
 import { esc, el, resRow, debounce, renderSortHeader, sortMul, fmtMbps, fmtBytes, parseUptime, pill, type SortCol, type SortState, mutedDash } from '../dom';
+import { onLangChange, t } from '../i18n';
 import type { Socket } from '../socket';
 import { mountAdds, mountRows } from '../resource';
 /*
@@ -40,25 +41,25 @@ const PPP_TAB_RES: Record<string, string> = {
 };
 
 const COLS_SECRET: SortCol[] = [
-  { key: 'state', label: 'State' },
-  { key: 'name', label: 'User' },
-  { key: 'service', label: 'Service' },
-  { key: 'profile', label: 'Profile' },
-  { key: 'localAddress', label: 'Local' },
-  { key: 'remoteAddress', label: 'Remote' },
+  { key: 'state', label: () => t('common.state') },
+  { key: 'name', label: () => t('pages.ppp.user') },
+  { key: 'service', label: () => t('pages.ppp.service') },
+  { key: 'profile', label: () => t('pages.ppp.profile') },
+  { key: 'localAddress', label: () => t('pages.ppp.local') },
+  { key: 'remoteAddress', label: () => t('pages.ppp.remote') },
   // The account's IPv6 counterpart of Remote: the prefix handed to the client.
-  { key: 'remoteIpv6Prefix', label: 'Remote IPv6' },
-  { key: 'comment', label: 'Comment' },
+  { key: 'remoteIpv6Prefix', label: () => t('pages.ppp.remoteIpv6') },
+  { key: 'comment', label: () => t('pages.ppp.comment') },
 ];
 
 const COLS: SortCol[] = [
-  { key: 'name', label: 'User' },
-  { key: 'service', label: 'Service' },
-  { key: 'address', label: 'Address' },
-  { key: 'callerId', label: 'Caller ID' },
-  { key: 'uptime', label: 'Uptime' },
-  { key: 'rate', label: 'RX / TX' },
-  { key: 'total', label: 'Total In / Out' },
+  { key: 'name', label: () => t('pages.ppp.user') },
+  { key: 'service', label: () => t('pages.ppp.service') },
+  { key: 'address', label: () => t('pages.ppp.address') },
+  { key: 'callerId', label: () => t('pages.ppp.callerId') },
+  { key: 'uptime', label: () => t('common.uptime') },
+  { key: 'rate', label: () => 'RX / TX' },
+  { key: 'total', label: () => t('pages.ppp.totalInOut') },
 ];
 
 export function initPppPage(socket: Socket, isVisible: (page: string) => boolean): void {
@@ -133,12 +134,12 @@ export function initPppPage(socket: Socket, isVisible: (page: string) => boolean
     // Two different empty states, and the difference is the point: a router with
     // no PPP service is not the same as a router whose sessions have all gone.
     const empty = data.available
-      ? 'No active PPP sessions. They appear here when a PPPoE, L2TP, SSTP or PPTP client connects.'
-      : 'This router has no PPP service configured.';
+      ? t('pages.ppp.noSessions')
+      : t('pages.ppp.noService');
 
     tbody.innerHTML = rows.length ? rows.map((s) => {
       const r = s.rxRate === null
-        ? '<span style="color:var(--text-muted)" title="No measurement window yet">-</span>'
+        ? '<span style="color:var(--text-muted)" title="' + esc(t('pages.ppp.noWindow')) + '">-</span>'
         : '<span style="color:var(--accent-rx)">' + fmtMbps((s.rxRate * 8) / 1e6) + '</span> / ' +
           '<span style="color:var(--accent-tx)">' + fmtMbps(((s.txRate as number) * 8) / 1e6) + '</span>';
       return '<tr>' +
@@ -201,15 +202,15 @@ export function initPppPage(socket: Socket, isVisible: (page: string) => boolean
     }
 
     const empty = data.available
-      ? 'No PPP secrets. Add one to let a subscriber connect.'
-      : 'This router has no PPP service configured.';
+      ? t('pages.ppp.noSecrets')
+      : t('pages.ppp.noService');
 
     tb.innerHTML = rows.length ? rows.map((s) => {
       const state = s.disabled
         ? pill('disabled', 'warn')
         : s.connected
-          ? pill('online', 'ok')
-          : pill('offline', 'muted');
+          ? pill(t('pages.ppp.online'), 'ok')
+          : pill(t('pages.ppp.offline'), 'muted');
       const dash = mutedDash();
       const cell = (v: string): string => '<td>' + (v ? esc(v) : dash) + '</td>';
       return '<tr' + (s.disabled ? ' style="opacity:.55"' : '') + resRow(s.id, s.name) + '>' +
@@ -220,7 +221,7 @@ export function initPppPage(socket: Socket, isVisible: (page: string) => boolean
         (v6 ? cell(s.remoteIpv6Prefix) : '') + cell(s.comment) +
       '</tr>';
     }).join('') : '<tr><td colspan="' + cols.length + '" class="empty-state">' +
-      esc(q ? 'No secrets match that search.' : empty) + '</td></tr>';
+      esc(q ? t('pages.ppp.noSecretsMatch') : empty) + '</td></tr>';
   }
 
   function renderProfiles(): void {
@@ -239,7 +240,7 @@ export function initPppPage(socket: Socket, isVisible: (page: string) => boolean
       '<td>' + esc(p.name) + '</td>' +
       cell(p.localAddress) + cell(p.remoteAddress) + cell(p.rateLimit) + cell(p.encryption) +
       '</tr>').join('')
-      : '<tr><td colspan="5" class="empty-state">No PPP profiles.</td></tr>';
+      : '<tr><td colspan="5" class="empty-state">' + esc(t('pages.ppp.noProfiles')) + '</td></tr>';
   }
 
   function renderServers(): void {
@@ -250,14 +251,14 @@ export function initPppPage(socket: Socket, isVisible: (page: string) => boolean
     const cell = (v: string): string => '<td>' + (v ? esc(v) : dash) + '</td>';
     tb.innerHTML = rows.length ? rows.map((s) =>
       '<tr>' +
-      '<td>' + esc(s.serviceName || '(unnamed)') + '</td>' +
+      '<td>' + esc(s.serviceName || t('pages.ppp.unnamed')) + '</td>' +
       cell(s.interface) +
-      cell(s.maxSessions ? 'max ' + s.maxSessions : '') +
+      cell(s.maxSessions ? t('pages.ppp.max', { n: s.maxSessions }) : '') +
       '<td>' + (s.disabled
         ? pill('disabled', 'warn')
-        : pill('enabled', 'ok')) + '</td>' +
+        : pill(t('pages.ppp.enabled'), 'ok')) + '</td>' +
       '</tr>').join('')
-      : '<tr><td colspan="4" class="empty-state">No PPPoE servers.</td></tr>';
+      : '<tr><td colspan="4" class="empty-state">' + esc(t('pages.ppp.noServers')) + '</td></tr>';
   }
 
   function renderConfig(): void {
@@ -307,6 +308,9 @@ export function initPppPage(socket: Socket, isVisible: (page: string) => boolean
     if ((e as CustomEvent).detail === 'ppp' && data) render();
   });
 
+  // Headers, empty states and pill words are code-built: written again in the new language.
+  onLangChange(() => { if (data) render(); });
+
   const se = el<HTMLInputElement>('pppSearch');
   se?.addEventListener('input', debounce(render, 150));
 
@@ -326,23 +330,23 @@ export function initPppPage(socket: Socket, isVisible: (page: string) => boolean
     document.dispatchEvent(new CustomEvent('mikrodash:resmount'));
   }
 
-  function setCfgTab(t: string): void {
-    if (!(t in PPP_TAB_RES)) return;
-    cfgTab = t;
+  function setCfgTab(tab: string): void {
+    if (!(tab in PPP_TAB_RES)) return;
+    cfgTab = tab;
     document.querySelectorAll<HTMLElement>('[data-ppptab]').forEach((b) => {
-      const on = b.dataset.ppptab === t;
+      const on = b.dataset.ppptab === tab;
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     Object.keys(PPP_TAB_RES).forEach((k) => {
       const panel = el('ppptab-' + k);
-      if (panel) panel.hidden = k !== t;
+      if (panel) panel.hidden = k !== tab;
     });
     // The search box belongs to the Secrets list and filters nothing else, so
     // it goes away rather than sitting there implying a filter that does not
     // happen. Secrets is the only tab that can run to hundreds of rows.
     const box = el('pppSecretSearch');
-    if (box) box.hidden = t !== 'secrets';
+    if (box) box.hidden = tab !== 'secrets';
     syncAddSlot();
   }
 

@@ -6,6 +6,7 @@
 // it renders correctly.
 
 import { esc, el, resRow, debounce, renderSortHeader, sortMul, sortRows, pill, type SortCol, type SortState, kv } from '../dom';
+import { onLangChange, t } from '../i18n';
 import type { Socket } from '../socket';
 import { mountAdds, mountRows, openResource } from '../resource';
 import { initDnsFleet } from './dns-fleet';
@@ -16,28 +17,28 @@ import { onFeatures } from '../caps';
 import type { DNSStaticEntry, DNSPayload } from '../gen/payloads';
 
 const COLS_S: SortCol[] = [
-  { key: 'name', label: 'Name' },
-  { key: 'address', label: 'Value' },
-  { key: 'type', label: 'Type' },
-  { key: 'addressList', label: 'Address List' },
-  { key: 'ttl', label: 'TTL' },
-  { key: 'comment', label: 'Comment' },
+  { key: 'name', label: () => t('common.name') },
+  { key: 'address', label: () => t('pages.dns.value') },
+  { key: 'type', label: () => t('pages.dns.type') },
+  { key: 'addressList', label: () => t('pages.dns.colAddressList') },
+  { key: 'ttl', label: () => 'TTL' },
+  { key: 'comment', label: () => t('pages.dns.comment') },
 ];
 
 const COLS_F: SortCol[] = [
-  { key: 'name', label: 'Name' },
-  { key: 'dnsServers', label: 'DNS Servers' },
-  { key: 'dohServers', label: 'DoH Servers' },
-  { key: 'usedBy', label: 'Used By' },
-  { key: 'comment', label: 'Comment' },
+  { key: 'name', label: () => t('common.name') },
+  { key: 'dnsServers', label: () => t('pages.dns.dnsServers') },
+  { key: 'dohServers', label: () => t('pages.dns.dohServers') },
+  { key: 'usedBy', label: () => t('pages.dns.usedBy') },
+  { key: 'comment', label: () => t('pages.dns.comment') },
 ];
 
 const COLS_A: SortCol[] = [
-  { key: 'source', label: 'Source' },
-  { key: 'nameCount', label: 'Names', cls: 'text-end' },
-  { key: 'matchCount', label: 'Matches', cls: 'text-end' },
-  { key: 'certificate', label: 'Certificate' },
-  { key: 'comment', label: 'Comment' },
+  { key: 'source', label: () => t('pages.dns.source') },
+  { key: 'nameCount', label: () => t('pages.dns.names'), cls: 'text-end' },
+  { key: 'matchCount', label: () => t('pages.dns.matches'), cls: 'text-end' },
+  { key: 'certificate', label: () => t('pages.dns.certificate') },
+  { key: 'comment', label: () => t('pages.dns.comment') },
 ];
 
 export function initDnsPage(socket: Socket, isVisible: (page: string) => boolean): void {
@@ -66,24 +67,24 @@ export function initDnsPage(socket: Socket, isVisible: (page: string) => boolean
     const s = data?.settings;
     if (!s) return;
     const servers = s.servers.length ? s.servers.join(', ')
-      : s.dynamicServers.length ? s.dynamicServers.join(', ') + ' (dynamic)'
+      : s.dynamicServers.length ? t('pages.dns.dynamicServers', { servers: s.dynamicServers.join(', ') })
       : '-';
     let html = '';
     html += s.dohEnabled
-      ? kv('DNS over HTTPS', esc(s.dohUrl), 'on') +
-        kv('Certificate check', s.dohVerifyCert ? 'verified' : 'NOT verified',
+      ? kv(t('pages.dns.dnsOverHttps'), esc(s.dohUrl), 'on') +
+        kv(t('pages.dns.certificateCheck'), esc(s.dohVerifyCert ? t('pages.dns.verified') : t('pages.dns.notVerifiedCaps')),
           s.dohVerifyCert ? 'on' : 'warn')
-      : kv('DNS over HTTPS', 'off', 'off');
-    html += kv('Servers', esc(servers));
-    html += kv('Allow remote requests', s.allowRemoteRequests ? 'yes' : 'no',
+      : kv(t('pages.dns.dnsOverHttps'), esc(t('pages.dns.off')), 'off');
+    html += kv(t('pages.dns.servers'), esc(servers));
+    html += kv(t('pages.dns.allowRemote'), esc(s.allowRemoteRequests ? t('pages.dns.yes') : t('pages.dns.no')),
       s.allowRemoteRequests ? 'warn' : 'off');
-    html += kv('Cache', (s.cacheUsed === null ? '-' : String(s.cacheUsed)) + ' / ' +
-      (s.cacheSize === null ? '-' : String(s.cacheSize)) + ' KiB');
-    html += kv('Cache max TTL', esc(s.cacheMaxTtl || '-'));
-    html += kv('mDNS repeat', esc(s.mdnsRepeatIfaces.join(', ') || '-'));
-    html += kv('Max UDP packet', s.maxUdpPacketSize === null ? '-' : String(s.maxUdpPacketSize));
-    html += kv('Query timeout', esc(s.queryServerTimeout || '-') + ' / ' + esc(s.queryTotalTimeout || '-'));
-    html += kv('Address list extra time', esc(s.addressListExtraTime || '-'));
+    html += kv(t('pages.dns.cache'), esc(t('pages.dns.cacheKib', {
+      used: s.cacheUsed === null ? '-' : String(s.cacheUsed), size: s.cacheSize === null ? '-' : String(s.cacheSize) })));
+    html += kv(t('pages.dns.cacheMaxTtl'), esc(s.cacheMaxTtl || '-'));
+    html += kv(t('pages.dns.mdnsRepeat'), esc(s.mdnsRepeatIfaces.join(', ') || '-'));
+    html += kv(t('pages.dns.maxUdp'), s.maxUdpPacketSize === null ? '-' : String(s.maxUdpPacketSize));
+    html += kv(t('pages.dns.queryTimeout'), esc(s.queryServerTimeout || '-') + ' / ' + esc(s.queryTotalTimeout || '-'));
+    html += kv(t('pages.dns.addressListExtra'), esc(s.addressListExtraTime || '-'));
     settingsBody!.innerHTML = html;
   }
 
@@ -129,14 +130,14 @@ export function initDnsPage(socket: Socket, isVisible: (page: string) => boolean
         (e.matchSubdomain ? ' ' + pill('+sub', 'rx') : '') +
         (e.dynamic ? ' ' + pill('dynamic', 'muted') : '') + '</td>' +
       // A FWD entry with no forward-to goes to the resolver's own servers.
-      '<td class="mono">' + esc(e.address || (e.type === 'FWD' ? 'default servers' : '')) + '</td>' +
+      '<td class="mono">' + esc(e.address || (e.type === 'FWD' ? t('pages.dns.defaultServers') : '')) + '</td>' +
       '<td>' + esc(e.type) + '</td>' +
       '<td class="mono">' + esc(e.addressList || '') + '</td>' +
       '<td>' + esc(e.ttl || '-') + '</td>' +
       '<td style="color:var(--text-muted)">' + esc(e.comment || '') + '</td>' +
       '</tr>').join('')
       : '<tr><td colspan="' + (picking ? 7 : 6) + '" class="empty-state">' +
-        (q ? 'No entries match that search.' : 'No static DNS entries.') + '</td></tr>';
+        esc(q ? t('pages.dns.noMatch') : t('pages.dns.noStatic')) + '</td></tr>';
   }
 
   /** Forwarders and adlists: a card each, shown only where the router has the menu. */
@@ -154,18 +155,18 @@ export function initDnsPage(socket: Socket, isVisible: (page: string) => boolean
       '<td>' + esc(f.name) + (f.disabled ? ' ' + pill('disabled', 'muted') : '') + '</td>' +
       '<td class="mono">' + esc(f.dnsServers.join(', ') || '-') + '</td>' +
       '<td class="mono">' + esc(f.dohServers.join(', ') || '-') +
-        (f.dohServers.length && !f.verifyDohCert ? ' ' + pill('no cert check', 'warn') : '') + '</td>' +
-      '<td>' + (f.usedBy ? f.usedBy + (f.usedBy === 1 ? ' entry' : ' entries') : '-') + '</td>' +
+        (f.dohServers.length && !f.verifyDohCert ? ' ' + pill(t('pages.dns.noCertCheck'), 'warn') : '') + '</td>' +
+      '<td>' + (f.usedBy ? esc(t('pages.dns.entries', { count: f.usedBy })) : '-') + '</td>' +
       '<td style="color:var(--text-muted)">' + esc(f.comment) + '</td>' +
       '</tr>').join('')
-      : '<tr><td colspan="5" class="empty-state">No forwarders.</td></tr>';
+      : '<tr><td colspan="5" class="empty-state">' + esc(t('pages.dns.noForwarders')) + '</td></tr>';
   }
 
   function renderAdlists(): void {
     const card = el('dnsAdlistCard');
     if (card) card.style.display = data?.adlistsAvailable ? '' : 'none';
     const rows = (data?.adlists || []).map((a) => ({ ...a, source: a.url || a.file,
-      certificate: a.url ? (a.sslVerify ? 'verified' : 'not verified') : '' }));
+      certificate: a.url ? (a.sslVerify ? t('pages.dns.verified') : t('pages.dns.notVerified')) : '' }));
     renderSortHeader('dnsAdlistThead', COLS_A, sortA, () => renderAdlists());
     const count = el('dnsAdlistBadge');
     if (count) count.textContent = String(rows.length);
@@ -175,14 +176,14 @@ export function initDnsPage(socket: Socket, isVisible: (page: string) => boolean
     table.innerHTML = rows.length ? sortRows(rows, sortA.col, sortA.dir).map((a) =>
       '<tr' + (a.disabled ? ' style="opacity:.55"' : '') + resRow(a.id, a.source) + '>' +
       '<td class="mono" style="word-break:break-all">' + esc(a.source) +
-        (a.file && !a.url ? ' ' + pill('file', 'alt') : '') +
+        (a.file && !a.url ? ' ' + pill(t('pages.dns.file'), 'alt') : '') +
         (a.disabled ? ' ' + pill('disabled', 'muted') : '') + '</td>' +
       '<td class="text-end">' + num(a.nameCount) + '</td>' +
       '<td class="text-end">' + num(a.matchCount) + '</td>' +
       '<td>' + (a.certificate ? pill(a.certificate, a.sslVerify ? 'ok' : 'err') : '-') + '</td>' +
       '<td style="color:var(--text-muted)">' + esc(a.comment) + '</td>' +
       '</tr>').join('')
-      : '<tr><td colspan="5" class="empty-state">No adlists.</td></tr>';
+      : '<tr><td colspan="5" class="empty-state">' + esc(t('pages.dns.noAdlists')) + '</td></tr>';
   }
 
   function render(): void {
@@ -206,11 +207,11 @@ export function initDnsPage(socket: Socket, isVisible: (page: string) => boolean
     const srv = el('dnsSumServers');
     if (srv) {
       srv.textContent = s.dohEnabled ? 'DoH'
-        : (s.servers && s.servers.length) ? 'static'
-        : (s.dynamicServers && s.dynamicServers.length) ? 'dynamic' : '-';
+        : (s.servers && s.servers.length) ? t('pages.dns.sumStatic')
+        : (s.dynamicServers && s.dynamicServers.length) ? t('pages.dns.sumDynamic') : '-';
     }
     const remote = el('dnsSumRemote');
-    if (remote) remote.textContent = s.allowRemoteRequests ? 'allowed' : 'blocked';
+    if (remote) remote.textContent = s.allowRemoteRequests ? t('pages.dns.allowed') : t('pages.dns.blocked');
   }
 
   socket.on('dns:update', (d) => {
@@ -224,6 +225,8 @@ export function initDnsPage(socket: Socket, isVisible: (page: string) => boolean
     if ((e as CustomEvent).detail === 'dns' && data) render();
   });
   onFeatures(() => { if (data && isVisible('dns')) render(); });
+  // Headers, settings rows and empty states are code-built: written again in the new language.
+  onLangChange(() => { if (data) { renderSummary(); render(); } });
 
   const ss = el<HTMLInputElement>('dnsStaticSearch');
   if (ss) ss.addEventListener('input', debounce(renderStatic, 150));

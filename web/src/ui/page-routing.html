@@ -6,7 +6,7 @@
 
         <!-- Routes by Protocol: doughnut left, count grid right -->
         <div id="routingProtoCard" class="rt-proto-card">
-          <div class="rt-card-title">Routes by Protocol</div>
+          <div data-i18n="pages.routing.routesByProtocol" class="rt-card-title">Routes by Protocol</div>
           <div class="rt-proto-inner">
             <div>
               <div class="rt-donut-wrap">
@@ -15,10 +15,10 @@
             </div>
             <div class="rt-proto-grid-wrap">
               <div class="rt-proto-grid" id="rtProtoGrid">
-                <div class="rt-proto-item" style="visibility:hidden" aria-hidden="true"><span class="rt-proto-label">Total</span><span class="rt-proto-count" id="rtTotal">-</span></div>
-                <div class="rt-proto-item"><span class="rt-proto-label">Connected</span><span class="rt-proto-count rt-connect" id="rtConnect">-</span></div>
-                <div class="rt-proto-item"><span class="rt-proto-label">Static</span><span class="rt-proto-count rt-static" id="rtStatic">-</span></div>
-                <div class="rt-proto-item"><span class="rt-proto-label">Dynamic</span><span class="rt-proto-count rt-dynamic" id="rtDynamic">-</span></div>
+                <div class="rt-proto-item" style="visibility:hidden" aria-hidden="true"><span data-i18n="pages.routing.total" class="rt-proto-label">Total</span><span class="rt-proto-count" id="rtTotal">-</span></div>
+                <div class="rt-proto-item"><span data-i18n="pages.routing.connected" class="rt-proto-label">Connected</span><span class="rt-proto-count rt-connect" id="rtConnect">-</span></div>
+                <div class="rt-proto-item"><span data-i18n="pages.routing.static" class="rt-proto-label">Static</span><span class="rt-proto-count rt-static" id="rtStatic">-</span></div>
+                <div class="rt-proto-item"><span data-i18n="pages.routing.dynamic" class="rt-proto-label">Dynamic</span><span class="rt-proto-count rt-dynamic" id="rtDynamic">-</span></div>
                 <div class="rt-proto-item"><span class="rt-proto-label">BGP</span><span class="rt-proto-count rt-bgp" id="rtBgp">-</span></div>
                 <div class="rt-proto-item"><span class="rt-proto-label">OSPF</span><span class="rt-proto-count rt-ospf" id="rtOspf">-</span></div>
               </div>
@@ -28,21 +28,21 @@
 
         <!-- BGP peer summary -->
         <div id="routingBgpCard" class="rt-bgp-card">
-          <div class="rt-card-title">BGP Peers</div>
+          <div data-i18n="pages.routing.bgpPeers" class="rt-card-title">BGP Peers</div>
           <div class="rt-bgp-stats-wrap"><div class="rt-bgp-stats">
             <div class="rt-bgp-stat">
               <span class="rt-bgp-num total" id="rtBgpTotal">-</span>
-              <span class="rt-bgp-lbl">Total</span>
+              <span data-i18n="pages.routing.total" class="rt-bgp-lbl">Total</span>
             </div>
             <div class="rt-bgp-divider"></div>
             <div class="rt-bgp-stat">
               <span class="rt-bgp-num established" id="rtBgpEstab">-</span>
-              <span class="rt-bgp-lbl">Established</span>
+              <span data-i18n="pages.routing.established" class="rt-bgp-lbl">Established</span>
             </div>
             <div class="rt-bgp-divider"></div>
             <div class="rt-bgp-stat">
               <span class="rt-bgp-num down" id="rtBgpDown">-</span>
-              <span class="rt-bgp-lbl">Down</span>
+              <span data-i18n="common.down" class="rt-bgp-lbl">Down</span>
             </div>
           </div></div>
         </div>
@@ -56,32 +56,32 @@
       <div class="card" id="routingTablesCard">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <div class="stab-bar rttab-bar" id="rtTabBar" role="tablist" aria-label="Routing protocol">
-              <button class="stab active" data-rttab="routes" role="tab" aria-selected="true"
+            <div data-i18n-attr="aria-label:pages.routing.routingProtocol" class="stab-bar rttab-bar" id="rtTabBar" role="tablist" aria-label="Routing protocol">
+              <button data-i18n="pages.routing.routes" class="stab active" data-rttab="routes" role="tab" aria-selected="true"
                       aria-controls="rttab-routes" id="rtTabBtn-routes">Routes</button>
               <button class="stab" data-rttab="bgp" role="tab" aria-selected="false"
                       aria-controls="rttab-bgp" id="rtTabBtn-bgp">BGP</button>
             </div>
-            <h3 class="card-title mb-0" id="rtCardTitle">Static &amp; Dynamic Routes</h3>
+            <h3 data-i18n="pages.routing.staticDynamicRoutes" class="card-title mb-0" id="rtCardTitle">Static &amp; Dynamic Routes</h3>
           </div>
           <div id="rtRoutesFilters" class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
             <!-- Trimmed to leave room for the two Add buttons in the corner.
                  The selects are sized to their own longest option, not padded. -->
-            <input type="text" class="sform-input sform-sm" id="rtRouteSearch"
+            <input data-i18n-attr="placeholder:pages.routing.searchDestinationOrGateway" type="text" class="sform-input sform-sm" id="rtRouteSearch"
                    placeholder="Search destination or gateway&hellip;" style="flex:0 1 170px;width:170px">
-            <select class="sform-input sform-sm" id="rtRouteSelType" style="width:142px;flex:0 0 auto" aria-label="Route type filter">
-              <option value="">Static + Dynamic</option>
-              <option value="static">Static only</option>
-              <option value="dynamic">Dynamic only</option>
+            <select data-i18n-attr="aria-label:pages.routing.routeTypeFilter" class="sform-input sform-sm" id="rtRouteSelType" style="width:142px;flex:0 0 auto" aria-label="Route type filter">
+              <option data-i18n="pages.routing.staticDynamic" value="">Static + Dynamic</option>
+              <option data-i18n="pages.routing.staticOnly" value="static">Static only</option>
+              <option data-i18n="pages.routing.dynamicOnly" value="dynamic">Dynamic only</option>
             </select>
-            <select class="sform-input sform-sm" id="rtRouteSelFamily" style="width:118px;flex:0 0 auto" aria-label="Address family filter">
+            <select data-i18n-attr="aria-label:pages.routing.addressFamilyFilter" class="sform-input sform-sm" id="rtRouteSelFamily" style="width:118px;flex:0 0 auto" aria-label="Address family filter">
               <option value="">IPv4 + IPv6</option>
-              <option value="ipv4">IPv4 only</option>
-              <option value="ipv6">IPv6 only</option>
+              <option data-i18n="pages.routing.ipv4Only" value="ipv4">IPv4 only</option>
+              <option data-i18n="pages.routing.ipv6Only" value="ipv6">IPv6 only</option>
             </select>
-            <select class="sform-input sform-sm" id="rtRouteSelActive" style="width:108px;flex:0 0 auto" aria-label="Active routes filter">
-              <option value="">All routes</option>
-              <option value="active">Active only</option>
+            <select data-i18n-attr="aria-label:pages.routing.activeRoutesFilter" class="sform-input sform-sm" id="rtRouteSelActive" style="width:108px;flex:0 0 auto" aria-label="Active routes filter">
+              <option data-i18n="pages.routing.allRoutes" value="">All routes</option>
+              <option data-i18n="pages.routing.activeOnly" value="active">Active only</option>
             </select>
             <!-- Inside the Routes filter group, so the buttons sit with the
                  controls at the right rather than pushing them to the title -
@@ -93,27 +93,27 @@
             <span data-res-add="route,route6"></span>
           </div>
           <div id="rtPeersFilters" class="d-flex align-items-center gap-2 flex-wrap justify-content-end" hidden>
-            <input type="text" class="sform-input sform-sm" id="rtSearch"
+            <input data-i18n-attr="placeholder:pages.routing.searchPeerNameIpOr" type="text" class="sform-input sform-sm" id="rtSearch"
                    placeholder="Search peer name, IP or ASN&hellip;" style="flex:0 1 230px;width:230px">
-            <select class="sform-input sform-sm" id="rtSelState" style="width:135px;flex:0 0 auto" aria-label="BGP session state filter">
-              <option value="">All states</option>
-              <option value="established">Established</option>
-              <option value="idle">Idle</option>
-              <option value="active">Active</option>
-              <option value="connect">Connect</option>
-              <option value="opensent">OpenSent</option>
-              <option value="openconfirm">OpenConfirm</option>
+            <select data-i18n-attr="aria-label:pages.routing.bgpSessionStateFilter" class="sform-input sform-sm" id="rtSelState" style="width:135px;flex:0 0 auto" aria-label="BGP session state filter">
+              <option data-i18n="pages.routing.allStates" value="">All states</option>
+              <option data-i18n="pages.routing.established" value="established">Established</option>
+              <option data-i18n="pages.routing.idle" value="idle">Idle</option>
+              <option data-i18n="pages.routing.active" value="active">Active</option>
+              <option data-i18n="pages.routing.connect" value="connect">Connect</option>
+              <option data-i18n="pages.routing.opensent" value="opensent">OpenSent</option>
+              <option data-i18n="pages.routing.openconfirm" value="openconfirm">OpenConfirm</option>
             </select>
-            <select class="sform-input sform-sm" id="rtSelType" style="width:150px;flex:0 0 auto" aria-label="BGP peer type filter">
-              <option value="">All types</option>
-              <option value="upstream">Upstream</option>
-              <option value="ix">IX / Route Server</option>
-              <option value="private">Private / Internal</option>
+            <select data-i18n-attr="aria-label:pages.routing.bgpPeerTypeFilter" class="sform-input sform-sm" id="rtSelType" style="width:150px;flex:0 0 auto" aria-label="BGP peer type filter">
+              <option data-i18n="pages.routing.allTypes" value="">All types</option>
+              <option data-i18n="pages.routing.upstream" value="upstream">Upstream</option>
+              <option data-i18n="pages.routing.ixRouteServer" value="ix">IX / Route Server</option>
+              <option data-i18n="pages.routing.privateInternal" value="private">Private / Internal</option>
             </select>
-            <select class="sform-input sform-sm" id="rtSelIpver" style="width:130px;flex:0 0 auto" aria-label="BGP address family filter">
+            <select data-i18n-attr="aria-label:pages.routing.bgpAddressFamilyFilter" class="sform-input sform-sm" id="rtSelIpver" style="width:130px;flex:0 0 auto" aria-label="BGP address family filter">
               <option value="">IPv4 + IPv6</option>
-              <option value="4">IPv4 only</option>
-              <option value="6">IPv6 only</option>
+              <option data-i18n="pages.routing.ipv4Only" value="4">IPv4 only</option>
+              <option data-i18n="pages.routing.ipv6Only" value="6">IPv6 only</option>
             </select>
           </div>
         </div>
@@ -121,7 +121,7 @@
 
           <div class="rttab-panel active" id="rttab-routes" role="tabpanel" aria-labelledby="rtTabBtn-routes">
             <div class="card" id="routingRoutesCard">
-              <div class="stale-overlay">&#9679; stale</div>
+              <div data-i18n="common.stale" class="stale-overlay">&#9679; stale</div>
               <div class="data-scroll" style="max-height:calc(100vh - 420px);overflow-y:auto">
             <table class="table table-vcenter mb-0" id="rtRoutesTable" style="table-layout:fixed;width:100%;min-width:860px">
               <colgroup>
@@ -136,18 +136,18 @@
                 <tr>
                   <!-- The sort helpers assign className outright, so the pointer
                        cursor has to be inline or it is wiped on the first sort. -->
-                  <th class="th-sort" id="rtRThDst">Destination</th>
-                  <th class="th-sort" id="rtRThGw">Gateway</th>
-                  <th class="th-sort" id="rtRThDist">Distance</th>
-                  <th class="th-sort" id="rtRThActive">Active</th>
-                  <th class="th-sort" id="rtRThType">Type</th>
-                  <th id="rtRThComment">Comment</th>
+                  <th data-i18n="pages.routing.destination" class="th-sort" id="rtRThDst">Destination</th>
+                  <th data-i18n="pages.routing.gateway" class="th-sort" id="rtRThGw">Gateway</th>
+                  <th data-i18n="pages.routing.distance" class="th-sort" id="rtRThDist">Distance</th>
+                  <th data-i18n="pages.routing.active" class="th-sort" id="rtRThActive">Active</th>
+                  <th data-i18n="pages.routing.type" class="th-sort" id="rtRThType">Type</th>
+                  <th data-i18n="pages.routing.comment" id="rtRThComment">Comment</th>
                 </tr>
               </thead>
               <!-- A row carries data-id and data-identity; a v6 row overrides
                    data-res on itself, because the family decides the menu. -->
               <tbody id="rtRoutesTbody" data-res-rows="route">
-                <tr><td colspan="6" class="empty-state">Waiting for route data&hellip;</td></tr>
+                <tr><td data-i18n="pages.routing.waitingForRouteData" colspan="6" class="empty-state">Waiting for route data&hellip;</td></tr>
               </tbody>
             </table>
               </div>
@@ -156,7 +156,7 @@
 
           <div class="rttab-panel" id="rttab-bgp" role="tabpanel" aria-labelledby="rtTabBtn-bgp">
             <div class="card" id="routingPeersCard">
-              <div class="stale-overlay">&#9679; stale</div>
+              <div data-i18n="common.stale" class="stale-overlay">&#9679; stale</div>
               <div class="data-scroll" style="max-height:calc(100vh - 420px);overflow-y:auto">
             <table class="table table-vcenter mb-0" style="table-layout:fixed;width:100%;min-width:1000px">
               <colgroup>
@@ -173,20 +173,20 @@
               </colgroup>
               <thead>
                 <tr>
-                  <th class="th-sort" id="rtThName">Peer</th>
-                  <th class="th-sort" id="rtThAddr">Address</th>
-                  <th class="th-sort" id="rtThAs">ASN</th>
-                  <th class="th-sort" id="rtThState">State</th>
-                  <th class="th-sort" id="rtThUptime">Uptime</th>
-                  <th class="th-sort" id="rtThPfx">Prefixes</th>
-                  <th class="th-sort" id="rtThSent">Msgs Out</th>
-                  <th class="th-sort" id="rtThRecv">Msgs In</th>
-                  <th id="rtThErr">Last Error</th>
-                  <th id="rtThSpark">Prefix Trend</th>
+                  <th data-i18n="pages.routing.peer" class="th-sort" id="rtThName">Peer</th>
+                  <th data-i18n="pages.routing.address" class="th-sort" id="rtThAddr">Address</th>
+                  <th data-i18n="pages.routing.asn" class="th-sort" id="rtThAs">ASN</th>
+                  <th data-i18n="common.state" class="th-sort" id="rtThState">State</th>
+                  <th data-i18n="common.uptime" class="th-sort" id="rtThUptime">Uptime</th>
+                  <th data-i18n="pages.routing.prefixes" class="th-sort" id="rtThPfx">Prefixes</th>
+                  <th data-i18n="pages.routing.msgsOut" class="th-sort" id="rtThSent">Msgs Out</th>
+                  <th data-i18n="pages.routing.msgsIn" class="th-sort" id="rtThRecv">Msgs In</th>
+                  <th data-i18n="pages.routing.lastError" id="rtThErr">Last Error</th>
+                  <th data-i18n="pages.routing.prefixTrend" id="rtThSpark">Prefix Trend</th>
                 </tr>
               </thead>
               <tbody id="rtTbody">
-                <tr><td colspan="10" class="empty-state">Waiting for BGP data&hellip;</td></tr>
+                <tr><td data-i18n="pages.routing.waitingForBgpData" colspan="10" class="empty-state">Waiting for BGP data&hellip;</td></tr>
               </tbody>
             </table>
               </div>

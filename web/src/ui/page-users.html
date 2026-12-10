@@ -2,10 +2,10 @@
     <div class="container-fluid px-0" style="width:100%">
 
       <div class="wl-summary-row wl-summary-row-4">
-        <div class="wl-summary-card"><div class="wl-summary-title">Users</div><div class="fa-stat-val" id="ruSumUsers">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Groups</div><div class="fa-stat-val" id="ruSumGroups">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Active Sessions</div><div class="fa-stat-val" id="ruSumSessions">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">MikroDash Connects As</div><div class="fa-stat-val" id="ruSumSelf" style="font-size:1.1rem">-</div></div>
+        <div class="wl-summary-card"><div data-i18n="pages.users.users" class="wl-summary-title">Users</div><div class="fa-stat-val" id="ruSumUsers">-</div></div>
+        <div class="wl-summary-card"><div data-i18n="pages.users.groups" class="wl-summary-title">Groups</div><div class="fa-stat-val" id="ruSumGroups">-</div></div>
+        <div class="wl-summary-card"><div data-i18n="pages.users.activeSessions" class="wl-summary-title">Active Sessions</div><div class="fa-stat-val" id="ruSumSessions">-</div></div>
+        <div class="wl-summary-card"><div data-i18n="pages.users.mikrodashConnectsAs" class="wl-summary-title">MikroDash Connects As</div><div class="fa-stat-val" id="ruSumSelf" style="font-size:1.1rem">-</div></div>
       </div>
 
       <!-- A banner, not a silent empty table. The documented monitoring group
@@ -16,22 +16,22 @@
       </div>
 
       <div class="card" id="rosusersCard">
-        <div class="stale-overlay">&#9679; stale</div>
+        <div data-i18n="common.stale" class="stale-overlay">&#9679; stale</div>
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
-          <div class="stab-bar brtab-bar" id="ruTabBar" role="tablist" aria-label="Router user tables">
+          <div data-i18n-attr="aria-label:pages.users.routerUserTables" class="stab-bar brtab-bar" id="ruTabBar" role="tablist" aria-label="Router user tables">
             <button class="stab active" data-rutab="users" role="tab" aria-selected="true"
-                    aria-controls="rutab-users" id="ruTabBtn-users">Users
+                    aria-controls="rutab-users" id="ruTabBtn-users"><span data-i18n="pages.users.users">Users</span>
               <span id="ruUserBadge" class="card-badge">0</span></button>
             <button class="stab" data-rutab="groups" role="tab" aria-selected="false"
-                    aria-controls="rutab-groups" id="ruTabBtn-groups">Groups
+                    aria-controls="rutab-groups" id="ruTabBtn-groups"><span data-i18n="pages.users.groups">Groups</span>
               <span id="ruGroupBadge" class="card-badge">0</span></button>
             <button class="stab" data-rutab="sessions" role="tab" aria-selected="false"
-                    aria-controls="rutab-sessions" id="ruTabBtn-sessions">Sessions
+                    aria-controls="rutab-sessions" id="ruTabBtn-sessions"><span data-i18n="pages.users.sessions">Sessions</span>
               <span id="ruSessionBadge" class="card-badge">0</span></button>
           </div>
           <div class="d-flex align-items-center gap-2">
             <span id="ruActionNote" class="muted-note"></span>
-            <input id="ruSearch" class="sform-input sform-sm"
+            <input data-i18n-attr="placeholder:pages.users.search" id="ruSearch" class="sform-input sform-sm"
                    placeholder="Search&hellip;" style="flex:0 1 220px;width:220px"/>
             <!-- The resource engine fills this with the Add button for the table on
                  screen; rosusers.ts re-points it when the tab changes. -->
@@ -47,7 +47,7 @@
                           <col style="width:17%"><col style="width:13%"><col style="width:20%"></colgroup>
                 <thead><tr id="ruUserThead"></tr></thead>
                 <tbody id="ruUserTable" data-res-rows="rosUser">
-                  <tr><td colspan="6" class="empty-state">Waiting for user data&hellip;</td></tr>
+                  <tr><td data-i18n="pages.users.waitingForUserData" colspan="6" class="empty-state">Waiting for user data&hellip;</td></tr>
                 </tbody>
               </table>
             </div>
@@ -59,7 +59,7 @@
                 <colgroup><col style="width:18%"><col style="width:44%"><col style="width:9%"><col style="width:29%"></colgroup>
                 <thead><tr id="ruGroupThead"></tr></thead>
                 <tbody id="ruGroupTable" data-res-rows="rosGroup">
-                  <tr><td colspan="4" class="empty-state">Waiting for group data&hellip;</td></tr>
+                  <tr><td data-i18n="pages.users.waitingForGroupData" colspan="4" class="empty-state">Waiting for group data&hellip;</td></tr>
                 </tbody>
               </table>
             </div>
@@ -72,7 +72,7 @@
                           <col style="width:16%"><col style="width:16%"><col style="width:15%"></colgroup>
                 <thead><tr id="ruSessionThead"></tr></thead>
                 <tbody id="ruSessionTable">
-                  <tr><td colspan="6" class="empty-state">Waiting for session data&hellip;</td></tr>
+                  <tr><td data-i18n="pages.users.waitingForSessionData" colspan="6" class="empty-state">Waiting for session data&hellip;</td></tr>
                 </tbody>
               </table>
             </div>

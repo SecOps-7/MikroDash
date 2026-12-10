@@ -3,6 +3,7 @@
 // see internal/server/dnstools_api.go.
 
 import { esc, el, kv, pill, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
+import { onLangChange, t } from '../i18n';
 import type { PillTone } from '../palette';
 import { featureOn, onFeatures, settingsAllowed } from '../caps';
 import type { Socket } from '../socket';
@@ -25,15 +26,16 @@ interface Trace {
 }
 
 const COLS_C: SortCol[] = [
-  { key: 'name', label: 'Name' },
-  { key: 'type', label: 'Type' },
-  { key: 'data', label: 'Answer' },
-  { key: 'ttl', label: 'TTL' },
+  { key: 'name', label: () => t('common.name') },
+  { key: 'type', label: () => t('pages.dns.type') },
+  { key: 'data', label: () => t('pages.dns.answer') },
+  { key: 'ttl', label: () => 'TTL' },
 ];
 
 /** A trace step's state as its pill says it. */
-const STATE: Record<string, [string, PillTone]> = {
-  ok: ['ok', 'ok'], warn: ['partly', 'warn'], fail: ['fails', 'err'], skip: ['not checked', 'muted'],
+const STATE: Record<string, [() => string, PillTone]> = {
+  ok: [() => t('pages.dns.stepOk'), 'ok'], warn: [() => t('pages.dns.stepPartly'), 'warn'],
+  fail: [() => t('pages.dns.stepFails'), 'err'], skip: [() => t('pages.dns.stepSkipped'), 'muted'],
 };
 
 function getJSON<T>(url: string): Promise<T> {
@@ -66,7 +68,7 @@ export function initDnsTools(socket: Socket): void {
       '<tr><td class="mono">' + esc(c.name) + '</td><td>' + esc(c.type) + '</td>' +
       '<td class="mono" style="word-break:break-all">' + esc(c.data) + '</td><td>' + esc(c.ttl) + '</td></tr>').join('')
       : '<tr><td colspan="4" class="empty-state">' +
-        (cacheQuery ? 'Nothing cached matches.' : 'The cache is empty.') + '</td></tr>';
+        esc(cacheQuery ? t('pages.dns.cacheNoMatch') : t('pages.dns.cacheEmpty')) + '</td></tr>';
   }
 
   function readCache(): void {
@@ -74,7 +76,7 @@ export function initDnsTools(socket: Socket): void {
     const note = el('dnsCacheNote');
     if (!rid) return;
     const q = (el<HTMLInputElement>('dnsCacheSearch')?.value || '').trim();
-    if (note) note.textContent = 'reading…';
+    if (note) note.textContent = t('pages.dns.reading');
     getJSON<{ total: number; cached: number; rows: CacheRow[] }>('/api/dns/cache?routerId=' +
       encodeURIComponent(rid) + '&q=' + encodeURIComponent(q))
       .then((d) => {
@@ -85,26 +87,26 @@ export function initDnsTools(socket: Socket): void {
         const badge = el('dnsCacheBadge');
         if (badge) badge.textContent = String(d.cached);
         if (note) {
-          note.textContent = d.total + (q ? ' match' : ' cached') +
-            (d.rows.length < d.total ? ', the first ' + d.rows.length + ' shown' : '');
+          note.textContent = (q ? t('pages.dns.nMatch', { n: d.total }) : t('pages.dns.nCached', { n: d.total })) +
+            (d.rows.length < d.total ? t('pages.dns.firstShown', { n: d.rows.length }) : '');
         }
         renderCache();
       })
-      .catch((e: Error) => { if (note && rid === routerId) note.textContent = 'not read: ' + e.message; });
+      .catch((e: Error) => { if (note && rid === routerId) note.textContent = t('pages.dns.notRead', { error: e.message }); });
   }
   el('dnsCacheRead')?.addEventListener('click', readCache);
   el('dnsCacheSearch')?.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') readCache(); });
 
   // ── the trace ─────────────────────────────────────────────────────────────
 
-  function renderTrace(t: Trace): string {
-    const steps = t.steps.map((s) => {
-      const [word, tone] = STATE[s.state] || ['', 'muted'];
-      return kv(s.step, pill(word, tone) + ' ' + esc(s.text));
+  function renderTrace(tr: Trace): string {
+    const steps = tr.steps.map((s) => {
+      const [word, tone] = STATE[s.state] || [() => '', 'muted'];
+      return kv(s.step, pill(word(), tone) + ' ' + esc(s.text));
     }).join('');
-    const others = t.matches.filter((_, i) => !t.answering.includes(i));
+    const others = tr.matches.filter((_, i) => !tr.answering.includes(i));
     return steps + (others.length
-      ? kv('Also matching, not answering', esc(others.map((m) => (m.disabled ? 'disabled ' : '') + m.type + ' ' +
+      ? kv(t('pages.dns.alsoMatching'), esc(others.map((m) => (m.disabled ? 'disabled ' : '') + m.type + ' ' +
         (m.name || m.regexp)).join(', ')))
       : '');
   }
@@ -114,11 +116,11 @@ export function initDnsTools(socket: Socket): void {
     const out = el('dnsTraceOut');
     const name = (el<HTMLInputElement>('dnsTraceName')?.value || '').trim();
     if (!rid || !out || !name) return;
-    out.innerHTML = '<span class="empty-state">reading…</span>';
+    out.innerHTML = '<span class="empty-state">' + esc(t('pages.dns.reading')) + '</span>';
     getJSON<Trace>('/api/dns/trace?routerId=' + encodeURIComponent(rid) + '&name=' + encodeURIComponent(name))
-      .then((t) => { if (rid === routerId) out.innerHTML = renderTrace(t); })
+      .then((tr) => { if (rid === routerId) out.innerHTML = renderTrace(tr); })
       .catch((e: Error) => {
-        if (rid === routerId) out.innerHTML = '<span class="empty-state">Not traced: ' + esc(e.message) + '</span>';
+        if (rid === routerId) out.innerHTML = '<span class="empty-state">' + esc(t('pages.dns.notTraced', { error: e.message })) + '</span>';
       });
   }
   el('dnsTraceGo')?.addEventListener('click', trace);
@@ -136,6 +138,9 @@ export function initDnsTools(socket: Socket): void {
     const out = el('dnsTraceOut');
     if (out) out.innerHTML = '';
   });
+
+  // The cache table is code-built: written again in the new language once it holds a read.
+  onLangChange(() => { if (cached.length || cacheQuery) renderCache(); });
 
   onFeatures(syncCards);
   syncCards();

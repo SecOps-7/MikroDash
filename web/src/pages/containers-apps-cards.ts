@@ -16,6 +16,7 @@
 // picked from its category: the same app always looks the same.
 
 import { esc, fmtBytes, pill } from '../dom';
+import { t } from '../i18n';
 import type { PillTone } from '../palette';
 import type { AppRow } from '../gen/payloads';
 
@@ -58,8 +59,10 @@ export function categoryLabel(c: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-const STATE_WORD: Record<string, string> = {
-  available: 'Available', installing: 'Installing', running: 'Running', stopped: 'Stopped', error: 'Error',
+const STATE_WORD: Record<string, () => string> = {
+  available: () => t('pages.containers.available'), installing: () => t('pages.containers.installing'),
+  running: () => t('pages.containers.running'), stopped: () => t('pages.containers.stopped'),
+  error: () => t('pages.containers.error'),
 };
 const STATE_TONE: Record<string, PillTone> = {
   available: 'muted', installing: 'rx', running: 'ok', stopped: 'warn', error: 'err',
@@ -67,7 +70,7 @@ const STATE_TONE: Record<string, PillTone> = {
 
 /** The state pill: by kind, as every pill on the page is. */
 export function statePill(state: string): string {
-  return pill(STATE_WORD[state] || state, STATE_TONE[state] || 'muted');
+  return pill(STATE_WORD[state]?.() || state, STATE_TONE[state] || 'muted');
 }
 
 /** The ports a user can reach, from firewall-redirects ("8123:8123:tcp:web,…"):
@@ -102,20 +105,20 @@ export interface Pending {
 export function actions(a: AppRow, may: boolean, pending: Pending | undefined): string {
   const btn = (verb: string, label: string, cls: string): string =>
     '<button type="button" class="sbtn is-sm ' + cls + '" data-app-do="' + verb + '" data-app="' + esc(a.name) + '">' +
-    label + '</button>';
+    esc(label) + '</button>';
   const open = safeURL(a.uiUrl);
   const openBtn = open && a.state === 'running'
-    ? '<a class="sbtn sbtn-primary is-sm" href="' + esc(open) + '" target="_blank" rel="noopener noreferrer">Open ↗</a>' : '';
+    ? '<a class="sbtn sbtn-primary is-sm" href="' + esc(open) + '" target="_blank" rel="noopener noreferrer">' + esc(t('pages.containers.open')) + '</a>' : '';
   if (pending && !pending.error) {
     return '<button type="button" class="sbtn sbtn-ghost is-sm is-busy" disabled><span class="sbtn-spin"></span>' +
-      esc(pending.status || (pending.verb === 'remove' ? 'Removing…' : 'Working…')) + '</button>';
+      esc(pending.status || (pending.verb === 'remove' ? t('pages.containers.removing') : t('common.working'))) + '</button>';
   }
   if (!may) return openBtn;
   switch (a.state) {
-    case 'available': return btn('install', 'Install', 'sbtn-primary is-install');
-    case 'running': return openBtn + btn('stop', 'Stop', 'sbtn-outline') + btn('restart', 'Restart', 'sbtn-outline') + btn('remove', 'Remove', 'sbtn-danger');
-    case 'stopped': return btn('start', 'Start', 'sbtn-primary') + btn('remove', 'Remove', 'sbtn-danger');
-    case 'error': return btn('start', 'Retry', 'sbtn-primary') + btn('remove', 'Remove', 'sbtn-danger');
+    case 'available': return btn('install', t('pages.containers.install'), 'sbtn-primary is-install');
+    case 'running': return openBtn + btn('stop', t('pages.containers.stop'), 'sbtn-outline') + btn('restart', t('pages.containers.restart'), 'sbtn-outline') + btn('remove', t('pages.containers.remove'), 'sbtn-danger');
+    case 'stopped': return btn('start', t('pages.containers.start'), 'sbtn-primary') + btn('remove', t('pages.containers.remove'), 'sbtn-danger');
+    case 'error': return btn('start', t('pages.containers.retry'), 'sbtn-primary') + btn('remove', t('pages.containers.remove'), 'sbtn-danger');
     default: return '';
   }
 }
@@ -130,16 +133,16 @@ export function appCard(a: AppRow, may: boolean, pending: Pending | undefined): 
     '<div class="apps-card-titles"><div class="apps-card-name">' + esc(a.name) + '</div>' +
     '<div class="apps-card-sub"><span class="apps-card-cat">' + esc(categoryLabel(a.category)) + '</span>' +
     statePill(state) + '</div></div></div>' +
-    '<p class="apps-card-desc">' + esc(a.description || 'No description.') + '</p>' +
+    '<p class="apps-card-desc">' + esc(a.description || t('pages.containers.noDescription')) + '</p>' +
     '<div class="apps-card-meta">' +
-    (a.defaultNetwork ? pill(a.defaultNetwork === 'lan' ? 'On the LAN' : 'Behind NAT', 'muted') : '') +
+    (a.defaultNetwork ? pill(a.defaultNetwork === 'lan' ? t('pages.containers.onLan') : t('pages.containers.behindNat'), 'muted') : '') +
     ps.slice(0, 3).map((p) => pill(p, 'muted')).join('') +
     (ps.length > 3 ? pill('+' + (ps.length - 3), 'muted') : '') + '</div>' +
     (state === 'installing' ? '<div class="apps-shimmer"></div>' : '') +
     (pending?.error ? '<div class="apps-card-error">' + esc(pending.error) + '</div>' : '') +
     (cred && (a.state === 'running' || a.state === 'stopped')
-      ? '<div class="apps-cred"><span>Default login</span><code>' + esc(cred) + '</code>' +
-        '<button type="button" class="apps-copy" data-app-copy="' + esc(cred) + '" title="Copy">Copy</button></div>' : '') +
+      ? '<div class="apps-cred"><span>' + esc(t('pages.containers.defaultLogin')) + '</span><code>' + esc(cred) + '</code>' +
+        '<button type="button" class="apps-copy" data-app-copy="' + esc(cred) + '" title="' + esc(t('common.copy')) + '">' + esc(t('common.copy')) + '</button></div>' : '') +
     '<div class="apps-card-actions">' + actions(a, may, pending) + '</div></article>';
 }
 
@@ -149,13 +152,13 @@ export function drawer(a: AppRow, may: boolean, pending: Pending | undefined): s
   const row = (k: string, v: string): string => (v ? '<div class="apps-kv"><span>' + esc(k) + '</span><b>' + esc(v) + '</b></div>' : '');
   return '<div class="apps-drawer-head">' + tile(a, true) + '<div><h4>' + esc(a.name) + '</h4>' +
     '<div class="apps-card-cat">' + esc(categoryLabel(a.category)) + '</div></div>' +
-    '<button type="button" class="apps-close" data-app-close aria-label="Close">×</button></div>' +
+    '<button type="button" class="apps-close" data-app-close aria-label="' + esc(t('common.close')) + '">×</button></div>' +
     '<p class="apps-drawer-desc">' + esc(a.description || '') + '</p>' +
-    (page ? '<a class="apps-link" href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">Project page ↗</a>' : '') +
-    '<div class="apps-kvs">' + row('State', STATE_WORD[a.state] || a.state) + row('Status', a.status) +
-    row('Network', a.defaultNetwork === 'lan' ? 'On the LAN' : a.defaultNetwork ? 'Behind NAT (internal)' : '') +
-    row('Ports', ports(a).join(', ')) + row('Default login', credentials(a)) + row('Memory', size(a.memory)) +
-    row('CPU', a.cpu) + row('Image size', size(a.appSize)) + row('Data size', size(a.dataSize)) + '</div>' +
+    (page ? '<a class="apps-link" href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">' + esc(t('pages.containers.projectPage')) + '</a>' : '') +
+    '<div class="apps-kvs">' + row(t('common.state'), STATE_WORD[a.state]?.() || a.state) + row(t('common.status'), a.status) +
+    row(t('pages.containers.network'), a.defaultNetwork === 'lan' ? t('pages.containers.onLan') : a.defaultNetwork ? t('pages.containers.behindNatInternal') : '') +
+    row(t('pages.containers.ports'), ports(a).join(', ')) + row(t('pages.containers.defaultLogin'), credentials(a)) + row(t('pages.containers.memory'), size(a.memory)) +
+    row('CPU', a.cpu) + row(t('pages.containers.imageSize'), size(a.appSize)) + row(t('pages.containers.dataSize'), size(a.dataSize)) + '</div>' +
     '<div class="apps-card-actions">' + actions(a, may, pending) + '</div>';
 }
 

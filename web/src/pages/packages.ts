@@ -14,17 +14,18 @@
 
 import { confirmAction } from '../confirm';
 import { esc, el, renderSortHeader, sortMul, debounce, fmtBytes, pill, type SortCol, type SortState, kv } from '../dom';
+import { onLangChange, t } from '../i18n';
 import type { Socket } from '../socket';
 import type { Package, Firmware, Update, PackagesPayload } from '../gen/payloads';
 import type { HandEvents } from '../events-hand';
 
 const COLS: SortCol[] = [
-  { key: 'name', label: 'Package' },
-  { key: 'version', label: 'Version' },
-  { key: 'size', label: 'Size' },
-  { key: 'built', label: 'Built' },
-  { key: 'state', label: 'State' },
-  { key: 'actions', label: '' },
+  { key: 'name', label: () => t('pages.packages.package') },
+  { key: 'version', label: () => t('pages.packages.version') },
+  { key: 'size', label: () => t('pages.packages.size') },
+  { key: 'built', label: () => t('pages.packages.built') },
+  { key: 'state', label: () => t('common.state') },
+  { key: 'actions', label: () => '' },
 ];
 
 const STATE_RANK: Record<string, number> = {
@@ -34,12 +35,12 @@ const STATE_RANK: Record<string, number> = {
 function stateCell(p: Package): string {
   if (p.scheduled) {
     return '<span class="pill pill-warn" title="' + esc(p.scheduled) + '">' +
-      esc(p.scheduledAction || 'scheduled') + ' pending</span>';
+      esc(t('pages.packages.pending', { action: p.scheduledAction || t('pages.packages.scheduled') })) + '</span>';
   }
-  if (p.state === 'installed') return pill('installed', 'ok');
+  if (p.state === 'installed') return pill(t('pages.packages.stInstalled'), 'ok');
   if (p.state === 'disabled') return pill('disabled', 'warn');
-  if (p.state === 'available') return pill('available', 'rx');
-  return pill('unknown', 'muted');
+  if (p.state === 'available') return pill(t('pages.packages.stAvailable'), 'rx');
+  return pill(t('pages.packages.stUnknown'), 'muted');
 }
 
 export function initPackagesPage(socket: Socket, isVisible: (page: string) => boolean): void {
@@ -73,11 +74,11 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
     const dis = busy === p.name ? ' disabled' : '';
     const b = (act: string, label: string, cls?: string): string =>
       '<button class="sbtn ' + (cls === 'undo' ? 'sbtn-warn' : 'sbtn-outline') + ' pkg-act" data-act="' + act +
-      '" data-name="' + esc(p.name) + '"' + dis + '>' + label + '</button>';
-    if (p.scheduled) return b('unschedule', 'Undo', 'undo');
-    if (p.state === 'available') return b('enable', 'Install');
-    if (p.state === 'disabled') return b('enable', 'Enable') + ' ' + b('uninstall', 'Uninstall');
-    if (p.state === 'installed') return b('disable', 'Disable') + ' ' + b('uninstall', 'Uninstall');
+      '" data-name="' + esc(p.name) + '"' + dis + '>' + esc(label) + '</button>';
+    if (p.scheduled) return b('unschedule', t('pages.packages.undo'), 'undo');
+    if (p.state === 'available') return b('enable', t('pages.packages.install'));
+    if (p.state === 'disabled') return b('enable', t('pages.packages.enable')) + ' ' + b('uninstall', t('pages.packages.uninstall'));
+    if (p.state === 'installed') return b('disable', t('pages.packages.disable')) + ' ' + b('uninstall', t('pages.packages.uninstall'));
     return '';
   }
 
@@ -121,7 +122,7 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
     const an = el('pkgActionNote');
     if (an) {
       an.textContent = caps.permitted
-        ? '' : 'read-only - you do not have write access to this router';
+        ? '' : t('pages.packages.readOnly');
     }
 
     tbody!.innerHTML = rows.length
@@ -135,7 +136,7 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
         '<td>' + actionsFor(p) + '</td>' +
         '</tr>').join('')
       : '<tr><td colspan="6" class="empty-state">' +
-        (q ? 'No packages match that search.' : 'Waiting for package data…') + '</td></tr>';
+        esc(q ? t('pages.packages.noMatch') : t('pages.packages.waitingForPackageData')) + '</td></tr>';
 
     tbody!.querySelectorAll<HTMLButtonElement>('.pkg-act').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -158,8 +159,8 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
     if (!pending.length) { card.style.display = 'none'; return; }
     card.style.display = '';
     list.innerHTML = pending
-      .map((p) => esc(p.name) + ' - ' + esc(p.scheduledAction || 'change'))
-      .join(' · ') + ' · nothing has happened yet; the router applies these on reboot';
+      .map((p) => esc(p.name) + ' - ' + esc(p.scheduledAction || t('pages.packages.change')))
+      .join(' · ') + ' · ' + esc(t('pages.packages.nothingYet'));
     const btn = el<HTMLButtonElement>('pkgApplyBtn');
     if (btn) btn.disabled = !caps.permitted;
   }
@@ -177,7 +178,7 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
     // one that refuses on click, is worse than none.
     const updateBtn = (caps.permitted && u.updateAvailable && u.latestVersion)
       ? ' <button class="sbtn sbtn-warn is-sm" data-upgrade-open'
-        + ' style="margin-left:.4rem">Update</button>'
+        + ' style="margin-left:.4rem">' + esc(t('pages.packages.update')) + '</button>'
       : '';
 
     let html = '';
@@ -185,7 +186,7 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
       (u.updateAvailable ? ' → ' + esc(u.latestVersion) : '') + updateBtn,
       u.updateAvailable ? 'warn' : 'on');
     if (f.isRouterboard) {
-      html += kv('Firmware', esc(f.currentFirmware || '-') +
+      html += kv(t('pages.packages.firmware'), esc(f.currentFirmware || '-') +
         (f.upgradeAvailable ? ' → ' + esc(f.upgradeFirmware) : ''), f.upgradeAvailable ? 'warn' : 'on');
     }
     // THE ROUTER'S STATUS TEXT IS NOT ALWAYS TRUE, and saying it anyway made
@@ -200,12 +201,12 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
     // "unavailable" needs to reach the operator. Kept in step by hand; the two
     // render differently enough that one function would not serve both.
     const upToDate = !u.updateAvailable && !!u.latestVersion;
-    html += kv('Update status', esc(upToDate ? 'Up to date' : (u.status || '-')),
+    html += kv(t('pages.packages.updateStatus'), esc(upToDate ? t('pages.packages.upToDate') : (u.status || '-')),
       u.updateAvailable ? 'warn' : 'off');
-    html += kv('Channel', esc(u.channel || '-'));
+    html += kv(t('pages.packages.channel'), esc(u.channel || '-'));
     if (f.isRouterboard) {
-      html += kv('Minimum firmware', esc(f.minimumFirmware || '-'));
-      html += kv('Board', esc(f.boardName || '-') + (f.model ? ' (' + esc(f.model) + ')' : ''));
+      html += kv(t('pages.packages.minimumFirmware'), esc(f.minimumFirmware || '-'));
+      html += kv(t('pages.packages.board'), esc(f.boardName || '-') + (f.model ? ' (' + esc(f.model) + ')' : ''));
     }
     body.innerHTML = html;
     renderRouterboard();
@@ -247,33 +248,31 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
     html += '<div class="kv-item"><div class="kv-key">RouterBOOT</div><div class="kv-val' +
       (pending ? ' warn' : ' on') + '">' + esc(f.currentFirmware || '-') +
       (pending ? ' → ' + esc(f.upgradeFirmware) : '') + '</div></div>';
-    html += '<div class="kv-item"><div class="kv-key">Status</div><div class="kv-val' +
+    html += '<div class="kv-item"><div class="kv-key">' + esc(t('common.status')) + '</div><div class="kv-val' +
       (pending ? ' warn' : ' on') + '">' +
-      (pending ? 'An upgrade is available' : 'Up to date with RouterOS') + '</div></div>';
+      esc(pending ? t('pages.packages.upgradeAvailable') : t('pages.packages.upToDateWithRos')) + '</div></div>';
     html += '</div>';
 
     html += '<div class="pkg-rb-actions">';
     if (f.autoUpgrade === null || f.autoUpgrade === undefined) {
-      html += '<span class="muted-note">Auto-upgrade could not be read from this router.</span>';
+      html += '<span class="muted-note">' + esc(t('pages.packages.autoUnknown')) + '</span>';
     } else if (caps.permitted) {
       html += '<label class="stoggle stoggle-bare">' +
-        '<span class="stoggle-label">Upgrade automatically</span>' +
+        '<span class="stoggle-label">' + esc(t('pages.packages.upgradeAutomatically')) + '</span>' +
         '<span class="stoggle-switch"><input type="checkbox" id="pkgAutoUpgrade"' +
         (f.autoUpgrade ? ' checked' : '') +
         '><span class="stoggle-track"></span><span class="stoggle-thumb"></span></span></label>';
     } else {
-      html += '<span class="muted-note">Upgrades automatically: ' +
-        (f.autoUpgrade ? 'yes' : 'no') + '</span>';
+      html += '<span class="muted-note">' + esc(t('pages.packages.upgradesAutomatically',
+        { value: f.autoUpgrade ? t('pages.dns.yes') : t('pages.dns.no') })) + '</span>';
     }
     if (caps.permitted) {
       html += '<button id="pkgFwUpgradeBtn" class="sbtn ' + (pending ? 'sbtn-warn' : 'sbtn-outline') +
-        '" type="button"' + (pending ? '' : ' disabled') + '>Upgrade &amp; Reboot</button>';
+        '" type="button"' + (pending ? '' : ' disabled') + '>' + esc(t('pages.packages.upgradeReboot')) + '</button>';
     }
     html += '</div>';
     html += '</div>';
-    html += '<p class="muted-note" style="margin:.7rem 0 0">RouterBOOT is the bootloader, upgraded ' +
-      'separately from RouterOS and applied by a reboot. With auto-upgrade on, the board writes it ' +
-      'itself on the next boot after a RouterOS upgrade.</p>';
+    html += '<p class="muted-note" style="margin:.7rem 0 0">' + esc(t('pages.packages.routerbootNote')) + '</p>';
     box.innerHTML = html;
 
     const up = el<HTMLButtonElement>('pkgFwUpgradeBtn');
@@ -283,10 +282,10 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
         const name = caps.routerName || '';
         // Confirmed, then sent WITH THE ROUTER'S NAME, which the server checks:
         // see confirm.ts for why the name is no longer typed.
-        void confirmAction({ title: 'Upgrade RouterBOOT?', message: 'This writes the RouterBOOT firmware and reboots the router.',
-          subject: name, confirmLabel: 'Upgrade and reboot', danger: true }).then((yes) => {
+        void confirmAction({ title: t('pages.packages.upgradeBootTitle'), message: t('pages.packages.upgradeBootMessage'),
+          subject: name, confirmLabel: t('pages.packages.upgradeAndReboot'), danger: true }).then((yes) => {
           if (!yes) return;
-          setStatus('Upgrading RouterBOOT - the router will reboot');
+          setStatus(t('pages.packages.upgradingBoot'));
           socket.emit('packages:fwupgrade', { confirm: name });
         });
       });
@@ -299,7 +298,7 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
         // until a reply says otherwise: the collector's refresh redraws it.
         const on = auto.checked;
         auto.checked = !!(data && data.firmware && data.firmware.autoUpgrade);
-        setStatus(on ? 'Turning auto-upgrade on…' : 'Turning auto-upgrade off…');
+        setStatus(on ? t('pages.packages.turningOn') : t('pages.packages.turningOff'));
         socket.emit('packages:autoupgrade', { on });
       });
     }
@@ -323,7 +322,7 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
     if (hint) hint.style.display = c.available ? 'none' : '';
     set('pkgSumDisabled', c.disabled === undefined ? '-' : String(c.disabled));
     set('pkgSumUpdate', data.update && data.update.updateAvailable
-      ? (data.update.latestVersion || 'update')
+      ? (data.update.latestVersion || t('pages.packages.updateWord'))
       : (data.update && data.update.installedVersion) || '-');
   }
 
@@ -343,32 +342,32 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
 
   socket.on('packages:ok', (d) => {
     busy = '';
-    if (d && d.action === 'apply') setStatus('Applying changes - the router is rebooting');
-    else if (d && d.action === 'check') setStatus('Update check finished');
-    else if (d && d.action === 'fwupgrade') setStatus('RouterBOOT written - the router is rebooting');
-    else if (d && d.action === 'reboot') setStatus('The router is rebooting');
+    if (d && d.action === 'apply') setStatus(t('pages.packages.applying'));
+    else if (d && d.action === 'check') setStatus(t('pages.packages.checkFinished'));
+    else if (d && d.action === 'fwupgrade') setStatus(t('pages.packages.bootWritten'));
+    else if (d && d.action === 'reboot') setStatus(t('pages.packages.rebooting'));
     else if (d && d.action === 'autoupgrade') {
-      setStatus(d.on ? 'Auto-upgrade is on' : 'Auto-upgrade is off');
+      setStatus(d.on ? t('pages.packages.autoOn') : t('pages.packages.autoOff'));
     }
   });
 
   socket.on('packages:error', (d) => {
     busy = '';
     const msg: Record<string, string> = {
-      denied: 'You do not have write access to this router',
-      unavailable: 'Package collection is not running for this router',
-      'bad-request': 'Invalid request',
-      'no-such-package': 'That package is no longer listed',
-      'router-write-policy': 'The RouterOS user needs write permission for this',
-      unsupported: 'This router does not support that command',
-      'confirm-mismatch': 'The router name did not match - nothing was applied',
-      'nothing-scheduled': 'There are no scheduled changes to apply',
-      'no-routerboard': 'This device has no RouterBOOT to upgrade',
-      'firmware-current': 'The bootloader already matches the firmware on the board',
-      'outcome-unknown': 'The router accepted the change but it could not be confirmed',
-      'rate-limited': 'Too many changes to this router in the last minute',
+      denied: t('pages.packages.noWrite'),
+      unavailable: t('pages.packages.err.unavailable'),
+      'bad-request': t('pages.packages.err.badRequest'),
+      'no-such-package': t('pages.packages.err.noSuchPackage'),
+      'router-write-policy': t('pages.packages.err.writePolicy'),
+      unsupported: t('pages.packages.err.unsupported'),
+      'confirm-mismatch': t('pages.packages.err.confirmMismatch'),
+      'nothing-scheduled': t('pages.packages.err.nothingScheduled'),
+      'no-routerboard': t('pages.packages.err.noRouterboard'),
+      'firmware-current': t('pages.packages.err.firmwareCurrent'),
+      'outcome-unknown': t('pages.packages.err.outcomeUnknown'),
+      'rate-limited': t('pages.packages.err.rateLimited'),
     };
-    setStatus((d && d.code && msg[d.code]) || (d && d.message) || 'Action failed');
+    setStatus((d && d.code && msg[d.code]) || (d && d.message) || t('pages.packages.actionFailed'));
     if (isVisible('packages')) render();
   });
 
@@ -380,14 +379,17 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
     if (data) render();
   });
 
+  // Headers, statuses and the firmware card are code-built: written again in the new language.
+  onLangChange(() => { if (data) { renderSummary(); render(); } });
+
   const se = el<HTMLInputElement>('packagesSearch');
   if (se) se.addEventListener('input', debounce(render, 150));
 
   const chk = el('pkgCheckBtn');
   if (chk) {
     chk.addEventListener('click', () => {
-      if (!caps.permitted) { setStatus('You do not have write access to this router'); return; }
-      setStatus('Checking for updates…');
+      if (!caps.permitted) { setStatus(t('pages.packages.noWrite')); return; }
+      setStatus(t('pages.packages.checking'));
       // NO PAYLOAD, matching the live page (`../MikroDash/public/app.js:13027`).
       // The Go handler ignores `in.Data` for this event, so `{}` did nothing -
       // but an argument the original does not send is still a difference on the
@@ -400,12 +402,12 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
   const reboot = el('pkgRebootBtn');
   if (reboot) {
     reboot.addEventListener('click', () => {
-      if (!caps.permitted) { setStatus('You do not have write access to this router'); return; }
+      if (!caps.permitted) { setStatus(t('pages.packages.noWrite')); return; }
       const name = caps.routerName || '';
-      void confirmAction({ title: 'Reboot the router?', message: 'It will be unreachable for a minute or two.',
-        subject: name, confirmLabel: 'Reboot', danger: true }).then((yes) => {
+      void confirmAction({ title: t('pages.packages.rebootTitle'), message: t('pages.packages.rebootMessage'),
+        subject: name, confirmLabel: t('pages.packages.rebootLabel'), danger: true }).then((yes) => {
         if (!yes) return;
-        setStatus('Rebooting…');
+        setStatus(t('pages.packages.rebootingEllipsis'));
         socket.emit('packages:reboot', { confirm: name });
       });
     });
@@ -416,8 +418,8 @@ export function initPackagesPage(socket: Socket, isVisible: (page: string) => bo
     apply.addEventListener('click', () => {
       if (!caps.permitted) return;
       const name = caps.routerName || '';
-      void confirmAction({ title: 'Apply the package changes?', message: 'This applies every scheduled change and reboots the router.',
-        subject: name, confirmLabel: 'Apply and reboot', danger: true }).then((yes) => {
+      void confirmAction({ title: t('pages.packages.applyTitle'), message: t('pages.packages.applyMessage'),
+        subject: name, confirmLabel: t('pages.packages.applyAndReboot'), danger: true }).then((yes) => {
         if (yes) socket.emit('packages:apply', { confirm: name });
       });
     });

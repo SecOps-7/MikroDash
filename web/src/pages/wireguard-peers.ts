@@ -35,6 +35,7 @@ import { copyText, el, esc, fmtBytes, pill, renderSortHeader, resRow, sortRows }
 import type { SortState } from '../dom';
 import type { Socket } from '../socket';
 import type { Tunnel } from '../gen/payloads';
+import { onLangChange, t } from '../i18n';
 import { mountAdds, mountRows } from '../resource';
 import { openAreaPanel, registerAreaPanel } from './area';
 
@@ -73,7 +74,7 @@ function hsToSecs(s: string): number {
  */
 function hsBadge(handshake: string, state: string): string {
   if (state === 'never' || !handshake || handshake === 'never') {
-    return pill('Never connected', 'muted');
+    return pill(t('pages.wireguard.neverConnected'), 'muted');
   }
   const secs = hsToSecs(handshake);
   const tone = secs < 180 ? 'ok' : secs < 600 ? 'warn' : 'err';
@@ -179,19 +180,19 @@ function prefixKey(text: string): string {
 }
 
 const COLS = [
-  { key: 'name', label: 'Peer' },
-  { key: 'interface', label: 'Interface' },
-  { key: 'state', label: 'Status' },
-  { key: 'lastHandshake', label: 'Handshake' },
-  { key: 'allowedIp', label: 'Allowed Addresses' },
-  { key: 'endpoint', label: 'Endpoint' },
-  { key: 'keepalive', label: 'Keepalive' },
-  { key: '', label: 'Rx / Tx', style: 'text-align:right' },
+  { key: 'name', label: () => t('pages.wireguard.peer') },
+  { key: 'interface', label: () => t('common.interface') },
+  { key: 'state', label: () => t('common.status') },
+  { key: 'lastHandshake', label: () => t('pages.wireguard.handshake') },
+  { key: 'allowedIp', label: () => t('pages.wireguard.allowedAddresses') },
+  { key: 'endpoint', label: () => t('pages.wireguard.endpoint') },
+  { key: 'keepalive', label: () => t('pages.wireguard.keepalive') },
+  { key: '', label: () => 'Rx / Tx', style: 'text-align:right' },
   // NOT SORTABLE, and not a field: the Config button. A viewer who may not
   // reveal a configuration still sees it - the server refuses and audits the
   // attempt, and hiding a button is not an access control. See
   // internal/server/wireguard.go.
-  { key: '', label: '', style: 'text-align:right' },
+  { key: '', label: () => '', style: 'text-align:right' },
 ];
 
 const sort: SortState = { col: 'name', dir: 'asc' };
@@ -229,7 +230,7 @@ export function initWireguardPeers(socket: Socket): void {
     if (!modal || !pre || !qr || !note) return;
     wipeConfig();
     modal.hidden = false;
-    if (note) note.textContent = 'Asking the router…';
+    if (note) note.textContent = t('pages.wireguard.asking');
 
     const q = '?routerId=' + encodeURIComponent(routerId) +
       '&publicKey=' + encodeURIComponent(publicKey);
@@ -238,10 +239,10 @@ export function initWireguardPeers(socket: Socket): void {
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
         note.textContent = (body && body.error) ? String(body.error)
-          : 'The router did not return a configuration.';
+          : t('pages.wireguard.noConfig');
         return;
       }
-      if (title) title.textContent = 'Client configuration - ' + String(body.peer || '');
+      if (title) title.textContent = t('pages.wireguard.clientConfigPeer', { peer: String(body.peer || '') });
       // THE CONFIG IS TEXT, so it goes in as text. `textContent`, never
       // `innerHTML`: it is the operator's own router data and it is not markup.
       pre.textContent = String(body.config || '');
@@ -253,7 +254,7 @@ export function initWireguardPeers(socket: Socket): void {
       const dl = el<HTMLAnchorElement>('wgConfDownload');
       if (dl) dl.href = '/api/wireguard/peer-config' + q + '&download=1';
     } catch {
-      note.textContent = 'Could not reach this server.';
+      note.textContent = t('pages.wireguard.noServer');
     }
   }
 
@@ -273,46 +274,45 @@ export function initWireguardPeers(socket: Socket): void {
     if (!body) return;
     if (!last.length) {
       body.innerHTML = '<tr><td colspan="' + COLS.length +
-        '"><div class="empty-state">No peers yet. Add one to hand a device its configuration.</div></td></tr>';
+        '"><div class="empty-state">' + esc(t('pages.wireguard.noPeers')) + '</div></td></tr>';
       return;
     }
 
     const clashing = overlappingPeers(last);
     const rows = sortRows(last, sort.col, sort.dir);
-    body.innerHTML = rows.map((t) => {
-      const rxR = t.rxRate || 0;
-      const txR = t.txRate || 0;
+    body.innerHTML = rows.map((peer) => {
+      const rxR = peer.rxRate || 0;
+      const txR = peer.txRate || 0;
       const rate = (rxR > 0 || txR > 0)
         ? '<span style="color:var(--accent-rx)">↓ ' + esc(fmtBytes(Math.round(rxR))) + '/s</span> ' +
           '<span style="color:var(--accent-tx)">↑ ' + esc(fmtBytes(Math.round(txR))) + '/s</span>'
-        : '<span style="color:var(--accent-rx)">↓ ' + esc(fmtBytes(t.rx || 0)) + '</span> ' +
-          '<span style="color:var(--accent-tx)">↑ ' + esc(fmtBytes(t.tx || 0)) + '</span>';
-      const config = '<button class="sbtn sbtn-outline is-sm" data-wg-config="' + esc(t.publicKey) +
-        '" title="Show this peer\'s client configuration and QR code">Config</button>';
+        : '<span style="color:var(--accent-rx)">↓ ' + esc(fmtBytes(peer.rx || 0)) + '</span> ' +
+          '<span style="color:var(--accent-tx)">↑ ' + esc(fmtBytes(peer.tx || 0)) + '</span>';
+      const config = '<button class="sbtn sbtn-outline is-sm" data-wg-config="' + esc(peer.publicKey) +
+        '" title="' + esc(t('pages.wireguard.showConfigTitle')) + '">' + esc(t('pages.wireguard.config')) + '</button>';
       const flags =
-        (t.disabled ? pill('disabled', 'warn') + ' ' : '') +
-        (t.responder ? pill('responder', 'rx') + ' ' : '') +
-        (clashing.has(t.publicKey)
-          ? '<span class="pill pill-err" title="Another peer on this interface claims the same allowed address. WireGuard routes by longest prefix, so only one of them will ever receive that traffic.">overlap</span>'
+        (peer.disabled ? pill('disabled', 'warn') + ' ' : '') +
+        (peer.responder ? pill('responder', 'rx') + ' ' : '') +
+        (clashing.has(peer.publicKey)
+          ? '<span class="pill pill-err" title="' + esc(t('pages.wireguard.overlapTitle')) + '">' + esc(t('pages.wireguard.overlap')) + '</span>'
           : '');
-      return '<tr' + resRow(t.id, t.publicKey, 'wgPeer') + '>' +
-        '<td style="font-weight:600">' + esc(t.name || '-') + '</td>' +
-        '<td>' + esc(t.interface || '-') + '</td>' +
-        '<td>' + hsBadge(t.lastHandshake, t.state) + '</td>' +
-        '<td>' + esc(t.lastHandshake || '-') + '</td>' +
-        '<td>' + esc(t.allowedIp || '-') +
+      return '<tr' + resRow(peer.id, peer.publicKey, 'wgPeer') + '>' +
+        '<td style="font-weight:600">' + esc(peer.name || '-') + '</td>' +
+        '<td>' + esc(peer.interface || '-') + '</td>' +
+        '<td>' + hsBadge(peer.lastHandshake, peer.state) + '</td>' +
+        '<td>' + esc(peer.lastHandshake || '-') + '</td>' +
+        '<td>' + esc(peer.allowedIp || '-') +
           (flags ? ' ' + flags : '') + '</td>' +
-        '<td>' + esc(t.endpoint || '-') + '</td>' +
-        '<td>' + esc(t.keepalive || '-') + '</td>' +
+        '<td>' + esc(peer.endpoint || '-') + '</td>' +
+        '<td>' + esc(peer.keepalive || '-') + '</td>' +
         '<td style="text-align:right">' + rate + '</td>' +
         '<td style="text-align:right">' + config + '</td>' +
         '</tr>';
     }).join('');
   }
 
-  function layout(h: HTMLElement): void {
-    h.innerHTML =
-      '<div class="hdr-actions" style="justify-content:flex-end;margin-bottom:.5rem">' +
+  function markup(): string {
+    return '<div class="hdr-actions" style="justify-content:flex-end;margin-bottom:.5rem">' +
         '<span data-res-add="wgPeer"></span>' +
       '</div>' +
       '<div class="table-responsive">' +
@@ -323,9 +323,9 @@ export function initWireguardPeers(socket: Socket): void {
       '</div>' +
       '<div class="apps-modal" id="wgConfModal" hidden>' +
         '<div class="apps-modal-card" style="width:min(720px,94vw)">' +
-          '<h3 class="card-title" id="wgConfTitle">Client configuration</h3>' +
+          '<h3 class="card-title" id="wgConfTitle">' + esc(t('pages.wireguard.clientConfig')) + '</h3>' +
           '<p style="font-size:.78rem;color:var(--accent-err);margin:.3rem 0 .6rem">' +
-            'This contains the client\'s private key. Anyone who has it can join your network.' +
+            esc(t('pages.wireguard.privateKeyWarning')) +
           '</p>' +
           '<div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start">' +
             '<div id="wgConfQR" style="width:min(240px,60vw)"></div>' +
@@ -334,12 +334,16 @@ export function initWireguardPeers(socket: Socket): void {
           '</div>' +
           '<p id="wgConfNote" style="font-size:.75rem;color:var(--text-muted);margin:.6rem 0 0"></p>' +
           '<div class="hdr-actions" style="justify-content:flex-end;gap:.4rem;margin-top:.8rem">' +
-            '<button class="sbtn sbtn-outline" data-wg-copy>Copy</button>' +
-            '<a class="sbtn sbtn-primary" id="wgConfDownload" download>Download</a>' +
-            '<button class="sbtn sbtn-outline" data-wg-close>Close</button>' +
+            '<button class="sbtn sbtn-outline" data-wg-copy>' + esc(t('common.copy')) + '</button>' +
+            '<a class="sbtn sbtn-primary" id="wgConfDownload" download>' + esc(t('pages.wireguard.download')) + '</a>' +
+            '<button class="sbtn sbtn-outline" data-wg-close>' + esc(t('common.close')) + '</button>' +
           '</div>' +
         '</div>' +
       '</div>';
+  }
+
+  function layout(h: HTMLElement): void {
+    h.innerHTML = markup();
     renderSortHeader('wgPeerHead', COLS, sort, draw);
 
     h.addEventListener('click', (e) => {
@@ -392,6 +396,17 @@ export function initWireguardPeers(socket: Socket): void {
   });
 
   document.addEventListener('mikrodash:pagechange', () => { wipeConfig(); });
+
+  // The tab's markup is built once, so a language change builds it again. A
+  // configuration dialog left open is closed (and wiped) rather than half-translated.
+  onLangChange(() => {
+    if (!host) return;
+    wipeConfig();
+    host.innerHTML = markup();
+    renderSortHeader('wgPeerHead', COLS, sort, draw);
+    document.dispatchEvent(new CustomEvent('mikrodash:resmount'));
+    draw();
+  });
 
   // ── AN APPROVED ASSISTANT ACTION OPENS THE DIALOG, NOT THE MODEL ─────────
   //

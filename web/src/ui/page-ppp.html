@@ -3,19 +3,19 @@
 
       <div class="wl-summary-row wl-summary-row-4">
         <div class="wl-summary-card">
-          <div class="wl-summary-title">Active Sessions</div>
+          <div data-i18n="pages.ppp.activeSessions" class="wl-summary-title">Active Sessions</div>
           <div class="fa-stat-val" id="pppSumCount">-</div>
         </div>
         <div class="wl-summary-card">
-          <div class="wl-summary-title">Services</div>
+          <div data-i18n="pages.ppp.services" class="wl-summary-title">Services</div>
           <div class="fa-stat-val" id="pppSumServices" style="font-size:.8rem">-</div>
         </div>
         <div class="wl-summary-card">
-          <div class="wl-summary-title">Download</div>
+          <div data-i18n="pages.ppp.download" class="wl-summary-title">Download</div>
           <div class="fa-stat-val" id="pppSumRx">-</div>
         </div>
         <div class="wl-summary-card">
-          <div class="wl-summary-title">Upload</div>
+          <div data-i18n="pages.ppp.upload" class="wl-summary-title">Upload</div>
           <div class="fa-stat-val" id="pppSumTx">-</div>
         </div>
       </div>
@@ -33,16 +33,16 @@
            follow the tab, because there is exactly one of it. -->
       <div class="card" id="pppCfgCard">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
-          <div class="stab-bar" id="pppCfgTabBar" role="tablist" aria-label="PPP configuration">
+          <div data-i18n-attr="aria-label:pages.ppp.pppConfiguration" class="stab-bar" id="pppCfgTabBar" role="tablist" aria-label="PPP configuration">
             <button class="stab active" data-ppptab="secrets" role="tab" aria-selected="true"
-                    aria-controls="ppptab-secrets" id="pppTabBtn-secrets">Secrets <span id="pppSecretBadge" class="card-badge" style="margin-left:.3rem">0</span></button>
+                    aria-controls="ppptab-secrets" id="pppTabBtn-secrets"><span data-i18n="pages.ppp.secrets">Secrets</span> <span id="pppSecretBadge" class="card-badge" style="margin-left:.3rem">0</span></button>
             <button class="stab" data-ppptab="profiles" role="tab" aria-selected="false"
-                    aria-controls="ppptab-profiles" id="pppTabBtn-profiles">Profiles <span id="pppProfileBadge" class="card-badge" style="margin-left:.3rem">0</span></button>
-            <button class="stab" data-ppptab="servers" role="tab" aria-selected="false"
+                    aria-controls="ppptab-profiles" id="pppTabBtn-profiles"><span data-i18n="pages.ppp.profiles">Profiles</span> <span id="pppProfileBadge" class="card-badge" style="margin-left:.3rem">0</span></button>
+            <button data-i18n="pages.ppp.pppoeServers" class="stab" data-ppptab="servers" role="tab" aria-selected="false"
                     aria-controls="ppptab-servers" id="pppTabBtn-servers">PPPoE Servers</button>
           </div>
           <div class="hdr-actions">
-            <input id="pppSecretSearch" class="sform-input sform-sm"
+            <input data-i18n-attr="placeholder:pages.ppp.searchUserProfileOrAddress" id="pppSecretSearch" class="sform-input sform-sm"
                    placeholder="Search user, profile or address&hellip;" style="flex:0 1 260px;width:260px"/>
             <!-- Which resource this means follows the active tab: ppp.ts rewrites
                  data-res-add and fires mikrodash:resmount. data-res-add-dynamic
@@ -64,7 +64,7 @@
                           <col style="width:14%"><col style="width:14%"><col style="width:19%"></colgroup>
                 <thead><tr id="pppSecretThead"></tr></thead>
                 <tbody id="pppSecretTable" data-res-rows="pppSecret">
-                  <tr><td colspan="8" class="empty-state">Waiting for PPP secrets&hellip;</td></tr>
+                  <tr><td data-i18n="pages.ppp.waitingForPppSecrets" colspan="8" class="empty-state">Waiting for PPP secrets&hellip;</td></tr>
                 </tbody>
               </table>
             </div>
@@ -75,9 +75,9 @@
             <div class="data-scroll" style="max-height:360px;overflow-y:auto">
               <table class="table table-vcenter mb-0" style="table-layout:fixed;width:100%;min-width:640px">
                 <colgroup><col style="width:24%"><col style="width:20%"><col style="width:20%"><col style="width:18%"><col style="width:18%"></colgroup>
-                <thead><tr><th>Name</th><th>Local Address</th><th>Remote Address</th><th>Rate Limit</th><th>Encryption</th></tr></thead>
+                <thead><tr><th data-i18n="common.name">Name</th><th data-i18n="pages.ppp.localAddress">Local Address</th><th data-i18n="pages.ppp.remoteAddress">Remote Address</th><th data-i18n="pages.ppp.rateLimit">Rate Limit</th><th data-i18n="pages.ppp.encryption">Encryption</th></tr></thead>
                 <tbody id="pppProfileTable" data-res-rows="pppProfile">
-                  <tr><td colspan="5" class="empty-state">Waiting for PPP configuration&hellip;</td></tr>
+                  <tr><td data-i18n="pages.ppp.waitingForPppConfiguration" colspan="5" class="empty-state">Waiting for PPP configuration&hellip;</td></tr>
                 </tbody>
               </table>
             </div>
@@ -88,9 +88,9 @@
             <div class="data-scroll" style="max-height:360px;overflow-y:auto">
               <table class="table table-vcenter mb-0" style="table-layout:fixed;width:100%;min-width:640px">
                 <colgroup><col style="width:26%"><col style="width:26%"><col style="width:24%"><col style="width:24%"></colgroup>
-                <thead><tr><th>Service Name</th><th>Interface</th><th>Sessions</th><th>State</th></tr></thead>
+                <thead><tr><th data-i18n="pages.ppp.serviceName">Service Name</th><th data-i18n="common.interface">Interface</th><th data-i18n="pages.ppp.sessions">Sessions</th><th data-i18n="common.state">State</th></tr></thead>
                 <tbody id="pppServerTable">
-                  <tr><td colspan="4" class="empty-state">Waiting for PPP configuration&hellip;</td></tr>
+                  <tr><td data-i18n="pages.ppp.waitingForPppConfiguration" colspan="4" class="empty-state">Waiting for PPP configuration&hellip;</td></tr>
                 </tbody>
               </table>
             </div>
@@ -100,13 +100,13 @@
       </div>
 
       <div class="card" id="pppCard" style="margin-top:.85rem">
-        <div class="stale-overlay">&#9679; stale</div>
+        <div data-i18n="common.stale" class="stale-overlay">&#9679; stale</div>
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Active Sessions</h3>
+            <h3 data-i18n="pages.ppp.activeSessions" class="card-title mb-0">Active Sessions</h3>
             <span id="pppBadge" class="card-badge">0</span>
           </div>
-          <input id="pppSearch" class="sform-input sform-sm"
+          <input data-i18n-attr="placeholder:pages.ppp.searchUserAddressOrCaller" id="pppSearch" class="sform-input sform-sm"
                  placeholder="Search user, address or caller id…" style="flex:0 1 280px;width:280px"/>
         </div>
         <div class="card-body p-0">
@@ -116,7 +116,7 @@
                         <col style="width:11%"><col style="width:17%"><col style="width:17%"></colgroup>
               <thead><tr id="pppThead"></tr></thead>
               <tbody id="pppTable">
-                <tr><td colspan="7" class="empty-state">Waiting for PPP data&hellip;</td></tr>
+                <tr><td data-i18n="pages.ppp.waitingForPppData" colspan="7" class="empty-state">Waiting for PPP data&hellip;</td></tr>
               </tbody>
             </table>
           </div>

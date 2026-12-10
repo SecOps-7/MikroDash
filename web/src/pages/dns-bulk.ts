@@ -12,6 +12,7 @@
 import { esc, el } from '../dom';
 import { confirmAction } from '../confirm';
 import { featureOn, onFeatures } from '../caps';
+import { onLangChange, t } from '../i18n';
 import type { DNSStaticEntry } from '../gen/payloads';
 
 /** One job's state, as `GET /api/dns/bulk` answers it (`DNSBulkJob` in Go). */
@@ -41,21 +42,21 @@ interface BulkRequest {
 /** What a finished job did, in one line. */
 export function jobSummary(j: BulkJob): string {
   const bits: string[] = [];
-  if (j.added) bits.push(j.added + ' added');
-  if (j.changed) bits.push(j.changed + ' changed');
-  if (j.removed) bits.push(j.removed + ' removed');
-  if (j.failed) bits.push(j.failed + ' failed');
-  if (j.unconfirmed) bits.push(j.unconfirmed + ' not confirmed by the read-back');
-  if (j.state === 'stopped') bits.push('stopped');
+  if (j.added) bits.push(t('pages.dns.jobAdded', { n: j.added }));
+  if (j.changed) bits.push(t('pages.dns.jobChanged', { n: j.changed }));
+  if (j.removed) bits.push(t('pages.dns.jobRemoved', { n: j.removed }));
+  if (j.failed) bits.push(t('pages.dns.jobFailed', { n: j.failed }));
+  if (j.unconfirmed) bits.push(t('pages.dns.jobUnconfirmed', { n: j.unconfirmed }));
+  if (j.state === 'stopped') bits.push(t('pages.dns.jobStopped'));
   const errs = j.errors.length ? ': ' + j.errors.slice(0, 2).join(' · ') : '';
-  return (bits.join(', ') || 'nothing to do') + errs;
+  return (bits.join(', ') || t('pages.dns.jobNothing')) + errs;
 }
 
 /** A running job's progress, in one line. */
 export function jobProgress(j: BulkJob, now = Date.now()): string {
   const wait = j.waitingUntil > now
-    ? ', waiting ' + Math.ceil((j.waitingUntil - now) / 1000) + ' s for the write limit' : '';
-  return j.done + ' of ' + j.total + ' commands' + wait;
+    ? t('pages.dns.jobWaiting', { n: Math.ceil((j.waitingUntil - now) / 1000) }) : '';
+  return t('pages.dns.jobProgress', { done: j.done, total: j.total }) + wait;
 }
 
 /** Follow a job to the end: `onProgress` sees every poll. */
@@ -63,7 +64,7 @@ export function followJob(id: string, onProgress: (j: BulkJob) => void): Promise
   return new Promise<BulkJob>((resolve, reject) => {
     const poll = (): void => {
       fetch('/api/dns/bulk?id=' + encodeURIComponent(id), { credentials: 'same-origin' })
-        .then((r) => (r.ok ? r.json() : Promise.reject(new Error('the job was lost'))))
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(t('pages.dns.jobLost')))))
         .then((j: BulkJob) => {
           onProgress(j);
           if (j.state === 'running') setTimeout(poll, 1000);
@@ -85,7 +86,7 @@ function runBulkJob(body: BulkRequest, onProgress: (j: BulkJob) => void): Promis
     .then((d) => {
       if (!d || d.ok !== true) {
         const errs = ((d && d.errors) || []) as string[];
-        throw new Error(((d && (d.code || d.error)) || 'refused') +
+        throw new Error(((d && (d.code || d.error)) || t('pages.dns.refusedWord')) +
           (errs.length ? ': ' + errs.slice(0, 3).join(' · ') : ''));
       }
       onProgress(d.job as BulkJob);
@@ -183,7 +184,7 @@ export function initDnsBulk(activeRouter: () => string, rerender: () => void): D
     const exp = el('dnsExportTools');
     if (exp) exp.style.display = on() ? '' : 'none';
     const n = el('dnsBulkCount');
-    if (n) n.textContent = picked.size + ' selected';
+    if (n) n.textContent = t('pages.dns.nSelected', { n: picked.size });
     el('dnsBulkBar')?.querySelectorAll<HTMLButtonElement>('button').forEach((b) => { b.disabled = busy; });
   }
 
@@ -196,15 +197,15 @@ export function initDnsBulk(activeRouter: () => string, rerender: () => void): D
     if (!routerId || busy) return;
     busy = true;
     syncBar();
-    note('starting…');
+    note(t('pages.dns.starting'));
     runBulkJob({ ...body, routerId }, (j) => note(jobProgress(j)))
       .then((j) => { note(jobSummary(j)); picked.clear(); })
-      .catch((e: Error) => note('refused: ' + e.message))
+      .catch((e: Error) => note(t('pages.dns.refusedNote', { error: e.message })))
       .then(() => { busy = false; syncBar(); rerender(); });
   }
 
   function patch(values: Record<string, unknown>, rows: DNSStaticEntry[], what: string): void {
-    if (!rows.length) { note('none of the selected entries take that'); return; }
+    if (!rows.length) { note(t('pages.dns.noneTakeThat')); return; }
     submit({ label: what + ' on ' + rows.length + ' entries', set: [{ ids: rows.map((e) => e.id), patch: values }] });
   }
 
@@ -221,9 +222,9 @@ export function initDnsBulk(activeRouter: () => string, rerender: () => void): D
   el('dnsBulkDisable')?.addEventListener('click', () => patch({ disabled: true }, chosen(), 'disable'));
   el('dnsBulkRemove')?.addEventListener('click', async () => {
     const rows = chosen();
-    if (!rows.length || !(await confirmAction({ title: 'Remove the DNS entries?',
-      message: 'Remove ' + rows.length + ' static DNS entries from this router?',
-      confirmLabel: 'Remove', danger: true }))) return;
+    if (!rows.length || !(await confirmAction({ title: t('pages.dns.removeEntriesTitle'),
+      message: t('pages.dns.removeEntriesMessage', { n: rows.length }),
+      confirmLabel: t('pages.dns.remove'), danger: true }))) return;
     submit({ label: 'remove ' + rows.length + ' entries', remove: rows.map((e) => e.id) });
   });
   el('dnsBulkClear')?.addEventListener('click', () => { picked.clear(); syncBar(); rerender(); });
@@ -251,14 +252,14 @@ export function initDnsBulk(activeRouter: () => string, rerender: () => void): D
     const routerId = activeRouter();
     if (!routerId) return;
     const want = new Set((picked.size ? chosen() : shown).map((e) => e.id));
-    note('reading the entries…');
+    note(t('pages.dns.readingEntries'));
     // The fleet read carries every property of every row; the page's own
     // payload folds nine of them into one value column.
     fetch('/api/dns/fleet?routers=' + encodeURIComponent(routerId), { credentials: 'same-origin' })
       .then((r) => r.json())
       .then((d) => {
         const router = ((d && d.routers) || [])[0];
-        if (!router || !router.ok) throw new Error((router && router.error) || 'no answer');
+        if (!router || !router.ok) throw new Error((router && router.error) || t('pages.dns.noAnswer'));
         const rows = (router.entries as Array<{ id: string; values: Record<string, unknown> }>)
           .filter((e) => want.has(e.id));
         const stamp = new Date().toISOString().slice(0, 10);
@@ -271,14 +272,15 @@ export function initDnsBulk(activeRouter: () => string, rerender: () => void): D
             rows.map((e) => EXPORT_FIELDS.map(([f]) => csvCell(e.values[f])).join(',')).join('\n') + '\n',
           'text/csv');
         }
-        note(rows.length + ' entries exported');
+        note(t('pages.dns.exported', { n: rows.length }));
       })
-      .catch((e: Error) => note('export failed: ' + e.message));
+      .catch((e: Error) => note(t('pages.dns.exportFailed', { error: e.message })));
   }
   el('dnsExportRsc')?.addEventListener('click', () => exportRows('rsc'));
   el('dnsExportCsv')?.addEventListener('click', () => exportRows('csv'));
 
   onFeatures(() => { if (!on()) picked.clear(); syncBar(); });
+  onLangChange(syncBar);
   syncBar();
 
   return {
@@ -294,12 +296,12 @@ export function initDnsBulk(activeRouter: () => string, rerender: () => void): D
     headCell() {
       const n = shown.filter((e) => !e.dynamic).length;
       const all = n > 0 && shown.every((e) => e.dynamic || picked.has(e.id));
-      return '<input type="checkbox" class="dns-pick-all" aria-label="Select every entry shown"' +
+      return '<input type="checkbox" class="dns-pick-all" aria-label="' + esc(t('pages.dns.selectAll')) + '"' +
         (all ? ' checked' : '') + '>';
     },
     cell(e) {
       return '<td><input type="checkbox" class="dns-pick" data-pick="' + esc(e.id) + '"' +
-        ' aria-label="Select ' + esc(e.name || e.regexp) + '"' +
+        ' aria-label="' + esc(t('pages.dns.selectOne', { name: e.name || e.regexp })) + '"' +
         (picked.has(e.id) ? ' checked' : '') + (e.dynamic ? ' disabled' : '') + '></td>';
     },
   };

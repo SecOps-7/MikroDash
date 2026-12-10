@@ -2,44 +2,44 @@
     <div class="container-fluid px-0" style="width:100%">
 
       <div class="wl-summary-row wl-summary-row-4">
-        <div class="wl-summary-card"><div class="wl-summary-title">Cache Used</div><div class="fa-stat-val" id="dnsSumCache">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Static Entries</div><div class="fa-stat-val" id="dnsSumStatic">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Resolver</div><div class="fa-stat-val" id="dnsSumServers">-</div></div>
-        <div class="wl-summary-card"><div class="wl-summary-title">Remote Requests</div><div class="fa-stat-val" id="dnsSumRemote">-</div></div>
+        <div class="wl-summary-card"><div data-i18n="pages.dns.cacheUsed" class="wl-summary-title">Cache Used</div><div class="fa-stat-val" id="dnsSumCache">-</div></div>
+        <div class="wl-summary-card"><div data-i18n="pages.dns.staticEntries" class="wl-summary-title">Static Entries</div><div class="fa-stat-val" id="dnsSumStatic">-</div></div>
+        <div class="wl-summary-card"><div data-i18n="pages.dns.resolver" class="wl-summary-title">Resolver</div><div class="fa-stat-val" id="dnsSumServers">-</div></div>
+        <div class="wl-summary-card"><div data-i18n="pages.dns.remoteRequests" class="wl-summary-title">Remote Requests</div><div class="fa-stat-val" id="dnsSumRemote">-</div></div>
       </div>
 
       <div class="card" id="dnsCard">
-        <div class="stale-overlay">&#9679; stale</div>
+        <div data-i18n="common.stale" class="stale-overlay">&#9679; stale</div>
         <div class="card-header d-flex align-items-center justify-content-between gap-2">
-          <h3 class="card-title mb-0">Resolver</h3>
-          <div class="hdr-actions"><button class="sbtn sbtn-outline is-sm" type="button" id="dnsSettingsEdit">Edit</button></div>
+          <h3 data-i18n="pages.dns.resolver" class="card-title mb-0">Resolver</h3>
+          <div class="hdr-actions"><button data-i18n="pages.dns.edit" class="sbtn sbtn-outline is-sm" type="button" id="dnsSettingsEdit">Edit</button></div>
         </div>
         <div class="card-body">
-          <div id="dnsSettingsBody" class="kv-grid"><span class="empty-state">Waiting for DNS data&hellip;</span></div>
+          <div id="dnsSettingsBody" class="kv-grid"><span data-i18n="pages.dns.waitingForDnsData" class="empty-state">Waiting for DNS data&hellip;</span></div>
         </div>
       </div>
 
       <div class="card" id="dnsStaticCard" style="margin-top:.85rem">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Static Entries</h3>
+            <h3 data-i18n="pages.dns.staticEntries" class="card-title mb-0">Static Entries</h3>
             <span id="dnsStaticBadge" class="card-badge">0</span>
             <!-- One router, or the same records read across several. The second
                  is a question no collector can answer: a collector belongs to a
                  session and a session belongs to one router. -->
-            <span class="topo-tools" role="group" aria-label="Scope">
-              <button class="chip is-on" id="dnsScopeOne" type="button">This router</button>
-              <button class="chip" id="dnsScopeFleet" type="button"
+            <span data-i18n-attr="aria-label:pages.dns.scope" class="topo-tools" role="group" aria-label="Scope">
+              <button data-i18n="pages.dns.thisRouter" class="chip is-on" id="dnsScopeOne" type="button">This router</button>
+              <button data-i18n-attr="title:pages.dns.compareTheseRecordsAcrossSeveral" data-i18n="pages.dns.fleet" class="chip" id="dnsScopeFleet" type="button"
                       title="Compare these records across several routers">Fleet</button>
             </span>
           </div>
           <div class="hdr-actions">
-            <input id="dnsStaticSearch" class="sform-input sform-sm"
+            <input data-i18n-attr="placeholder:pages.dns.searchNameValueListOr" id="dnsStaticSearch" class="sform-input sform-sm"
                    placeholder="Search name, value, list or comment&hellip;" style="flex:0 1 260px;width:260px"/>
-            <span class="topo-tools" id="dnsExportTools" style="display:none" role="group" aria-label="Export">
-              <button class="sbtn sbtn-outline is-sm" id="dnsExportRsc" type="button"
+            <span data-i18n-attr="aria-label:pages.dns.export" class="topo-tools" id="dnsExportTools" style="display:none" role="group" aria-label="Export">
+              <button data-i18n-attr="title:pages.dns.theSelectedEntriesOrEvery" data-i18n="pages.dns.exportRsc" class="sbtn sbtn-outline is-sm" id="dnsExportRsc" type="button"
                       title="The selected entries, or every entry shown, as a RouterOS script">Export .rsc</button>
-              <button class="sbtn sbtn-outline is-sm" id="dnsExportCsv" type="button"
+              <button data-i18n-attr="title:pages.dns.theSelectedEntriesOrEvery2" data-i18n="pages.dns.csv" class="sbtn sbtn-outline is-sm" id="dnsExportCsv" type="button"
                       title="The selected entries, or every entry shown, as CSV">CSV</button>
             </span>
             <span data-res-add="dnsStatic"></span>
@@ -47,20 +47,20 @@
         </div>
         <!-- Bulk edit (Settings -> Features): one job for every ticked row. -->
         <div class="dns-bulk-bar" id="dnsBulkBar" style="display:none">
-          <span class="muted-note" id="dnsBulkCount">0 selected</span>
-          <select class="sform-input sform-sm" id="dnsBulkField" style="width:190px;flex:0 0 auto" aria-label="Property to change">
-            <option value="addressList">Address list</option>
-            <option value="forwardTo">Forward to (FWD only)</option>
-            <option value="matchSubdomain">Match subdomains (yes/no)</option>
-            <option value="ttl">TTL (not FWD)</option>
-            <option value="comment">Comment</option>
+          <span data-i18n="pages.dns.n0Selected" class="muted-note" id="dnsBulkCount">0 selected</span>
+          <select data-i18n-attr="aria-label:pages.dns.propertyToChange" class="sform-input sform-sm" id="dnsBulkField" style="width:190px;flex:0 0 auto" aria-label="Property to change">
+            <option data-i18n="pages.dns.addressList" value="addressList">Address list</option>
+            <option data-i18n="pages.dns.forwardToFwdOnly" value="forwardTo">Forward to (FWD only)</option>
+            <option data-i18n="pages.dns.matchSubdomainsYesNo" value="matchSubdomain">Match subdomains (yes/no)</option>
+            <option data-i18n="pages.dns.ttlNotFwd" value="ttl">TTL (not FWD)</option>
+            <option data-i18n="pages.dns.comment" value="comment">Comment</option>
           </select>
-          <input class="sform-input sform-sm" id="dnsBulkValue" placeholder="empty clears it" style="width:180px;flex:0 0 auto" aria-label="New value">
-          <button class="sbtn sbtn-outline is-sm" id="dnsBulkApply" type="button">Apply</button>
-          <button class="sbtn sbtn-outline is-sm" id="dnsBulkEnable" type="button">Enable</button>
-          <button class="sbtn sbtn-outline is-sm" id="dnsBulkDisable" type="button">Disable</button>
-          <button class="sbtn sbtn-danger is-sm" id="dnsBulkRemove" type="button">Remove</button>
-          <button class="sbtn sbtn-outline is-sm" id="dnsBulkClear" type="button">Clear selection</button>
+          <input data-i18n-attr="placeholder:pages.dns.emptyClearsIt;aria-label:pages.dns.newValue" class="sform-input sform-sm" id="dnsBulkValue" placeholder="empty clears it" style="width:180px;flex:0 0 auto" aria-label="New value">
+          <button data-i18n="pages.dns.apply" class="sbtn sbtn-outline is-sm" id="dnsBulkApply" type="button">Apply</button>
+          <button data-i18n="pages.dns.enable" class="sbtn sbtn-outline is-sm" id="dnsBulkEnable" type="button">Enable</button>
+          <button data-i18n="pages.dns.disable" class="sbtn sbtn-outline is-sm" id="dnsBulkDisable" type="button">Disable</button>
+          <button data-i18n="pages.dns.remove" class="sbtn sbtn-danger is-sm" id="dnsBulkRemove" type="button">Remove</button>
+          <button data-i18n="pages.dns.clearSelection" class="sbtn sbtn-outline is-sm" id="dnsBulkClear" type="button">Clear selection</button>
           <span class="muted-note" id="dnsBulkNote"></span>
         </div>
         <div class="card-body p-0">
@@ -69,7 +69,7 @@
               <colgroup id="dnsStaticCols"><col style="width:28%"><col style="width:20%"><col style="width:8%"><col style="width:14%"><col style="width:8%"><col style="width:22%"></colgroup>
               <thead><tr id="dnsStaticThead"></tr></thead>
               <tbody id="dnsStaticTable" data-res-rows="dnsStatic">
-                <tr><td colspan="6" class="empty-state">Waiting for static entries&hellip;</td></tr>
+                <tr><td data-i18n="pages.dns.waitingForStaticEntries" colspan="6" class="empty-state">Waiting for static entries&hellip;</td></tr>
               </tbody>
             </table>
           </div>
@@ -82,23 +82,23 @@
       <div class="card" id="dnsFleetCard" style="margin-top:.85rem;display:none">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Across the fleet</h3>
+            <h3 data-i18n="pages.dns.acrossTheFleet" class="card-title mb-0">Across the fleet</h3>
             <span id="dnsFleetBadge" class="card-badge">0</span>
           </div>
           <div class="hdr-actions">
             <span class="muted-note" id="dnsFleetNote"></span>
-            <button class="sbtn sbtn-outline is-sm" id="dnsFleetAddBtn" type="button"
+            <button data-i18n-attr="title:pages.dns.openTheAddFormWith" data-i18n="pages.dns.addEntry" class="sbtn sbtn-outline is-sm" id="dnsFleetAddBtn" type="button"
                     title="Open the Add form with a router picker under its fields">+ Add entry</button>
-            <button class="sbtn sbtn-outline is-sm" id="dnsFleetReload" type="button"
+            <button data-i18n-attr="title:pages.dns.readEverySelectedRouterAgain" data-i18n="pages.dns.reload" class="sbtn sbtn-outline is-sm" id="dnsFleetReload" type="button"
                     title="Read every selected router again">Reload</button>
-            <button class="sbtn sbtn-outline is-sm" id="dnsFleetSyncAll" type="button"
+            <button data-i18n-attr="title:pages.dns.copyEveryRecordToEvery" data-i18n="pages.dns.syncAllMissing" class="sbtn sbtn-outline is-sm" id="dnsFleetSyncAll" type="button"
                     title="Copy every record to every router that is missing it">Sync all missing</button>
-            <span class="topo-tools" id="dnsFleetSyncTools" style="display:none" role="group" aria-label="Sync to a reference">
-              <select class="sform-input sform-sm" id="dnsFleetRef" style="width:160px;flex:0 0 auto" aria-label="Reference router"
+            <span data-i18n-attr="aria-label:pages.dns.syncToAReference" class="topo-tools" id="dnsFleetSyncTools" style="display:none" role="group" aria-label="Sync to a reference">
+              <select data-i18n-attr="title:pages.dns.theRouterTheOthersAre;aria-label:pages.dns.referenceRouter" class="sform-input sform-sm" id="dnsFleetRef" style="width:160px;flex:0 0 auto" aria-label="Reference router"
                       title="The router the others are made to match"></select>
-              <button class="chip" id="dnsFleetRemoveExtra" type="button" aria-pressed="false"
+              <button data-i18n-attr="title:pages.dns.alsoRemoveWhatTheReference" data-i18n="pages.dns.removeExtras" class="chip" id="dnsFleetRemoveExtra" type="button" aria-pressed="false"
                       title="Also remove what the reference does not hold">remove extras</button>
-              <button class="sbtn sbtn-outline is-sm" id="dnsFleetSyncRef" type="button"
+              <button data-i18n-attr="title:pages.dns.addChangeAndIfChosen" data-i18n="pages.dns.matchReference" class="sbtn sbtn-outline is-sm" id="dnsFleetSyncRef" type="button"
                       title="Add, change and, if chosen, remove so every router holds what the reference holds">Match reference</button>
             </span>
           </div>
@@ -109,7 +109,7 @@
             <table class="table table-vcenter mb-0" style="width:100%;min-width:720px">
               <thead><tr id="dnsFleetThead"></tr></thead>
               <tbody id="dnsFleetTable">
-                <tr><td class="empty-state">Pick the routers to compare.</td></tr>
+                <tr><td data-i18n="pages.dns.pickTheRoutersToCompare" class="empty-state">Pick the routers to compare.</td></tr>
               </tbody>
             </table>
           </div>
@@ -120,7 +120,7 @@
       <div class="card" id="dnsFwdCard" style="margin-top:.85rem;display:none">
         <div class="card-header d-flex align-items-center justify-content-between gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Forwarders</h3>
+            <h3 data-i18n="pages.dns.forwarders" class="card-title mb-0">Forwarders</h3>
             <span id="dnsFwdBadge" class="card-badge active-blue">0</span>
           </div>
           <div class="hdr-actions"><span data-res-add="dnsForwarder"></span></div>
@@ -130,7 +130,7 @@
             <table class="table table-vcenter mb-0" style="width:100%;min-width:720px">
               <thead><tr id="dnsFwdThead"></tr></thead>
               <tbody id="dnsFwdTable" data-res-rows="dnsForwarder">
-                <tr><td colspan="5" class="empty-state">No forwarders.</td></tr>
+                <tr><td data-i18n="pages.dns.noForwarders" colspan="5" class="empty-state">No forwarders.</td></tr>
               </tbody>
             </table>
           </div>
@@ -140,7 +140,7 @@
       <div class="card" id="dnsAdlistCard" style="margin-top:.85rem;display:none">
         <div class="card-header d-flex align-items-center justify-content-between gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Adlists</h3>
+            <h3 data-i18n="pages.dns.adlists" class="card-title mb-0">Adlists</h3>
             <span id="dnsAdlistBadge" class="card-badge active-blue">0</span>
           </div>
           <div class="hdr-actions"><span data-res-add="dnsAdlist"></span></div>
@@ -150,7 +150,7 @@
             <table class="table table-vcenter mb-0" style="width:100%;min-width:720px">
               <thead><tr id="dnsAdlistThead"></tr></thead>
               <tbody id="dnsAdlistTable" data-res-rows="dnsAdlist">
-                <tr><td colspan="5" class="empty-state">No adlists.</td></tr>
+                <tr><td data-i18n="pages.dns.noAdlists" colspan="5" class="empty-state">No adlists.</td></tr>
               </tbody>
             </table>
           </div>
@@ -162,12 +162,12 @@
       <div class="card" id="dnsListsCard" style="margin-top:.85rem;display:none">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Domain lists</h3>
+            <h3 data-i18n="pages.dns.domainLists" class="card-title mb-0">Domain lists</h3>
             <span id="dnsListsBadge" class="card-badge active-blue">0</span>
           </div>
           <div class="hdr-actions">
             <span class="muted-note" id="dnsListsNote"></span>
-            <button class="sbtn sbtn-outline is-sm" id="dnsListAdd" type="button" title="Define a new list">+ List</button>
+            <button data-i18n-attr="title:pages.dns.defineANewList" data-i18n="pages.dns.list" class="sbtn sbtn-outline is-sm" id="dnsListAdd" type="button" title="Define a new list">+ List</button>
           </div>
         </div>
         <div class="card-body" id="dnsListForm" style="display:none"></div>
@@ -176,7 +176,7 @@
             <table class="table table-vcenter mb-0" style="width:100%;min-width:860px">
               <thead><tr id="dnsListsThead"></tr></thead>
               <tbody id="dnsListsTable">
-                <tr><td colspan="8" class="empty-state">No domain lists.</td></tr>
+                <tr><td data-i18n="pages.dns.noDomainLists" colspan="8" class="empty-state">No domain lists.</td></tr>
               </tbody>
             </table>
           </div>
@@ -186,30 +186,30 @@
       <!-- Settings -> Features: read only when asked (internal/server/dnstools_api.go). -->
       <div class="card" id="dnsTraceCard" style="margin-top:.85rem;display:none">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
-          <h3 class="card-title mb-0">Domain route trace</h3>
+          <h3 data-i18n="pages.dns.domainRouteTrace" class="card-title mb-0">Domain route trace</h3>
           <div class="hdr-actions">
             <input id="dnsTraceName" class="sform-input sform-sm" placeholder="www.example.com"
                    style="flex:0 1 260px;width:260px" autocomplete="off"/>
-            <button class="sbtn sbtn-outline is-sm" id="dnsTraceGo" type="button"
+            <button data-i18n-attr="title:pages.dns.whichEntryCatchesItWhat" data-i18n="pages.dns.trace" class="sbtn sbtn-outline is-sm" id="dnsTraceGo" type="button"
                     title="Which entry catches it, what it resolved to, and whether it takes its route">Trace</button>
           </div>
         </div>
         <div class="card-body">
-          <div id="dnsTraceOut" class="kv-grid"><span class="empty-state">Type a domain a client opened, then Trace.</span></div>
+          <div id="dnsTraceOut" class="kv-grid"><span data-i18n="pages.dns.typeADomainAClient" class="empty-state">Type a domain a client opened, then Trace.</span></div>
         </div>
       </div>
 
       <div class="card" id="dnsCacheCard" style="margin-top:.85rem;display:none">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <h3 class="card-title mb-0">Cache</h3>
+            <h3 data-i18n="pages.dns.cache" class="card-title mb-0">Cache</h3>
             <span id="dnsCacheBadge" class="card-badge active-blue">-</span>
           </div>
           <div class="hdr-actions">
             <span class="muted-note" id="dnsCacheNote"></span>
-            <input id="dnsCacheSearch" class="sform-input sform-sm" placeholder="Search name or answer&hellip;"
+            <input data-i18n-attr="placeholder:pages.dns.searchNameOrAnswer" id="dnsCacheSearch" class="sform-input sform-sm" placeholder="Search name or answer&hellip;"
                    style="flex:0 1 220px;width:220px"/>
-            <button class="sbtn sbtn-outline is-sm" id="dnsCacheRead" type="button" title="Read the cache now">Read</button>
+            <button data-i18n-attr="title:pages.dns.readTheCacheNow" data-i18n="pages.dns.read" class="sbtn sbtn-outline is-sm" id="dnsCacheRead" type="button" title="Read the cache now">Read</button>
           </div>
         </div>
         <div class="card-body p-0">
@@ -217,7 +217,7 @@
             <table class="table table-vcenter mb-0" style="width:100%;min-width:620px">
               <thead><tr id="dnsCacheThead"></tr></thead>
               <tbody id="dnsCacheTable">
-                <tr><td colspan="4" class="empty-state">Not read yet: press Read.</td></tr>
+                <tr><td data-i18n="pages.dns.notReadYetPressRead" colspan="4" class="empty-state">Not read yet: press Read.</td></tr>
               </tbody>
             </table>
           </div>
