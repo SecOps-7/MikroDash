@@ -1,0 +1,6131 @@
+{
+  "alert": {
+    "auth_lockout": {
+      "desc": "有人输入了过多错误的双因素验证码，该账户的第二步验证已被锁定",
+      "label": "登录锁定"
+    },
+    "backup_drift": {
+      "desc": "计划备份发现配置自上次备份以来已发生更改",
+      "label": "备份漂移"
+    },
+    "backup_fail": {
+      "desc": "计划备份未完成",
+      "label": "备份失败"
+    },
+    "bgp_hold_timer_warning": {
+      "desc": "BGP 会话的保持计时器即将到期",
+      "label": "BGP 保持计时器",
+      "name": "BGP 保持计时器警告"
+    },
+    "bgp_peer_down": {
+      "desc": "BGP 会话中断或恢复",
+      "label": "BGP 对等体",
+      "name": "BGP 对等体下线"
+    },
+    "bgp_prefix_change": {
+      "desc": "BGP 对等体通告的前缀数量急剧变化",
+      "label": "BGP 前缀变化",
+      "name": "BGP 前缀变化"
+    },
+    "bgp_session_flapping": {
+      "desc": "BGP 会话反复中断和恢复",
+      "label": "BGP 会话抖动",
+      "name": "BGP 会话抖动"
+    },
+    "connectivity": {
+      "name": "路由器连通性"
+    },
+    "device_absent": {
+      "desc": "被监视的设备离开网络的时间超过其宽限时间，或已返回",
+      "label": "被监视设备",
+      "name": "设备缺席"
+    },
+    "domain_routing_down": {
+      "desc": "域名路由的地址列表所标记的路由中断或恢复",
+      "label": "域名路由",
+      "name": "域名路由中断"
+    },
+    "high_cpu": {
+      "desc": "CPU 负载超过阈值",
+      "label": "CPU 过高",
+      "name": "CPU 过高"
+    },
+    "host_down": {
+      "desc": "NetWatch 主机停止或开始响应",
+      "label": "NetWatch 主机",
+      "name": "主机下线"
+    },
+    "interface_down": {
+      "desc": "被监控的接口丢失或恢复了链路",
+      "label": "接口上线 / 下线",
+      "name": "接口下线"
+    },
+    "ping_loss": {
+      "desc": "到路由器 Ping 目标的丢包率超过阈值",
+      "label": "Ping 丢包",
+      "name": "Ping 丢包"
+    },
+    "router_offline": {
+      "desc": "MikroDash 与路由器的连接中断或恢复",
+      "label": "路由器可达性",
+      "name": "路由器离线"
+    },
+    "routeros_update": {
+      "desc": "有可用的 RouterOS 升级，或已应用升级",
+      "label": "RouterOS 更新",
+      "name": "有可用更新"
+    },
+    "routeros_updated": {
+      "name": "已是最新"
+    },
+    "vpn_disconnected": {
+      "desc": "VPN 对等体断开或重新连接",
+      "label": "VPN 对等体",
+      "name": "VPN 已断开"
+    }
+  },
+  "area": {
+    "address-lists": {
+      "tab": {
+        "addressList": "IPv4",
+        "addressList6": "IPv6"
+      }
+    },
+    "arp": {
+      "tab": {
+        "arp": "ARP",
+        "ipv6Neighbor": "IPv6"
+      }
+    },
+    "certificates": {
+      "tab": {
+        "certificate": "证书"
+      }
+    },
+    "clock": {
+      "tab": {
+        "clock": "时钟"
+      }
+    },
+    "containers": {
+      "tab": {
+        "apps": "应用",
+        "container": "容器",
+        "containerConfig": "设置",
+        "containerEnv": "环境变量",
+        "containerMount": "挂载",
+        "veth": "VETH"
+      }
+    },
+    "dhcp-clients": {
+      "tab": {
+        "dhcpClient": "IPv4",
+        "dhcpv6Client": "IPv6"
+      }
+    },
+    "dhcp-servers": {
+      "tab": {
+        "dhcpNetwork": "网络",
+        "dhcpServer": "服务器",
+        "dhcpv6Binding": "DHCPv6 绑定",
+        "dhcpv6Server": "DHCPv6 服务器"
+      }
+    },
+    "files": {
+      "tab": {
+        "file": "文件",
+        "transfer": "传输"
+      }
+    },
+    "interface-lists": {
+      "tab": {
+        "ifList": "列表",
+        "ifListMember": "成员"
+      }
+    },
+    "ip-addresses": {
+      "tab": {
+        "ipAddress": "IPv4",
+        "ipv6Address": "IPv6",
+        "ipv6Nd": "路由器通告",
+        "ipv6NdPrefix": "通告前缀"
+      }
+    },
+    "ip-pools": {
+      "tab": {
+        "ipPool": "IPv4",
+        "ipv6Pool": "IPv6",
+        "ipv6PoolUsed": "IPv6 已用"
+      }
+    },
+    "ip-services": {
+      "tab": {
+        "ipService": "IP 服务"
+      }
+    },
+    "ipsec": {
+      "tab": {
+        "ipsecIdentity": "身份",
+        "ipsecPeer": "对等体",
+        "ipsecPolicy": "策略"
+      }
+    },
+    "logging": {
+      "tab": {
+        "logAction": "动作",
+        "logRule": "规则"
+      }
+    },
+    "ntp-client": {
+      "tab": {
+        "ntpClient": "设置",
+        "ntpServer": "服务器"
+      }
+    },
+    "openvpn": {
+      "tab": {
+        "ovpnClient": "客户端",
+        "ovpnServer": "服务器"
+      }
+    },
+    "ospf": {
+      "tab": {
+        "ospfArea": "区域",
+        "ospfInstance": "实例",
+        "ospfNeighbor": "邻居",
+        "ospfTemplate": "接口模板"
+      }
+    },
+    "pppoe-clients": {
+      "tab": {
+        "pppoeClient": "PPPoE 客户端"
+      }
+    },
+    "routing-rules": {
+      "tab": {
+        "routingRule": "路由规则"
+      }
+    },
+    "routing-tables": {
+      "tab": {
+        "routingTable": "路由表"
+      }
+    },
+    "scheduler": {
+      "tab": {
+        "scheduler": "计划任务"
+      }
+    },
+    "scripts": {
+      "tab": {
+        "script": "脚本"
+      }
+    },
+    "snmp": {
+      "tab": {
+        "snmp": "设置",
+        "snmpCommunity": "团体属性"
+      }
+    },
+    "vrrp": {
+      "tab": {
+        "vrrp": "VRRP 接口"
+      }
+    },
+    "wireguard": {
+      "tab": {
+        "peers": "对等体",
+        "wgInterface": "接口"
+      }
+    }
+  },
+  "card": {
+    "card-connections": {
+      "title": "连接"
+    },
+    "card-network": {
+      "title": "网络"
+    },
+    "card-system": {
+      "title": "系统"
+    },
+    "card-toptalkers": {
+      "title": "流量排行"
+    },
+    "card-traffic": {
+      "title": "流量"
+    },
+    "card-wireguard": {
+      "title": "WireGuard"
+    },
+    "dc-card-agent": {
+      "title": "助手概览"
+    },
+    "dc-card-apps": {
+      "title": "应用使用情况"
+    },
+    "dc-card-band": {
+      "title": "频段分布"
+    },
+    "dc-card-bgp": {
+      "title": "BGP 对等体"
+    },
+    "dc-card-bw": {
+      "title": "带宽"
+    },
+    "dc-card-clients": {
+      "title": "客户端使用情况"
+    },
+    "dc-card-destcc": {
+      "title": "连接地图"
+    },
+    "dc-card-diagnostics": {
+      "title": "API 诊断"
+    },
+    "dc-card-domainroute": {
+      "title": "域名路由"
+    },
+    "dc-card-flow": {
+      "title": "连接流向"
+    },
+    "dc-card-fwaction": {
+      "title": "防火墙动作"
+    },
+    "dc-card-iputil": {
+      "title": "IP 使用率"
+    },
+    "dc-card-logs": {
+      "title": "日志"
+    },
+    "dc-card-netflow": {
+      "title": "网络流"
+    },
+    "dc-card-netwatch": {
+      "title": "NetWatch"
+    },
+    "dc-card-physports": {
+      "title": "物理端口"
+    },
+    "dc-card-ping": {
+      "title": "Ping"
+    },
+    "dc-card-routes": {
+      "title": "路由"
+    },
+    "dc-card-secscore": {
+      "title": "安全评分"
+    },
+    "dc-card-signal": {
+      "title": "信号健康"
+    },
+    "dc-card-topcc": {
+      "title": "热门国家"
+    },
+    "dc-card-topports": {
+      "title": "热门端口"
+    },
+    "dc-card-wanflow": {
+      "title": "WAN 流向"
+    }
+  },
+  "page": {
+    "address-lists": {
+      "title": "地址列表"
+    },
+    "ai-agent": {
+      "title": "AI 助手"
+    },
+    "apps": {
+      "title": "应用使用情况"
+    },
+    "arp": {
+      "title": "邻居"
+    },
+    "audit-trail": {
+      "title": "审计日志"
+    },
+    "backups": {
+      "title": "备份"
+    },
+    "bandwidth": {
+      "title": "带宽"
+    },
+    "bridges": {
+      "title": "网桥"
+    },
+    "capsman": {
+      "title": "CAPsMAN"
+    },
+    "certificates": {
+      "title": "证书"
+    },
+    "clients": {
+      "title": "客户端"
+    },
+    "clock": {
+      "title": "时钟"
+    },
+    "config-management": {
+      "title": "配置管理"
+    },
+    "connections": {
+      "title": "连接"
+    },
+    "containers": {
+      "title": "容器"
+    },
+    "dashboard": {
+      "title": "仪表板"
+    },
+    "devices": {
+      "title": "设备"
+    },
+    "dhcp": {
+      "title": "DHCP"
+    },
+    "dhcp-clients": {
+      "title": "DHCP 客户端"
+    },
+    "dhcp-servers": {
+      "title": "DHCP 服务器"
+    },
+    "dns": {
+      "title": "DNS"
+    },
+    "files": {
+      "title": "文件"
+    },
+    "firewall": {
+      "title": "防火墙"
+    },
+    "interface-lists": {
+      "title": "接口列表"
+    },
+    "interfaces": {
+      "title": "接口"
+    },
+    "ip-addresses": {
+      "title": "IP 地址"
+    },
+    "ip-pools": {
+      "title": "IP 地址池"
+    },
+    "ip-services": {
+      "title": "服务"
+    },
+    "ipsec": {
+      "title": "IPsec"
+    },
+    "logging": {
+      "title": "日志"
+    },
+    "logs": {
+      "title": "日志"
+    },
+    "netwatch": {
+      "title": "NetWatch"
+    },
+    "network-topology": {
+      "title": "网络拓扑"
+    },
+    "ntp-client": {
+      "title": "NTP 客户端"
+    },
+    "openvpn": {
+      "title": "OpenVPN"
+    },
+    "ospf": {
+      "title": "OSPF"
+    },
+    "packages": {
+      "title": "软件包"
+    },
+    "ppp": {
+      "title": "PPP"
+    },
+    "pppoe-clients": {
+      "title": "PPPoE 客户端"
+    },
+    "queues": {
+      "title": "队列"
+    },
+    "reports": {
+      "title": "报告"
+    },
+    "routing": {
+      "title": "路由"
+    },
+    "routing-rules": {
+      "title": "路由规则"
+    },
+    "routing-tables": {
+      "title": "路由表"
+    },
+    "scheduler": {
+      "title": "计划任务"
+    },
+    "scripts": {
+      "title": "脚本"
+    },
+    "security-scan": {
+      "title": "安全扫描"
+    },
+    "settings": {
+      "title": "设置"
+    },
+    "snmp": {
+      "title": "SNMP"
+    },
+    "terminal": {
+      "title": "终端"
+    },
+    "tools-btest": {
+      "title": "带宽测试"
+    },
+    "tools-ping": {
+      "title": "Ping"
+    },
+    "tools-sniffer": {
+      "title": "抓包"
+    },
+    "tools-torch": {
+      "title": "Torch"
+    },
+    "tools-traceroute": {
+      "title": "路由跟踪"
+    },
+    "users": {
+      "title": "用户"
+    },
+    "vlans": {
+      "title": "VLAN"
+    },
+    "vpn": {
+      "title": "VPN"
+    },
+    "vrrp": {
+      "title": "VRRP"
+    },
+    "wan": {
+      "title": "WAN"
+    },
+    "wifi-clients": {
+      "title": "WiFi 客户端"
+    },
+    "wifi-map": {
+      "title": "WiFi 地图"
+    },
+    "wifi-networks": {
+      "title": "WiFi 网络"
+    },
+    "wireguard": {
+      "title": "WireGuard"
+    }
+  },
+  "res": {
+    "addressList": {
+      "field": {
+        "address": {
+          "help": "主机、前缀（192.0.2.0/24）、范围（192.0.2.10-192.0.2.20）或 DNS 名称。",
+          "label": "地址",
+          "placeholder": "192.0.2.10"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "creationTime": {
+          "label": "创建时间"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "list": {
+          "label": "列表",
+          "placeholder": "blocklist"
+        },
+        "timeout": {
+          "help": "留空表示永久条目。带超时的条目是动态的：超时结束后会被删除，且不会保存在配置中。",
+          "label": "超时",
+          "placeholder": "1d"
+        }
+      },
+      "label": "地址列表条目",
+      "title": "地址列表条目"
+    },
+    "addressList6": {
+      "field": {
+        "address": {
+          "help": "IPv6 地址、前缀（2001:db8::/48）或 DNS 名称。",
+          "label": "地址",
+          "placeholder": "2001:db8::10"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "list": {
+          "label": "列表",
+          "placeholder": "blocklist"
+        },
+        "timeout": {
+          "help": "留空表示永久条目。带超时的条目是动态的：超时结束后会被删除，且不会保存在配置中。",
+          "label": "超时",
+          "placeholder": "1d"
+        }
+      },
+      "label": "IPv6 地址列表条目",
+      "title": "IPv6 地址列表条目"
+    },
+    "arp": {
+      "field": {
+        "address": {
+          "label": "地址"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "complete": {
+          "label": "完成"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "interface": {
+          "label": "接口"
+        },
+        "macAddress": {
+          "label": "MAC 地址"
+        },
+        "published": {
+          "help": "在该接口上为此地址应答 ARP（针对单台主机的代理 ARP）。",
+          "label": "已发布"
+        },
+        "status": {
+          "label": "状态"
+        }
+      },
+      "label": "ARP 条目",
+      "title": "ARP 条目"
+    },
+    "bridge": {
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "dhcpSnooping": {
+          "label": "DHCP 监听"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "igmpSnooping": {
+          "label": "IGMP 监听"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "bridge1"
+        },
+        "protocolMode": {
+          "label": "协议模式"
+        },
+        "vlanFiltering": {
+          "label": "VLAN 过滤"
+        }
+      },
+      "label": "网桥",
+      "title": "网桥"
+    },
+    "bridgePort": {
+      "field": {
+        "bridge": {
+          "label": "网桥"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "frameTypes": {
+          "label": "帧类型"
+        },
+        "interface": {
+          "label": "接口"
+        },
+        "pvid": {
+          "label": "PVID"
+        }
+      },
+      "label": "网桥端口",
+      "title": "网桥端口"
+    },
+    "capsChannel": {
+      "field": {
+        "band": {
+          "label": "频段"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "frequency": {
+          "label": "频率",
+          "placeholder": "5180,5260 or 5180-5730"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "5Ghz Channels"
+        },
+        "secondaryFrequency": {
+          "label": "辅助频率"
+        },
+        "skipDfsChannels": {
+          "label": "跳过 DFS 信道"
+        },
+        "width": {
+          "label": "信道宽度"
+        }
+      },
+      "label": "信道配置文件",
+      "title": "CAPsMAN 信道配置文件"
+    },
+    "capsConfig": {
+      "field": {
+        "channel": {
+          "label": "信道配置文件"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "country": {
+          "label": "国家"
+        },
+        "datapath": {
+          "label": "数据路径配置文件"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "hideSsid": {
+          "label": "隐藏 SSID"
+        },
+        "mode": {
+          "label": "模式"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "Guest WiFi 5Ghz"
+        },
+        "security": {
+          "label": "安全配置文件"
+        },
+        "ssid": {
+          "label": "SSID"
+        }
+      },
+      "label": "配置文件",
+      "title": "CAPsMAN 配置文件"
+    },
+    "capsDatapath": {
+      "field": {
+        "bridge": {
+          "label": "网桥"
+        },
+        "clientIsolation": {
+          "label": "客户端隔离"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "datapath"
+        },
+        "trafficProcessing": {
+          "label": "流量处理"
+        },
+        "vlanId": {
+          "label": "VLAN ID"
+        }
+      },
+      "label": "数据路径配置文件",
+      "title": "CAPsMAN 数据路径配置文件"
+    },
+    "capsProvisioning": {
+      "action": {
+        "disable": "禁用",
+        "enable": "启用"
+      },
+      "field": {
+        "action": {
+          "label": "动作"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "identityRegexp": {
+          "label": "身份正则表达式"
+        },
+        "masterConfiguration": {
+          "label": "主配置"
+        },
+        "nameFormat": {
+          "label": "名称格式",
+          "placeholder": "%I-%N"
+        },
+        "radioMac": {
+          "help": "只匹配一个射频；留空则匹配任意射频",
+          "label": "射频 MAC"
+        },
+        "slaveConfigurations": {
+          "help": "逗号分隔的列表--预配到同一射频上的额外 SSID",
+          "label": "从属配置"
+        },
+        "supportedBands": {
+          "help": "逗号分隔的列表--提供其中任一 SSID 的射频都匹配该规则",
+          "label": "支持的频段"
+        }
+      },
+      "label": "预配规则",
+      "title": "CAPsMAN 预配规则"
+    },
+    "capsSecurity": {
+      "field": {
+        "authenticationTypes": {
+          "help": "留空即为开放网络",
+          "label": "认证"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "ft": {
+          "label": "802.11r 快速漫游"
+        },
+        "ftOverDs": {
+          "label": "FT over DS"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "Guest WiFi"
+        },
+        "passphrase": {
+          "help": "留空则保留当前密码短语",
+          "label": "密码短语"
+        },
+        "wps": {
+          "label": "WPS"
+        }
+      },
+      "label": "安全配置文件",
+      "title": "CAPsMAN 安全配置文件"
+    },
+    "certificate": {
+      "action": {
+        "sign": "签名"
+      },
+      "field": {
+        "authority": {
+          "label": "颁发机构"
+        },
+        "commonName": {
+          "label": "通用名称",
+          "placeholder": "router.lan"
+        },
+        "daysValid": {
+          "label": "有效天数"
+        },
+        "expiresAfter": {
+          "label": "剩余有效期"
+        },
+        "fingerprint": {
+          "label": "指纹"
+        },
+        "invalidAfter": {
+          "label": "无效时限"
+        },
+        "keySize": {
+          "label": "密钥长度"
+        },
+        "keyType": {
+          "label": "密钥类型"
+        },
+        "keyUsage": {
+          "help": "以逗号分隔，例如 CA 使用 key-cert-sign,crl-sign。留空则保留 RouterOS 的默认值。",
+          "label": "密钥用途",
+          "placeholder": "digital-signature,key-encipherment,tls-server"
+        },
+        "name": {
+          "label": "名称"
+        },
+        "privateKey": {
+          "label": "私钥"
+        },
+        "subjectAltName": {
+          "help": "证书同样有效的其他名称，每个都以 DNS:、IP: 或 email: 开头。",
+          "label": "备用名称",
+          "placeholder": "DNS:router.lan,IP:192.168.88.1"
+        },
+        "trustStore": {
+          "help": "哪些功能可以信任此证书，以逗号分隔：all，或例如 ipsec、fetch、dns。",
+          "label": "信任存储",
+          "placeholder": "all"
+        },
+        "trusted": {
+          "label": "受信任"
+        }
+      },
+      "label": "证书",
+      "title": "证书"
+    },
+    "clock": {
+      "field": {
+        "date": {
+          "label": "日期"
+        },
+        "dstActive": {
+          "label": "夏令时"
+        },
+        "gmtOffset": {
+          "label": "GMT 偏移"
+        },
+        "time": {
+          "label": "时间"
+        },
+        "timeZoneAutodetect": {
+          "label": "检测时区"
+        },
+        "timeZoneName": {
+          "help": "IANA 时区名称，或 manual。",
+          "label": "时区",
+          "placeholder": "Europe/Berlin"
+        }
+      },
+      "label": "时钟",
+      "title": "时钟"
+    },
+    "container": {
+      "action": {
+        "start": "启动",
+        "stop": "停止"
+      },
+      "field": {
+        "cmd": {
+          "label": "命令"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "dns": {
+          "label": "DNS"
+        },
+        "entrypoint": {
+          "label": "入口点"
+        },
+        "envlists": {
+          "label": "环境变量列表"
+        },
+        "hostname": {
+          "label": "主机名"
+        },
+        "interface": {
+          "label": "接口"
+        },
+        "logging": {
+          "label": "日志"
+        },
+        "memoryHigh": {
+          "label": "内存上限",
+          "placeholder": "unlimited"
+        },
+        "mountlists": {
+          "label": "挂载列表"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "pihole"
+        },
+        "remoteImage": {
+          "label": "镜像",
+          "placeholder": "library/alpine:latest"
+        },
+        "restartCount": {
+          "label": "重启次数"
+        },
+        "restartPolicy": {
+          "label": "重启策略"
+        },
+        "rootDir": {
+          "label": "根目录",
+          "placeholder": "disk1/pihole"
+        },
+        "running": {
+          "label": "运行中"
+        },
+        "startOnBoot": {
+          "label": "开机启动"
+        },
+        "tag": {
+          "label": "标签"
+        }
+      },
+      "label": "容器",
+      "title": "容器"
+    },
+    "containerConfig": {
+      "field": {
+        "layerDir": {
+          "label": "层目录"
+        },
+        "memoryCurrent": {
+          "label": "已用内存"
+        },
+        "memoryHigh": {
+          "label": "内存上限",
+          "placeholder": "unlimited"
+        },
+        "password": {
+          "label": "镜像仓库密码"
+        },
+        "registryUrl": {
+          "label": "镜像仓库",
+          "placeholder": "https://registry-1.docker.io"
+        },
+        "tmpdir": {
+          "label": "拉取目录",
+          "placeholder": "disk1/pull"
+        },
+        "username": {
+          "label": "镜像仓库用户"
+        }
+      },
+      "label": "容器设置",
+      "title": "容器设置"
+    },
+    "containerEnv": {
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "key": {
+          "label": "密钥",
+          "placeholder": "TZ"
+        },
+        "list": {
+          "label": "列表",
+          "placeholder": "pihole-env"
+        },
+        "value": {
+          "help": "保存后不再显示：环境变量值通常包含密码。留空则保持不变。",
+          "label": "值"
+        }
+      },
+      "label": "容器环境变量",
+      "title": "容器环境变量"
+    },
+    "containerMount": {
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dst": {
+          "label": "目标",
+          "placeholder": "/etc/pihole"
+        },
+        "list": {
+          "label": "列表",
+          "placeholder": "pihole-mounts"
+        },
+        "mode": {
+          "label": "模式"
+        },
+        "src": {
+          "label": "源",
+          "placeholder": "disk1/pihole-data"
+        }
+      },
+      "label": "容器挂载",
+      "title": "容器挂载"
+    },
+    "dhcpClient": {
+      "field": {
+        "addDefaultRoute": {
+          "label": "添加默认路由"
+        },
+        "address": {
+          "label": "地址"
+        },
+        "checkGateway": {
+          "label": "检查网关"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "defaultRouteDistance": {
+          "label": "默认路由距离"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "expiresAfter": {
+          "label": "到期时长"
+        },
+        "gateway": {
+          "label": "网关"
+        },
+        "interface": {
+          "label": "接口"
+        },
+        "script": {
+          "label": "脚本"
+        },
+        "status": {
+          "label": "状态"
+        },
+        "usePeerDns": {
+          "label": "使用对端 DNS"
+        },
+        "usePeerNtp": {
+          "label": "使用对端 NTP"
+        }
+      },
+      "label": "DHCP 客户端",
+      "title": "DHCP 客户端"
+    },
+    "dhcpLease": {
+      "action": {
+        "makeStatic": "设为静态"
+      },
+      "field": {
+        "address": {
+          "label": "地址"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "macAddress": {
+          "label": "MAC 地址"
+        },
+        "server": {
+          "label": "服务器",
+          "placeholder": "all"
+        }
+      },
+      "label": "租约",
+      "title": "DHCP 租约"
+    },
+    "dhcpNetwork": {
+      "field": {
+        "address": {
+          "label": "网络",
+          "placeholder": "192.168.88.0/24"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "dnsServer": {
+          "help": "以逗号分隔。",
+          "label": "DNS 服务器",
+          "placeholder": "192.168.88.1"
+        },
+        "domain": {
+          "label": "域"
+        },
+        "gateway": {
+          "label": "网关",
+          "placeholder": "192.168.88.1"
+        },
+        "netmask": {
+          "help": "留空则使用该网络自己的设置。",
+          "label": "子网掩码"
+        },
+        "ntpServer": {
+          "label": "NTP 服务器"
+        }
+      },
+      "label": "DHCP 网络",
+      "title": "DHCP 网络"
+    },
+    "dhcpServer": {
+      "field": {
+        "addArp": {
+          "label": "为租约添加 ARP"
+        },
+        "addressPool": {
+          "help": "来自 IP 地址池的一个池，或 static-only 表示只分配静态租约。",
+          "label": "地址池"
+        },
+        "authoritative": {
+          "label": "权威"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "conflictDetection": {
+          "label": "冲突检测"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "interface": {
+          "label": "接口"
+        },
+        "invalid": {
+          "label": "无效"
+        },
+        "ipv6OnlyPreferred": {
+          "help": "RouterOS 7.25 及更高版本。遵循 DHCP 选项 108，使能够仅运行 IPv6 的客户端放弃其 IPv4 租约。留空以保留路由器的设置；较旧的路由器永远不会收到该选项。",
+          "label": "优先仅 IPv6"
+        },
+        "leaseScript": {
+          "label": "租约脚本"
+        },
+        "leaseTime": {
+          "label": "租期",
+          "placeholder": "30 分"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "dhcp1"
+        }
+      },
+      "label": "DHCP 服务器",
+      "title": "DHCP 服务器"
+    },
+    "dhcpv6Binding": {
+      "action": {
+        "makeStatic": "设为静态"
+      },
+      "field": {
+        "address": {
+          "help": "分配给此客户端的前缀（或地址）。",
+          "label": "地址",
+          "placeholder": "2001:db8:100:1::/64"
+        },
+        "clientAddress": {
+          "label": "客户端地址"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "duid": {
+          "help": "客户端的 DHCP 唯一标识符，与 RouterOS 显示的一致。",
+          "label": "DUID",
+          "placeholder": "0x00030001..."
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "expiresAfter": {
+          "label": "到期时长"
+        },
+        "iaType": {
+          "label": "类型"
+        },
+        "iaid": {
+          "label": "IAID"
+        },
+        "lastSeen": {
+          "label": "最后出现"
+        },
+        "server": {
+          "label": "服务器"
+        },
+        "status": {
+          "label": "状态"
+        }
+      },
+      "label": "DHCPv6 绑定",
+      "title": "DHCPv6 绑定"
+    },
+    "dhcpv6Client": {
+      "field": {
+        "addDefaultRoute": {
+          "help": "通过 DHCPv6 服务器添加 ::/0。",
+          "label": "添加默认路由"
+        },
+        "address": {
+          "label": "地址"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "dhcpServerV6": {
+          "label": "服务器"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "interface": {
+          "label": "接口"
+        },
+        "invalid": {
+          "label": "无效"
+        },
+        "poolName": {
+          "help": "委派前缀所放入的动态地址池。",
+          "label": "地址池",
+          "placeholder": "isp6"
+        },
+        "poolPrefixLength": {
+          "help": "地址池分发的每个部分的大小。",
+          "label": "地址池前缀长度",
+          "placeholder": "64"
+        },
+        "prefix": {
+          "label": "前缀"
+        },
+        "request": {
+          "help": "address：此接口的地址；prefix：委派前缀，放入下方的地址池；info：仅其他设置。",
+          "label": "请求"
+        },
+        "status": {
+          "label": "状态"
+        },
+        "usePeerDns": {
+          "label": "使用对端 DNS"
+        }
+      },
+      "label": "DHCPv6 客户端",
+      "title": "DHCPv6 客户端"
+    },
+    "dhcpv6Server": {
+      "field": {
+        "addressPool": {
+          "help": "分发单个地址所用的地址池（如有）。",
+          "label": "地址池"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "interface": {
+          "label": "接口"
+        },
+        "invalid": {
+          "label": "无效"
+        },
+        "leaseTime": {
+          "label": "租期",
+          "placeholder": "30 分"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "dhcp6-lan"
+        },
+        "prefixPool": {
+          "help": "委派前缀所用的地址池。",
+          "label": "前缀地址池"
+        }
+      },
+      "label": "DHCPv6 服务器",
+      "title": "DHCPv6 服务器"
+    },
+    "dnsAdlist": {
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "file": {
+          "help": "路由器上已有的列表，用来代替 URL。添加列表时设置。",
+          "label": "文件"
+        },
+        "matchCount": {
+          "label": "匹配数"
+        },
+        "nameCount": {
+          "label": "名称"
+        },
+        "sslVerify": {
+          "label": "验证证书"
+        },
+        "url": {
+          "help": "hosts 格式的列表，每 4 小时重新读取一次。添加列表时设置；更换来源即是新列表。",
+          "label": "URL",
+          "placeholder": "https://example.com/hosts.txt"
+        }
+      },
+      "label": "广告列表",
+      "title": "DNS 广告列表"
+    },
+    "dnsForwarder": {
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dnsServers": {
+          "help": "地址或主机名，以逗号分隔。查询依次发往这些服务器和 DoH 服务器，每次一个。",
+          "label": "DNS 服务器",
+          "placeholder": "198.51.100.53,198.51.100.54",
+          "suggest": {
+            "1-1-1-1-1-0-0-1": "Cloudflare",
+            "208-67-222-222-208-67-220-220": "OpenDNS",
+            "77-88-8-8-77-88-8-1": "Yandex",
+            "8-8-8-8-8-8-4-4": "Google",
+            "9-9-9-9-149-112-112-112": "Quad9",
+            "94-140-14-14-94-140-15-15": "AdGuard"
+          }
+        },
+        "dohServers": {
+          "help": "DNS over HTTPS 的 URL，以逗号分隔。其主机名通过解析器自身的服务器解析。",
+          "label": "DoH 服务器",
+          "placeholder": "https://dns.example/dns-query",
+          "suggest": {
+            "https-cloudflare-dns-com-dns-query": "Cloudflare",
+            "https-common-dot-dns-yandex-net-dns-query": "Yandex",
+            "https-dns-adguard-dns-com-dns-query": "AdGuard",
+            "https-dns-google-dns-query": "Google",
+            "https-dns-quad9-net-dns-query": "Quad9",
+            "https-doh-opendns-com-dns-query": "OpenDNS"
+          }
+        },
+        "name": {
+          "help": "FWD 条目在“转发到”中写入的内容。",
+          "label": "名称",
+          "placeholder": "corp"
+        },
+        "verifyDohCert": {
+          "label": "验证 DoH 证书"
+        }
+      },
+      "label": "DNS 转发器",
+      "title": "DNS 转发器"
+    },
+    "dnsSettings": {
+      "action": {
+        "flushCache": "清空缓存",
+        "reloadAdlists": "重新加载广告列表"
+      },
+      "field": {
+        "addressListExtraTime": {
+          "help": "静态条目放入地址列表的地址，比应答的 TTL 多保留多长时间。",
+          "label": "地址列表额外时间",
+          "placeholder": "0s"
+        },
+        "allowRemoteRequests": {
+          "help": "为其他设备应答 DNS。请用防火墙将其与互联网隔离。",
+          "label": "允许远程请求"
+        },
+        "cacheMaxTtl": {
+          "label": "缓存最大 TTL",
+          "placeholder": "1w"
+        },
+        "cacheSize": {
+          "label": "缓存大小（KiB）"
+        },
+        "cacheUsed": {
+          "label": "已用缓存（KiB）"
+        },
+        "dohMaxConcurrentQueries": {
+          "label": "最大并发查询数",
+          "placeholder": "50"
+        },
+        "dohMaxServerConnections": {
+          "label": "最大服务器连接数",
+          "placeholder": "5"
+        },
+        "dohTimeout": {
+          "label": "超时",
+          "placeholder": "5s"
+        },
+        "dynamicServers": {
+          "label": "动态服务器"
+        },
+        "maxConcurrentQueries": {
+          "label": "最大并发查询数",
+          "placeholder": "100"
+        },
+        "maxConcurrentTcpSessions": {
+          "label": "最大并发 TCP 会话数",
+          "placeholder": "20"
+        },
+        "maxUdpPacketSize": {
+          "label": "最大 UDP 数据包大小",
+          "placeholder": "4096"
+        },
+        "mdnsRepeatIfaces": {
+          "help": "在彼此之间重复 mDNS 的接口，以逗号分隔。仅限 IPv4，且 input 链必须在这些接口上接受 UDP 5353。",
+          "label": "mDNS 重复接口"
+        },
+        "queryServerTimeout": {
+          "label": "查询服务器超时",
+          "placeholder": "2s"
+        },
+        "queryTotalTimeout": {
+          "label": "查询总超时",
+          "placeholder": "10s"
+        },
+        "servers": {
+          "help": "上游解析器，以逗号分隔。",
+          "label": "服务器",
+          "placeholder": "1.1.1.1,9.9.9.9",
+          "suggest": {
+            "1-1-1-1-1-0-0-1": "Cloudflare",
+            "208-67-222-222-208-67-220-220": "OpenDNS",
+            "77-88-8-8-77-88-8-1": "Yandex",
+            "8-8-8-8-8-8-4-4": "Google",
+            "9-9-9-9-149-112-112-112": "Quad9",
+            "94-140-14-14-94-140-15-15": "AdGuard"
+          }
+        },
+        "useDohServer": {
+          "help": "DNS over HTTPS。留空则使用普通 DNS。设置后不会回退到普通 DNS；其主机名通过“服务器”查找，或通过为它设置的静态条目查找。",
+          "label": "DoH 服务器",
+          "placeholder": "https://cloudflare-dns.com/dns-query",
+          "suggest": {
+            "https-cloudflare-dns-com-dns-query": "Cloudflare",
+            "https-common-dot-dns-yandex-net-dns-query": "Yandex",
+            "https-dns-adguard-dns-com-dns-query": "AdGuard",
+            "https-dns-google-dns-query": "Google",
+            "https-dns-quad9-net-dns-query": "Quad9",
+            "https-doh-opendns-com-dns-query": "OpenDNS"
+          }
+        },
+        "verifyDohCert": {
+          "label": "验证 DoH 证书"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "DNS 设置",
+      "tab": {
+        "cache": "缓存",
+        "doh": "DoH",
+        "general": "常规",
+        "limits": "限速"
+      },
+      "title": "DNS 设置"
+    },
+    "dnsStatic": {
+      "field": {
+        "address": {
+          "label": "地址"
+        },
+        "addressList": {
+          "help": "应答地址所加入的防火墙地址列表。每个地址保留应答的 TTL 加上解析器的“地址列表额外时间”。",
+          "label": "地址列表",
+          "placeholder": "to_vpn"
+        },
+        "cname": {
+          "label": "规范名称"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "forwardTo": {
+          "help": "转发器的名称，或服务器的地址或主机名。留空则使用解析器自身的服务器。",
+          "label": "转发到",
+          "placeholder": "198.51.100.53"
+        },
+        "matchSubdomain": {
+          "label": "匹配子域"
+        },
+        "mxExchange": {
+          "label": "邮件交换器",
+          "placeholder": "mx1.lan"
+        },
+        "mxPreference": {
+          "label": "优先级",
+          "placeholder": "10"
+        },
+        "name": {
+          "help": "此条目应答的域名。对于正则表达式条目请留空。",
+          "label": "名称",
+          "placeholder": "server.lan"
+        },
+        "ns": {
+          "label": "名称服务器",
+          "placeholder": "ns1.lan"
+        },
+        "regexp": {
+          "help": "用于代替“名称”进行匹配。请写成小写：查询在匹配前会被转为小写。",
+          "label": "正则表达式",
+          "placeholder": "^host[0-9]+\\.example\\.com$"
+        },
+        "srvPort": {
+          "label": "端口",
+          "placeholder": "0"
+        },
+        "srvPriority": {
+          "label": "优先级",
+          "placeholder": "0"
+        },
+        "srvTarget": {
+          "help": "末尾不带点。上面的名称必须是 _service._proto.name，例如 _sip._tcp.office.lan",
+          "label": "目标",
+          "placeholder": "host.lan"
+        },
+        "srvWeight": {
+          "label": "权重",
+          "placeholder": "0"
+        },
+        "text": {
+          "label": "文本"
+        },
+        "ttl": {
+          "label": "TTL",
+          "placeholder": "1d"
+        },
+        "type": {
+          "label": "类型"
+        }
+      },
+      "label": "DNS 条目",
+      "title": "静态 DNS 条目"
+    },
+    "file": {
+      "field": {
+        "contents": {
+          "help": "文本，最多 60000 字节。只写入一次；MikroDash 不会读回。",
+          "label": "内容"
+        },
+        "lastModified": {
+          "label": "最后修改"
+        },
+        "name": {
+          "help": "可以先指定文件夹，例如 flash/notes.txt。",
+          "label": "名称",
+          "placeholder": "notes.txt"
+        },
+        "size": {
+          "label": "大小"
+        },
+        "type": {
+          "label": "类型"
+        }
+      },
+      "label": "文件",
+      "title": "文件"
+    },
+    "fwFilter": {
+      "action": {
+        "disable": "禁用",
+        "enable": "启用"
+      },
+      "field": {
+        "action": {
+          "label": "动作"
+        },
+        "addressList": {
+          "label": "地址列表"
+        },
+        "addressListTimeout": {
+          "help": "一个时长，或 none-dynamic / none-static 以保留该条目。",
+          "label": "超时",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "字节"
+        },
+        "chain": {
+          "label": "链"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "connectionBytes": {
+          "label": "连接字节数",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "连接数限制",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "标记名称，或 no-mark 表示无标记。",
+          "label": "连接标记"
+        },
+        "connectionNatState": {
+          "help": "以逗号分隔的列表，可选：srcnat、dstnat、ein-snat、ein-dnat。",
+          "label": "连接 NAT 状态"
+        },
+        "connectionRate": {
+          "label": "连接速率",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "以逗号分隔的列表，可选：invalid、established、related、new、untracked。",
+          "label": "连接状态",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "连接类型"
+        },
+        "content": {
+          "label": "内容"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "目的地址"
+        },
+        "dstAddressList": {
+          "label": "目的地址列表"
+        },
+        "dstAddressType": {
+          "label": "目的地址类型"
+        },
+        "dstLimit": {
+          "help": "速率、突发、模式，以及可选的过期时间。",
+          "label": "目的限制",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "目的端口",
+          "placeholder": "443 或 1000-2000"
+        },
+        "fragment": {
+          "label": "分片"
+        },
+        "hotspot": {
+          "help": "以逗号分隔的列表，可选：auth、from-client、http、local-dst、to-client。在其前加 ! 表示取反。",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "类型:代码。要求协议设为 ICMP。",
+          "label": "ICMP 选项",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "入网桥端口"
+        },
+        "inBridgePortList": {
+          "label": "入网桥端口列表"
+        },
+        "inInterface": {
+          "label": "入接口"
+        },
+        "inInterfaceList": {
+          "label": "入接口列表"
+        },
+        "ingressPriority": {
+          "label": "入口优先级"
+        },
+        "ipsecPolicy": {
+          "help": "一个方向和一个策略：in 或 out，然后是 ipsec 或 none。",
+          "label": "IPsec 策略",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "IPv4 选项"
+        },
+        "jumpTarget": {
+          "label": "跳转目标"
+        },
+        "layer7Protocol": {
+          "label": "第七层协议"
+        },
+        "limit": {
+          "help": "速率、突发和单位：10/1s,5:packet。",
+          "label": "限制",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "日志"
+        },
+        "logPrefix": {
+          "label": "日志前缀"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "出网桥端口"
+        },
+        "outBridgePortList": {
+          "label": "出网桥端口列表"
+        },
+        "outInterface": {
+          "label": "出接口"
+        },
+        "outInterfaceList": {
+          "label": "出接口列表"
+        },
+        "p2p": {
+          "label": "P2P"
+        },
+        "packetMark": {
+          "help": "标记名称，或 no-mark 表示无标记。",
+          "label": "数据包标记"
+        },
+        "packetSize": {
+          "label": "数据包大小",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "数据包"
+        },
+        "perConnectionClassifier": {
+          "label": "每连接分类器",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "匹配源端口或目的端口。",
+          "label": "任意端口"
+        },
+        "priority": {
+          "label": "优先级"
+        },
+        "protocol": {
+          "label": "协议"
+        },
+        "psd": {
+          "help": "端口扫描检测：权重阈值、延迟、低端口权重和高端口权重。",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "百分比，1 至 99。",
+          "label": "随机"
+        },
+        "realm": {
+          "label": "Realm"
+        },
+        "rejectWith": {
+          "label": "拒绝方式"
+        },
+        "routingMark": {
+          "label": "路由标记"
+        },
+        "srcAddress": {
+          "label": "源地址",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "源地址列表"
+        },
+        "srcAddressType": {
+          "label": "源地址类型"
+        },
+        "srcMacAddress": {
+          "label": "源 MAC 地址"
+        },
+        "srcPort": {
+          "label": "源端口"
+        },
+        "tcpFlags": {
+          "help": "以逗号分隔的列表，可选：ack、cwr、ece、fin、psh、rst、syn、urg。在标志前加 ! 表示匹配其未设置。",
+          "label": "TCP 标志",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "时间",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "TLS 主机",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal、not-equal、less-than 或 greater-than，后接一个数字。",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "过滤规则",
+      "tab": {
+        "action": "动作",
+        "advanced": "高级",
+        "extra": "附加",
+        "general": "常规",
+        "statistics": "统计"
+      },
+      "title": "防火墙过滤规则"
+    },
+    "fwFilter6": {
+      "action": {
+        "disable": "禁用",
+        "enable": "启用"
+      },
+      "field": {
+        "action": {
+          "label": "动作"
+        },
+        "addressList": {
+          "label": "地址列表"
+        },
+        "addressListTimeout": {
+          "help": "一个时长，或 none-dynamic / none-static 以保留该条目。",
+          "label": "超时",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "字节"
+        },
+        "chain": {
+          "label": "链"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "connectionBytes": {
+          "label": "连接字节数",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "连接数限制",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "标记名称，或 no-mark 表示无标记。",
+          "label": "连接标记"
+        },
+        "connectionNatState": {
+          "help": "以逗号分隔的列表，可选：srcnat、dstnat、ein-snat、ein-dnat。",
+          "label": "连接 NAT 状态"
+        },
+        "connectionRate": {
+          "label": "连接速率",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "以逗号分隔的列表，可选：invalid、established、related、new、untracked。",
+          "label": "连接状态",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "连接类型"
+        },
+        "content": {
+          "label": "内容"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "目的地址"
+        },
+        "dstAddressList": {
+          "label": "目的地址列表"
+        },
+        "dstAddressType": {
+          "label": "目的地址类型"
+        },
+        "dstLimit": {
+          "help": "速率、突发、模式，以及可选的过期时间。",
+          "label": "目的限制",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "目的端口",
+          "placeholder": "443 或 1000-2000"
+        },
+        "headers": {
+          "help": "以逗号分隔的列表，可选：hop、dst、route、frag、ah、esp、none、proto。",
+          "label": "IPv6 头部"
+        },
+        "hopLimit": {
+          "help": "equal、not-equal、less-than 或 greater-than，后接一个数字。",
+          "label": "跳数限制",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "类型:代码。要求协议设为 ICMP。",
+          "label": "ICMP 选项",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "入网桥端口"
+        },
+        "inBridgePortList": {
+          "label": "入网桥端口列表"
+        },
+        "inInterface": {
+          "label": "入接口"
+        },
+        "inInterfaceList": {
+          "label": "入接口列表"
+        },
+        "ingressPriority": {
+          "label": "入口优先级"
+        },
+        "ipsecPolicy": {
+          "help": "一个方向和一个策略：in 或 out，然后是 ipsec 或 none。",
+          "label": "IPsec 策略",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "跳转目标"
+        },
+        "limit": {
+          "help": "速率、突发和单位：10/1s,5:packet。",
+          "label": "限制",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "日志"
+        },
+        "logPrefix": {
+          "label": "日志前缀"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "出网桥端口"
+        },
+        "outBridgePortList": {
+          "label": "出网桥端口列表"
+        },
+        "outInterface": {
+          "label": "出接口"
+        },
+        "outInterfaceList": {
+          "label": "出接口列表"
+        },
+        "packetMark": {
+          "help": "标记名称，或 no-mark 表示无标记。",
+          "label": "数据包标记"
+        },
+        "packetSize": {
+          "label": "数据包大小",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "数据包"
+        },
+        "perConnectionClassifier": {
+          "label": "每连接分类器",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "匹配源端口或目的端口。",
+          "label": "任意端口"
+        },
+        "priority": {
+          "label": "优先级"
+        },
+        "protocol": {
+          "label": "协议"
+        },
+        "random": {
+          "help": "百分比，1 至 99。",
+          "label": "随机"
+        },
+        "rejectWith": {
+          "label": "拒绝方式"
+        },
+        "routingMark": {
+          "label": "路由标记"
+        },
+        "srcAddress": {
+          "label": "源地址",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "源地址列表"
+        },
+        "srcAddressType": {
+          "label": "源地址类型"
+        },
+        "srcMacAddress": {
+          "label": "源 MAC 地址"
+        },
+        "srcPort": {
+          "label": "源端口"
+        },
+        "tcpFlags": {
+          "help": "以逗号分隔的列表，可选：ack、cwr、ece、fin、psh、rst、syn、urg。在标志前加 ! 表示匹配其未设置。",
+          "label": "TCP 标志",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "时间",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "TLS 主机",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "IPv6 过滤规则",
+      "tab": {
+        "action": "动作",
+        "advanced": "高级",
+        "extra": "附加",
+        "general": "常规",
+        "statistics": "统计"
+      },
+      "title": "IPv6 防火墙过滤规则"
+    },
+    "fwMangle": {
+      "action": {
+        "disable": "禁用",
+        "enable": "启用"
+      },
+      "field": {
+        "action": {
+          "label": "动作"
+        },
+        "addressList": {
+          "label": "地址列表"
+        },
+        "addressListTimeout": {
+          "help": "一个时长，或 none-dynamic / none-static 以保留该条目。",
+          "label": "超时",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "字节"
+        },
+        "chain": {
+          "label": "链"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "connectionBytes": {
+          "label": "连接字节数",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "连接数限制",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "标记名称，或 no-mark 表示无标记。",
+          "label": "连接标记"
+        },
+        "connectionNatState": {
+          "help": "以逗号分隔的列表，可选：srcnat、dstnat、ein-snat、ein-dnat。",
+          "label": "连接 NAT 状态"
+        },
+        "connectionRate": {
+          "label": "连接速率",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "以逗号分隔的列表，可选：invalid、established、related、new、untracked。",
+          "label": "连接状态",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "连接类型"
+        },
+        "content": {
+          "label": "内容"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "目的地址"
+        },
+        "dstAddressList": {
+          "label": "目的地址列表"
+        },
+        "dstAddressType": {
+          "label": "目的地址类型"
+        },
+        "dstLimit": {
+          "help": "速率、突发、模式，以及可选的过期时间。",
+          "label": "目的限制",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "目的端口",
+          "placeholder": "443 或 1000-2000"
+        },
+        "fragment": {
+          "label": "分片"
+        },
+        "hotspot": {
+          "help": "以逗号分隔的列表，可选：auth、from-client、http、local-dst、to-client。在其前加 ! 表示取反。",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "类型:代码。要求协议设为 ICMP。",
+          "label": "ICMP 选项",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "入网桥端口"
+        },
+        "inBridgePortList": {
+          "label": "入网桥端口列表"
+        },
+        "inInterface": {
+          "label": "入接口"
+        },
+        "inInterfaceList": {
+          "label": "入接口列表"
+        },
+        "ingressPriority": {
+          "label": "入口优先级"
+        },
+        "ipsecPolicy": {
+          "help": "一个方向和一个策略：in 或 out，然后是 ipsec 或 none。",
+          "label": "IPsec 策略",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "IPv4 选项"
+        },
+        "jumpTarget": {
+          "label": "跳转目标"
+        },
+        "layer7Protocol": {
+          "label": "第七层协议"
+        },
+        "limit": {
+          "help": "速率、突发和单位：10/1s,5:packet。",
+          "label": "限制",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "日志"
+        },
+        "logPrefix": {
+          "label": "日志前缀"
+        },
+        "newConnectionMark": {
+          "label": "新连接标记"
+        },
+        "newDscp": {
+          "help": "0 至 63，或 from-priority / from-priority-to-high-3-bits。",
+          "label": "新 DSCP"
+        },
+        "newMss": {
+          "help": "以字节为单位的大小，或 clamp-to-pmtu。",
+          "label": "新 MSS",
+          "placeholder": "clamp-to-pmtu"
+        },
+        "newPacketMark": {
+          "label": "新数据包标记"
+        },
+        "newPriority": {
+          "help": "0 至 7，或 from-dscp / from-dscp-high-3-bits / from-ingress。",
+          "label": "新优先级"
+        },
+        "newRoutingMark": {
+          "label": "新路由标记"
+        },
+        "newTtl": {
+          "help": "set、increment 或 decrement，后接一个数字。",
+          "label": "新 TTL",
+          "placeholder": "set:64"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "出网桥端口"
+        },
+        "outBridgePortList": {
+          "label": "出网桥端口列表"
+        },
+        "outInterface": {
+          "label": "出接口"
+        },
+        "outInterfaceList": {
+          "label": "出接口列表"
+        },
+        "p2p": {
+          "label": "P2P"
+        },
+        "packetMark": {
+          "help": "标记名称，或 no-mark 表示无标记。",
+          "label": "数据包标记"
+        },
+        "packetSize": {
+          "label": "数据包大小",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "数据包"
+        },
+        "passthrough": {
+          "label": "直通"
+        },
+        "perConnectionClassifier": {
+          "label": "每连接分类器",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "匹配源端口或目的端口。",
+          "label": "任意端口"
+        },
+        "priority": {
+          "label": "优先级"
+        },
+        "protocol": {
+          "label": "协议"
+        },
+        "psd": {
+          "help": "端口扫描检测：权重阈值、延迟、低端口权重和高端口权重。",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "百分比，1 至 99。",
+          "label": "随机"
+        },
+        "realm": {
+          "label": "Realm"
+        },
+        "routeDst": {
+          "label": "路由目的地"
+        },
+        "routingMark": {
+          "label": "路由标记"
+        },
+        "sniffId": {
+          "label": "抓包 ID"
+        },
+        "sniffTarget": {
+          "label": "抓包目标"
+        },
+        "sniffTargetPort": {
+          "label": "抓包目标端口"
+        },
+        "srcAddress": {
+          "label": "源地址",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "源地址列表"
+        },
+        "srcAddressType": {
+          "label": "源地址类型"
+        },
+        "srcMacAddress": {
+          "label": "源 MAC 地址"
+        },
+        "srcPort": {
+          "label": "源端口"
+        },
+        "tcpFlags": {
+          "help": "以逗号分隔的列表，可选：ack、cwr、ece、fin、psh、rst、syn、urg。在标志前加 ! 表示匹配其未设置。",
+          "label": "TCP 标志",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "时间",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "TLS 主机",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal、not-equal、less-than 或 greater-than，后接一个数字。",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "Mangle 规则",
+      "tab": {
+        "action": "动作",
+        "advanced": "高级",
+        "extra": "附加",
+        "general": "常规",
+        "statistics": "统计"
+      },
+      "title": "防火墙 Mangle 规则"
+    },
+    "fwMangle6": {
+      "action": {
+        "disable": "禁用",
+        "enable": "启用"
+      },
+      "field": {
+        "action": {
+          "label": "动作"
+        },
+        "addressList": {
+          "label": "地址列表"
+        },
+        "addressListTimeout": {
+          "help": "一个时长，或 none-dynamic / none-static 以保留该条目。",
+          "label": "超时",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "字节"
+        },
+        "chain": {
+          "label": "链"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "connectionBytes": {
+          "label": "连接字节数",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "连接数限制",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "标记名称，或 no-mark 表示无标记。",
+          "label": "连接标记"
+        },
+        "connectionNatState": {
+          "help": "以逗号分隔的列表，可选：srcnat、dstnat、ein-snat、ein-dnat。",
+          "label": "连接 NAT 状态"
+        },
+        "connectionRate": {
+          "label": "连接速率",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "以逗号分隔的列表，可选：invalid、established、related、new、untracked。",
+          "label": "连接状态",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "连接类型"
+        },
+        "content": {
+          "label": "内容"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "目的地址"
+        },
+        "dstAddressList": {
+          "label": "目的地址列表"
+        },
+        "dstAddressType": {
+          "label": "目的地址类型"
+        },
+        "dstLimit": {
+          "help": "速率、突发、模式，以及可选的过期时间。",
+          "label": "目的限制",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "目的端口",
+          "placeholder": "443 或 1000-2000"
+        },
+        "dstPrefix": {
+          "label": "目的前缀"
+        },
+        "headers": {
+          "help": "以逗号分隔的列表，可选：hop、dst、route、frag、ah、esp、none、proto。",
+          "label": "IPv6 头部"
+        },
+        "hopLimit": {
+          "help": "equal、not-equal、less-than 或 greater-than，后接一个数字。",
+          "label": "跳数限制",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "类型:代码。要求协议设为 ICMP。",
+          "label": "ICMP 选项",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "入网桥端口"
+        },
+        "inBridgePortList": {
+          "label": "入网桥端口列表"
+        },
+        "inInterface": {
+          "label": "入接口"
+        },
+        "inInterfaceList": {
+          "label": "入接口列表"
+        },
+        "ingressPriority": {
+          "label": "入口优先级"
+        },
+        "ipsecPolicy": {
+          "help": "一个方向和一个策略：in 或 out，然后是 ipsec 或 none。",
+          "label": "IPsec 策略",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "跳转目标"
+        },
+        "limit": {
+          "help": "速率、突发和单位：10/1s,5:packet。",
+          "label": "限制",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "日志"
+        },
+        "logPrefix": {
+          "label": "日志前缀"
+        },
+        "newConnectionMark": {
+          "label": "新连接标记"
+        },
+        "newDscp": {
+          "help": "0 至 63，或 from-priority / from-priority-to-high-3-bits。",
+          "label": "新 DSCP"
+        },
+        "newHopLimit": {
+          "help": "set、increment 或 decrement，后接一个数字。",
+          "label": "新跳数限制",
+          "placeholder": "set:64"
+        },
+        "newMss": {
+          "help": "以字节为单位的大小，或 clamp-to-pmtu。",
+          "label": "新 MSS",
+          "placeholder": "clamp-to-pmtu"
+        },
+        "newPacketMark": {
+          "label": "新数据包标记"
+        },
+        "newPriority": {
+          "help": "0 至 7，或 from-dscp / from-dscp-high-3-bits / from-ingress。",
+          "label": "新优先级"
+        },
+        "newRoutingMark": {
+          "label": "新路由标记"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "出网桥端口"
+        },
+        "outBridgePortList": {
+          "label": "出网桥端口列表"
+        },
+        "outInterface": {
+          "label": "出接口"
+        },
+        "outInterfaceList": {
+          "label": "出接口列表"
+        },
+        "packetMark": {
+          "help": "标记名称，或 no-mark 表示无标记。",
+          "label": "数据包标记"
+        },
+        "packetSize": {
+          "label": "数据包大小",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "数据包"
+        },
+        "passthrough": {
+          "label": "直通"
+        },
+        "perConnectionClassifier": {
+          "label": "每连接分类器",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "匹配源端口或目的端口。",
+          "label": "任意端口"
+        },
+        "priority": {
+          "label": "优先级"
+        },
+        "protocol": {
+          "label": "协议"
+        },
+        "random": {
+          "help": "百分比，1 至 99。",
+          "label": "随机"
+        },
+        "routingMark": {
+          "label": "路由标记"
+        },
+        "sniffId": {
+          "label": "抓包 ID"
+        },
+        "sniffTarget": {
+          "label": "抓包目标"
+        },
+        "sniffTargetPort": {
+          "label": "抓包目标端口"
+        },
+        "srcAddress": {
+          "label": "源地址",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "源地址列表"
+        },
+        "srcAddressType": {
+          "label": "源地址类型"
+        },
+        "srcMacAddress": {
+          "label": "源 MAC 地址"
+        },
+        "srcPort": {
+          "label": "源端口"
+        },
+        "srcPrefix": {
+          "label": "源前缀"
+        },
+        "tcpFlags": {
+          "help": "以逗号分隔的列表，可选：ack、cwr、ece、fin、psh、rst、syn、urg。在标志前加 ! 表示匹配其未设置。",
+          "label": "TCP 标志",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "时间",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "TLS 主机",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "IPv6 Mangle 规则",
+      "tab": {
+        "action": "动作",
+        "advanced": "高级",
+        "extra": "附加",
+        "general": "常规",
+        "statistics": "统计"
+      },
+      "title": "IPv6 防火墙 Mangle 规则"
+    },
+    "fwNat": {
+      "action": {
+        "disable": "禁用",
+        "enable": "启用"
+      },
+      "field": {
+        "action": {
+          "label": "动作"
+        },
+        "addressList": {
+          "label": "地址列表"
+        },
+        "addressListTimeout": {
+          "help": "一个时长，或 none-dynamic / none-static 以保留该条目。",
+          "label": "超时",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "字节"
+        },
+        "chain": {
+          "label": "链"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "connectionBytes": {
+          "label": "连接字节数",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "连接数限制",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "标记名称，或 no-mark 表示无标记。",
+          "label": "连接标记"
+        },
+        "connectionRate": {
+          "label": "连接速率",
+          "placeholder": "0-100k"
+        },
+        "connectionType": {
+          "label": "连接类型"
+        },
+        "content": {
+          "label": "内容"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "目的地址"
+        },
+        "dstAddressList": {
+          "label": "目的地址列表"
+        },
+        "dstAddressType": {
+          "label": "目的地址类型"
+        },
+        "dstLimit": {
+          "help": "速率、突发、模式，以及可选的过期时间。",
+          "label": "目的限制",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "目的端口",
+          "placeholder": "443 或 1000-2000"
+        },
+        "fragment": {
+          "label": "分片"
+        },
+        "hotspot": {
+          "help": "以逗号分隔的列表，可选：auth、from-client、http、local-dst、to-client。在其前加 ! 表示取反。",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "类型:代码。要求协议设为 ICMP。",
+          "label": "ICMP 选项",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "入网桥端口"
+        },
+        "inBridgePortList": {
+          "label": "入网桥端口列表"
+        },
+        "inInterface": {
+          "label": "入接口"
+        },
+        "inInterfaceList": {
+          "label": "入接口列表"
+        },
+        "ingressPriority": {
+          "label": "入口优先级"
+        },
+        "ipsecPolicy": {
+          "help": "一个方向和一个策略：in 或 out，然后是 ipsec 或 none。",
+          "label": "IPsec 策略",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "IPv4 选项"
+        },
+        "jumpTarget": {
+          "label": "跳转目标"
+        },
+        "layer7Protocol": {
+          "label": "第七层协议"
+        },
+        "limit": {
+          "help": "速率、突发和单位：10/1s,5:packet。",
+          "label": "限制",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "日志"
+        },
+        "logPrefix": {
+          "label": "日志前缀"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "出网桥端口"
+        },
+        "outBridgePortList": {
+          "label": "出网桥端口列表"
+        },
+        "outInterface": {
+          "label": "出接口"
+        },
+        "outInterfaceList": {
+          "label": "出接口列表"
+        },
+        "packetMark": {
+          "help": "标记名称，或 no-mark 表示无标记。",
+          "label": "数据包标记"
+        },
+        "packetSize": {
+          "label": "数据包大小",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "数据包"
+        },
+        "perConnectionClassifier": {
+          "label": "每连接分类器",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "匹配源端口或目的端口。",
+          "label": "任意端口"
+        },
+        "priority": {
+          "label": "优先级"
+        },
+        "protocol": {
+          "label": "协议"
+        },
+        "psd": {
+          "help": "端口扫描检测：权重阈值、延迟、低端口权重和高端口权重。",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "百分比，1 至 99。",
+          "label": "随机"
+        },
+        "randomisePorts": {
+          "label": "随机化端口"
+        },
+        "realm": {
+          "label": "Realm"
+        },
+        "routingMark": {
+          "label": "路由标记"
+        },
+        "sameNotByDst": {
+          "label": "不按目的地相同"
+        },
+        "socks5Port": {
+          "label": "SOCKS5 端口"
+        },
+        "socks5Server": {
+          "label": "SOCKS5 服务器"
+        },
+        "socksifyService": {
+          "label": "Socksify 服务"
+        },
+        "srcAddress": {
+          "label": "源地址",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "源地址列表"
+        },
+        "srcAddressType": {
+          "label": "源地址类型"
+        },
+        "srcMacAddress": {
+          "label": "源 MAC 地址"
+        },
+        "srcPort": {
+          "label": "源端口"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "时间",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "toAddresses": {
+          "label": "目标地址"
+        },
+        "toPorts": {
+          "label": "目标端口"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal、not-equal、less-than 或 greater-than，后接一个数字。",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "NAT 规则",
+      "tab": {
+        "action": "动作",
+        "advanced": "高级",
+        "extra": "附加",
+        "general": "常规",
+        "statistics": "统计"
+      },
+      "title": "防火墙 NAT 规则"
+    },
+    "fwNat6": {
+      "action": {
+        "disable": "禁用",
+        "enable": "启用"
+      },
+      "field": {
+        "action": {
+          "label": "动作"
+        },
+        "addressList": {
+          "label": "地址列表"
+        },
+        "addressListTimeout": {
+          "help": "一个时长，或 none-dynamic / none-static 以保留该条目。",
+          "label": "超时",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "字节"
+        },
+        "chain": {
+          "label": "链"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "connectionBytes": {
+          "label": "连接字节数",
+          "placeholder": "0-1000000"
+        },
+        "connectionLimit": {
+          "label": "连接数限制",
+          "placeholder": "100,32"
+        },
+        "connectionMark": {
+          "help": "标记名称，或 no-mark 表示无标记。",
+          "label": "连接标记"
+        },
+        "connectionRate": {
+          "label": "连接速率",
+          "placeholder": "0-100k"
+        },
+        "connectionState": {
+          "help": "以逗号分隔的列表，可选：invalid、established、related、new、untracked。",
+          "label": "连接状态",
+          "placeholder": "established,related"
+        },
+        "connectionType": {
+          "label": "连接类型"
+        },
+        "content": {
+          "label": "内容"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "目的地址"
+        },
+        "dstAddressList": {
+          "label": "目的地址列表"
+        },
+        "dstAddressType": {
+          "label": "目的地址类型"
+        },
+        "dstLimit": {
+          "help": "速率、突发、模式，以及可选的过期时间。",
+          "label": "目的限制",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "目的端口",
+          "placeholder": "443 或 1000-2000"
+        },
+        "headers": {
+          "help": "以逗号分隔的列表，可选：hop、dst、route、frag、ah、esp、none、proto。",
+          "label": "IPv6 头部"
+        },
+        "hopLimit": {
+          "help": "equal、not-equal、less-than 或 greater-than，后接一个数字。",
+          "label": "跳数限制",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "类型:代码。要求协议设为 ICMP。",
+          "label": "ICMP 选项",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "入网桥端口"
+        },
+        "inBridgePortList": {
+          "label": "入网桥端口列表"
+        },
+        "inInterface": {
+          "label": "入接口"
+        },
+        "inInterfaceList": {
+          "label": "入接口列表"
+        },
+        "ingressPriority": {
+          "label": "入口优先级"
+        },
+        "ipsecPolicy": {
+          "help": "一个方向和一个策略：in 或 out，然后是 ipsec 或 none。",
+          "label": "IPsec 策略",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "跳转目标"
+        },
+        "limit": {
+          "help": "速率、突发和单位：10/1s,5:packet。",
+          "label": "限制",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "日志"
+        },
+        "logPrefix": {
+          "label": "日志前缀"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "出网桥端口"
+        },
+        "outBridgePortList": {
+          "label": "出网桥端口列表"
+        },
+        "outInterface": {
+          "label": "出接口"
+        },
+        "outInterfaceList": {
+          "label": "出接口列表"
+        },
+        "packetMark": {
+          "help": "标记名称，或 no-mark 表示无标记。",
+          "label": "数据包标记"
+        },
+        "packetSize": {
+          "label": "数据包大小",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "数据包"
+        },
+        "perConnectionClassifier": {
+          "label": "每连接分类器",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "匹配源端口或目的端口。",
+          "label": "任意端口"
+        },
+        "priority": {
+          "label": "优先级"
+        },
+        "protocol": {
+          "label": "协议"
+        },
+        "random": {
+          "help": "百分比，1 至 99。",
+          "label": "随机"
+        },
+        "routingMark": {
+          "label": "路由标记"
+        },
+        "srcAddress": {
+          "label": "源地址",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "源地址列表"
+        },
+        "srcAddressType": {
+          "label": "源地址类型"
+        },
+        "srcMacAddress": {
+          "label": "源 MAC 地址"
+        },
+        "srcPort": {
+          "label": "源端口"
+        },
+        "tcpFlags": {
+          "help": "以逗号分隔的列表，可选：ack、cwr、ece、fin、psh、rst、syn、urg。在标志前加 ! 表示匹配其未设置。",
+          "label": "TCP 标志",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "时间",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "toAddress": {
+          "label": "目标地址"
+        },
+        "toPorts": {
+          "label": "目标端口"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "IPv6 NAT 规则",
+      "tab": {
+        "action": "动作",
+        "advanced": "高级",
+        "extra": "附加",
+        "general": "常规",
+        "statistics": "统计"
+      },
+      "title": "IPv6 防火墙 NAT 规则"
+    },
+    "fwRaw": {
+      "action": {
+        "disable": "禁用",
+        "enable": "启用"
+      },
+      "field": {
+        "action": {
+          "label": "动作"
+        },
+        "addressList": {
+          "label": "地址列表"
+        },
+        "addressListTimeout": {
+          "help": "一个时长，或 none-dynamic / none-static 以保留该条目。",
+          "label": "超时",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "字节"
+        },
+        "chain": {
+          "label": "链"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "content": {
+          "label": "内容"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "目的地址"
+        },
+        "dstAddressList": {
+          "label": "目的地址列表"
+        },
+        "dstAddressType": {
+          "label": "目的地址类型"
+        },
+        "dstLimit": {
+          "help": "速率、突发、模式，以及可选的过期时间。",
+          "label": "目的限制",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "目的端口",
+          "placeholder": "443 或 1000-2000"
+        },
+        "fragment": {
+          "label": "分片"
+        },
+        "hotspot": {
+          "help": "以逗号分隔的列表，可选：auth、from-client、http、local-dst、to-client。在其前加 ! 表示取反。",
+          "label": "Hotspot",
+          "placeholder": "from-client,!auth"
+        },
+        "icmpOptions": {
+          "help": "类型:代码。要求协议设为 ICMP。",
+          "label": "ICMP 选项",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "入网桥端口"
+        },
+        "inBridgePortList": {
+          "label": "入网桥端口列表"
+        },
+        "inInterface": {
+          "label": "入接口"
+        },
+        "inInterfaceList": {
+          "label": "入接口列表"
+        },
+        "ingressPriority": {
+          "label": "入口优先级"
+        },
+        "ipsecPolicy": {
+          "help": "一个方向和一个策略：in 或 out，然后是 ipsec 或 none。",
+          "label": "IPsec 策略",
+          "placeholder": "in,ipsec"
+        },
+        "ipv4Options": {
+          "label": "IPv4 选项"
+        },
+        "jumpTarget": {
+          "label": "跳转目标"
+        },
+        "limit": {
+          "help": "速率、突发和单位：10/1s,5:packet。",
+          "label": "限制",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "日志"
+        },
+        "logPrefix": {
+          "label": "日志前缀"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "出网桥端口"
+        },
+        "outBridgePortList": {
+          "label": "出网桥端口列表"
+        },
+        "outInterface": {
+          "label": "出接口"
+        },
+        "outInterfaceList": {
+          "label": "出接口列表"
+        },
+        "packetMark": {
+          "help": "标记名称，或 no-mark 表示无标记。",
+          "label": "数据包标记"
+        },
+        "packetSize": {
+          "label": "数据包大小",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "数据包"
+        },
+        "perConnectionClassifier": {
+          "label": "每连接分类器",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "匹配源端口或目的端口。",
+          "label": "任意端口"
+        },
+        "priority": {
+          "label": "优先级"
+        },
+        "protocol": {
+          "label": "协议"
+        },
+        "psd": {
+          "help": "端口扫描检测：权重阈值、延迟、低端口权重和高端口权重。",
+          "label": "PSD",
+          "placeholder": "21,3s,3,1"
+        },
+        "random": {
+          "help": "百分比，1 至 99。",
+          "label": "随机"
+        },
+        "srcAddress": {
+          "label": "源地址",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "源地址列表"
+        },
+        "srcAddressType": {
+          "label": "源地址类型"
+        },
+        "srcMacAddress": {
+          "label": "源 MAC 地址"
+        },
+        "srcPort": {
+          "label": "源端口"
+        },
+        "tcpFlags": {
+          "help": "以逗号分隔的列表，可选：ack、cwr、ece、fin、psh、rst、syn、urg。在标志前加 ! 表示匹配其未设置。",
+          "label": "TCP 标志",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "时间",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "TLS 主机",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        },
+        "ttl": {
+          "help": "equal、not-equal、less-than 或 greater-than，后接一个数字。",
+          "label": "TTL",
+          "placeholder": "equal:64"
+        }
+      },
+      "label": "Raw 规则",
+      "tab": {
+        "action": "动作",
+        "advanced": "高级",
+        "extra": "附加",
+        "general": "常规",
+        "statistics": "统计"
+      },
+      "title": "防火墙 Raw 规则"
+    },
+    "fwRaw6": {
+      "action": {
+        "disable": "禁用",
+        "enable": "启用"
+      },
+      "field": {
+        "action": {
+          "label": "动作"
+        },
+        "addressList": {
+          "label": "地址列表"
+        },
+        "addressListTimeout": {
+          "help": "一个时长，或 none-dynamic / none-static 以保留该条目。",
+          "label": "超时",
+          "placeholder": "1d"
+        },
+        "bytes": {
+          "label": "字节"
+        },
+        "chain": {
+          "label": "链"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "content": {
+          "label": "内容"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dscp": {
+          "label": "DSCP (TOS)"
+        },
+        "dstAddress": {
+          "label": "目的地址"
+        },
+        "dstAddressList": {
+          "label": "目的地址列表"
+        },
+        "dstAddressType": {
+          "label": "目的地址类型"
+        },
+        "dstLimit": {
+          "help": "速率、突发、模式，以及可选的过期时间。",
+          "label": "目的限制",
+          "placeholder": "10,5,dst-address"
+        },
+        "dstPort": {
+          "label": "目的端口",
+          "placeholder": "443 或 1000-2000"
+        },
+        "headers": {
+          "help": "以逗号分隔的列表，可选：hop、dst、route、frag、ah、esp、none、proto。",
+          "label": "IPv6 头部"
+        },
+        "hopLimit": {
+          "help": "equal、not-equal、less-than 或 greater-than，后接一个数字。",
+          "label": "跳数限制",
+          "placeholder": "equal:64"
+        },
+        "icmpOptions": {
+          "help": "类型:代码。要求协议设为 ICMP。",
+          "label": "ICMP 选项",
+          "placeholder": "8:0"
+        },
+        "inBridgePort": {
+          "label": "入网桥端口"
+        },
+        "inBridgePortList": {
+          "label": "入网桥端口列表"
+        },
+        "inInterface": {
+          "label": "入接口"
+        },
+        "inInterfaceList": {
+          "label": "入接口列表"
+        },
+        "ingressPriority": {
+          "label": "入口优先级"
+        },
+        "ipsecPolicy": {
+          "help": "一个方向和一个策略：in 或 out，然后是 ipsec 或 none。",
+          "label": "IPsec 策略",
+          "placeholder": "in,ipsec"
+        },
+        "jumpTarget": {
+          "label": "跳转目标"
+        },
+        "limit": {
+          "help": "速率、突发和单位：10/1s,5:packet。",
+          "label": "限制",
+          "placeholder": "10,5:packet"
+        },
+        "log": {
+          "label": "日志"
+        },
+        "logPrefix": {
+          "label": "日志前缀"
+        },
+        "nth": {
+          "label": "Nth",
+          "placeholder": "10,1"
+        },
+        "outBridgePort": {
+          "label": "出网桥端口"
+        },
+        "outBridgePortList": {
+          "label": "出网桥端口列表"
+        },
+        "outInterface": {
+          "label": "出接口"
+        },
+        "outInterfaceList": {
+          "label": "出接口列表"
+        },
+        "packetMark": {
+          "help": "标记名称，或 no-mark 表示无标记。",
+          "label": "数据包标记"
+        },
+        "packetSize": {
+          "label": "数据包大小",
+          "placeholder": "0-1500"
+        },
+        "packets": {
+          "label": "数据包"
+        },
+        "perConnectionClassifier": {
+          "label": "每连接分类器",
+          "placeholder": "both-addresses:2/0"
+        },
+        "port": {
+          "help": "匹配源端口或目的端口。",
+          "label": "任意端口"
+        },
+        "priority": {
+          "label": "优先级"
+        },
+        "protocol": {
+          "label": "协议"
+        },
+        "random": {
+          "help": "百分比，1 至 99。",
+          "label": "随机"
+        },
+        "srcAddress": {
+          "label": "源地址",
+          "placeholder": "10.0.0.0/24"
+        },
+        "srcAddressList": {
+          "label": "源地址列表"
+        },
+        "srcAddressType": {
+          "label": "源地址类型"
+        },
+        "srcMacAddress": {
+          "label": "源 MAC 地址"
+        },
+        "srcPort": {
+          "label": "源端口"
+        },
+        "tcpFlags": {
+          "help": "以逗号分隔的列表，可选：ack、cwr、ece、fin、psh、rst、syn、urg。在标志前加 ! 表示匹配其未设置。",
+          "label": "TCP 标志",
+          "placeholder": "syn,!ack"
+        },
+        "tcpMss": {
+          "label": "TCP MSS"
+        },
+        "time": {
+          "label": "时间",
+          "placeholder": "8h-17h,mon,tue,wed,thu,fri"
+        },
+        "tlsHost": {
+          "label": "TLS 主机",
+          "placeholder": "*.example.com"
+        },
+        "tos": {
+          "label": "TOS"
+        }
+      },
+      "label": "IPv6 Raw 规则",
+      "tab": {
+        "action": "动作",
+        "advanced": "高级",
+        "extra": "附加",
+        "general": "常规",
+        "statistics": "统计"
+      },
+      "title": "IPv6 防火墙 Raw 规则"
+    },
+    "ifList": {
+      "field": {
+        "builtin": {
+          "label": "内置"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "exclude": {
+          "help": "其接口永不作为成员的列表，以逗号分隔。",
+          "label": "排除"
+        },
+        "include": {
+          "help": "其接口也是成员的其他列表，以逗号分隔：all、dynamic、static、none，或你自己的列表。",
+          "label": "包含",
+          "placeholder": "dynamic"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "LAN"
+        }
+      },
+      "label": "接口列表",
+      "title": "接口列表"
+    },
+    "ifListMember": {
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "interface": {
+          "label": "接口"
+        },
+        "list": {
+          "label": "列表"
+        }
+      },
+      "label": "接口列表成员",
+      "title": "接口列表成员"
+    },
+    "iface": {
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "name": {
+          "label": "名称"
+        }
+      },
+      "label": "接口",
+      "title": "接口"
+    },
+    "ipAddress": {
+      "field": {
+        "address": {
+          "label": "地址",
+          "placeholder": "192.168.88.1/24"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "interface": {
+          "label": "接口",
+          "placeholder": "bridge"
+        },
+        "invalid": {
+          "label": "无效"
+        },
+        "network": {
+          "label": "网络"
+        }
+      },
+      "label": "IPv4 地址",
+      "title": "IPv4 地址"
+    },
+    "ipPool": {
+      "field": {
+        "available": {
+          "label": "可用"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "dhcp-pool"
+        },
+        "nextPool": {
+          "help": "此池耗尽后地址的来源。留空表示没有。",
+          "label": "下一个池"
+        },
+        "ranges": {
+          "help": "一个或多个范围或前缀，以逗号分隔。",
+          "label": "范围",
+          "placeholder": "10.0.0.50-10.0.0.254"
+        },
+        "total": {
+          "label": "合计"
+        },
+        "used": {
+          "label": "已用"
+        }
+      },
+      "label": "IP 地址池",
+      "title": "IP 地址池"
+    },
+    "ipService": {
+      "field": {
+        "availableFrom": {
+          "help": "允许连接的地址或前缀，以逗号分隔。留空则允许所有地址。",
+          "label": "可用于",
+          "placeholder": "192.0.2.0/24"
+        },
+        "certificate": {
+          "help": "TLS 服务出示的证书。留空表示不使用。",
+          "label": "证书"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "maxSessions": {
+          "label": "最大会话数"
+        },
+        "name": {
+          "label": "服务"
+        },
+        "port": {
+          "label": "端口"
+        },
+        "proto": {
+          "label": "协议"
+        },
+        "remote": {
+          "label": "远程"
+        },
+        "tlsVersion": {
+          "label": "TLS 版本",
+          "placeholder": "any"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "IP 服务",
+      "title": "IP 服务"
+    },
+    "ipsecIdentity": {
+      "field": {
+        "authMethod": {
+          "label": "认证"
+        },
+        "certificate": {
+          "label": "证书"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "generatePolicy": {
+          "label": "生成策略"
+        },
+        "matchBy": {
+          "label": "匹配方式"
+        },
+        "modeConfig": {
+          "label": "Mode Config"
+        },
+        "myId": {
+          "help": "auto、address:…、fqdn:…、user-fqdn:…、key-id:… 或 dn",
+          "label": "本端 ID",
+          "placeholder": "auto"
+        },
+        "password": {
+          "label": "密码"
+        },
+        "peer": {
+          "label": "对等体"
+        },
+        "policyTemplateGroup": {
+          "label": "策略模板组"
+        },
+        "remoteCertificate": {
+          "label": "远端证书"
+        },
+        "remoteId": {
+          "label": "远端 ID",
+          "placeholder": "auto"
+        },
+        "secret": {
+          "label": "预共享密钥"
+        },
+        "username": {
+          "label": "用户名"
+        }
+      },
+      "label": "IPsec 身份",
+      "title": "IPsec 身份"
+    },
+    "ipsecPeer": {
+      "field": {
+        "address": {
+          "help": "远端：一个地址、一个前缀或一个待解析的名称。",
+          "label": "地址",
+          "placeholder": "203.0.113.10"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "exchangeMode": {
+          "label": "交换模式"
+        },
+        "localAddress": {
+          "label": "本地地址"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "branch-office"
+        },
+        "passive": {
+          "help": "等待远端发起连接，而不是主动发起。",
+          "label": "被动"
+        },
+        "port": {
+          "label": "端口"
+        },
+        "ppkSecret": {
+          "label": "PPK 密钥"
+        },
+        "profile": {
+          "label": "配置文件"
+        },
+        "responder": {
+          "label": "响应方"
+        },
+        "sendInitialContact": {
+          "label": "发送初始联系"
+        }
+      },
+      "label": "IPsec 对等体",
+      "title": "IPsec 对等体"
+    },
+    "ipsecPolicy": {
+      "field": {
+        "action": {
+          "label": "动作"
+        },
+        "active": {
+          "label": "活动"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dstAddress": {
+          "label": "目标",
+          "placeholder": "192.168.99.0/24"
+        },
+        "dstPort": {
+          "label": "目标端口",
+          "placeholder": "any"
+        },
+        "invalid": {
+          "label": "无效"
+        },
+        "ipsecProtocols": {
+          "label": "IPsec 协议",
+          "placeholder": "esp"
+        },
+        "level": {
+          "label": "级别"
+        },
+        "peer": {
+          "label": "对等体"
+        },
+        "ph2State": {
+          "label": "第二阶段"
+        },
+        "proposal": {
+          "label": "提议"
+        },
+        "protocol": {
+          "label": "协议",
+          "placeholder": "all"
+        },
+        "srcAddress": {
+          "label": "源",
+          "placeholder": "192.168.88.0/24"
+        },
+        "srcPort": {
+          "label": "源端口",
+          "placeholder": "any"
+        },
+        "template": {
+          "label": "模板"
+        },
+        "tunnel": {
+          "label": "隧道"
+        }
+      },
+      "label": "IPsec 策略",
+      "title": "IPsec 策略"
+    },
+    "ipv6Address": {
+      "field": {
+        "address": {
+          "label": "地址",
+          "placeholder": "2001:db8::1/64"
+        },
+        "advertise": {
+          "help": "向该接口上的主机通告此前缀。",
+          "label": "通告"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "eui64": {
+          "help": "根据接口标识生成最后 64 位。在地址中将它们留为零。",
+          "label": "EUI-64"
+        },
+        "interface": {
+          "label": "接口",
+          "placeholder": "bridge"
+        },
+        "invalid": {
+          "label": "无效"
+        }
+      },
+      "label": "IPv6 地址",
+      "title": "IPv6 地址"
+    },
+    "ipv6Nd": {
+      "field": {
+        "advertiseDns": {
+          "label": "通告 DNS"
+        },
+        "advertiseMacAddress": {
+          "label": "通告 MAC"
+        },
+        "default": {
+          "label": "默认"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dns": {
+          "help": "“通告 DNS”为 yes 时通告；留空则通告路由器自身的 DNS 服务器。",
+          "label": "DNS 服务器",
+          "placeholder": "2001:db8::53"
+        },
+        "hopLimit": {
+          "label": "跳数限制",
+          "placeholder": "未指定"
+        },
+        "interface": {
+          "help": "一个接口，或 all 表示所有没有独立条目的接口。",
+          "label": "接口",
+          "placeholder": "bridge"
+        },
+        "invalid": {
+          "label": "无效"
+        },
+        "managedAddressConfiguration": {
+          "help": "告知主机从 DHCPv6 获取地址。",
+          "label": "托管地址"
+        },
+        "mtu": {
+          "label": "MTU",
+          "placeholder": "未指定"
+        },
+        "otherConfiguration": {
+          "help": "告知主机从 DHCPv6 获取其他设置，例如 DNS。",
+          "label": "其他配置"
+        },
+        "raInterval": {
+          "help": "发送主动通告的时间范围。",
+          "label": "RA 间隔",
+          "placeholder": "3m20s-10m"
+        },
+        "raLifetime": {
+          "help": "主机将此路由器保留为默认路由器的时长；none 表示它不是默认路由器。",
+          "label": "RA 生存期",
+          "placeholder": "30 分"
+        },
+        "raPreference": {
+          "label": "RA 优先级"
+        }
+      },
+      "label": "路由器通告",
+      "title": "路由器通告"
+    },
+    "ipv6NdPrefix": {
+      "field": {
+        "autonomous": {
+          "help": "允许主机根据该前缀自行生成地址（SLAAC）。",
+          "label": "自主"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "interface": {
+          "label": "接口"
+        },
+        "invalid": {
+          "label": "无效"
+        },
+        "onLink": {
+          "help": "告知主机该前缀无需经过路由器即可在此链路上到达。",
+          "label": "在链路上"
+        },
+        "preferredLifetime": {
+          "label": "首选生存期",
+          "placeholder": "1w"
+        },
+        "prefix": {
+          "help": "要通告的前缀，或 none 表示仅通告选项。",
+          "label": "前缀",
+          "placeholder": "2001:db8:1::/64"
+        },
+        "validLifetime": {
+          "label": "有效生存期",
+          "placeholder": "4w2d"
+        }
+      },
+      "label": "通告前缀",
+      "title": "通告前缀"
+    },
+    "ipv6Neighbor": {
+      "field": {
+        "address": {
+          "label": "地址"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "interface": {
+          "label": "接口"
+        },
+        "macAddress": {
+          "label": "MAC 地址"
+        },
+        "router": {
+          "label": "路由器"
+        },
+        "status": {
+          "label": "状态"
+        }
+      },
+      "label": "IPv6 邻居",
+      "title": "IPv6 邻居"
+    },
+    "ipv6Pool": {
+      "field": {
+        "actualPrefix": {
+          "label": "实际前缀"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "inactive": {
+          "label": "未激活"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "lan-pd"
+        },
+        "preferredLifetime": {
+          "label": "首选生存期"
+        },
+        "prefix": {
+          "help": "地址池从中分发各部分的前缀。",
+          "label": "前缀",
+          "placeholder": "2001:db8:100::/48"
+        },
+        "prefixLength": {
+          "help": "分发的每个部分的大小，通常为 64。",
+          "label": "前缀长度",
+          "placeholder": "64"
+        },
+        "validLifetime": {
+          "label": "有效生存期"
+        }
+      },
+      "label": "IPv6 地址池",
+      "title": "IPv6 地址池"
+    },
+    "ipv6PoolUsed": {
+      "field": {
+        "info": {
+          "label": "信息"
+        },
+        "owner": {
+          "label": "所有者"
+        },
+        "pool": {
+          "label": "地址池"
+        },
+        "prefix": {
+          "label": "前缀"
+        }
+      },
+      "label": "IPv6 地址池使用情况",
+      "title": "IPv6 地址池使用情况"
+    },
+    "logAction": {
+      "field": {
+        "diskFileCount": {
+          "label": "文件数"
+        },
+        "diskFileName": {
+          "label": "文件名"
+        },
+        "diskLinesPerFile": {
+          "label": "每文件行数"
+        },
+        "diskStopOnFull": {
+          "label": "满时停止"
+        },
+        "emailTo": {
+          "label": "发送邮件至"
+        },
+        "isDefault": {
+          "label": "默认"
+        },
+        "memoryLines": {
+          "label": "内存行数"
+        },
+        "memoryStopOnFull": {
+          "label": "满时停止"
+        },
+        "name": {
+          "label": "名称"
+        },
+        "remote": {
+          "label": "远端地址"
+        },
+        "remoteLogFormat": {
+          "label": "格式"
+        },
+        "remotePort": {
+          "label": "远端端口"
+        },
+        "remoteProtocol": {
+          "label": "协议"
+        },
+        "script": {
+          "help": "每一匹配行要运行的脚本。修改它仅限全局管理员。",
+          "label": "脚本"
+        },
+        "srcAddress": {
+          "label": "源地址"
+        },
+        "target": {
+          "label": "目标"
+        }
+      },
+      "label": "日志动作",
+      "title": "日志动作"
+    },
+    "logRule": {
+      "field": {
+        "action": {
+          "label": "动作"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "isDefault": {
+          "label": "默认"
+        },
+        "prefix": {
+          "label": "前缀"
+        },
+        "regex": {
+          "help": "仅限消息匹配的行。",
+          "label": "正则表达式"
+        },
+        "topics": {
+          "help": "主题，以逗号分隔；! 表示排除。",
+          "label": "主题",
+          "placeholder": "info,!debug"
+        }
+      },
+      "label": "日志规则",
+      "title": "日志规则"
+    },
+    "netwatch": {
+      "field": {
+        "accept-icmp-time-exceeded": {
+          "help": "将 time-exceeded 回复视为响应，用于以较低 TTL 探测。",
+          "label": "接受 ICMP time exceeded"
+        },
+        "certificate": {
+          "help": "/certificate 中某个证书的名称。",
+          "label": "客户端证书",
+          "placeholder": "none"
+        },
+        "check-certificate": {
+          "help": "根据路由器的证书存储验证服务器的证书链。",
+          "label": "检查证书"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dns-server": {
+          "help": "向此服务器查询，而不是路由器自身的服务器。",
+          "label": "DNS 服务器",
+          "placeholder": "来自 /ip/dns"
+        },
+        "early-failure-detection": {
+          "help": "测试一旦不可能通过，就立即报告下线，无需等待所有数据包。",
+          "label": "提前失败检测"
+        },
+        "early-success-detection": {
+          "help": "测试一旦不可能失败，就立即报告上线，无需等待所有数据包。",
+          "label": "提前成功检测"
+        },
+        "host": {
+          "help": "要探测的地址。对于 DNS 探测，则为要解析的名称。",
+          "label": "主机",
+          "placeholder": "8.8.8.8"
+        },
+        "http-codes": {
+          "help": "视为上线的状态码：范围，以逗号分隔，例如 200-299,301-302。",
+          "label": "可接受的 HTTP 状态码",
+          "placeholder": "100-299"
+        },
+        "ignore-initial-down": {
+          "help": "首个结果为下线时，不运行下线脚本。",
+          "label": "忽略初始下线"
+        },
+        "ignore-initial-up": {
+          "help": "首个结果为上线时，不运行上线脚本。",
+          "label": "忽略初始上线"
+        },
+        "interval": {
+          "help": "探测频率，采用 RouterOS 时间格式：30s、5m、1h。",
+          "label": "间隔",
+          "placeholder": "10s"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "isp-gateway"
+        },
+        "packet-count": {
+          "help": "每次测试发送的 ICMP 数据包数量。",
+          "label": "数据包数量",
+          "placeholder": "10"
+        },
+        "packet-interval": {
+          "help": "同一次测试中各数据包之间的间隔。",
+          "label": "数据包间隔",
+          "placeholder": "50ms"
+        },
+        "packet-size": {
+          "help": "IP 数据包总大小，发送时设置了不分片标志。",
+          "label": "数据包大小",
+          "placeholder": "50"
+        },
+        "port": {
+          "label": "端口"
+        },
+        "record-type": {
+          "label": "记录类型"
+        },
+        "src-address": {
+          "help": "从此地址探测。如果路由器没有该地址，主机会显示为下线。",
+          "label": "源地址"
+        },
+        "start-delay": {
+          "help": "条目添加或启用后，等待多久再进行第一次探测。",
+          "label": "启动延迟",
+          "placeholder": "3s"
+        },
+        "startup-delay": {
+          "help": "路由器启动后，等待多久再开始探测。",
+          "label": "开机延迟",
+          "placeholder": "5 分"
+        },
+        "thr-avg": {
+          "help": "平均往返时间超过此值时判定为下线。",
+          "label": "最大平均 RTT",
+          "placeholder": "100ms"
+        },
+        "thr-http-time": {
+          "help": "响应耗时超过此值时判定为下线。",
+          "label": "最大响应时间",
+          "placeholder": "10s"
+        },
+        "thr-jitter": {
+          "help": "往返时间的最大值减最小值超过此值时判定为下线。",
+          "label": "最大抖动",
+          "placeholder": "1s"
+        },
+        "thr-loss-count": {
+          "help": "丢失这么多数据包时判定为下线。",
+          "label": "最大丢包数",
+          "placeholder": "无限制"
+        },
+        "thr-loss-percent": {
+          "help": "丢失这一比例的数据包时判定为下线。",
+          "label": "最大丢包率 %",
+          "placeholder": "85"
+        },
+        "thr-max": {
+          "help": "任一往返时间超过此值时判定为下线。",
+          "label": "最大 RTT",
+          "placeholder": "1s"
+        },
+        "thr-stdev": {
+          "help": "往返时间的标准差超过此值时判定为下线。",
+          "label": "最大 RTT 偏差",
+          "placeholder": "250ms"
+        },
+        "thr-tcp-conn-time": {
+          "help": "TCP 握手耗时超过此值时判定为下线。最长 30s。",
+          "label": "最大连接时间",
+          "placeholder": "1s"
+        },
+        "timeout": {
+          "label": "超时",
+          "placeholder": "1s"
+        },
+        "ttl": {
+          "label": "TTL",
+          "placeholder": "255"
+        },
+        "type": {
+          "label": "探测"
+        }
+      },
+      "label": "NetWatch 主机",
+      "tab": {
+        "general": "常规",
+        "probe": "探测"
+      },
+      "title": "NetWatch 主机"
+    },
+    "ntpClient": {
+      "field": {
+        "enabled": {
+          "label": "已启用"
+        },
+        "freqDrift": {
+          "label": "频率漂移"
+        },
+        "mode": {
+          "label": "模式"
+        },
+        "servers": {
+          "help": "地址或主机名，以逗号分隔。每台服务器的选项在“服务器”选项卡上。",
+          "label": "服务器",
+          "placeholder": "pool.ntp.org"
+        },
+        "status": {
+          "label": "状态"
+        },
+        "syncedServer": {
+          "label": "同步服务器"
+        },
+        "systemOffset": {
+          "label": "系统偏移"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "NTP 客户端",
+      "title": "NTP 客户端"
+    },
+    "ntpServer": {
+      "field": {
+        "address": {
+          "help": "地址或主机名。",
+          "label": "地址",
+          "placeholder": "pool.ntp.org"
+        },
+        "authKey": {
+          "label": "认证密钥"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "iburst": {
+          "label": "初始突发"
+        },
+        "maxPoll": {
+          "label": "最大轮询",
+          "placeholder": "10"
+        },
+        "minPoll": {
+          "label": "最小轮询",
+          "placeholder": "6"
+        }
+      },
+      "label": "NTP 服务器",
+      "title": "NTP 服务器"
+    },
+    "ospfArea": {
+      "field": {
+        "areaId": {
+          "help": "点分格式。0.0.0.0 为骨干区域。",
+          "label": "区域 ID",
+          "placeholder": "0.0.0.0"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "defaultCost": {
+          "label": "默认开销"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "inactive": {
+          "label": "未激活"
+        },
+        "instance": {
+          "label": "实例"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "backbone"
+        },
+        "noSummaries": {
+          "label": "无汇总"
+        },
+        "nssaTranslator": {
+          "label": "NSSA 转换器"
+        },
+        "type": {
+          "label": "类型"
+        }
+      },
+      "label": "OSPF 区域",
+      "title": "OSPF 区域"
+    },
+    "ospfInstance": {
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "inFilterChain": {
+          "label": "输入过滤链"
+        },
+        "inactive": {
+          "label": "未激活"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "default-v2"
+        },
+        "originateDefault": {
+          "label": "发布默认路由"
+        },
+        "outFilterChain": {
+          "label": "输出过滤链"
+        },
+        "redistribute": {
+          "label": "重分发"
+        },
+        "routerId": {
+          "help": "地址，或 /routing/id 条目的名称。留空则自动选择。",
+          "label": "路由器 ID",
+          "placeholder": "10.0.0.1"
+        },
+        "version": {
+          "help": "IPv4 为 2，IPv6 为 3。",
+          "label": "版本"
+        }
+      },
+      "label": "OSPF 实例",
+      "title": "OSPF 实例"
+    },
+    "ospfNeighbor": {
+      "field": {
+        "address": {
+          "label": "地址"
+        },
+        "adjacency": {
+          "label": "邻接时长"
+        },
+        "area": {
+          "label": "区域"
+        },
+        "instance": {
+          "label": "实例"
+        },
+        "interface": {
+          "label": "接口"
+        },
+        "routerId": {
+          "label": "路由器 ID"
+        },
+        "state": {
+          "label": "状态"
+        },
+        "stateChanges": {
+          "label": "状态变化"
+        }
+      },
+      "label": "OSPF 邻居",
+      "title": "OSPF 邻居"
+    },
+    "ospfTemplate": {
+      "field": {
+        "area": {
+          "label": "区域"
+        },
+        "auth": {
+          "label": "认证"
+        },
+        "authId": {
+          "label": "密钥 ID"
+        },
+        "authKey": {
+          "label": "认证密钥"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "cost": {
+          "label": "开销"
+        },
+        "deadInterval": {
+          "label": "失效间隔",
+          "placeholder": "40s"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "helloInterval": {
+          "label": "Hello 间隔",
+          "placeholder": "10s"
+        },
+        "inactive": {
+          "label": "未激活"
+        },
+        "interfaces": {
+          "help": "以逗号分隔，或 all、static、dynamic。",
+          "label": "接口",
+          "placeholder": "ether1,bridge"
+        },
+        "networks": {
+          "help": "在这些网络中持有地址的接口。",
+          "label": "网络",
+          "placeholder": "192.168.88.0/24"
+        },
+        "passive": {
+          "help": "通告接口所在网络，但不在其上运行 OSPF。",
+          "label": "被动"
+        },
+        "priority": {
+          "label": "优先级"
+        },
+        "type": {
+          "label": "网络类型"
+        }
+      },
+      "label": "OSPF 接口模板",
+      "title": "OSPF 接口模板"
+    },
+    "ovpnClient": {
+      "field": {
+        "addDefaultRoute": {
+          "help": "所有流量都经由隧道发送。",
+          "label": "添加默认路由"
+        },
+        "auth": {
+          "label": "认证"
+        },
+        "certificate": {
+          "label": "证书",
+          "placeholder": "none"
+        },
+        "cipher": {
+          "label": "加密算法"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "connectTo": {
+          "label": "连接到",
+          "placeholder": "vpn.example.com"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "mode": {
+          "label": "模式"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "ovpn-out1"
+        },
+        "password": {
+          "label": "密码"
+        },
+        "port": {
+          "label": "端口",
+          "placeholder": "1194"
+        },
+        "profile": {
+          "label": "配置文件"
+        },
+        "protocol": {
+          "label": "协议"
+        },
+        "routeNopull": {
+          "label": "忽略推送的路由"
+        },
+        "running": {
+          "label": "运行中"
+        },
+        "tlsVersion": {
+          "label": "TLS 版本"
+        },
+        "usePeerDns": {
+          "label": "使用对端 DNS"
+        },
+        "user": {
+          "label": "用户"
+        },
+        "verifyServerCertificate": {
+          "label": "验证服务器证书"
+        }
+      },
+      "label": "OpenVPN 客户端",
+      "title": "OpenVPN 客户端"
+    },
+    "ovpnServer": {
+      "field": {
+        "auth": {
+          "label": "认证"
+        },
+        "certificate": {
+          "label": "证书"
+        },
+        "cipher": {
+          "label": "加密算法"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "defaultProfile": {
+          "label": "默认配置文件"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "inactive": {
+          "label": "未激活"
+        },
+        "mode": {
+          "label": "模式"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "ovpn-server1"
+        },
+        "netmask": {
+          "label": "子网掩码"
+        },
+        "port": {
+          "label": "端口",
+          "placeholder": "1194"
+        },
+        "protocol": {
+          "label": "协议"
+        },
+        "pushRoutes": {
+          "label": "推送路由",
+          "placeholder": "192.168.88.0 255.255.255.0"
+        },
+        "redirectGateway": {
+          "label": "重定向网关"
+        },
+        "requireClientCertificate": {
+          "label": "要求客户端证书"
+        },
+        "tlsVersion": {
+          "label": "TLS 版本"
+        },
+        "userAuthMethod": {
+          "label": "用户认证方式"
+        }
+      },
+      "label": "OpenVPN 服务器",
+      "title": "OpenVPN 服务器"
+    },
+    "pppProfile": {
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "localAddress": {
+          "help": "一个 IP 地址，或一个 IP 地址池的名称",
+          "label": "本地地址"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "for-pppoe"
+        },
+        "onlyOne": {
+          "label": "仅限单个会话"
+        },
+        "rateLimit": {
+          "label": "速率限制",
+          "placeholder": "10M/10M"
+        },
+        "remoteAddress": {
+          "help": "一个 IP 地址，或一个 IP 地址池的名称",
+          "label": "远端地址"
+        },
+        "useEncryption": {
+          "label": "使用加密"
+        }
+      },
+      "label": "PPP 配置文件",
+      "title": "PPP 配置文件"
+    },
+    "pppSecret": {
+      "action": {
+        "disable": "禁用",
+        "enable": "启用"
+      },
+      "field": {
+        "callerId": {
+          "help": "PPPoE 使用 MAC 地址，PPTP 和 L2TP 使用 IP 地址",
+          "label": "主叫 ID"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "limitBytesIn": {
+          "label": "入向限额（字节）",
+          "placeholder": "0"
+        },
+        "limitBytesOut": {
+          "label": "出向限额（字节）",
+          "placeholder": "0"
+        },
+        "localAddress": {
+          "label": "本地地址"
+        },
+        "name": {
+          "label": "用户",
+          "placeholder": "subscriber01"
+        },
+        "password": {
+          "help": "留空则保留当前密码",
+          "label": "密码"
+        },
+        "profile": {
+          "label": "配置文件",
+          "placeholder": "default"
+        },
+        "remoteAddress": {
+          "label": "远端地址"
+        },
+        "remoteIpv6Prefix": {
+          "help": "通告给客户端，用于 SLAAC",
+          "label": "远端 IPv6 前缀",
+          "placeholder": "2001:db8:1::/64"
+        },
+        "routes": {
+          "help": "dst-address gateway metric，多个以逗号分隔。OpenVPN 会忽略此项",
+          "label": "路由"
+        },
+        "service": {
+          "label": "服务",
+          "placeholder": "any"
+        }
+      },
+      "label": "PPP 账户",
+      "title": "PPP 账户"
+    },
+    "pppoeClient": {
+      "field": {
+        "acName": {
+          "label": "AC 名称"
+        },
+        "addDefaultRoute": {
+          "label": "添加默认路由"
+        },
+        "allow": {
+          "label": "允许"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "defaultRouteDistance": {
+          "label": "默认路由距离"
+        },
+        "dialOnDemand": {
+          "label": "按需拨号"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "interface": {
+          "label": "接口"
+        },
+        "invalid": {
+          "label": "无效"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "pppoe-out1"
+        },
+        "password": {
+          "label": "密码"
+        },
+        "profile": {
+          "label": "配置文件"
+        },
+        "running": {
+          "label": "运行中"
+        },
+        "serviceName": {
+          "label": "服务名称"
+        },
+        "usePeerDns": {
+          "label": "使用对端 DNS"
+        },
+        "user": {
+          "label": "用户"
+        }
+      },
+      "label": "PPPoE 客户端",
+      "title": "PPPoE 客户端"
+    },
+    "queueTree": {
+      "action": {
+        "disable": "禁用",
+        "enable": "启用",
+        "reset": "重置计数器"
+      },
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "limitAt": {
+          "label": "保证速率",
+          "placeholder": "5M"
+        },
+        "maxLimit": {
+          "help": "0 表示不限制。",
+          "label": "最大限速",
+          "placeholder": "10M"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "队列名称"
+        },
+        "packetMark": {
+          "label": "数据包标记"
+        },
+        "parent": {
+          "help": "global、一个接口，或另一个树形队列。",
+          "label": "父级",
+          "placeholder": "global"
+        },
+        "priority": {
+          "label": "优先级",
+          "placeholder": "8"
+        }
+      },
+      "label": "队列树",
+      "title": "队列树"
+    },
+    "rosGroup": {
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "group-name"
+        },
+        "policy": {
+          "label": "权限"
+        }
+      },
+      "label": "用户组",
+      "title": "用户组"
+    },
+    "rosUser": {
+      "action": {
+        "disable": "禁用",
+        "enable": "启用"
+      },
+      "field": {
+        "address": {
+          "help": "仅允许从这些地址登录。留空则允许任意地址。",
+          "label": "允许的地址",
+          "placeholder": "10.0.0.0/24"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "group": {
+          "label": "组"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "用户名"
+        },
+        "password": {
+          "help": "新用户必填。编辑时留空以保留当前密码。路由器会强制执行其自身的最短长度。",
+          "label": "密码"
+        }
+      },
+      "label": "路由器用户",
+      "title": "路由器用户"
+    },
+    "route": {
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "distance": {
+          "label": "距离",
+          "placeholder": "1"
+        },
+        "dstAddress": {
+          "label": "目标",
+          "placeholder": "0.0.0.0/0"
+        },
+        "gateway": {
+          "label": "网关",
+          "placeholder": "192.168.88.1 或 ether1"
+        },
+        "routingTable": {
+          "label": "路由表",
+          "placeholder": "main"
+        }
+      },
+      "label": "路由",
+      "title": "IPv4 路由"
+    },
+    "route6": {
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "distance": {
+          "label": "距离",
+          "placeholder": "1"
+        },
+        "dstAddress": {
+          "label": "目标",
+          "placeholder": "::/0"
+        },
+        "gateway": {
+          "label": "网关",
+          "placeholder": "fe80::1%ether1"
+        },
+        "routingTable": {
+          "label": "路由表",
+          "placeholder": "main"
+        }
+      },
+      "label": "IPv6 路由",
+      "title": "IPv6 路由"
+    },
+    "routingRule": {
+      "field": {
+        "action": {
+          "label": "动作"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dstAddress": {
+          "label": "目标",
+          "placeholder": "0.0.0.0/0"
+        },
+        "inactive": {
+          "label": "未激活"
+        },
+        "interface": {
+          "help": "数据包到达的接口。路由器自身的流量没有入接口。",
+          "label": "接口"
+        },
+        "minPrefix": {
+          "help": "忽略表中前缀长度短于此值的路由。",
+          "label": "最小前缀"
+        },
+        "routingMark": {
+          "label": "路由标记"
+        },
+        "srcAddress": {
+          "label": "源",
+          "placeholder": "192.168.88.0/24"
+        },
+        "table": {
+          "label": "表"
+        }
+      },
+      "label": "路由规则",
+      "title": "路由规则"
+    },
+    "routingTable": {
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "dynamic": {
+          "label": "动态"
+        },
+        "fib": {
+          "help": "安装此表的路由用于转发。策略路由需要它。",
+          "label": "FIB"
+        },
+        "invalid": {
+          "label": "无效"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "isp2"
+        }
+      },
+      "label": "路由表",
+      "title": "路由表"
+    },
+    "scheduler": {
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "interval": {
+          "help": "重复的频率。0s 表示只运行一次。",
+          "label": "间隔",
+          "placeholder": "1d"
+        },
+        "name": {
+          "label": "名称"
+        },
+        "nextRun": {
+          "label": "下次运行"
+        },
+        "onEvent": {
+          "help": "要运行的 RouterOS 脚本或脚本名称。修改它仅限全局管理员。",
+          "label": "事件发生时"
+        },
+        "owner": {
+          "label": "所有者"
+        },
+        "policy": {
+          "help": "任务代码可以执行的操作，以逗号分隔。",
+          "label": "策略",
+          "placeholder": "read,write,test"
+        },
+        "runCount": {
+          "label": "运行次数"
+        },
+        "startDate": {
+          "label": "开始日期",
+          "placeholder": "2026-01-01"
+        },
+        "startTime": {
+          "help": "一天中的某个时间，或 startup 表示在启动时运行一次。",
+          "label": "开始时间",
+          "placeholder": "03:00:00"
+        }
+      },
+      "label": "计划任务",
+      "title": "计划任务"
+    },
+    "script": {
+      "action": {
+        "run": "运行"
+      },
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "dontRequirePermissions": {
+          "help": "即使由缺少该策略的用户或调度器启动，也以脚本自身的策略运行。",
+          "label": "无需权限"
+        },
+        "invalid": {
+          "label": "无效"
+        },
+        "lastStarted": {
+          "label": "最后启动"
+        },
+        "name": {
+          "label": "名称"
+        },
+        "owner": {
+          "label": "所有者"
+        },
+        "policy": {
+          "help": "脚本可以执行的操作，以逗号分隔：ftp、reboot、read、write、policy、test、password、sniff、sensitive、romon。",
+          "label": "策略",
+          "placeholder": "read,write,test"
+        },
+        "runCount": {
+          "label": "运行次数"
+        },
+        "source": {
+          "help": "RouterOS 脚本。修改它仅限全局管理员。",
+          "label": "源"
+        }
+      },
+      "label": "脚本",
+      "title": "脚本"
+    },
+    "simpleQueue": {
+      "action": {
+        "disable": "禁用",
+        "enable": "启用",
+        "reset": "重置计数器"
+      },
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "limitAt": {
+          "help": "保证的上传/下载速率。",
+          "label": "保证速率",
+          "placeholder": "5M/5M"
+        },
+        "maxLimit": {
+          "help": "上传/下载上限。0 表示不限制。",
+          "label": "最大限速",
+          "placeholder": "15M/20M"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "队列名称"
+        },
+        "packetMarks": {
+          "label": "数据包标记"
+        },
+        "priority": {
+          "help": "1 为最高，8 为最低。",
+          "label": "优先级",
+          "placeholder": "8/8"
+        },
+        "target": {
+          "label": "目标",
+          "placeholder": "10.0.0.5/32 或接口"
+        }
+      },
+      "label": "简单队列",
+      "title": "简单队列"
+    },
+    "snmp": {
+      "field": {
+        "contact": {
+          "label": "联系人"
+        },
+        "enabled": {
+          "label": "已启用"
+        },
+        "engineId": {
+          "label": "引擎 ID"
+        },
+        "engineIdSuffix": {
+          "label": "引擎 ID 后缀"
+        },
+        "location": {
+          "label": "位置"
+        },
+        "srcAddress": {
+          "label": "源地址"
+        },
+        "trapCommunity": {
+          "label": "Trap 团体"
+        },
+        "trapGenerators": {
+          "label": "Trap 生成器",
+          "placeholder": "interfaces,start-trap,temp-exception"
+        },
+        "trapInterfaces": {
+          "label": "Trap 接口"
+        },
+        "trapTarget": {
+          "help": "接收 trap 的地址，以逗号分隔。",
+          "label": "Trap 目标"
+        },
+        "trapVersion": {
+          "label": "Trap 版本"
+        },
+        "vrf": {
+          "label": "VRF",
+          "placeholder": "main"
+        }
+      },
+      "label": "SNMP",
+      "title": "SNMP"
+    },
+    "snmpCommunity": {
+      "field": {
+        "addresses": {
+          "help": "接受请求的来源，以逗号分隔。",
+          "label": "地址",
+          "placeholder": "192.0.2.0/24"
+        },
+        "authenticationPassword": {
+          "label": "认证密码"
+        },
+        "authenticationProtocol": {
+          "label": "认证协议",
+          "placeholder": "SHA1"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "encryptionPassword": {
+          "label": "加密密码"
+        },
+        "encryptionProtocol": {
+          "label": "加密协议",
+          "placeholder": "AES"
+        },
+        "isDefault": {
+          "label": "默认"
+        },
+        "name": {
+          "label": "名称"
+        },
+        "readAccess": {
+          "label": "读取权限"
+        },
+        "security": {
+          "label": "安全"
+        },
+        "writeAccess": {
+          "help": "写入权限允许 SNMP 更改此路由器的配置。",
+          "label": "写入权限"
+        }
+      },
+      "label": "SNMP 团体",
+      "title": "SNMP 团体"
+    },
+    "veth": {
+      "field": {
+        "address": {
+          "help": "以逗号分隔。",
+          "label": "地址",
+          "placeholder": "172.17.0.2/24"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "gateway": {
+          "label": "网关",
+          "placeholder": "172.17.0.1"
+        },
+        "gateway6": {
+          "label": "IPv6 网关"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "veth1"
+        },
+        "running": {
+          "label": "运行中"
+        }
+      },
+      "label": "VETH",
+      "title": "VETH 接口"
+    },
+    "vlan": {
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "interface": {
+          "label": "接口",
+          "placeholder": "bridge"
+        },
+        "mtu": {
+          "label": "MTU"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "vlan10"
+        },
+        "vlanId": {
+          "label": "VLAN ID"
+        }
+      },
+      "label": "VLAN",
+      "title": "VLAN 接口"
+    },
+    "vrrp": {
+      "field": {
+        "authentication": {
+          "label": "认证"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "interface": {
+          "label": "接口"
+        },
+        "interval": {
+          "label": "间隔",
+          "placeholder": "1s"
+        },
+        "invalid": {
+          "label": "无效"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "vrrp1"
+        },
+        "onBackup": {
+          "label": "备份状态时"
+        },
+        "onFail": {
+          "label": "失败时"
+        },
+        "onMaster": {
+          "label": "主状态时"
+        },
+        "password": {
+          "label": "密码"
+        },
+        "preemptionMode": {
+          "label": "抢占"
+        },
+        "priority": {
+          "help": "优先级最高者持有该地址。",
+          "label": "优先级"
+        },
+        "running": {
+          "label": "运行中"
+        },
+        "syncConnectionTracking": {
+          "label": "同步连接跟踪"
+        },
+        "v3Protocol": {
+          "label": "v3 协议"
+        },
+        "version": {
+          "label": "版本"
+        },
+        "vrid": {
+          "label": "VRID"
+        }
+      },
+      "label": "VRRP 接口",
+      "title": "VRRP 接口"
+    },
+    "wgInterface": {
+      "field": {
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "listenPort": {
+          "help": "客户端连接的 UDP 端口",
+          "label": "监听端口",
+          "placeholder": "13231"
+        },
+        "mtu": {
+          "label": "MTU",
+          "placeholder": "1420"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "wireguard1"
+        },
+        "privateKey": {
+          "help": "留空--添加接口时 RouterOS 会生成一个，编辑时保留当前密钥",
+          "label": "私钥"
+        },
+        "publicKey": {
+          "label": "公钥"
+        },
+        "running": {
+          "label": "运行中"
+        }
+      },
+      "label": "WireGuard 接口",
+      "title": "WireGuard 接口"
+    },
+    "wgPeer": {
+      "field": {
+        "allowedAddress": {
+          "label": "允许的地址",
+          "placeholder": "10.0.0.2/32, fd00::2/128"
+        },
+        "clientAddress": {
+          "help": "客户端为自己的隧道接口设置的地址",
+          "label": "客户端地址",
+          "placeholder": "10.0.0.2/32"
+        },
+        "clientAllowedAddress": {
+          "help": "RouterOS 7.21 及更高版本。客户端路由进隧道的内容；较旧的路由器始终发送所有内容。",
+          "label": "客户端允许的地址"
+        },
+        "clientDns": {
+          "label": "客户端 DNS"
+        },
+        "clientEndpoint": {
+          "help": "仅填写主机--路由器会追加接口的监听端口。在此填写端口会导致端口出现两次，客户端将无法连接。",
+          "label": "客户端端点",
+          "placeholder": "vpn.example.com"
+        },
+        "clientKeepalive": {
+          "label": "客户端保活",
+          "placeholder": "25s"
+        },
+        "clientMtu": {
+          "help": "RouterOS 7.25 及更高版本。写入客户端配置中的 MTU。留空以保留路由器的值；较旧的路由器永远不会收到它。",
+          "label": "客户端 MTU",
+          "placeholder": "1420"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "endpointAddress": {
+          "label": "端点",
+          "placeholder": "vpn.example.com 或 2001:db8::7"
+        },
+        "endpointPort": {
+          "label": "端点端口"
+        },
+        "interface": {
+          "label": "接口",
+          "placeholder": "wireguard1"
+        },
+        "name": {
+          "help": "RouterOS 7.15 及更高版本。不唯一--请参阅上方说明。",
+          "label": "名称"
+        },
+        "persistentKeepalive": {
+          "label": "保活",
+          "placeholder": "25s"
+        },
+        "presharedKey": {
+          "help": "留空则保留当前密钥",
+          "label": "预共享密钥"
+        },
+        "privateKey": {
+          "help": "留空则保留当前密钥；输入 `auto` 让路由器生成一个。RouterOS 会保存它，以便打印客户端配置。",
+          "label": "客户端私钥"
+        },
+        "publicKey": {
+          "label": "公钥"
+        },
+        "responder": {
+          "label": "响应方"
+        }
+      },
+      "label": "WireGuard 对等体",
+      "title": "WireGuard 对等体"
+    },
+    "wifiNet": {
+      "action": {
+        "disable": "禁用",
+        "enable": "启用"
+      },
+      "field": {
+        "authTypes": {
+          "help": "留空即为开放网络",
+          "label": "安全"
+        },
+        "band": {
+          "label": "频段"
+        },
+        "bridge": {
+          "label": "网桥"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "country": {
+          "label": "国家"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "frequency": {
+          "label": "频率",
+          "placeholder": "auto 或 5180"
+        },
+        "hideSsid": {
+          "label": "隐藏 SSID"
+        },
+        "masterInterface": {
+          "help": "此 SSID 所在的射频",
+          "label": "射频"
+        },
+        "name": {
+          "label": "接口名称",
+          "placeholder": "wifi1-guest"
+        },
+        "passphrase": {
+          "help": "留空则保留当前密码短语",
+          "label": "密码短语"
+        },
+        "ssid": {
+          "label": "SSID"
+        },
+        "vlanId": {
+          "label": "VLAN ID"
+        },
+        "width": {
+          "label": "信道宽度"
+        }
+      },
+      "label": "WiFi 网络",
+      "title": "WiFi 网络"
+    },
+    "wlNet": {
+      "action": {
+        "disable": "禁用",
+        "enable": "启用"
+      },
+      "field": {
+        "band": {
+          "label": "频段"
+        },
+        "channelWidth": {
+          "label": "信道宽度"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "disabled": {
+          "label": "已禁用"
+        },
+        "frequency": {
+          "label": "频率",
+          "placeholder": "auto 或 5180"
+        },
+        "hideSsid": {
+          "label": "隐藏 SSID"
+        },
+        "masterInterface": {
+          "help": "此 SSID 所在的射频",
+          "label": "射频"
+        },
+        "mode": {
+          "label": "模式"
+        },
+        "name": {
+          "label": "接口名称",
+          "placeholder": "wlan1-guest"
+        },
+        "securityProfile": {
+          "help": "密码短语保存在配置文件上，而不是这里",
+          "label": "安全配置文件"
+        },
+        "ssid": {
+          "label": "SSID"
+        },
+        "vlanId": {
+          "label": "VLAN ID"
+        },
+        "vlanMode": {
+          "label": "VLAN 模式"
+        }
+      },
+      "label": "WiFi 网络",
+      "title": "WiFi 网络（旧版）"
+    },
+    "wlSecProfile": {
+      "field": {
+        "authenticationTypes": {
+          "label": "认证"
+        },
+        "comment": {
+          "label": "备注"
+        },
+        "mode": {
+          "label": "模式"
+        },
+        "name": {
+          "label": "名称",
+          "placeholder": "guest-wpa2"
+        },
+        "wpa2PreSharedKey": {
+          "help": "留空则保留当前密码短语",
+          "label": "WPA2 密码短语"
+        },
+        "wpaPreSharedKey": {
+          "help": "留空则保留当前密码短语",
+          "label": "WPA 密码短语"
+        }
+      },
+      "label": "安全配置文件",
+      "title": "WiFi 安全配置文件"
+    }
+  },
+  "scan": {
+    "acct": {
+      "admin-user": {
+        "fix": "创建一个个人的完全权限账户，然后停用或删除 admin。",
+        "title": "默认的 admin 账户已启用",
+        "why": "针对 MikroTik 路由器的攻击都会先尝试“admin”。"
+      },
+      "full-users": {
+        "fix": "为日常账户分配不含 policy 权限的组。",
+        "title": "多于两个账户拥有完全权限",
+        "why": "每个能修改策略的账户，都多一个可能交出路由器的密码。"
+      },
+      "no-address": {
+        "fix": "将每个账户的“允许的地址”设置为其使用所在的网络。",
+        "title": "账户可从任何地址登录",
+        "why": "被盗的密码可在任何地方使用；允许地址列表可限制其生效的位置。"
+      },
+      "password-policy": {
+        "fix": "/user settings set minimum-password-length=12 minimum-categories=2",
+        "title": "最小密码长度低于 8",
+        "why": "没有策略时，RouterOS 接受任何密码，哪怕只有一个字母。"
+      },
+      "plaintext-sessions": {
+        "fix": "更改该账户的密码，并停用 telnet 和 ftp。",
+        "title": "有人通过明文协议登录",
+        "why": "telnet 或 FTP 会话的密码以可读形式经过了网络。"
+      }
+    },
+    "category": {
+      "accounts": "账户",
+      "certificates": "证书",
+      "exposed-services": "暴露的服务",
+      "firewall": "防火墙",
+      "management-access": "管理访问",
+      "system": "系统",
+      "wireless": "无线"
+    },
+    "cert": {
+      "expiring": {
+        "fix": "续期或替换所列证书。",
+        "title": "有证书已过期或将在 30 天内过期",
+        "why": "过期的证书会使使用它的 SSL 服务和 VPN 失效，并诱使人们关闭验证。"
+      }
+    },
+    "fw": {
+      "dns-open-resolver": {
+        "fix": "丢弃来自 WAN 到端口 53 的 input，或以 drop 结束 input 链；或关闭“允许远程请求”。",
+        "title": "DNS 服务器响应远程请求，且没有任何规则阻挡 WAN",
+        "why": "开放解析器会被用来从你的地址对他人放大发起拒绝服务攻击。"
+      },
+      "forward-invalid": {
+        "fix": "在 forward 链中添加 drop connection-state=invalid。",
+        "title": "forward 链没有丢弃无效数据包",
+        "why": "无效数据包是格式错误或状态不符的，LAN 不应看到它们。"
+      },
+      "forward-wan": {
+        "fix": "在 forward 链中添加：drop connection-nat-state=!dstnat in-interface-list=WAN（defconf 规则）。",
+        "title": "来自 WAN 的转发流量没有被丢弃",
+        "why": "没有它，互联网上任何能路由到 LAN 的流量都能到达，而不只是做了端口转发的服务。"
+      },
+      "input-default-drop": {
+        "fix": "以对所有非来自 LAN 的流量执行 drop 作为 input 链的结尾（defconf 的 drop in-interface-list=!LAN）。",
+        "title": "input 链没有丢弃它未接受的流量",
+        "why": "没有最终的 drop，路由器上的每项服务都可从所有接口访问，包括互联网。"
+      },
+      "input-established": {
+        "fix": "将 accept connection-state=established,related,untracked 放在 input 链的最前面。",
+        "title": "input 链没有接受已建立的连接",
+        "why": "没有它，路由器自身流量的回复会逐条规则地被判断，最终的 drop 会使其失效。"
+      },
+      "input-invalid": {
+        "fix": "在 input 链靠前的位置添加 drop connection-state=invalid。",
+        "title": "input 链没有丢弃无效数据包",
+        "why": "无效数据包是格式错误或状态不符的，也是常见的探测手段。"
+      },
+      "ipv6-forward": {
+        "fix": "以对所有非来自 LAN 的流量执行 drop 作为 IPv6 forward 链的结尾（defconf 的 drop in-interface-list=!LAN），或禁用 IPv6。",
+        "title": "IPv6 已启用，但其 forward 链没有丢弃其余流量",
+        "why": "IPv6 的 LAN 主机拥有全局可路由地址，前面没有 NAT：没有最终的 drop，互联网可以到达每一台。"
+      },
+      "ipv6-forward-invalid": {
+        "fix": "在 IPv6 forward 链中添加 drop connection-state=invalid。",
+        "title": "IPv6 已启用，但其 forward 链没有丢弃无效数据包",
+        "why": "无效数据包是格式错误或状态不符的，LAN 不应看到它们。"
+      },
+      "ipv6-input": {
+        "fix": "以对所有非来自 LAN 的流量执行 drop 作为 IPv6 input 链的结尾，或禁用 IPv6。",
+        "title": "IPv6 已启用，但其 input 链没有丢弃其余流量",
+        "why": "IPv6 地址是全局可路由的：无论 IPv4 的 input 链多么严格，开放的 IPv6 input 链都会暴露路由器。"
+      },
+      "ipv6-input-established": {
+        "fix": "将 accept connection-state=established,related,untracked 放在 IPv6 input 链的最前面。",
+        "title": "IPv6 已启用，但其 input 链没有接受已建立的连接",
+        "why": "没有它，路由器自身 IPv6 流量的回复会逐条规则地被判断，最终的 drop 会使其失效。"
+      },
+      "ipv6-input-invalid": {
+        "fix": "在 IPv6 input 链靠前的位置添加 drop connection-state=invalid。",
+        "title": "IPv6 已启用，但其 input 链没有丢弃无效数据包",
+        "why": "无效数据包是格式错误或状态不符的，也是常见的探测手段。"
+      },
+      "rp-filter": {
+        "fix": "/ip settings set rp-filter=loose（单线接入的路由器可用 strict）。",
+        "title": "反向路径过滤已关闭",
+        "why": "没有它，路由器会接受错误接口上源地址被伪造的数据包。"
+      },
+      "syncookies": {
+        "fix": "/ip settings set tcp-syncookies=yes",
+        "title": "TCP SYN cookies 已关闭",
+        "why": "SYN cookies 可使路由器在 SYN 洪水期间继续响应。"
+      },
+      "wan-in-lan": {
+        "fix": "将 WAN 接口从 LAN 接口列表中移除。",
+        "title": "有接口同时位于 WAN 和 LAN 列表中",
+        "why": "写成“非 LAN”或“来自 WAN”的规则会对它产生矛盾的判断，defconf 的 input drop 也永远不会对它生效。"
+      }
+    },
+    "mgmt": {
+      "bandwidth-server": {
+        "fix": "不进行测试时，执行 /tool bandwidth-server set enabled=no。",
+        "title": "带宽测试服务器已启用",
+        "why": "任何能访问它的人都可以占满路由器的链路和 CPU；若不启用认证，则完全无需登录。"
+      },
+      "discovery": {
+        "fix": "将 IP › Neighbors › Discovery Settings 设置为 LAN 接口列表。",
+        "title": "邻居发现运行在包含 WAN 的列表上",
+        "why": "MNDP、CDP 和 LLDP 会向所有已连接者通告型号、版本和标识。"
+      },
+      "mac-ping": {
+        "fix": "/tool mac-server ping set enabled=no",
+        "title": "MAC Ping 已启用",
+        "why": "它使二层邻居能够发现该路由器。"
+      },
+      "mac-telnet": {
+        "fix": "将其“允许的接口列表”设置为 LAN 列表（或 none）。",
+        "title": "所有接口均允许 MAC Telnet",
+        "why": "MAC Telnet 会向同一二层网段上的任何设备提供登录提示，绕过 IP 防火墙。"
+      },
+      "mac-winbox": {
+        "fix": "将其“允许的接口列表”设置为 LAN 列表（或 none）。",
+        "title": "所有接口均允许 MAC WinBox",
+        "why": "MAC WinBox 会向同一二层网段上的任何设备提供完整管理权限，绕过 IP 防火墙。"
+      },
+      "plaintext-services": {
+        "fix": "停用 telnet、ftp、www 和 api；改用 SSH、WinBox、www-ssl 和 api-ssl 管理。",
+        "title": "明文管理服务已启用",
+        "why": "Telnet、FTP、HTTP 和明文 API 会以未加密方式发送登录信息及其后的所有内容。"
+      },
+      "romon": {
+        "fix": "执行 /tool romon set enabled=no，除非它是网络管理方式的一部分。",
+        "title": "RoMON 已启用",
+        "why": "RoMON 允许任何支持 RoMON 的邻居通过二层管理此路由器，不受 IP 防火墙约束。"
+      },
+      "ssh-crypto": {
+        "fix": "/ip ssh set strong-crypto=yes",
+        "title": "SSH 允许弱加密",
+        "why": "未启用 strong-crypto 时，SSH 仍会提供 SHA-1 和较旧的密码算法。"
+      },
+      "ssh-forwarding": {
+        "fix": "/ip ssh set forwarding-enabled=no",
+        "title": "允许 SSH 端口转发",
+        "why": "已登录的用户可以通过路由器建立隧道，访问其能到达的任何地方。"
+      },
+      "ssl-no-certificate": {
+        "fix": "为 www-ssl 和 api-ssl 指定证书，或停用它们。",
+        "title": "SSL 服务已启用但没有证书",
+        "why": "没有证书的 www-ssl 和 api-ssl 无法工作，并会诱使人们改回明文服务。"
+      },
+      "unrestricted-services": {
+        "fix": "将每项已启用服务的“可用于”设置为管理网络。",
+        "title": "管理服务接受来自任何地址的连接",
+        "why": "未设置允许地址的服务，一旦防火墙放行，就会响应整个互联网。"
+      }
+    },
+    "svc": {
+      "cloud-ddns": {
+        "fix": "如果没有依赖它的内容，执行 /ip cloud set ddns-enabled=no。",
+        "title": "IP Cloud DDNS 会公开路由器的地址",
+        "why": "路由器的公网地址会发布在一个可预测的 MikroTik 主机名下。"
+      },
+      "l2tp-no-ipsec": {
+        "fix": "/interface l2tp-server server set use-ipsec=required",
+        "title": "L2TP 服务器未使用 IPsec 运行",
+        "why": "单独的 L2TP 不加密：隧道流量和登录信息会以明文经过网络。"
+      },
+      "pptp": {
+        "fix": "停用 PPTP 服务器，并将客户端迁移到 WireGuard、IKEv2 或 L2TP/IPsec。",
+        "title": "PPTP 服务器已启用",
+        "why": "PPTP 的 MS-CHAPv2 认证已被攻破：捕获的登录信息可被离线破解。"
+      },
+      "proxy": {
+        "fix": "执行 /ip proxy set enabled=no，或用访问规则限制它。",
+        "title": "Web 代理已启用",
+        "why": "可从外部访问的 Web 代理会成为任何人流量的开放中继。"
+      },
+      "smb": {
+        "fix": "/ip smb set enabled=no",
+        "title": "SMB 文件服务器正在运行",
+        "why": "SMB 长期存在远程漏洞，不应在路由器上运行。"
+      },
+      "snmp-anywhere": {
+        "fix": "将每个团体的地址限制为监控主机。",
+        "title": "SNMP 团体对任何地址开放",
+        "why": "地址为 0.0.0.0/0 或 ::/0 的团体，一旦防火墙放行 SNMP，就会响应整个互联网。"
+      },
+      "snmp-public": {
+        "fix": "重命名或停用 public 团体，并将 security 设为 authorized 或 private。",
+        "title": "SNMP 响应默认团体或未设置安全性",
+        "why": "默认团体“public”或 security=none，会让任何能访问 SNMP 的人读取路由器的配置。"
+      },
+      "snmp-write": {
+        "fix": "关闭每个团体的写入权限。",
+        "title": "SNMP 团体具有写入权限",
+        "why": "SNMP 写入权限可以更改路由器的配置。"
+      },
+      "socks": {
+        "fix": "/ip socks set enabled=no",
+        "title": "SOCKS 代理已启用",
+        "why": "开放的 SOCKS 代理会经由你的地址转发任何人的流量。"
+      },
+      "upnp": {
+        "fix": "/ip upnp set enabled=no",
+        "title": "UPnP 已启用",
+        "why": "UPnP 允许 LAN 中的任何设备（包括恶意软件）在路由器上向互联网开放端口。"
+      }
+    },
+    "sys": {
+      "device-mode": {
+        "fix": "考虑执行 /system device-mode update mode=home，并用复位按钮确认。",
+        "title": "设备模式允许所有功能",
+        "why": "设备模式（RouterOS 7.17+）可以关闭攻击者会利用的功能，例如 scheduler、fetch 和 sniffer。"
+      },
+      "firmware": {
+        "fix": "在“软件包”页面升级固件，然后重启。",
+        "title": "RouterBOARD 固件落后于 RouterOS",
+        "why": "启动固件需单独更新，并带有自己的修复。"
+      },
+      "ntp": {
+        "fix": "启用 NTP 客户端，并至少配置两个服务器。",
+        "title": "NTP 客户端已停用",
+        "why": "错误的时钟会使证书检查失效，并让日志在调查时毫无用处。"
+      },
+      "remote-log": {
+        "fix": "将一个日志动作指向 syslog 服务器，并把 info、warning、error 和 critical 主题发送给它。",
+        "title": "日志没有发送到路由器之外",
+        "why": "路由器自身的日志在重启时会丢失，也可能被入侵者清除。"
+      },
+      "script-permissions": {
+        "fix": "对所列的每个脚本清除“无需权限”。",
+        "title": "有脚本在不检查权限的情况下运行",
+        "why": "当权限较低的对象启动脚本时，dont-require-permissions 会让脚本做出其所有者的策略本不允许的事。"
+      },
+      "update": {
+        "fix": "在“软件包”页面安装更新。",
+        "title": "有较新的 RouterOS 可用",
+        "why": "RouterOS 版本包含安全修复，其中一些针对可远程利用的漏洞。"
+      }
+    },
+    "wifi": {
+      "open": {
+        "fix": "为每个安全配置文件设置 WPA2 或 WPA3。",
+        "title": "无线网络未加密",
+        "why": "范围内的任何人都可以加入开放网络并读取其流量。"
+      },
+      "weak": {
+        "fix": "使用 WPA2-PSK 或 WPA3，且仅用 CCMP。",
+        "title": "无线网络允许 WPA 或 TKIP",
+        "why": "WPA（版本 1）和 TKIP 已被攻破，并会让客户端把整个网络降级。"
+      },
+      "wps": {
+        "fix": "将每个 wifi 安全配置文件的 WPS 设置为 disable。",
+        "title": "WPS 已启用",
+        "why": "WPS 允许设备通过按下按钮或暴力破解其 PIN 加入，而无需密码短语。"
+      }
+    }
+  },
+  "tpl": {
+    "anti-bufferbloat": {
+      "description": "在线路繁忙时保持低延迟：在略低于线路实际速度的队列上使用 CAKE，使排队发生在路由器而不是调制解调器中。",
+      "name": "抗缓冲膨胀 (CAKE)",
+      "var": {
+        "download": "下载限速（约为线路的 90%）",
+        "lan_network": "LAN 网络",
+        "upload": "上传限速（约为线路的 90%）"
+      }
+    },
+    "bridge-vlan": {
+      "description": "VLAN 过滤网桥上的一个 VLAN：在 trunk 端口上打标签，在 access 端口上不打标签，每个 access 端口移入该 VLAN，然后开启 VLAN 过滤。每个 VLAN 部署一次。在 VLAN 之间移动端口可能使 MikroDash 断开，因此每次部署都会启用自动还原。",
+      "name": "网桥 VLAN（trunk 和 access 端口）",
+      "var": {
+        "access_ports": "Access 端口（不打标签），如有",
+        "bridge": "网桥",
+        "tagged_ports": "打标签：网桥本身（如果路由器在此 VLAN 上有地址）和每个 trunk 端口",
+        "vlan_id": "VLAN ID"
+      }
+    },
+    "dns-and-time": {
+      "description": "路由器向哪些 DNS 服务器查询，是否为 LAN 应答 DNS，以及它用哪些 NTP 服务器校准时钟。",
+      "name": "DNS 和时间",
+      "var": {
+        "answer_lan": "为 LAN 应答 DNS",
+        "dns_servers": "DNS 服务器",
+        "ntp_primary": "NTP 服务器",
+        "ntp_secondary": "第二个 NTP 服务器"
+      }
+    },
+    "fair-share": {
+      "description": "线路繁忙时，每台 LAN 设备获得相等的份额；空闲时可使用全部带宽 (PCQ)。",
+      "name": "按设备公平分配",
+      "var": {
+        "download": "线路下载",
+        "lan_network": "LAN 网络",
+        "upload": "线路上传"
+      }
+    },
+    "family-safe-dns": {
+      "description": "过滤成人和恶意站点的解析器，并将来自 LAN 的每个 DNS 查询重定向到路由器，因此设置了其他解析器的设备也会被过滤。请搭配防火墙模板使用：这会让路由器应答 DNS。",
+      "name": "家庭安全 DNS",
+      "var": {
+        "family_dns": "过滤型 DNS 服务器"
+      }
+    },
+    "guest-network": {
+      "description": "拥有独立地址、DHCP 和公共 DNS 的访客 VLAN，可访问互联网，但不能访问 LAN 和路由器。它不在 LAN 列表中，其设备使用公共解析器，因为防火墙模板会丢弃来自非 LAN 对路由器的 DNS。",
+      "name": "访客网络",
+      "var": {
+        "gateway": "路由器在访客网络上的地址",
+        "guest_dns": "访客的 DNS 服务器",
+        "network": "访客网络，例如 192.168.30.0/24",
+        "parent_iface": "Trunk：该 VLAN 打标签所在的接口或网桥",
+        "pool_end": "DHCP 分发的最后一个地址",
+        "pool_start": "DHCP 分发的第一个地址",
+        "prefix": "前缀长度",
+        "vlan_id": "VLAN ID",
+        "vlan_name": "VLAN 接口的名称"
+      }
+    },
+    "home-firewall": {
+      "description": "MikroTik 自己的默认防火墙：路由器只响应 LAN，互联网无法到达任何未经请求的内容，LAN 经过伪装 (masquerade)。MikroDash 的地址会在 drop 之前被接受。",
+      "name": "家庭防火墙",
+      "var": {
+        "lan_iface": "LAN 接口或网桥",
+        "wan_iface": "互联网接口"
+      }
+    },
+    "iot-isolation": {
+      "description": "适用于 IoT 设备或访客：该网络可访问互联网，但不能访问 LAN 的其余部分，也不能访问路由器的管理服务。",
+      "name": "隔离一个网络",
+      "var": {
+        "isolated_iface": "要隔离的接口或 VLAN"
+      }
+    },
+    "ip-blocklist": {
+      "description": "丢弃来自已知攻击者以及发往已知恶意软件服务器的流量，使用 gitlab.com/multiduplikator-group/mikrotik_blocklist 每小时汇总的列表。该项目自己的更新脚本每 3 小时更新一次地址列表 prod_blocklist，若下载不完整或列表变化超过 30%，会在任何更改之前中止。两条 RAW 规则分别丢弃 WAN 上来自列表中源地址的流量，以及 LAN 发往列表中目的地的流量；它们被添加在 RAW 表的末尾，因此已经以通用 accept 或 drop 结尾的 RAW 链需要将它们移到其上方。首次更新在 00:10 之后的下一个 3 小时整点运行。仅限 IPv4。",
+      "name": "威胁 IP 黑名单",
+      "var": {
+        "blocklist_file": "列表文件（_l 为大型，_xl 为超大型）",
+        "lan_iface": "LAN 接口或网桥",
+        "wan_iface": "互联网接口"
+      }
+    },
+    "ipv6-firewall": {
+      "description": "MikroTik 的默认 IPv6 防火墙：允许 ICMPv6 和 DHCPv6 回复，来自 LAN 之外的其余流量一律丢弃。",
+      "name": "IPv6 防火墙"
+    },
+    "management-lockdown": {
+      "description": "关闭 Telnet、FTP 和明文 Web 访问；WinBox、SSH 和 API 仅可从管理网络访问，并保留 MikroDash 自己的地址；启用强 SSH 加密。",
+      "name": "管理锁定",
+      "var": {
+        "admin_network": "管理网络"
+      }
+    },
+    "office-firewall": {
+      "description": "家庭基线，外加对永远不可能合法地来自互联网的源地址的 RAW 丢弃。有意不包含私有地址段和运营商级 NAT：许多 WAN 链路会使用它们。",
+      "name": "办公室防火墙",
+      "var": {
+        "lan_iface": "LAN 接口或网桥",
+        "wan_iface": "互联网接口"
+      }
+    },
+    "password-policy": {
+      "description": "新建或修改的路由器账户密码必须具备的长度和复杂度。现有密码在更改之前不会被检查。",
+      "name": "密码策略",
+      "var": {
+        "min_categories": "所需字符种类（大写、小写、数字、符号）",
+        "min_length": "最小长度"
+      }
+    },
+    "privacy-essentials": {
+      "description": "关闭 UPnP、Web 和 SOCKS 代理以及带宽测试服务器，并将邻居发现和 MAC 访问限制在 LAN 内。",
+      "name": "隐私基本设置"
+    },
+    "remote-syslog": {
+      "description": "除了保留在内存中，还将路由器的 info、warning、error 和 critical 日志行发送到 syslog 服务器。",
+      "name": "远程 syslog",
+      "var": {
+        "syslog_port": "Syslog 端口",
+        "syslog_server": "Syslog 服务器"
+      }
+    },
+    "server": {
+      "var": {
+        "api_service": "MikroDash 使用的 API 服务",
+        "api_user": "MikroDash 登录所用的账户",
+        "mgmt_src": "MikroDash 的地址，从此路由器看到的"
+      }
+    },
+    "site-ntp-server": {
+      "description": "路由器从上游服务器同步时间，并向 LAN 提供时间服务，使没有互联网访问的设备也能保持时间一致。",
+      "name": "站点 NTP 服务器",
+      "var": {
+        "upstream_ntp": "上游 NTP 服务器"
+      }
+    },
+    "snmp-v3": {
+      "description": "带认证和加密的只读 SNMP 团体，仅可从监控服务器读取。",
+      "name": "SNMPv3 只读",
+      "var": {
+        "auth_password": "认证密码",
+        "contact": "联系人",
+        "location": "位置",
+        "monitor_address": "监控服务器（地址/32）",
+        "priv_password": "加密密码"
+      }
+    },
+    "stack-hardening": {
+      "description": "开启 SYN cookies，拒绝源路由和 ICMP 重定向，使用宽松的反向路径过滤（严格模式会破坏多 WAN）。",
+      "name": "IP 协议栈加固"
+    },
+    "three-vlan-home": {
+      "description": "整个家庭网络位于一个网桥上：家庭、IoT 和访客 VLAN，各有独立的地址和 DHCP，位于完整的防火墙之后，该防火墙会替换路由器的过滤规则。家庭网络可访问互联网、路由器和 IoT；IoT 可访问互联网，且仅能通过你选择的端口访问家庭网络；访客只能访问互联网。其他任何规则（例如 VPN 端口）都会被移除：之后请重新添加。此后请从家庭网络管理路由器。Wi-Fi 通过自身的 VLAN 设置加入某个 VLAN。",
+      "name": "家庭、IoT 和访客 VLAN",
+      "var": {
+        "bridge": "网桥",
+        "guest_gateway": "路由器在访客网络上的地址",
+        "guest_network": "访客网络",
+        "guest_pool_end": "DHCP 在访客网络分发的最后一个地址",
+        "guest_pool_start": "DHCP 在访客网络分发的第一个地址",
+        "guest_ports": "访客 access 端口（不打标签），如有",
+        "guest_vlan": "访客 VLAN ID",
+        "home_gateway": "路由器在家庭网络上的地址",
+        "home_network": "家庭网络",
+        "home_pool_end": "DHCP 在家庭网络分发的最后一个地址",
+        "home_pool_start": "DHCP 在家庭网络分发的第一个地址",
+        "home_ports": "家庭 access 端口（不打标签），如有",
+        "home_vlan": "家庭 VLAN ID",
+        "iot_gateway": "路由器在 IoT 网络上的地址",
+        "iot_home_ports": "IoT 设备可在家庭网络上打开的 TCP 端口（Home Assistant、MQTT）",
+        "iot_network": "IoT 网络",
+        "iot_pool_end": "DHCP 在 IoT 网络分发的最后一个地址",
+        "iot_pool_start": "DHCP 在 IoT 网络分发的第一个地址",
+        "iot_ports": "IoT access 端口（不打标签），如有",
+        "iot_vlan": "IoT VLAN ID",
+        "prefix": "各网络的前缀长度",
+        "tagged_ports": "在三个 VLAN 上均打标签：网桥本身和所有 trunk 端口",
+        "wan_iface": "互联网接口"
+      }
+    },
+    "vlan-network": {
+      "description": "trunk 上带标签的 VLAN，附带路由器在其上的地址、DHCP 地址池和服务器，并把该 VLAN 加入 LAN 列表，使防火墙模板将其视为 LAN。每个 VLAN 部署一次：每个都以自己的 ID 打标签，因此重新应用其中一个不会影响其他。其设备使用路由器做 DNS；请搭配“DNS 和时间”使用。",
+      "name": "添加 VLAN 网络",
+      "var": {
+        "gateway": "路由器在该 VLAN 上的地址",
+        "network": "该 VLAN 的网络，例如 192.168.10.0/24",
+        "parent_iface": "Trunk：该 VLAN 打标签所在的接口或网桥",
+        "pool_end": "DHCP 分发的最后一个地址",
+        "pool_start": "DHCP 分发的第一个地址",
+        "prefix": "前缀长度",
+        "vlan_id": "VLAN ID",
+        "vlan_name": "VLAN 接口的名称，例如 vlan10"
+      }
+    },
+    "wireguard-remote-access": {
+      "description": "为远程员工提供的 WireGuard 接口、其地址，以及通过防火墙模板的 mdcfg-allow 钩子开放的端口（请先部署家庭或办公室防火墙）。在 WireGuard 页面添加对等体。重新应用会保留该接口的密钥。",
+      "name": "WireGuard 远程访问",
+      "var": {
+        "listen_port": "监听端口",
+        "tunnel_address": "路由器的隧道地址"
+      }
+    }
+  }
+}

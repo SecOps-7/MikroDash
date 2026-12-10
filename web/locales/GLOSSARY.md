@@ -99,6 +99,8 @@ of that language actually say, and keep the English when they say the English.
 - **de.** Formal address, "Sie" and "Ihr", as in the September draft ("ändern Sie es"). Capitalise
   nouns as German does. Compounds with an English word take a hyphen (Firewall-Filter,
   Bridge-Port). Imperative on buttons ("Speichern", "Abbrechen"). "Schnittstelle" for interface.
+  "WLAN" rather than "Wi-Fi": it is the word German speakers and German software use
+  (WLAN-Clients, WLAN-Karte).
 - **zh-CN.** Simplified Chinese, mainland usage. Full-width punctuation (，。：；？！（）) in
   Chinese text; keep ASCII punctuation inside a Latin or numeric run. No space between Chinese and
   a Latin word or number. Buttons are short verbs (保存, 取消). No sentence-case concern; keep

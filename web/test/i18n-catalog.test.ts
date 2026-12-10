@@ -213,7 +213,7 @@ test('plural forms fit the language', () => {
 // Languages in LANGS whose three files do not exist yet. Tasks 15 and 16 write
 // them and shrink this list; it fails both ways, so a file landing without the
 // list moving fails, and a code listed after its files exist fails.
-const DRAFTS_PENDING: readonly string[] = ['pt-BR', 'es', 'id', 'de', 'ru', 'it', 'uk', 'pl', 'zh-CN'];
+const DRAFTS_PENDING: readonly string[] = ['pt-BR', 'es', 'id', 'ru', 'it', 'uk', 'pl'];
 
 const filesOf = (code: string) => [`${code}.json`, `${code}-go.json`, `public/${code}.json`];
 
