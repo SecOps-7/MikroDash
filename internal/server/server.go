@@ -753,6 +753,7 @@ func (s *Server) routes() *http.ServeMux {
 	mux.Handle("/{$}", s.requireSession(s.spa()))
 	mux.Handle("/app.js", s.requireSession(s.spa()))
 	mux.Handle("/app.css", s.requireSession(s.spa()))
+	s.registerLocales(mux)
 
 	// ── A URL PER PAGE ─────────────────────────────────────────────────
 	//

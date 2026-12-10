@@ -232,6 +232,37 @@ func copyFile(src, dst string) error {
 	return os.WriteFile(dst, b, 0o644)
 }
 
+// copyLocales copies web/locales/**/*.json into dist/locales, except the three
+// English files, which are bundled into the JavaScript and never fetched. Both
+// directories are created even when nothing is copied, so the server's paths
+// always exist.
+func copyLocales(here, dist string) error {
+	src := filepath.Join(here, "locales")
+	out := filepath.Join(dist, "locales")
+	if err := os.MkdirAll(filepath.Join(out, "public"), 0o755); err != nil {
+		return err
+	}
+	for _, sub := range []string{"", "public"} {
+		entries, err := os.ReadDir(filepath.Join(src, sub))
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		for _, e := range entries {
+			n := e.Name()
+			if e.IsDir() || !strings.HasSuffix(n, ".json") || n == "en.json" || n == "en-go.json" {
+				continue
+			}
+			if err := copyFile(filepath.Join(src, sub, n), filepath.Join(out, sub, n)); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 // fatal reports esbuild's own errors and stops.
 //
 // A build that printed its errors and exited 0 would be a build whose failure
@@ -274,6 +305,10 @@ func main() {
 	}
 	if err := copyFile(filepath.Join(here, "public", "app.css"), filepath.Join(dist, "app.css")); err != nil {
 		fmt.Fprintln(os.Stderr, "webbuild: copying app.css:", err)
+		os.Exit(1)
+	}
+	if err := copyLocales(here, dist); err != nil {
+		fmt.Fprintln(os.Stderr, "webbuild: copying locales:", err)
 		os.Exit(1)
 	}
 	share, err := composeShareHTML(ui)
