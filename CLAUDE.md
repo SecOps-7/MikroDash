@@ -362,7 +362,7 @@ write was executed against a router or a page was opened in a browser.
 
 ## Translations
 
-The UI ships in English and nine beta languages (de, zh-CN, pt-BR, es, id, ru, it, uk, pl; `LANGS` in
+The UI ships in English and nine machine-translated languages (de, zh-CN, pt-BR, es, id, ru, it, uk, pl; `LANGS` in
 `web/src/i18n-langs.ts`), i18next at runtime (`web/src/i18n.ts`). Language is per browser
 (`mikrodash_lang`), chosen in Settings > Appearance, and a first visit follows the browser's
 languages (`navigator.languages`).

@@ -545,7 +545,7 @@
     "bright": "Bright",
     "backgroundBrightness": "Background Brightness",
     "backgroundBrightness2": "Background brightness",
-    "fonts": "Fonts",
+    "fontsLanguage": "Fonts & Language",
     "fontFamily": "Font Family",
     "interfaceFont": "Interface font",
     "systemUi": "System UI",
@@ -599,7 +599,7 @@
     "tickedPagesAreShown": "Ticked pages are shown in the sidebar.",
     "language": "Language",
     "interfaceLanguage": "Interface language",
-    "languageHelp": "Changes at once and is remembered in this browser. Languages marked beta are machine translated and not yet reviewed.",
+    "languageHelp": "Changes at once and is remembered in this browser.",
     "languageFailedTitle": "Language not loaded",
     "languageFailed": "{{language}} could not be loaded, so MikroDash stays in the language it was in. Try again in a moment."
   },

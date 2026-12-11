@@ -1,23 +1,22 @@
 // The languages the web app is translated into, and the choice of one.
 //
-// English is the source and the fallback. Every other language is beta until a
-// native speaker has read it.
+// English is the source and the fallback.
 
 export type LangCode = 'en' | 'pt-BR' | 'es' | 'id' | 'de' | 'ru' | 'it' | 'uk' | 'pl' | 'zh-CN';
 
-export interface Lang { code: LangCode; native: string; english: string; beta: boolean }
+export interface Lang { code: LangCode; native: string; english: string }
 
 export const LANGS: readonly Lang[] = [
-  { code: 'en', native: 'English', english: 'English', beta: false },
-  { code: 'pt-BR', native: 'Português (Brasil)', english: 'Portuguese (Brazil)', beta: true },
-  { code: 'es', native: 'Español', english: 'Spanish', beta: true },
-  { code: 'id', native: 'Bahasa Indonesia', english: 'Indonesian', beta: true },
-  { code: 'de', native: 'Deutsch', english: 'German', beta: true },
-  { code: 'ru', native: 'Русский', english: 'Russian', beta: true },
-  { code: 'it', native: 'Italiano', english: 'Italian', beta: true },
-  { code: 'uk', native: 'Українська', english: 'Ukrainian', beta: true },
-  { code: 'pl', native: 'Polski', english: 'Polish', beta: true },
-  { code: 'zh-CN', native: '简体中文', english: 'Chinese (Simplified)', beta: true },
+  { code: 'en', native: 'English', english: 'English' },
+  { code: 'pt-BR', native: 'Português (Brasil)', english: 'Portuguese (Brazil)' },
+  { code: 'es', native: 'Español', english: 'Spanish' },
+  { code: 'id', native: 'Bahasa Indonesia', english: 'Indonesian' },
+  { code: 'de', native: 'Deutsch', english: 'German' },
+  { code: 'ru', native: 'Русский', english: 'Russian' },
+  { code: 'it', native: 'Italiano', english: 'Italian' },
+  { code: 'uk', native: 'Українська', english: 'Ukrainian' },
+  { code: 'pl', native: 'Polski', english: 'Polish' },
+  { code: 'zh-CN', native: '简体中文', english: 'Chinese (Simplified)' },
 ];
 
 /** Traditional Chinese is not shipped, so a browser asking for it must not

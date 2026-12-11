@@ -539,7 +539,7 @@
     "bright": "Terang",
     "backgroundBrightness": "Kecerahan Latar",
     "backgroundBrightness2": "Kecerahan latar",
-    "fonts": "Font",
+    "fontsLanguage": "Font & Bahasa",
     "fontFamily": "Keluarga Font",
     "interfaceFont": "Font antarmuka",
     "systemUi": "UI Sistem",
@@ -593,7 +593,7 @@
     "tickedPagesAreShown": "Halaman yang dicentang ditampilkan di bilah samping.",
     "language": "Bahasa",
     "interfaceLanguage": "Bahasa antarmuka",
-    "languageHelp": "Berubah seketika dan diingat di browser ini. Bahasa bertanda beta diterjemahkan mesin dan belum ditinjau.",
+    "languageHelp": "Berubah seketika dan diingat di browser ini.",
     "languageFailedTitle": "Bahasa tidak dimuat",
     "languageFailed": "{{language}} tidak dapat dimuat, jadi MikroDash tetap dalam bahasa sebelumnya. Coba lagi sebentar lagi."
   },

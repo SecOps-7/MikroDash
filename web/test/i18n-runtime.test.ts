@@ -268,7 +268,8 @@ test('the picker lists every language and switches live', async () => {
   assert.strictEqual(options.length, 10);
   assert.deepStrictEqual(options.map((o) => o.value), LANGS.map((l) => l.code));
   const labels = options.map((o) => o.textContent);
-  assert.ok(labels.includes('Deutsch (beta)'));
+  assert.ok(labels.includes('Deutsch'));
+  assert.ok(!labels.some((l) => /beta/i.test(l)), 'no language is labelled beta');
   assert.ok(labels.includes('English'), 'English carries no suffix');
   assert.deepStrictEqual(labels, languageOptions().map((o) => o.label));
 

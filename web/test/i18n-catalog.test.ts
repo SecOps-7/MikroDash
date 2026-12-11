@@ -254,7 +254,7 @@ test('the picker offers exactly the languages in the list', () => {
   assert.ok(!/<option\b/.test(m[1]!), '#appearanceLanguage holds options in the template: appearance.ts fills it from LANGS');
   assert.deepStrictEqual(
     languageOptions(),
-    LANGS.map((l) => ({ value: l.code, label: l.native + (l.beta ? ' (beta)' : '') })),
+    LANGS.map((l) => ({ value: l.code, label: l.native })),
   );
   assert.strictEqual(languageOptions().length, LANGS.length);
 });

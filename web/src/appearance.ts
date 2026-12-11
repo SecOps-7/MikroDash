@@ -270,11 +270,11 @@ export function initAppearance(): void {
   reapplyBgVars();
 }
 
-/** The picker's options: the language's own name, and "(beta)" until a native
- *  speaker has read it. Native names are never translated, so a reader who has
- *  landed in a language they cannot read can still find their own. */
+/** The picker's options: each language's own name. Native names are never
+ *  translated, so a reader who has landed in a language they cannot read can
+ *  still find their own. */
 export function languageOptions(): { value: LangCode; label: string }[] {
-  return LANGS.map((l) => ({ value: l.code, label: l.native + (l.beta ? ' (beta)' : '') }));
+  return LANGS.map((l) => ({ value: l.code, label: l.native }));
 }
 
 /**

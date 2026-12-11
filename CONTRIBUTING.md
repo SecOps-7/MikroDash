@@ -72,7 +72,7 @@ The collector layer - how data is read from the router, turned into payloads and
 
 ## Translations
 
-The interface ships in English and nine beta languages (de, zh-CN, pt-BR, es, id, ru, it, uk, pl), machine translated and not yet reviewed by native speakers. Corrections are welcome as a pull request. A hosted translation platform (Weblate) is planned for later and is not connected yet.
+The interface ships in English and nine machine-translated languages (de, zh-CN, pt-BR, es, id, ru, it, uk, pl), not yet read by native speakers. Corrections are welcome as a pull request. A hosted translation platform (Weblate) is planned for later and is not connected yet.
 
 - **Correcting a string.** Edit the language's catalog and keep every key, every `{{placeholder}}` and every piece of markup. The catalogs are `web/locales/<lang>.json` (written by hand), `web/locales/<lang>-go.json` (page titles, resources, areas, cards, the security scan, alerts and templates) and `web/locales/public/<lang>.json` (sign-in and shared pages). Do not use an em dash.
 - **Read the glossary first.** `web/locales/GLOSSARY.md` lists the terms every language uses, what is never translated, and the style rules.

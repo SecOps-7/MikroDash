@@ -551,7 +551,7 @@
     "bright": "Brillante",
     "backgroundBrightness": "Luminosità dello sfondo",
     "backgroundBrightness2": "Luminosità dello sfondo",
-    "fonts": "Font",
+    "fontsLanguage": "Font e lingua",
     "fontFamily": "Famiglia di font",
     "interfaceFont": "Font dell'interfaccia",
     "systemUi": "UI di sistema",
@@ -605,7 +605,7 @@
     "tickedPagesAreShown": "Le pagine selezionate sono mostrate nella barra laterale.",
     "language": "Lingua",
     "interfaceLanguage": "Lingua dell'interfaccia",
-    "languageHelp": "Cambia subito e viene ricordata in questo browser. Le lingue contrassegnate beta sono tradotte automaticamente e non ancora riviste.",
+    "languageHelp": "Cambia subito e viene ricordata in questo browser.",
     "languageFailedTitle": "Lingua non caricata",
     "languageFailed": "Impossibile caricare {{language}}, quindi MikroDash resta nella lingua precedente. Riprova tra poco."
   },
