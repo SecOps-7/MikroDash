@@ -36,8 +36,10 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
-          # Must match the Dockerfile and go.mod.
-          go-version: '1.27'
+          # go.mod's go line is the one version: '1.27' resolved to an older
+          # patch release than the Dockerfile's image, and govulncheck failed
+          # on standard-library fixes the older one lacked.
+          go-version-file: go.mod
           cache: true
 
       # gofmt is checked rather than applied: a formatting difference in a PR is
