@@ -1,6 +1,7 @@
 package roscache
 
 import (
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -29,13 +30,16 @@ func (e *ender) StreamUntilDone(cmd routeros.Cmd, onRow func(routeros.Reply), on
 }
 
 // end is the router ending the stream that is open now.
-func (e *ender) end() {
+func (e *ender) end() { e.endWith(nil) }
+
+// endWith ends it with the reason the router gave.
+func (e *ender) endWith(why error) {
 	e.emu.Lock()
 	fn := e.onDone
 	e.onDone = nil
 	e.emu.Unlock()
 	if fn != nil {
-		fn(nil)
+		fn(why)
 	}
 }
 
@@ -129,5 +133,28 @@ func TestASeparateChannelIsItsOwn(t *testing.T) {
 	relChart()
 	if _, stops, _ = p.counts(); stops != 2 {
 		t.Errorf("stops=%d after the chart holder left", stops)
+	}
+}
+
+// The router's reason for ending a stream reaches StreamStats, so a restart
+// count in the log can say why (issue #179: 88 restarts and no reason).
+func TestTheRoutersReasonForEndingIsKept(t *testing.T) {
+	e := &ender{}
+	c := New(e)
+	rel := joinIfaces(t, c, "ether1", 1, nil)
+	defer rel()
+	waitOpens(t, e, 1, time.Second)
+
+	e.endWith(&routeros.Trap{Message: "no such item"})
+	waitOpens(t, e, 2, 1500*time.Millisecond)
+	st, _ := c.StreamStats("/interface/monitor-traffic", "")
+	if !strings.Contains(st.LastEnd, "no such item") {
+		t.Errorf("LastEnd = %q, want the router's message", st.LastEnd)
+	}
+
+	e.end() // ended again, this time without a reason
+	waitOpens(t, e, 3, 1500*time.Millisecond)
+	if st, _ := c.StreamStats("/interface/monitor-traffic", ""); st.LastEnd != "" {
+		t.Errorf("LastEnd = %q after an end with no reason, want the old one cleared", st.LastEnd)
 	}
 }

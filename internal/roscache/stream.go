@@ -258,6 +258,11 @@ type streamFill struct {
 	// quickEnds is how many times in a row the router ended the stream soon
 	// after it opened, for the reopen's back-off. See endedReopen.
 	quickEnds int
+	// lastEnd is why the router last ended this stream, as it said it (a
+	// `!trap` message), or "" when it ended without one. Kept for
+	// `StreamStats`: a restart count with no reason left issue #179's log
+	// reading "restarted (88 total)" and nothing about why.
+	lastEnd string
 }
 
 // Join is one holder's claim on a SHARED stream-filled menu.
@@ -567,6 +572,9 @@ type StreamStats struct {
 	// opened. Anything above zero is a menu this fill cannot represent: its
 	// rounds never complete and the menu goes on polling with a channel open.
 	Unkeyed int
+	// LastEnd is the reason the router gave the last time it ended the
+	// stream, "" if it gave none or never ended it.
+	LastEnd string
 }
 
 // StreamStats reports one channel's fill, and whether there is one: the menu's
@@ -578,7 +586,7 @@ func (c *Cache) StreamStats(menu, channel string) (StreamStats, bool) {
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	st := StreamStats{Open: f.stop != nil, Restarts: f.restarts, Unkeyed: f.unkeyed}
+	st := StreamStats{Open: f.stop != nil, Restarts: f.restarts, Unkeyed: f.unkeyed, LastEnd: f.lastEnd}
 	if !f.lastRow.IsZero() {
 		st.Silent = time.Since(f.lastRow)
 	}
@@ -654,7 +662,7 @@ func (f *streamFill) open(s Streamer) error {
 	var stop func()
 	var err error
 	if ds, ok := s.(DoneStreamer); ok {
-		stop, err = ds.StreamUntilDone(cmd, f.absorb, func(error) { go f.ended(s, gen) })
+		stop, err = ds.StreamUntilDone(cmd, f.absorb, func(err error) { go f.ended(s, gen, err) })
 	} else {
 		stop, err = s.Stream(cmd, f.absorb)
 	}
@@ -677,11 +685,15 @@ func (f *streamFill) open(s Streamer) error {
 // ended reopens a stream the router ended, after a back-off (endedReopen).
 // Only if the stream that ended is still the one open: a join, a release or
 // the watchdog may have replaced it since, or the fill been closed.
-func (f *streamFill) ended(s Streamer, gen int) {
+func (f *streamFill) ended(s Streamer, gen int, why error) {
 	f.mu.Lock()
 	if f.closed || (f.gen != gen && f.gen != gen-1) {
 		f.mu.Unlock()
 		return
+	}
+	f.lastEnd = ""
+	if why != nil {
+		f.lastEnd = why.Error()
 	}
 	if !f.openedAt.IsZero() && time.Since(f.openedAt) > endedQuick {
 		f.quickEnds = 0
@@ -1031,6 +1043,7 @@ func (f *streamFill) watch(s Streamer, done <-chan struct{}) {
 			f.mu.Lock()
 			f.stop = nil
 			f.restarts++
+			f.lastEnd = "" // reopened for silence: the router gave no reason
 			// ── SET ONCE, NOT ON EVERY RESTART ──────────────────────────
 			//
 			// The silence run starts at the FIRST reopen and is not restarted by

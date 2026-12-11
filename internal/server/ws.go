@@ -1543,15 +1543,8 @@ func (cn *conn) trafficSelect(name string) {
 		return
 	}
 	tr := cn.rsession.Traffic()
-	// The interface list comes from the status collector rather than a second
-	// read: it is already watching every interface on the router.
-	if last := cn.rsession.IfStatus().Last(); last != nil {
-		names := make([]string, 0, len(last.Interfaces))
-		for _, i := range last.Interfaces {
-			names = append(names, i.Name)
-		}
-		tr.SetAvailable(names)
-	}
+	// Checked against the router's interfaces, which the session hands the
+	// collector from the status collector's last read (Traffic.UseInterfaces).
 	ifName, ok := tr.NormalizeIfName(name)
 	if !ok {
 		return

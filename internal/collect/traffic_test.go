@@ -95,7 +95,7 @@ func TestTrafficFlagDefaults(t *testing.T) {
 // have the first to leave stop the stream for the second.
 func TestTrafficWatchRefcount(t *testing.T) {
 	tr := NewTraffic(fakeReader{}, hub.Relay{}, "WAN1", 5)
-	tr.SetAvailable([]string{"WAN1", "ether2"})
+	tr.UseInterfaces("test", func() []string { return []string{"WAN1", "ether2"} })
 
 	tr.Watch("ether2")
 	tr.Watch("ether2")
@@ -135,7 +135,7 @@ func TestTrafficNormalizeIfName(t *testing.T) {
 		t.Error("a name was accepted before the interface list was known")
 	}
 
-	tr.SetAvailable([]string{"WAN1", "ether2"})
+	tr.UseInterfaces("test", func() []string { return []string{"WAN1", "ether2"} })
 	if n, ok := tr.NormalizeIfName("  ether2 "); !ok || n != "ether2" {
 		t.Errorf("normalize(' ether2 ') = %q,%v", n, ok)
 	}
@@ -326,7 +326,7 @@ func TestFoldTrafficTouchesOnlyItsOwnRing(t *testing.T) {
 // leaves out records nothing while the operator believes it is recording.
 func TestRecordedInterfacesStayInTheStream(t *testing.T) {
 	tr := NewTraffic(fakeReader{}, hub.Relay{}, "WAN1", 5)
-	tr.SetAvailable([]string{"WAN1", "ether2", "ether3"})
+	tr.UseInterfaces("test", func() []string { return []string{"WAN1", "ether2", "ether3"} })
 	list := func() []string {
 		tr.mu.Lock()
 		defer tr.mu.Unlock()
@@ -373,7 +373,7 @@ func TestSetRecordedIsQuietWhenNothingChanged(t *testing.T) {
 	tr := NewTraffic(r, hub.Relay{}, "ether1", 1)
 	c := roscache.New(r)
 	tr.UseCache(c)
-	tr.SetAvailable([]string{"ether1", "ether2"})
+	tr.UseInterfaces("test", func() []string { return []string{"ether1", "ether2"} })
 
 	tr.SetRecorded([]string{"ether1", "ether2"})
 	r.mu.Lock()

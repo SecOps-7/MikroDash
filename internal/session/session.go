@@ -1463,6 +1463,10 @@ func (m *Manager) Acquire(routerID string) (*Session, error) {
 	// chart and read as an outage. About 43 KB per interface.
 	s.traffic = collect.NewTraffic(reader{s: s}, emit,
 		defaultIfOr(rec.DefaultIf, defaultIfOr(globalDefaultIf(cfgSettings), "ether1")), 30)
+	// The router's interface names, from the status collector's last read:
+	// the stream leaves out a name the router does not have (#179), and a
+	// browser may only select one it does.
+	s.traffic.UseInterfaces(rec.Label, s.ifStatus.KnownNames)
 
 	// ── WHO SHARES A MENU WITH WHOM ────────────────────────────────────────
 	//

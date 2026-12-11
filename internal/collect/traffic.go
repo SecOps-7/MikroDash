@@ -223,8 +223,15 @@ type Traffic struct {
 	// tab (see internal/historywire).
 	//
 	// A SET, not a refcount. A watcher comes and goes; this is configuration.
-	recorded  map[string]bool
-	available map[string]bool
+	recorded map[string]bool
+	// ifaceNames lists the interfaces the router has, from the status
+	// collector's last read (UseInterfaces); nil, or an empty answer, means not
+	// known yet. label names the router in the log.
+	ifaceNames func() []string
+	label      string
+	// missing are the names left out of the stream because the router has no
+	// such interface, so each is logged once rather than every tick.
+	missing   map[string]bool
 	hist      map[string][]TrafficPoint
 	lastWan   *WanStatus
 	streamKey string
@@ -312,7 +319,7 @@ func NewTraffic(ros Reader, emit Emit, defaultIf string, historyMinutes int) *Tr
 	}
 	t := &Traffic{
 		ros: ros, emit: emit, defaultIf: defaultIf, maxPoints: points,
-		watching: map[string]int{}, recorded: map[string]bool{}, available: map[string]bool{},
+		watching: map[string]int{}, recorded: map[string]bool{}, missing: map[string]bool{},
 		hist:    map[string][]TrafficPoint{},
 		wdEvery: 5 * time.Second, wdStaleMs: 10_000,
 	}
@@ -322,15 +329,40 @@ func NewTraffic(ros Reader, emit Emit, defaultIf string, historyMinutes int) *Tr
 	return t
 }
 
-// SetAvailable records which interfaces exist, for validating what a browser
-// asks to watch. Fed from the interface collector rather than read again here.
-func (t *Traffic) SetAvailable(names []string) {
+// UseInterfaces says where the router's interface names come from, and what
+// the router is called in the log. The session hands it the status collector's
+// last read rather than this collector reading the menu again.
+//
+// ── ONE MISSING NAME STOPPED THE WHOLE CHART (issue #179) ──────────────────
+//
+// The stream is ONE `monitor-traffic` naming every interface it carries, and
+// RouterOS refuses the whole command when one of them does not exist. The WAN
+// name (`ether1` unless set) and the recorded names are configuration, never
+// checked against the router, so a router whose ether1 had been renamed traded
+// its chart for a refused stream every ten seconds, for every interface on it.
+// The list is checked against these names before it reaches the router.
+func (t *Traffic) UseInterfaces(label string, names func() []string) {
 	t.mu.Lock()
-	t.available = map[string]bool{}
-	for _, n := range names {
-		t.available[n] = true
-	}
+	t.label, t.ifaceNames = label, names
 	t.mu.Unlock()
+}
+
+// knownLocked is the router's interfaces as a set, or nil when not known yet.
+// Unknown is not "none": before the first read nothing is filtered out, which
+// is what the stream did before it was filtered at all.
+func (t *Traffic) knownLocked() map[string]bool {
+	if t.ifaceNames == nil {
+		return nil
+	}
+	names := t.ifaceNames()
+	if len(names) == 0 {
+		return nil
+	}
+	set := make(map[string]bool, len(names))
+	for _, n := range names {
+		set[n] = true
+	}
+	return set
 }
 
 // NormalizeIfName is the validation a `traffic:select` goes through.
@@ -349,7 +381,7 @@ func (t *Traffic) NormalizeIfName(name string) (string, bool) {
 	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	if len(t.available) == 0 || !t.available[trimmed] {
+	if !t.knownLocked()[trimmed] {
 		return "", false
 	}
 	return trimmed, true
@@ -503,6 +535,37 @@ func (t *Traffic) ifaceListLocked() []string {
 	return names
 }
 
+// streamNamesLocked is ifaceListLocked less any name the router does not have,
+// each logged once when it goes missing and once when it comes back.
+func (t *Traffic) streamNamesLocked() []string {
+	names := t.ifaceListLocked()
+	known := t.knownLocked()
+	if known == nil {
+		return names
+	}
+	kept := names[:0:0]
+	for _, n := range names {
+		if known[n] {
+			if t.missing[n] {
+				delete(t.missing, n)
+				log.Printf("[%s][traffic] %s is back; streaming it again", t.label, n)
+			}
+			kept = append(kept, n)
+			continue
+		}
+		if !t.missing[n] {
+			t.missing[n] = true
+			what := "a recorded or watched interface"
+			if n == t.defaultIf {
+				what = "the WAN interface set for this router"
+			}
+			log.Printf("[%s][traffic] %q, %s, is not an interface on this router; "+
+				"leaving it out of the traffic stream", t.label, n, what)
+		}
+	}
+	return kept
+}
+
 // SetRecorded declares the interfaces this router keeps history for, so they
 // stay in the stream with nobody watching.
 //
@@ -556,7 +619,7 @@ func (t *Traffic) syncStream() {
 	defer t.syncMu.Unlock()
 
 	t.mu.Lock()
-	names := t.ifaceListLocked()
+	names := t.streamNamesLocked()
 	key := strings.Join(names, ",")
 	if key == t.streamKey {
 		t.mu.Unlock()
@@ -637,15 +700,17 @@ func (t *Traffic) watchdogTick() {
 		return
 	}
 
+	// EVERY TICK, not only when nothing is open. With no stream this retries a
+	// failed open, as it always did; with one it follows the router's own
+	// interfaces, so a WAN name that appears later, or one that is renamed
+	// away, joins or leaves the stream within a tick. An unchanged set costs a
+	// string comparison (syncStream returns on an equal key).
+	t.syncStream()
+
 	t.mu.Lock()
 	running := t.stop != nil
-	wanted := len(t.ifaceListLocked()) > 0
 	t.mu.Unlock()
-
 	if !running {
-		if wanted {
-			t.syncStream()
-		}
 		return
 	}
 
@@ -654,9 +719,7 @@ func (t *Traffic) watchdogTick() {
 		// The fill went away under us — another holder released last, or the
 		// cache was rebuilt. Rejoining is the same action as a failed open.
 		t.stopStream()
-		if wanted {
-			t.syncStream()
-		}
+		t.syncStream()
 		return
 	}
 
@@ -674,8 +737,12 @@ func (t *Traffic) watchdogTick() {
 		degraded, changed := t.health.RecordRestart(now)
 		restarts := t.health.Restarts()
 		t.mu.Unlock()
-		log.Printf("[traffic] the shared monitor-traffic channel restarted (%d total)",
-			st.Restarts)
+		why := ""
+		if st.LastEnd != "" {
+			why = "; the router said: " + st.LastEnd
+		}
+		log.Printf("[%s][traffic] the chart's monitor-traffic stream restarted (%d total)%s",
+			t.label, st.Restarts, why)
 		if changed {
 			t.emitHealth(degraded, restarts)
 		}

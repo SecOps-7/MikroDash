@@ -107,7 +107,7 @@ const ifCounterProps = "rx-byte,tx-byte,rx-error,tx-error,rx-drop,tx-drop," +
 
 var (
 	ifStatusIfCmd = routeros.Cmd{Path: "/interface/print", Args: []string{
-		"=.proplist=.id,name,type,running,disabled,comment,mac-address," + ifCounterProps}}
+		"=.proplist=.id,name,default-name,type,running,disabled,comment,mac-address," + ifCounterProps}}
 	ifStatusAddrCmd = routeros.Cmd{Path: "/ip/address/print",
 		Args: []string{"=.proplist=interface,address"}}
 	ifStatusEthCmd = routeros.Cmd{Path: "/interface/ethernet/print", Args: []string{
@@ -791,6 +791,28 @@ func (s *IfStatus) Rates() (map[string]Rate, bool) {
 		out[i.Name] = Rate{RxMbps: &rx, TxMbps: &tx}
 	}
 	return out, true
+}
+
+// KnownNames is every name the router accepts for an interface: its name, and
+// its default name where it has one. RouterOS resolves both (measured on CHR
+// Test, 7.25.1: `monitor-traffic =interface=ether1` streams the interface
+// renamed from ether1), so a check that knew only the current names would
+// refuse a WAN setting the router is happy with. Nil until the first read.
+func (s *IfStatus) KnownNames() []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(s.ifRows) == 0 {
+		return nil
+	}
+	out := make([]string, 0, 2*len(s.ifRows))
+	for _, r := range s.ifRows {
+		for _, n := range []string{r["name"], r["default-name"]} {
+			if n != "" {
+				out = append(out, n)
+			}
+		}
+	}
+	return out
 }
 
 // Last is the most recent payload, replayed on page:focus.
