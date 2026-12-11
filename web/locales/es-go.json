@@ -714,7 +714,7 @@
           "label": "País"
         },
         "datapath": {
-          "label": "Perfil de procesamiento de tráfico"
+          "label": "Perfil Datapath"
         },
         "disabled": {
           "label": "Deshabilitado"
@@ -764,8 +764,8 @@
           "label": "ID de VLAN"
         }
       },
-      "label": "Perfil de procesamiento de tráfico",
-      "title": "Perfil de procesamiento de tráfico de CAPsMAN"
+      "label": "Perfil Datapath",
+      "title": "Perfil Datapath de CAPsMAN"
     },
     "capsProvisioning": {
       "action": {
@@ -1104,7 +1104,7 @@
           "label": "Interfaz"
         },
         "script": {
-          "label": "Secuencia de comandos"
+          "label": "Script"
         },
         "status": {
           "label": "Estado"
@@ -1208,7 +1208,7 @@
           "label": "Preferir solo IPv6"
         },
         "leaseScript": {
-          "label": "Secuencia de comandos del lease"
+          "label": "Script del lease"
         },
         "leaseTime": {
           "label": "Duración del lease",
@@ -1491,7 +1491,7 @@
           "placeholder": "4096"
         },
         "mdnsRepeatIfaces": {
-          "help": "Interfaces cuyo mDNS se repite entre ellas, separadas por comas. Solo IPv4, y la cadena de entrada debe aceptar UDP 5353 en ellas.",
+          "help": "Interfaces cuyo mDNS se repite entre ellas, separadas por comas. Solo IPv4, y Chain input debe aceptar UDP 5353 en ellas.",
           "label": "Interfaces de repetición mDNS"
         },
         "queryServerTimeout": {
@@ -1606,7 +1606,7 @@
           "placeholder": "0"
         },
         "srvTarget": {
-          "help": "Sin punto final. En el campo Nombre, usa el formato _service._proto.name, por ejemplo, _sip._tcp.office.lan.",
+          "help": "Sin punto final. En el campo Nombre, usa el formato _service._proto.name, por ejemplo, _sip._tcp.office.lan",
           "label": "Destino",
           "placeholder": "host.lan"
         },
@@ -1673,7 +1673,7 @@
           "label": "Bytes"
         },
         "chain": {
-          "label": "Cadena"
+          "label": "Chain"
         },
         "comment": {
           "label": "Comentario"
@@ -1920,7 +1920,7 @@
           "label": "Bytes"
         },
         "chain": {
-          "label": "Cadena"
+          "label": "Chain"
         },
         "comment": {
           "label": "Comentario"
@@ -2146,7 +2146,7 @@
           "label": "Bytes"
         },
         "chain": {
-          "label": "Cadena"
+          "label": "Chain"
         },
         "comment": {
           "label": "Comentario"
@@ -2346,7 +2346,7 @@
           "label": "Dominio (realm)"
         },
         "routeDst": {
-          "label": "Destino de la ruta"
+          "label": "Destino de la ruta."
         },
         "routingMark": {
           "label": "Marca de enrutamiento"
@@ -2432,7 +2432,7 @@
           "label": "Bytes"
         },
         "chain": {
-          "label": "Cadena"
+          "label": "Chain"
         },
         "comment": {
           "label": "Comentario"
@@ -2700,7 +2700,7 @@
           "label": "Bytes"
         },
         "chain": {
-          "label": "Cadena"
+          "label": "Chain"
         },
         "comment": {
           "label": "Comentario"
@@ -2864,7 +2864,7 @@
           "label": "Marca de enrutamiento"
         },
         "sameNotByDst": {
-          "label": "Excluir el destino de la selección de dirección"
+          "label": "Excluir el destino de la selección de dirección."
         },
         "socks5Port": {
           "label": "Puerto SOCKS5"
@@ -2944,7 +2944,7 @@
           "label": "Bytes"
         },
         "chain": {
-          "label": "Cadena"
+          "label": "Chain"
         },
         "comment": {
           "label": "Comentario"
@@ -3165,7 +3165,7 @@
           "label": "Bytes"
         },
         "chain": {
-          "label": "Cadena"
+          "label": "Chain"
         },
         "comment": {
           "label": "Comentario"
@@ -3346,7 +3346,7 @@
         "general": "General",
         "statistics": "Estadísticas"
       },
-      "title": "Regla de procesamiento previo del firewall"
+      "title": "Regla Raw de firewall"
     },
     "fwRaw6": {
       "action": {
@@ -3369,7 +3369,7 @@
           "label": "Bytes"
         },
         "chain": {
-          "label": "Cadena"
+          "label": "Chain"
         },
         "comment": {
           "label": "Comentario"
@@ -3538,7 +3538,7 @@
         "general": "General",
         "statistics": "Estadísticas"
       },
-      "title": "Regla de procesamiento previo del firewall IPv6"
+      "title": "Regla Raw de firewall IPv6"
     },
     "ifList": {
       "field": {
@@ -4142,7 +4142,7 @@
         },
         "script": {
           "help": "El script que se ejecuta por cada línea coincidente. Solo los administradores globales pueden cambiarlo.",
-          "label": "Secuencia de comandos"
+          "label": "Script"
         },
         "srcAddress": {
           "label": "Dirección de origen"
@@ -4208,7 +4208,7 @@
         "dns-server": {
           "help": "Consultar este servidor en lugar del propio del router.",
           "label": "Servidor DNS",
-          "placeholder": "Usar el servidor de /ip/dns"
+          "placeholder": "del servidor de /ip/dns"
         },
         "early-failure-detection": {
           "help": "Indica que el destino está caído en cuanto la prueba ya no puede superarse, sin esperar a todos los paquetes.",
@@ -4220,7 +4220,7 @@
         },
         "host": {
           "help": "La dirección a sondear. En un sondeo DNS, el nombre por resolver.",
-          "label": "Host de destino",
+          "label": "Host",
           "placeholder": "8.8.8.8"
         },
         "http-codes": {
@@ -4316,7 +4316,7 @@
           "placeholder": "250ms"
         },
         "thr-tcp-conn-time": {
-          "help": "Indica que el destino está caído si la negociación TCP supera este tiempo. Máximo de 30 s.",
+          "help": "Indica que el destino está caído si la negociación TCP supera este tiempo. Máximo de 30s.",
           "label": "Tiempo de conexión máx.",
           "placeholder": "1s"
         },
@@ -4788,8 +4788,8 @@
           "placeholder": "any"
         }
       },
-      "label": "Credencial PPP",
-      "title": "Credencial PPP"
+      "label": "Secret PPP",
+      "title": "Secret PPP"
     },
     "pppoeClient": {
       "field": {
@@ -5142,8 +5142,8 @@
           "label": "Origen"
         }
       },
-      "label": "Secuencia de comandos",
-      "title": "Secuencia de comandos"
+      "label": "Script",
+      "title": "Script"
     },
     "simpleQueue": {
       "action": {
@@ -5388,7 +5388,7 @@
           "label": "Sincronizar seguimiento de conexiones"
         },
         "v3Protocol": {
-          "label": "Familia de direcciones (VRRPv3)"
+          "label": "v3: familia de direcciones (VRRP)"
         },
         "version": {
           "label": "Versión"
