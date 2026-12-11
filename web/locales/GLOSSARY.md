@@ -20,6 +20,10 @@ translation keeps every key, every placeholder and every piece of markup of its 
   character, and the punctuation the English ends with are kept, in the language's own form
   (the Chinese full stop, for instance).
 - **Markup, `$t(...)` nesting and special characters** in a string stay as they are.
+- **Do not reuse a flag pill's meaning.** The five flag pills (below) stay in English, so a
+  translated word must not read like one of them: a link that is "down" or a session that is
+  "Idle" is not `inactive`, and translating both as "inactive" makes three different states look
+  alike.
 - **Router data is never translated** and never reaches a catalog: names, comments, log text and
   property values come from the router.
 - **Never name a person.** The owner is "the operator" in any string that needs the role.
@@ -33,6 +37,7 @@ translation keeps every key, every placeholder and every piece of markup of its 
 | The five flag pills | `disabled`, `invalid`, `inactive`, `dynamic`, `running`, exactly as RouterOS shows them (lowercase Latin, in every language, including zh-CN, ru and uk) |
 | Units | B, KB, MB, GB, TB, bps, kbps, Mbps, Gbps, Hz, MHz, GHz, dBm, ms, s, %, px, MTU, TTL (a number and its unit stay as the English writes them) |
 | RouterOS menu paths and properties | `/ip/firewall/filter`, `address-list`, `src-address`, `chain`, `action` and any other word the English writes in code style or as a path |
+| RouterOS names, as WinBox shows them | The name of a RouterOS menu, tab or setting used as a label: Chain, Raw, Datapath, Secrets, Script, Realm, Snooping, Mode Config. Log topics: info, debug, warning, error, critical. Protocol states RouterOS reports: the BGP states Idle, Connect, Active, OpenSent, OpenConfirm and Established. Keep them in English, with the English capitalisation, so the page matches what the operator sees in WinBox; a short explanation may follow in brackets where the English word alone would be unclear. Words around them are translated ("Regla Raw", not "Raw Rule"). |
 | Account names | `admin`, `noc`, `readonly`, `mikrodash` |
 | Font family names | Syne, Geist, Inter, Plus Jakarta Sans, DM Sans, Outfit, Space Grotesk, Sofia Sans, Nunito, Poppins, Montserrat, Raleway, Manrope, Roboto, Open Sans, Lato, Source Sans 3, Work Sans, Fira Sans, JetBrains Mono, Fira Code, Quicksand, Comfortaa, IBM Plex Sans, Oxanium, Orbitron |
 | Palette names | Nord, Catppuccin, Mocha, Latte, Dracula, Tokyo Night, Tokyo, Night, Gruvbox, Rose Pine, Dawn, Moon, One Dark, One, Atom One Light, Solarized, Everforest, Kanagawa, Monokai, Monokai Pro, Pro, Material, Palenight, GitHub |
