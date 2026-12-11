@@ -2,6 +2,41 @@
 
 All notable changes to MikroDash will be documented in this file.
 
+## [0.9.2] - The interface in ten languages
+
+### New
+
+- **Ten languages:** English, Deutsch, Español, Português (Brasil), Italiano,
+  Polski, Русский, Українська, Bahasa Indonesia and 简体中文. Pick one in
+  **Settings, Appearance, Fonts & Language**. It changes at once and is kept
+  per browser; a first visit follows the browser's own language.
+- **What is translated:** every page, form, card, alert name and table, plus
+  the sign-in page and shared links. Router data stays as the router sends it,
+  and a translated RouterOS name shows the original on hover. PDFs, emails and
+  notifications stay in English.
+- **The AI Agent answers in your language,** in the chat and in the Dashboard's
+  overview card. RouterOS commands and menu paths stay in English.
+- **Routers search** also takes the state words in your language (online,
+  offline, alerting), beside the English ones.
+- **Long labels** in the menu, tabs and count pills end in "..." and show the
+  whole text on hover.
+- **Corrections welcome:** the translations are machine translated, and
+  CONTRIBUTING.md says how to fix one. Asked for in
+  [#174](https://github.com/SecOps-7/MikroDash/issues/174), thanks
+  [@jodansi90](https://github.com/jodansi90) for the Spanish catalogue.
+- **Self-host on Simafri** guide button in the README, thanks
+  [@simon-vasconcelos-lee](https://github.com/simon-vasconcelos-lee)
+  ([#177](https://github.com/SecOps-7/MikroDash/pull/177)).
+
+### Internal
+
+- i18next 27.2.11 vendored (MIT), credited in THIRD_PARTY_NOTICES.md.
+- Catalogs live in `web/locales`; `cmd/i18ngen` generates the English for
+  Go-declared labels, and `web/test/i18n-*.test.ts` hold keys, placeholders,
+  plural forms and markup.
+- New client WebSocket message `ui:lang`, so the overview card knows the
+  viewer's language. A language change never causes an AI call on its own.
+
 ## [0.9.1] - Unnamed traffic history, and a Clients Usage card
 
 ### New
