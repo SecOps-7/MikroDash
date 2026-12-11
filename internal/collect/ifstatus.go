@@ -352,7 +352,7 @@ func (s *IfStatus) rates(ifaces []routeros.Reply) map[string]Rate {
 	// instant, on a named set of interfaces -- so it has no cacheable answer,
 	// and none of phase 1 applies to it.
 	rows, err := s.ros.Do(routeros.Cmd{Path: "/interface/monitor-traffic", Args: []string{
-		"=interface=" + strings.Join(names, ","),
+		"=interface=" + joinIfaces(names),
 		"=once=",
 		"=.proplist=name,rx-bits-per-second,tx-bits-per-second",
 	}})

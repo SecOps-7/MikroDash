@@ -92,3 +92,17 @@ func TestARenamedInterfaceIsKnownByItsDefaultName(t *testing.T) {
 		t.Errorf("the stream names %q, want bridge,ether1", got)
 	}
 }
+
+// A name with a comma in it is quoted, because RouterOS splits the list at
+// every comma and refuses the whole command otherwise (CHR Test, 7.25.1:
+// `internal,"zz,comma"` streams both), and the merge reads it back whole.
+func TestACommaInANameIsQuotedAndReadBack(t *testing.T) {
+	cmd := monitorTrafficCmd([]string{"internal", "LAN,1"}, 1)
+	if got := cmd.Args[0]; got != `=interface="LAN,1",internal` {
+		t.Errorf("interface arg = %q, want the comma name quoted", got)
+	}
+	merged := mergeMonitorTraffic([]routeros.Cmd{cmd, monitorTrafficCmd([]string{"ether2"}, 5)})
+	if got := merged.Args[0]; got != `=interface="LAN,1",ether2,internal` {
+		t.Errorf("merged interface arg = %q, want three names, the comma one whole", got)
+	}
+}

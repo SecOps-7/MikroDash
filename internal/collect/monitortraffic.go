@@ -61,10 +61,53 @@ func monitorTrafficCmd(names []string, sec int) routeros.Cmd {
 	sorted := append([]string(nil), names...)
 	sort.Strings(sorted)
 	return routeros.Cmd{Path: monitorTrafficMenu, Args: []string{
-		"=interface=" + strings.Join(sorted, ","),
+		"=interface=" + joinIfaces(sorted),
 		"=interval=" + strconv.Itoa(sec),
 		monitorTrafficProps,
 	}}
+}
+
+// quoteIface puts a name containing a comma in double quotes, which is how
+// RouterOS reads one item of a comma list that has a comma in it. Unquoted,
+// `=interface=internal,zz,comma` is split at every comma and the whole command
+// refused ("ambiguous value of interface", or "input does not match any
+// value"); `internal,"zz,comma"` streams both. Measured on CHR Test, 7.25.1
+// (issue #179). Any other name is sent as it is.
+func quoteIface(n string) string {
+	if strings.Contains(n, ",") {
+		return `"` + n + `"`
+	}
+	return n
+}
+
+// joinIfaces is the `=interface=` value for a list of names, each quoted when
+// it needs to be.
+func joinIfaces(names []string) string {
+	quoted := make([]string, len(names))
+	for i, n := range names {
+		quoted[i] = quoteIface(n)
+	}
+	return strings.Join(quoted, ",")
+}
+
+// splitIfaces reverses the join monitorTrafficCmd makes: commas inside double
+// quotes belong to the name, and the quotes are dropped.
+func splitIfaces(list string) []string {
+	var out []string
+	var cur strings.Builder
+	inQuote := false
+	for _, r := range list {
+		switch {
+		case r == '"':
+			inQuote = !inQuote
+		case r == ',' && !inQuote:
+			out = append(out, cur.String())
+			cur.Reset()
+		default:
+			cur.WriteRune(r)
+		}
+	}
+	return append(out, cur.String())
 }
 
 // mergeMonitorTraffic is the rule `roscache` applies on every join and release.
@@ -89,7 +132,7 @@ func mergeMonitorTraffic(cmds []routeros.Cmd) routeros.Cmd {
 		for _, a := range c.Args {
 			switch {
 			case strings.HasPrefix(a, "=interface="):
-				for _, n := range strings.Split(strings.TrimPrefix(a, "=interface="), ",") {
+				for _, n := range splitIfaces(strings.TrimPrefix(a, "=interface=")) {
 					if n != "" && !seen[n] {
 						seen[n] = true
 						names = append(names, n)
