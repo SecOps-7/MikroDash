@@ -729,15 +729,19 @@
     .conn-stat-val{font-family:var(--font-mono);font-size:1.3rem;font-weight:600;color:var(--text-main)}
     .conn-stat-lbl{font-size:.67rem;font-family:var(--font-mono);color:var(--text-muted)}
     /* proto bars */
-    .proto-bar-row{display:flex;align-items:center;gap:.45rem;margin:.2rem 0;font-family:var(--font-mono);font-size:.68rem}
-    .proto-label{width:36px;color:var(--text-muted);text-align:right}
-    .proto-track{flex:1;height:4px;background:rgb(from var(--border) r g b / .12);border-radius:2px;overflow:hidden}
+    /* One grid for all four rows, so a long translated label ("Sonstige") widens
+       the label column for every row and the bars still start together. */
+    #protoBars{display:grid;grid-template-columns:minmax(36px,max-content) 1fr 36px;column-gap:.45rem;row-gap:.2rem;
+      align-items:center}
+    .proto-bar-row{display:contents;font-family:var(--font-mono);font-size:.68rem}
+    .proto-label{color:var(--text-muted);text-align:right;white-space:nowrap}
+    .proto-track{height:4px;background:rgb(from var(--border) r g b / .12);border-radius:2px;overflow:hidden}
     .proto-fill{height:100%;border-radius:2px;transition:width .4s ease}
     .proto-fill.tcp{background:var(--accent-pink)}
     .proto-fill.udp{background:var(--accent-warn)}
     .proto-fill.icmp{background:var(--accent-alt)}
     .proto-fill.other{background:rgb(from var(--text-muted) r g b / .3)}
-    .proto-val{width:36px;color:var(--text-muted)}
+    .proto-val{color:var(--text-muted)}
     /* iface grid */
 
     /* ── Interfaces summary row ──────────────────────────────────────────────── */

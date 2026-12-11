@@ -936,8 +936,8 @@
         "degraded": "⚠ 数据不完整：数据流已重启 {{n}} 次仍未恢复"
       },
       "wan": {
-        "up": "up",
-        "down": "down"
+        "up": "上线",
+        "down": "下线"
       },
       "networks": {
         "noInternet": "未检测到互联网接口",
