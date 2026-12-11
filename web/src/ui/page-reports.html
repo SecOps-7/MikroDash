@@ -76,11 +76,13 @@
           <a id="rptPingCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none" data-i18n="pages.reports.exportCsv">Export CSV</a>
           <a id="rptPingPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none" data-i18n="pages.reports.exportPdf">Export PDF</a>
         </div>
-        <div class="bw-table-wrap">
+        <div class="bw-table-wrap rpt-table-box">
+          <div class="rpt-table-scroll data-scroll" id="rptPingScroll">
           <table class="bw-table">
             <thead><tr id="rptPingThead"><th data-i18n="pages.reports.time">Time</th><th data-i18n="pages.reports.target">Target</th><th style="text-align:right" data-i18n="pages.reports.rttMs">RTT (ms)</th><th style="text-align:right" data-i18n="pages.reports.loss">Loss %</th></tr></thead>
             <tbody id="rptPingTbody"><tr><td colspan="4" class="tbl-empty" data-i18n="pages.reports.selectARouterAnd">Select a router and date range, then click Load.</td></tr></tbody>
           </table>
+          </div>
           <div class="rpt-pager" id="rptPingPager" style="display:none">
             <span class="rpt-pager-info" id="rptPingPageInfo"></span>
             <button class="sbtn sbtn-outline is-sm" id="rptPingPrev" data-i18n="pages.reports.prev">&#8592; Prev</button>
@@ -108,11 +110,13 @@
           <a id="rptTrafficCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none" data-i18n="pages.reports.exportCsv">Export CSV</a>
           <a id="rptTrafficPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none" data-i18n="pages.reports.exportPdf">Export PDF</a>
         </div>
-        <div class="bw-table-wrap">
+        <div class="bw-table-wrap rpt-table-box">
+          <div class="rpt-table-scroll data-scroll">
           <table class="bw-table">
             <thead><tr id="rptTrafficThead"><th data-i18n="pages.reports.time">Time</th><th data-i18n="common.interface">Interface</th><th style="text-align:right">RX (Mbps)</th><th style="text-align:right">TX (Mbps)</th></tr></thead>
             <tbody id="rptTrafficTbody"><tr><td colspan="4" class="tbl-empty" data-i18n="pages.reports.selectARouterAnd">Select a router and date range, then click Load.</td></tr></tbody>
           </table>
+          </div>
         </div>
       </div>
 
@@ -132,16 +136,18 @@
           <a id="rptBwCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none" data-i18n="pages.reports.exportCsv">Export CSV</a>
           <a id="rptBwPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none" data-i18n="pages.reports.exportPdf">Export PDF</a>
         </div>
-        <div class="bw-table-wrap">
+        <div class="bw-table-wrap rpt-table-box">
+          <div class="rpt-table-scroll data-scroll" id="rptBwScroll">
           <table class="bw-table">
             <thead><tr id="rptBwThead"><th data-i18n="pages.reports.time">Time</th><th data-i18n="common.interface">Interface</th><th style="text-align:right" data-i18n="pages.reports.downloadMb">Download (MB)</th><th style="text-align:right" data-i18n="pages.reports.uploadMb">Upload (MB)</th></tr></thead>
             <tbody id="rptBwTbody"><tr><td colspan="4" class="tbl-empty" data-i18n="pages.reports.selectARouterAnd">Select a router and date range, then click Load.</td></tr></tbody>
           </table>
-        </div>
-        <div class="rpt-pager" id="rptBwPager" style="display:none">
-          <span class="rpt-pager-info" id="rptBwPageInfo"></span>
-          <button class="sbtn sbtn-outline is-sm" id="rptBwPrev" data-i18n="pages.reports.prev">&#8592; Prev</button>
-          <button class="sbtn sbtn-outline is-sm" id="rptBwNext" data-i18n="pages.reports.next">Next &#8594;</button>
+          </div>
+          <div class="rpt-pager" id="rptBwPager" style="display:none">
+            <span class="rpt-pager-info" id="rptBwPageInfo"></span>
+            <button class="sbtn sbtn-outline is-sm" id="rptBwPrev" data-i18n="pages.reports.prev">&#8592; Prev</button>
+            <button class="sbtn sbtn-outline is-sm" id="rptBwNext" data-i18n="pages.reports.next">Next &#8594;</button>
+          </div>
         </div>
       </div>
 
@@ -152,7 +158,8 @@
           <a id="rptAlertCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none" data-i18n="pages.reports.exportCsv">Export CSV</a>
           <a id="rptAlertPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none" data-i18n="pages.reports.exportPdf">Export PDF</a>
         </div>
-        <div class="bw-table-wrap">
+        <div class="bw-table-wrap rpt-table-box">
+          <div class="rpt-table-scroll data-scroll">
           <table class="bw-table">
             <!-- Six columns, matching what _applyAlertSort renders. The static
                  markup declared five, so the header and the empty-state colspan
@@ -160,6 +167,7 @@
             <thead><tr id="rptAlertThead"><th data-i18n="pages.reports.firedAt">Fired At</th><th data-i18n="pages.reports.type">Type</th><th data-i18n="pages.reports.subject">Subject</th><th data-i18n="pages.reports.detail">Detail</th><th data-i18n="pages.reports.resolvedAt">Resolved At</th><th data-i18n="pages.reports.acknowledged">Acknowledged</th><th style="text-align:right" data-i18n="pages.reports.downTime">Down Time</th></tr></thead>
             <tbody id="rptAlertTbody"><tr><td colspan="7" class="tbl-empty" data-i18n="pages.reports.selectARouterAnd">Select a router and date range, then click Load.</td></tr></tbody>
           </table>
+          </div>
         </div>
       </div>
 
@@ -170,11 +178,13 @@
           <a id="rptConnCsvLink" class="sbtn sbtn-ghost" href="#" download style="display:none" data-i18n="pages.reports.exportCsv">Export CSV</a>
           <a id="rptConnPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none" data-i18n="pages.reports.exportPdf">Export PDF</a>
         </div>
-        <div class="bw-table-wrap">
+        <div class="bw-table-wrap rpt-table-box">
+          <div class="rpt-table-scroll data-scroll">
           <table class="bw-table">
             <thead><tr id="rptConnThead"><th data-i18n="pages.reports.time">Time</th><th data-i18n="common.status">Status</th></tr></thead>
             <tbody id="rptConnTbody"><tr><td colspan="2" class="tbl-empty" data-i18n="pages.reports.selectARouterAnd">Select a router and date range, then click Load.</td></tr></tbody>
           </table>
+          </div>
         </div>
       </div>
 
@@ -188,7 +198,8 @@
           <span id="rptSchedNoticeText"></span>
         </div>
         <div class="rpt-export-row" id="rptSchedActions"></div>
-        <div class="bw-table-wrap">
+        <div class="bw-table-wrap rpt-table-box">
+          <div class="rpt-table-scroll data-scroll">
           <table class="bw-table">
             <thead><tr>
               <th data-i18n="common.name">Name</th><th data-i18n="pages.reports.frequency">Frequency</th><th data-i18n="pages.reports.sections">Sections</th><th data-i18n="pages.reports.channel">Channel</th>
@@ -198,6 +209,7 @@
               <tr><td colspan="6" class="tbl-empty" data-i18n="pages.reports.selectARouterTo">Select a router to see its scheduled reports.</td></tr>
             </tbody>
           </table>
+          </div>
         </div>
         <div id="rptSchedRuns" style="margin-top:.85rem"></div>
       </div>

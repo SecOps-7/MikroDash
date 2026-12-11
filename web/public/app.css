@@ -2209,6 +2209,16 @@
     .rpt-iface-label{font-size:.72rem;color:var(--text-muted)}
     .rpt-pager{display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;border-top:1px solid var(--border);background:rgb(from var(--border) r g b / .03);font-family:var(--font-mono);font-size:.72rem}
     .rpt-pager-info{flex:1;color:var(--text-muted)}
+    /* Each tab's table is one fixed height, the same on every tab and every
+       page of its pager: the rows scroll inside the box, never the page, and
+       the pager stays at its foot. The height is what is left of the window
+       under the tallest tab's stats, chart and controls, so a chart tab still
+       fits without the page scrolling; never under 280px. .data-scroll pins
+       the header; it is painted here, opaque, because .bw-table's header
+       tint is translucent and the rows would show through it. */
+    .bw-table-wrap.rpt-table-box{display:flex;flex-direction:column;height:max(280px,calc(100vh - 530px));overflow:hidden}
+    .rpt-table-scroll{flex:1 1 auto;min-height:0;overflow:auto}
+    .rpt-table-scroll thead th{background:linear-gradient(rgb(from var(--border) r g b / .04),rgb(from var(--border) r g b / .04)),linear-gradient(var(--bg-card),var(--bg-card)),var(--bg-deep)}
     @media(max-width:600px){.rpt-bar{gap:.4rem}}
     .poll-profile-btn{background:transparent;border:1px solid var(--border);border-radius:4px;padding:.22rem .65rem;font-size:.72rem;font-family:var(--font-ui);color:var(--text-muted);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
     .poll-profile-btn.active{background:var(--accent-rx);border-color:var(--accent-rx);color:#fff}

@@ -62,6 +62,8 @@ export function renderPingPage(): void {
   if (pingPage >= pages) pingPage = pages - 1;
   const start = pingPage * PING_PAGE_SIZE;
   const slice = pingRows.slice(start, start + PING_PAGE_SIZE);
+  const scroller = el('rptPingScroll');
+  if (scroller) scroller.scrollTop = 0; // a new page starts at its first row, in the table's own scroll
 
   const tbody = el('rptPingTbody');
   if (tbody) {

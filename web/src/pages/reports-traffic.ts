@@ -195,6 +195,8 @@ export function renderBwPage(): void {
   if (bwPage >= pages) bwPage = pages - 1;
   const start = bwPage * BW_PAGE_SIZE;
   const slice = bwRows.slice(start, start + BW_PAGE_SIZE);
+  const scroller = el('rptBwScroll');
+  if (scroller) scroller.scrollTop = 0; // a new page starts at its first row, in the table's own scroll
 
   const tbody = el('rptBwTbody');
   if (tbody) {
