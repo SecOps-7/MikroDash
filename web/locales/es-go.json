@@ -20,7 +20,7 @@
     "bgp_peer_down": {
       "desc": "Una sesión BGP se cayó o volvió a levantarse",
       "label": "Peer BGP",
-      "name": "Peer BGP caído"
+      "name": "Peer BGP desconectado"
     },
     "bgp_prefix_change": {
       "desc": "El número de prefijos anunciados por un peer BGP varió bruscamente",
@@ -112,7 +112,7 @@
         "apps": "Apps",
         "container": "Contenedores",
         "containerConfig": "Ajustes",
-        "containerEnv": "Envs",
+        "containerEnv": "Variables de entorno",
         "containerMount": "Montajes",
         "veth": "VETH"
       }
@@ -250,7 +250,7 @@
       "title": "Sistema"
     },
     "card-toptalkers": {
-      "title": "Top Talkers"
+      "title": "Mayor consumo de tráfico"
     },
     "card-traffic": {
       "title": "Tráfico"
@@ -262,7 +262,7 @@
       "title": "Resumen del agente"
     },
     "dc-card-apps": {
-      "title": "Uso de apps"
+      "title": "Uso de aplicaciones"
     },
     "dc-card-band": {
       "title": "Reparto por banda"
@@ -289,7 +289,7 @@
       "title": "Flujo de conex."
     },
     "dc-card-fwaction": {
-      "title": "Acciones FW"
+      "title": "Acciones del firewall"
     },
     "dc-card-iputil": {
       "title": "Uso de IP"
@@ -336,7 +336,7 @@
       "title": "Agente de IA"
     },
     "apps": {
-      "title": "Uso de apps"
+      "title": "Uso de aplicaciones"
     },
     "arp": {
       "title": "Vecinos"
@@ -408,16 +408,16 @@
       "title": "Direcciones IP"
     },
     "ip-pools": {
-      "title": "Pools de IP"
+      "title": "Rangos de direcciones IP"
     },
     "ip-services": {
-      "title": "Servicios"
+      "title": "Servicios IP"
     },
     "ipsec": {
       "title": "IPsec"
     },
     "logging": {
-      "title": "Registro"
+      "title": "Configuración de registros"
     },
     "logs": {
       "title": "Registros"
@@ -462,7 +462,7 @@
       "title": "Tablas de enrutamiento"
     },
     "scheduler": {
-      "title": "Programador"
+      "title": "Programador de tareas"
     },
     "scripts": {
       "title": "Scripts"
@@ -544,7 +544,7 @@
         },
         "list": {
           "label": "Lista",
-          "placeholder": "blocklist"
+          "placeholder": "lista-bloqueo"
         },
         "timeout": {
           "help": "Déjalo vacío para una entrada permanente. Una entrada con tiempo de espera es dinámica: se elimina cuando el tiempo se agota y no se guarda en la configuración.",
@@ -573,7 +573,7 @@
         },
         "list": {
           "label": "Lista",
-          "placeholder": "blocklist"
+          "placeholder": "lista-bloqueo"
         },
         "timeout": {
           "help": "Déjalo vacío para una entrada permanente. Una entrada con tiempo de espera es dinámica: se elimina cuando el tiempo se agota y no se guarda en la configuración.",
@@ -624,13 +624,13 @@
           "label": "Comentario"
         },
         "dhcpSnooping": {
-          "label": "DHCP Snooping"
+          "label": "Inspección de DHCP"
         },
         "disabled": {
           "label": "Deshabilitado"
         },
         "igmpSnooping": {
-          "label": "IGMP Snooping"
+          "label": "Inspección de IGMP"
         },
         "name": {
           "label": "Nombre",
@@ -667,8 +667,8 @@
           "label": "PVID"
         }
       },
-      "label": "Puerto de bridge",
-      "title": "Puerto de bridge"
+      "label": "Puerto del bridge",
+      "title": "Puerto del bridge"
     },
     "capsChannel": {
       "field": {
@@ -714,7 +714,7 @@
           "label": "País"
         },
         "datapath": {
-          "label": "Perfil de datapath"
+          "label": "Perfil de procesamiento de tráfico"
         },
         "disabled": {
           "label": "Deshabilitado"
@@ -764,8 +764,8 @@
           "label": "ID de VLAN"
         }
       },
-      "label": "Perfil de datapath",
-      "title": "Perfil de datapath de CAPsMAN"
+      "label": "Perfil de procesamiento de tráfico",
+      "title": "Perfil de procesamiento de tráfico de CAPsMAN"
     },
     "capsProvisioning": {
       "action": {
@@ -941,7 +941,7 @@
           "label": "DNS"
         },
         "entrypoint": {
-          "label": "Entrypoint"
+          "label": "Punto de entrada"
         },
         "envlists": {
           "label": "Listas de entorno"
@@ -1083,7 +1083,7 @@
           "label": "Dirección"
         },
         "checkGateway": {
-          "label": "Comprobar gateway"
+          "label": "Comprobar puerta de enlace"
         },
         "comment": {
           "label": "Comentario"
@@ -1098,22 +1098,22 @@
           "label": "Caduca en"
         },
         "gateway": {
-          "label": "Gateway"
+          "label": "Puerta de enlace"
         },
         "interface": {
           "label": "Interfaz"
         },
         "script": {
-          "label": "Script"
+          "label": "Secuencia de comandos"
         },
         "status": {
           "label": "Estado"
         },
         "usePeerDns": {
-          "label": "Usar DNS del peer"
+          "label": "Usar el DNS proporcionado por el peer"
         },
         "usePeerNtp": {
-          "label": "Usar NTP del peer"
+          "label": "Usar el NTP proporcionado por el peer"
         }
       },
       "label": "Cliente DHCP",
@@ -1162,7 +1162,7 @@
           "label": "Dominio"
         },
         "gateway": {
-          "label": "Gateway",
+          "label": "Puerta de enlace",
           "placeholder": "192.168.88.1"
         },
         "netmask": {
@@ -1179,11 +1179,11 @@
     "dhcpServer": {
       "field": {
         "addArp": {
-          "label": "Añadir ARP para leases"
+          "label": "Añadir ARP para los leases"
         },
         "addressPool": {
-          "help": "Un pool de Pools de IP, o static-only para entregar solo leases estáticos.",
-          "label": "Pool de direcciones"
+          "help": "Un pool de direcciones IP, o static-only para entregar solo leases estáticos.",
+          "label": "Rango de direcciones"
         },
         "authoritative": {
           "label": "Autoritativo"
@@ -1208,7 +1208,7 @@
           "label": "Preferir solo IPv6"
         },
         "leaseScript": {
-          "label": "Script de lease"
+          "label": "Secuencia de comandos del lease"
         },
         "leaseTime": {
           "label": "Duración del lease",
@@ -1300,7 +1300,7 @@
         },
         "poolName": {
           "help": "El pool dinámico en el que se coloca el prefijo delegado.",
-          "label": "Pool",
+          "label": "Bloque de prefijos",
           "placeholder": "isp6"
         },
         "poolPrefixLength": {
@@ -1319,7 +1319,7 @@
           "label": "Estado"
         },
         "usePeerDns": {
-          "label": "Usar DNS del peer"
+          "label": "Usar el DNS proporcionado por el peer"
         }
       },
       "label": "Cliente DHCPv6",
@@ -1329,7 +1329,7 @@
       "field": {
         "addressPool": {
           "help": "El pool del que se entregan direcciones individuales, si lo hay.",
-          "label": "Pool de direcciones"
+          "label": "Rango de direcciones"
         },
         "comment": {
           "label": "Comentario"
@@ -1356,7 +1356,7 @@
         },
         "prefixPool": {
           "help": "El pool desde el que se delegan los prefijos.",
-          "label": "Pool de prefijos"
+          "label": "Rango de prefijos"
         }
       },
       "label": "Servidor DHCPv6",
@@ -1389,8 +1389,8 @@
           "placeholder": "https://example.com/hosts.txt"
         }
       },
-      "label": "Adlist",
-      "title": "Adlist DNS"
+      "label": "Lista de bloqueo DNS",
+      "title": "Lista de bloqueo DNS"
     },
     "dnsForwarder": {
       "field": {
@@ -1427,7 +1427,7 @@
           }
         },
         "name": {
-          "help": "Lo que una entrada FWD escribe en Forward To.",
+          "help": "Nombre que se indica en «Reenviar a» en las entradas DNS de tipo FWD.",
           "label": "Nombre",
           "placeholder": "corp"
         },
@@ -1491,7 +1491,7 @@
           "placeholder": "4096"
         },
         "mdnsRepeatIfaces": {
-          "help": "Interfaces cuyo mDNS se repite entre ellas, separadas por comas. Solo IPv4, y la cadena input debe aceptar UDP 5353 en ellas.",
+          "help": "Interfaces cuyo mDNS se repite entre ellas, separadas por comas. Solo IPv4, y la cadena de entrada debe aceptar UDP 5353 en ellas.",
           "label": "Interfaces de repetición mDNS"
         },
         "queryServerTimeout": {
@@ -1594,7 +1594,7 @@
         },
         "regexp": {
           "help": "Se compara en lugar de Nombre. Escríbela en minúsculas: las consultas se pasan a minúsculas antes de comparar.",
-          "label": "Regexp",
+          "label": "Expresión regular",
           "placeholder": "^host[0-9]+\\.example\\.com$"
         },
         "srvPort": {
@@ -1606,7 +1606,7 @@
           "placeholder": "0"
         },
         "srvTarget": {
-          "help": "Sin punto final. El Nombre de arriba debe ser _service._proto.name, por ejemplo _sip._tcp.office.lan",
+          "help": "Sin punto final. En el campo Nombre, usa el formato _service._proto.name, por ejemplo, _sip._tcp.office.lan.",
           "label": "Destino",
           "placeholder": "host.lan"
         },
@@ -1673,7 +1673,7 @@
           "label": "Bytes"
         },
         "chain": {
-          "label": "Chain"
+          "label": "Cadena"
         },
         "comment": {
           "label": "Comentario"
@@ -1747,10 +1747,10 @@
           "placeholder": "8:0"
         },
         "inBridgePort": {
-          "label": "Puerto de bridge de entrada"
+          "label": "Puerto del bridge de entrada"
         },
         "inBridgePortList": {
-          "label": "Lista de puertos de bridge de entrada"
+          "label": "Lista de puertos del bridge de entrada"
         },
         "inInterface": {
           "label": "Interfaz de entrada"
@@ -1781,20 +1781,20 @@
           "placeholder": "10,5:packet"
         },
         "log": {
-          "label": "Log"
+          "label": "Registrar"
         },
         "logPrefix": {
-          "label": "Prefijo del log"
+          "label": "Prefijo del registro"
         },
         "nth": {
-          "label": "Nth",
+          "label": "Cada enésimo paquete (Nth)",
           "placeholder": "10,1"
         },
         "outBridgePort": {
-          "label": "Puerto de bridge de salida"
+          "label": "Puerto del bridge de salida"
         },
         "outBridgePortList": {
-          "label": "Lista de puertos de bridge de salida"
+          "label": "Lista de puertos del bridge de salida"
         },
         "outInterface": {
           "label": "Interfaz de salida"
@@ -1840,7 +1840,7 @@
           "label": "Aleatorio"
         },
         "realm": {
-          "label": "Realm"
+          "label": "Dominio (realm)"
         },
         "rejectWith": {
           "label": "Rechazar con"
@@ -1870,7 +1870,7 @@
           "placeholder": "syn,!ack"
         },
         "tcpMss": {
-          "label": "TCP MSS"
+          "label": "MSS de TCP"
         },
         "time": {
           "label": "Hora",
@@ -1920,7 +1920,7 @@
           "label": "Bytes"
         },
         "chain": {
-          "label": "Chain"
+          "label": "Cadena"
         },
         "comment": {
           "label": "Comentario"
@@ -1995,10 +1995,10 @@
           "placeholder": "8:0"
         },
         "inBridgePort": {
-          "label": "Puerto de bridge de entrada"
+          "label": "Puerto del bridge de entrada"
         },
         "inBridgePortList": {
-          "label": "Lista de puertos de bridge de entrada"
+          "label": "Lista de puertos del bridge de entrada"
         },
         "inInterface": {
           "label": "Interfaz de entrada"
@@ -2023,20 +2023,20 @@
           "placeholder": "10,5:packet"
         },
         "log": {
-          "label": "Log"
+          "label": "Registrar"
         },
         "logPrefix": {
-          "label": "Prefijo del log"
+          "label": "Prefijo del registro"
         },
         "nth": {
-          "label": "Nth",
+          "label": "Cada enésimo paquete (Nth)",
           "placeholder": "10,1"
         },
         "outBridgePort": {
-          "label": "Puerto de bridge de salida"
+          "label": "Puerto del bridge de salida"
         },
         "outBridgePortList": {
-          "label": "Lista de puertos de bridge de salida"
+          "label": "Lista de puertos del bridge de salida"
         },
         "outInterface": {
           "label": "Interfaz de salida"
@@ -2101,7 +2101,7 @@
           "placeholder": "syn,!ack"
         },
         "tcpMss": {
-          "label": "TCP MSS"
+          "label": "MSS de TCP"
         },
         "time": {
           "label": "Hora",
@@ -2146,7 +2146,7 @@
           "label": "Bytes"
         },
         "chain": {
-          "label": "Chain"
+          "label": "Cadena"
         },
         "comment": {
           "label": "Comentario"
@@ -2220,10 +2220,10 @@
           "placeholder": "8:0"
         },
         "inBridgePort": {
-          "label": "Puerto de bridge de entrada"
+          "label": "Puerto del bridge de entrada"
         },
         "inBridgePortList": {
-          "label": "Lista de puertos de bridge de entrada"
+          "label": "Lista de puertos del bridge de entrada"
         },
         "inInterface": {
           "label": "Interfaz de entrada"
@@ -2254,10 +2254,10 @@
           "placeholder": "10,5:packet"
         },
         "log": {
-          "label": "Log"
+          "label": "Registrar"
         },
         "logPrefix": {
-          "label": "Prefijo del log"
+          "label": "Prefijo del registro"
         },
         "newConnectionMark": {
           "label": "Nueva marca de conexión"
@@ -2287,14 +2287,14 @@
           "placeholder": "set:64"
         },
         "nth": {
-          "label": "Nth",
+          "label": "Cada enésimo paquete (Nth)",
           "placeholder": "10,1"
         },
         "outBridgePort": {
-          "label": "Puerto de bridge de salida"
+          "label": "Puerto del bridge de salida"
         },
         "outBridgePortList": {
-          "label": "Lista de puertos de bridge de salida"
+          "label": "Lista de puertos del bridge de salida"
         },
         "outInterface": {
           "label": "Interfaz de salida"
@@ -2317,7 +2317,7 @@
           "label": "Paquetes"
         },
         "passthrough": {
-          "label": "Passthrough"
+          "label": "Continuar con la siguiente regla"
         },
         "perConnectionClassifier": {
           "label": "Clasificador por conexión",
@@ -2343,22 +2343,22 @@
           "label": "Aleatorio"
         },
         "realm": {
-          "label": "Realm"
+          "label": "Dominio (realm)"
         },
         "routeDst": {
-          "label": "Destino de ruta"
+          "label": "Destino de la ruta"
         },
         "routingMark": {
           "label": "Marca de enrutamiento"
         },
         "sniffId": {
-          "label": "ID de sniff"
+          "label": "ID de captura TZSP"
         },
         "sniffTarget": {
-          "label": "Destino de sniff"
+          "label": "Destino de la captura TZSP"
         },
         "sniffTargetPort": {
-          "label": "Puerto de destino de sniff"
+          "label": "Puerto de destino de la captura TZSP"
         },
         "srcAddress": {
           "label": "Dirección de origen",
@@ -2382,7 +2382,7 @@
           "placeholder": "syn,!ack"
         },
         "tcpMss": {
-          "label": "TCP MSS"
+          "label": "MSS de TCP"
         },
         "time": {
           "label": "Hora",
@@ -2409,7 +2409,7 @@
         "general": "General",
         "statistics": "Estadísticas"
       },
-      "title": "Regla de mangle de firewall"
+      "title": "Regla mangle de firewall"
     },
     "fwMangle6": {
       "action": {
@@ -2432,7 +2432,7 @@
           "label": "Bytes"
         },
         "chain": {
-          "label": "Chain"
+          "label": "Cadena"
         },
         "comment": {
           "label": "Comentario"
@@ -2510,10 +2510,10 @@
           "placeholder": "8:0"
         },
         "inBridgePort": {
-          "label": "Puerto de bridge de entrada"
+          "label": "Puerto del bridge de entrada"
         },
         "inBridgePortList": {
-          "label": "Lista de puertos de bridge de entrada"
+          "label": "Lista de puertos del bridge de entrada"
         },
         "inInterface": {
           "label": "Interfaz de entrada"
@@ -2538,10 +2538,10 @@
           "placeholder": "10,5:packet"
         },
         "log": {
-          "label": "Log"
+          "label": "Registrar"
         },
         "logPrefix": {
-          "label": "Prefijo del log"
+          "label": "Prefijo del registro"
         },
         "newConnectionMark": {
           "label": "Nueva marca de conexión"
@@ -2552,7 +2552,7 @@
         },
         "newHopLimit": {
           "help": "set, increment o decrement, y luego un número.",
-          "label": "Nuevo hop limit",
+          "label": "Nuevo límite de saltos",
           "placeholder": "set:64"
         },
         "newMss": {
@@ -2571,14 +2571,14 @@
           "label": "Nueva marca de enrutamiento"
         },
         "nth": {
-          "label": "Nth",
+          "label": "Cada enésimo paquete (Nth)",
           "placeholder": "10,1"
         },
         "outBridgePort": {
-          "label": "Puerto de bridge de salida"
+          "label": "Puerto del bridge de salida"
         },
         "outBridgePortList": {
-          "label": "Lista de puertos de bridge de salida"
+          "label": "Lista de puertos del bridge de salida"
         },
         "outInterface": {
           "label": "Interfaz de salida"
@@ -2598,7 +2598,7 @@
           "label": "Paquetes"
         },
         "passthrough": {
-          "label": "Passthrough"
+          "label": "Continuar con la siguiente regla"
         },
         "perConnectionClassifier": {
           "label": "Clasificador por conexión",
@@ -2622,13 +2622,13 @@
           "label": "Marca de enrutamiento"
         },
         "sniffId": {
-          "label": "ID de sniff"
+          "label": "ID de captura TZSP"
         },
         "sniffTarget": {
-          "label": "Destino de sniff"
+          "label": "Destino de la captura TZSP"
         },
         "sniffTargetPort": {
-          "label": "Puerto de destino de sniff"
+          "label": "Puerto de destino de la captura TZSP"
         },
         "srcAddress": {
           "label": "Dirección de origen",
@@ -2655,7 +2655,7 @@
           "placeholder": "syn,!ack"
         },
         "tcpMss": {
-          "label": "TCP MSS"
+          "label": "MSS de TCP"
         },
         "time": {
           "label": "Hora",
@@ -2677,7 +2677,7 @@
         "general": "General",
         "statistics": "Estadísticas"
       },
-      "title": "Regla de mangle de firewall IPv6"
+      "title": "Regla mangle de firewall IPv6"
     },
     "fwNat": {
       "action": {
@@ -2700,7 +2700,7 @@
           "label": "Bytes"
         },
         "chain": {
-          "label": "Chain"
+          "label": "Cadena"
         },
         "comment": {
           "label": "Comentario"
@@ -2765,10 +2765,10 @@
           "placeholder": "8:0"
         },
         "inBridgePort": {
-          "label": "Puerto de bridge de entrada"
+          "label": "Puerto del bridge de entrada"
         },
         "inBridgePortList": {
-          "label": "Lista de puertos de bridge de entrada"
+          "label": "Lista de puertos del bridge de entrada"
         },
         "inInterface": {
           "label": "Interfaz de entrada"
@@ -2799,20 +2799,20 @@
           "placeholder": "10,5:packet"
         },
         "log": {
-          "label": "Log"
+          "label": "Registrar"
         },
         "logPrefix": {
-          "label": "Prefijo del log"
+          "label": "Prefijo del registro"
         },
         "nth": {
-          "label": "Nth",
+          "label": "Cada enésimo paquete (Nth)",
           "placeholder": "10,1"
         },
         "outBridgePort": {
-          "label": "Puerto de bridge de salida"
+          "label": "Puerto del bridge de salida"
         },
         "outBridgePortList": {
-          "label": "Lista de puertos de bridge de salida"
+          "label": "Lista de puertos del bridge de salida"
         },
         "outInterface": {
           "label": "Interfaz de salida"
@@ -2858,13 +2858,13 @@
           "label": "Aleatorizar puertos"
         },
         "realm": {
-          "label": "Realm"
+          "label": "Dominio (realm)"
         },
         "routingMark": {
           "label": "Marca de enrutamiento"
         },
         "sameNotByDst": {
-          "label": "Same Not By Dst."
+          "label": "Excluir el destino de la selección de dirección"
         },
         "socks5Port": {
           "label": "Puerto SOCKS5"
@@ -2892,17 +2892,17 @@
           "label": "Puerto de origen"
         },
         "tcpMss": {
-          "label": "TCP MSS"
+          "label": "MSS de TCP"
         },
         "time": {
           "label": "Hora",
           "placeholder": "8h-17h,mon,tue,wed,thu,fri"
         },
         "toAddresses": {
-          "label": "A direcciones"
+          "label": "Direcciones de traducción"
         },
         "toPorts": {
-          "label": "A puertos"
+          "label": "Puertos de traducción"
         },
         "tos": {
           "label": "TOS"
@@ -2921,7 +2921,7 @@
         "general": "General",
         "statistics": "Estadísticas"
       },
-      "title": "Regla NAT de firewall"
+      "title": "Regla NAT del firewall"
     },
     "fwNat6": {
       "action": {
@@ -2944,7 +2944,7 @@
           "label": "Bytes"
         },
         "chain": {
-          "label": "Chain"
+          "label": "Cadena"
         },
         "comment": {
           "label": "Comentario"
@@ -3015,10 +3015,10 @@
           "placeholder": "8:0"
         },
         "inBridgePort": {
-          "label": "Puerto de bridge de entrada"
+          "label": "Puerto del bridge de entrada"
         },
         "inBridgePortList": {
-          "label": "Lista de puertos de bridge de entrada"
+          "label": "Lista de puertos del bridge de entrada"
         },
         "inInterface": {
           "label": "Interfaz de entrada"
@@ -3043,20 +3043,20 @@
           "placeholder": "10,5:packet"
         },
         "log": {
-          "label": "Log"
+          "label": "Registrar"
         },
         "logPrefix": {
-          "label": "Prefijo del log"
+          "label": "Prefijo del registro"
         },
         "nth": {
-          "label": "Nth",
+          "label": "Cada enésimo paquete (Nth)",
           "placeholder": "10,1"
         },
         "outBridgePort": {
-          "label": "Puerto de bridge de salida"
+          "label": "Puerto del bridge de salida"
         },
         "outBridgePortList": {
-          "label": "Lista de puertos de bridge de salida"
+          "label": "Lista de puertos del bridge de salida"
         },
         "outInterface": {
           "label": "Interfaz de salida"
@@ -3118,17 +3118,17 @@
           "placeholder": "syn,!ack"
         },
         "tcpMss": {
-          "label": "TCP MSS"
+          "label": "MSS de TCP"
         },
         "time": {
           "label": "Hora",
           "placeholder": "8h-17h,mon,tue,wed,thu,fri"
         },
         "toAddress": {
-          "label": "A dirección"
+          "label": "Dirección de traducción"
         },
         "toPorts": {
-          "label": "A puertos"
+          "label": "Puertos de traducción"
         },
         "tos": {
           "label": "TOS"
@@ -3142,7 +3142,7 @@
         "general": "General",
         "statistics": "Estadísticas"
       },
-      "title": "Regla NAT de firewall IPv6"
+      "title": "Regla NAT del firewall IPv6"
     },
     "fwRaw": {
       "action": {
@@ -3165,7 +3165,7 @@
           "label": "Bytes"
         },
         "chain": {
-          "label": "Chain"
+          "label": "Cadena"
         },
         "comment": {
           "label": "Comentario"
@@ -3211,10 +3211,10 @@
           "placeholder": "8:0"
         },
         "inBridgePort": {
-          "label": "Puerto de bridge de entrada"
+          "label": "Puerto del bridge de entrada"
         },
         "inBridgePortList": {
-          "label": "Lista de puertos de bridge de entrada"
+          "label": "Lista de puertos del bridge de entrada"
         },
         "inInterface": {
           "label": "Interfaz de entrada"
@@ -3242,20 +3242,20 @@
           "placeholder": "10,5:packet"
         },
         "log": {
-          "label": "Log"
+          "label": "Registrar"
         },
         "logPrefix": {
-          "label": "Prefijo del log"
+          "label": "Prefijo del registro"
         },
         "nth": {
-          "label": "Nth",
+          "label": "Cada enésimo paquete (Nth)",
           "placeholder": "10,1"
         },
         "outBridgePort": {
-          "label": "Puerto de bridge de salida"
+          "label": "Puerto del bridge de salida"
         },
         "outBridgePortList": {
-          "label": "Lista de puertos de bridge de salida"
+          "label": "Lista de puertos del bridge de salida"
         },
         "outInterface": {
           "label": "Interfaz de salida"
@@ -3319,7 +3319,7 @@
           "placeholder": "syn,!ack"
         },
         "tcpMss": {
-          "label": "TCP MSS"
+          "label": "MSS de TCP"
         },
         "time": {
           "label": "Hora",
@@ -3346,7 +3346,7 @@
         "general": "General",
         "statistics": "Estadísticas"
       },
-      "title": "Regla Raw de firewall"
+      "title": "Regla de procesamiento previo del firewall"
     },
     "fwRaw6": {
       "action": {
@@ -3369,7 +3369,7 @@
           "label": "Bytes"
         },
         "chain": {
-          "label": "Chain"
+          "label": "Cadena"
         },
         "comment": {
           "label": "Comentario"
@@ -3416,10 +3416,10 @@
           "placeholder": "8:0"
         },
         "inBridgePort": {
-          "label": "Puerto de bridge de entrada"
+          "label": "Puerto del bridge de entrada"
         },
         "inBridgePortList": {
-          "label": "Lista de puertos de bridge de entrada"
+          "label": "Lista de puertos del bridge de entrada"
         },
         "inInterface": {
           "label": "Interfaz de entrada"
@@ -3444,20 +3444,20 @@
           "placeholder": "10,5:packet"
         },
         "log": {
-          "label": "Log"
+          "label": "Registrar"
         },
         "logPrefix": {
-          "label": "Prefijo del log"
+          "label": "Prefijo del registro"
         },
         "nth": {
-          "label": "Nth",
+          "label": "Cada enésimo paquete (Nth)",
           "placeholder": "10,1"
         },
         "outBridgePort": {
-          "label": "Puerto de bridge de salida"
+          "label": "Puerto del bridge de salida"
         },
         "outBridgePortList": {
-          "label": "Lista de puertos de bridge de salida"
+          "label": "Lista de puertos del bridge de salida"
         },
         "outInterface": {
           "label": "Interfaz de salida"
@@ -3516,7 +3516,7 @@
           "placeholder": "syn,!ack"
         },
         "tcpMss": {
-          "label": "TCP MSS"
+          "label": "MSS de TCP"
         },
         "time": {
           "label": "Hora",
@@ -3538,7 +3538,7 @@
         "general": "General",
         "statistics": "Estadísticas"
       },
-      "title": "Regla Raw de firewall IPv6"
+      "title": "Regla de procesamiento previo del firewall IPv6"
     },
     "ifList": {
       "field": {
@@ -3647,7 +3647,7 @@
         },
         "nextPool": {
           "help": "De dónde provienen las direcciones cuando este pool se agota. Vacío significa ninguno.",
-          "label": "Siguiente pool"
+          "label": "Siguiente rango"
         },
         "ranges": {
           "help": "Uno o más rangos o prefijos, separados por comas.",
@@ -3661,14 +3661,14 @@
           "label": "En uso"
         }
       },
-      "label": "Pool de IP",
-      "title": "Pool de IP"
+      "label": "Rango de direcciones IP",
+      "title": "Rango de direcciones IP"
     },
     "ipService": {
       "field": {
         "availableFrom": {
           "help": "Direcciones o prefijos autorizados a conectarse, separados por comas. Vacío admite todas las direcciones.",
-          "label": "\"Available From\" (disponible desde)",
+          "label": "Disponible desde",
           "placeholder": "192.0.2.0/24"
         },
         "certificate": {
@@ -3732,7 +3732,7 @@
           "label": "Coincidir por"
         },
         "modeConfig": {
-          "label": "Mode Config"
+          "label": "Configuración de modo"
         },
         "myId": {
           "help": "auto, address:…, fqdn:…, user-fqdn:…, key-id:… o dn",
@@ -3968,8 +3968,8 @@
           "label": "Preferencia RA"
         }
       },
-      "label": "Router Advertisement",
-      "title": "Router Advertisement"
+      "label": "Anuncio de router",
+      "title": "Anuncio de router"
     },
     "ipv6NdPrefix": {
       "field": {
@@ -3994,7 +3994,7 @@
         },
         "onLink": {
           "help": "Indica a los hosts que el prefijo es alcanzable en este enlace sin pasar por el router.",
-          "label": "On Link"
+          "label": "En el enlace"
         },
         "preferredLifetime": {
           "label": "Vida útil preferida",
@@ -4078,8 +4078,8 @@
           "label": "Vida útil válida"
         }
       },
-      "label": "Pool IPv6",
-      "title": "Pool IPv6"
+      "label": "Bloque de prefijos IPv6",
+      "title": "Bloque de prefijos IPv6"
     },
     "ipv6PoolUsed": {
       "field": {
@@ -4090,14 +4090,14 @@
           "label": "Propietario"
         },
         "pool": {
-          "label": "Pool"
+          "label": "Bloque de prefijos"
         },
         "prefix": {
           "label": "Prefijo"
         }
       },
-      "label": "Uso del pool IPv6",
-      "title": "Uso del pool IPv6"
+      "label": "Uso del bloque de prefijos IPv6",
+      "title": "Uso del bloque de prefijos IPv6"
     },
     "logAction": {
       "field": {
@@ -4132,7 +4132,7 @@
           "label": "Dirección remota"
         },
         "remoteLogFormat": {
-          "label": "Formato"
+          "label": "Formato de registro remoto"
         },
         "remotePort": {
           "label": "Puerto remoto"
@@ -4142,7 +4142,7 @@
         },
         "script": {
           "help": "El script que se ejecuta por cada línea coincidente. Solo los administradores globales pueden cambiarlo.",
-          "label": "Script"
+          "label": "Secuencia de comandos"
         },
         "srcAddress": {
           "label": "Dirección de origen"
@@ -4173,11 +4173,11 @@
         },
         "regex": {
           "help": "Solo las líneas cuyo mensaje coincide.",
-          "label": "Regex"
+          "label": "Expresión regular"
         },
         "topics": {
           "help": "Topics separados por comas; ! excluye uno.",
-          "label": "Topics",
+          "label": "Temas",
           "placeholder": "info,!debug"
         }
       },
@@ -4187,8 +4187,8 @@
     "netwatch": {
       "field": {
         "accept-icmp-time-exceeded": {
-          "help": "Contar una respuesta de tiempo excedido como respuesta, para sondeos con un TTL bajo.",
-          "label": "Aceptar ICMP time exceeded"
+          "help": "Cuenta como respuesta un mensaje ICMP de tiempo excedido. Sirve para sondeos con un TTL bajo.",
+          "label": "Aceptar ICMP de tiempo excedido"
         },
         "certificate": {
           "help": "El nombre de un certificado en /certificate.",
@@ -4196,7 +4196,7 @@
           "placeholder": "none"
         },
         "check-certificate": {
-          "help": "Validar la cadena del servidor contra el almacén de certificados del router.",
+          "help": "Valida la cadena de certificados del servidor con el almacén de certificados del router.",
           "label": "Comprobar certificado"
         },
         "comment": {
@@ -4208,23 +4208,23 @@
         "dns-server": {
           "help": "Consultar este servidor en lugar del propio del router.",
           "label": "Servidor DNS",
-          "placeholder": "de /ip/dns"
+          "placeholder": "Usar el servidor de /ip/dns"
         },
         "early-failure-detection": {
-          "help": "Informar caído en cuanto la prueba ya no pueda superarse, sin esperar a todos los paquetes.",
+          "help": "Indica que el destino está caído en cuanto la prueba ya no puede superarse, sin esperar a todos los paquetes.",
           "label": "Detección temprana de fallo"
         },
         "early-success-detection": {
-          "help": "Informar activo en cuanto la prueba ya no pueda fallar, sin esperar a todos los paquetes.",
+          "help": "Indica que el destino está activo en cuanto la prueba ya no puede fallar, sin esperar a todos los paquetes.",
           "label": "Detección temprana de éxito"
         },
         "host": {
           "help": "La dirección a sondear. En un sondeo DNS, el nombre por resolver.",
-          "label": "Host",
+          "label": "Host de destino",
           "placeholder": "8.8.8.8"
         },
         "http-codes": {
-          "help": "Códigos de estado que cuentan como activo: rangos separados por comas, p. ej. 200-299,301-302.",
+          "help": "Códigos de estado que indican que el destino está activo. Escribe rangos separados por comas, por ejemplo, 200-299,301-302.",
           "label": "Códigos HTTP aceptados",
           "placeholder": "100-299"
         },
@@ -4256,7 +4256,7 @@
           "placeholder": "50ms"
         },
         "packet-size": {
-          "help": "Tamaño total del paquete IP, enviado con don't-fragment activado.",
+          "help": "Tamaño total del paquete IP, enviado con el bit de no fragmentar (DF) activado.",
           "label": "Tamaño de paquete",
           "placeholder": "50"
         },
@@ -4292,17 +4292,17 @@
         },
         "thr-jitter": {
           "help": "Caído cuando la diferencia entre el máximo y el mínimo del tiempo de ida y vuelta supera este valor.",
-          "label": "Jitter máx.",
+          "label": "Variación máxima del RTT (jitter)",
           "placeholder": "1s"
         },
         "thr-loss-count": {
-          "help": "Caído cuando se pierden tantos paquetes.",
+          "help": "Indica que el destino está caído cuando se alcanza esta cantidad de paquetes perdidos.",
           "label": "Máx. de paquetes perdidos",
           "placeholder": "sin límite"
         },
         "thr-loss-percent": {
           "help": "Caído cuando se pierde esta proporción de los paquetes.",
-          "label": "Pérdida máx. %",
+          "label": "Pérdida máxima de paquetes (%)",
           "placeholder": "85"
         },
         "thr-max": {
@@ -4312,11 +4312,11 @@
         },
         "thr-stdev": {
           "help": "Caído cuando la desviación estándar del tiempo de ida y vuelta supera este valor.",
-          "label": "Desviación RTT máx.",
+          "label": "Desviación estándar máxima del RTT",
           "placeholder": "250ms"
         },
         "thr-tcp-conn-time": {
-          "help": "Caído cuando el handshake TCP tarda más. Hasta 30s.",
+          "help": "Indica que el destino está caído si la negociación TCP supera este tiempo. Máximo de 30 s.",
           "label": "Tiempo de conexión máx.",
           "placeholder": "1s"
         },
@@ -4536,14 +4536,14 @@
           "label": "Costo"
         },
         "deadInterval": {
-          "label": "Dead Interval",
+          "label": "Intervalo de inactividad",
           "placeholder": "40s"
         },
         "disabled": {
           "label": "Deshabilitado"
         },
         "helloInterval": {
-          "label": "Hello Interval",
+          "label": "Intervalo de saludo",
           "placeholder": "10s"
         },
         "inactive": {
@@ -4580,7 +4580,7 @@
           "label": "Añadir ruta predeterminada"
         },
         "auth": {
-          "label": "Auth"
+          "label": "Autenticación"
         },
         "certificate": {
           "label": "Certificado",
@@ -4629,7 +4629,7 @@
           "label": "Versión de TLS"
         },
         "usePeerDns": {
-          "label": "Usar DNS del peer"
+          "label": "Usar el DNS proporcionado por el peer"
         },
         "user": {
           "label": "Usuario"
@@ -4644,7 +4644,7 @@
     "ovpnServer": {
       "field": {
         "auth": {
-          "label": "Auth"
+          "label": "Autenticación"
         },
         "certificate": {
           "label": "Certificado"
@@ -4686,7 +4686,7 @@
           "placeholder": "192.168.88.0 255.255.255.0"
         },
         "redirectGateway": {
-          "label": "Redirect Gateway"
+          "label": "Redirigir la puerta de enlace"
         },
         "requireClientCertificate": {
           "label": "Exigir certificado de cliente"
@@ -4740,7 +4740,7 @@
       "field": {
         "callerId": {
           "help": "dirección MAC para PPPoE, dirección IP para PPTP y L2TP",
-          "label": "Caller ID"
+          "label": "Identificador del llamante"
         },
         "comment": {
           "label": "Comentario"
@@ -4788,8 +4788,8 @@
           "placeholder": "any"
         }
       },
-      "label": "Secreto PPP",
-      "title": "Secreto PPP"
+      "label": "Credencial PPP",
+      "title": "Credencial PPP"
     },
     "pppoeClient": {
       "field": {
@@ -4837,7 +4837,7 @@
           "label": "Nombre del servicio"
         },
         "usePeerDns": {
-          "label": "Usar DNS del peer"
+          "label": "Usar el DNS proporcionado por el peer"
         },
         "user": {
           "label": "Usuario"
@@ -4860,7 +4860,7 @@
           "label": "Deshabilitado"
         },
         "limitAt": {
-          "label": "Limit At",
+          "label": "Tasa garantizada",
           "placeholder": "5M"
         },
         "maxLimit": {
@@ -4895,7 +4895,7 @@
         },
         "name": {
           "label": "Nombre",
-          "placeholder": "group-name"
+          "placeholder": "nombre-grupo"
         },
         "policy": {
           "label": "Permisos"
@@ -4912,7 +4912,7 @@
       "field": {
         "address": {
           "help": "Solo iniciar sesión desde estas direcciones. Vacío permite cualquiera.",
-          "label": "\"Allowed Address\" (dirección permitida)",
+          "label": "Direcciones permitidas",
           "placeholder": "10.0.0.0/24"
         },
         "comment": {
@@ -4926,7 +4926,7 @@
         },
         "name": {
           "label": "Nombre",
-          "placeholder": "username"
+          "placeholder": "usuario"
         },
         "password": {
           "help": "Obligatoria para un usuario nuevo. Déjala en blanco al editar para conservar la contraseña actual. El router aplica su propia longitud mínima.",
@@ -4953,7 +4953,7 @@
           "placeholder": "0.0.0.0/0"
         },
         "gateway": {
-          "label": "Gateway",
+          "label": "Puerta de enlace",
           "placeholder": "192.168.88.1 o ether1"
         },
         "routingTable": {
@@ -4981,7 +4981,7 @@
           "placeholder": "::/0"
         },
         "gateway": {
-          "label": "Gateway",
+          "label": "Puerta de enlace",
           "placeholder": "fe80::1%ether1"
         },
         "routingTable": {
@@ -5079,7 +5079,7 @@
         },
         "onEvent": {
           "help": "Script de RouterOS, o el nombre de un script, que se ejecuta. Solo los administradores globales pueden cambiarlo.",
-          "label": "On Event"
+          "label": "Al ejecutar la tarea"
         },
         "owner": {
           "label": "Propietario"
@@ -5142,8 +5142,8 @@
           "label": "Origen"
         }
       },
-      "label": "Script",
-      "title": "Script"
+      "label": "Secuencia de comandos",
+      "title": "Secuencia de comandos"
     },
     "simpleQueue": {
       "action": {
@@ -5160,7 +5160,7 @@
         },
         "limitAt": {
           "help": "Velocidad de subida/bajada garantizada.",
-          "label": "Limit At",
+          "label": "Tasa garantizada",
           "placeholder": "5M/5M"
         },
         "maxLimit": {
@@ -5197,10 +5197,10 @@
           "label": "Habilitado"
         },
         "engineId": {
-          "label": "Engine ID"
+          "label": "ID del motor SNMP"
         },
         "engineIdSuffix": {
-          "label": "Sufijo de Engine ID"
+          "label": "Sufijo del ID del motor SNMP"
         },
         "location": {
           "label": "Ubicación"
@@ -5294,11 +5294,11 @@
           "label": "Deshabilitado"
         },
         "gateway": {
-          "label": "Gateway",
+          "label": "Puerta de enlace",
           "placeholder": "172.17.0.1"
         },
         "gateway6": {
-          "label": "Gateway IPv6"
+          "label": "Puerta de enlace IPv6"
         },
         "name": {
           "label": "Nombre",
@@ -5363,19 +5363,19 @@
           "placeholder": "vrrp1"
         },
         "onBackup": {
-          "label": "On Backup"
+          "label": "Al pasar a respaldo"
         },
         "onFail": {
-          "label": "On Fail"
+          "label": "Al fallar"
         },
         "onMaster": {
-          "label": "On Master"
+          "label": "Al asumir el rol principal"
         },
         "password": {
           "label": "Contraseña"
         },
         "preemptionMode": {
-          "label": "Preemption"
+          "label": "Prioridad para recuperar el rol principal"
         },
         "priority": {
           "help": "La prioridad más alta conserva la dirección.",
@@ -5388,7 +5388,7 @@
           "label": "Sincronizar seguimiento de conexiones"
         },
         "v3Protocol": {
-          "label": "Protocolo v3"
+          "label": "Familia de direcciones (VRRPv3)"
         },
         "version": {
           "label": "Versión"
@@ -5455,7 +5455,7 @@
         },
         "clientEndpoint": {
           "help": "solo el host: el router añade el puerto de escucha de la interfaz. Un puerto aquí se emite dos veces y el cliente no puede conectarse.",
-          "label": "Endpoint del cliente",
+          "label": "Dirección del extremo del cliente",
           "placeholder": "vpn.example.com"
         },
         "clientKeepalive": {
@@ -5474,11 +5474,11 @@
           "label": "Deshabilitado"
         },
         "endpointAddress": {
-          "label": "Endpoint",
+          "label": "Dirección del extremo remoto",
           "placeholder": "vpn.example.com o 2001:db8::7"
         },
         "endpointPort": {
-          "label": "Puerto del endpoint"
+          "label": "Puerto del extremo remoto"
         },
         "interface": {
           "label": "Interfaz",
@@ -5489,7 +5489,7 @@
           "label": "Nombre"
         },
         "persistentKeepalive": {
-          "label": "Keepalive",
+          "label": "Intervalo de mantenimiento de conexión",
           "placeholder": "25s"
         },
         "presharedKey": {
@@ -5507,8 +5507,8 @@
           "label": "Respondedor"
         }
       },
-      "label": "Peer WireGuard",
-      "title": "Peer WireGuard"
+      "label": "Peer de WireGuard",
+      "title": "Peer de WireGuard"
     },
     "wifiNet": {
       "action": {
@@ -5935,7 +5935,7 @@
     },
     "bridge-vlan": {
       "description": "Una VLAN en un bridge con filtrado de VLAN: con etiqueta en los puertos trunk, sin etiqueta en los puertos de acceso, cada puerto de acceso movido a la VLAN y, después, filtrado de VLAN activado. Despliégala una vez por VLAN. Mover puertos entre VLAN puede dejar a MikroDash sin conexión, por lo que cada despliegue activa la reversión automática.",
-      "name": "Bridge VLAN (puertos trunk y de acceso)",
+      "name": "VLAN del bridge (puertos troncales y de acceso)",
       "var": {
         "access_ports": "Puertos de acceso (sin etiqueta), si los hay",
         "bridge": "El bridge",
