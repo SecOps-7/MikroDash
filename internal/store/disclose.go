@@ -20,22 +20,26 @@ package store
 // original rather than to a reading of it.
 
 // CredentialFields are never sent, only their masked presence.
-var CredentialFields = []string{
-	// Every notification credential left this list as its transport became a
-	// channel: Telegram, Pushbullet and ntfy first, then SMTP when the mail
-	// server stopped being an install-wide setting and reports began
-	// subscribing to an email channel. A channel's secrets live sealed in
-	// `notify_channels.config` and are disclosed only by
-	// `GET /api/notify-channels/{id}`, which asks who may EDIT the channel.
-	//
-	// This list masks what the SETTINGS endpoint discloses, and it no longer
-	// carries any of them.
-	"routerPass",
-	// The AI provider's key (#98). Being in `encrypted` seals it on DISK; this
-	// is what masks it on the way OUT, and the two lists are separate — a field
-	// in one and not the other is stored safely and disclosed in full.
-	"aiApiKey",
-}
+//
+// IT IS THE ENCRYPTED LIST, not a second list kept beside it. Every field
+// sealed at rest (`encrypted` in settings_tables.json) is masked on the way
+// out, for every reader, administrators included.
+//
+// ── WHY ONE LIST (GHSA-5v3x-5xv4-m49f) ─────────────────────────────────────
+//
+// These were two hand-kept lists, and the comment that used to sit here
+// warned that a field in one and not the other "is stored safely and
+// disclosed in full". That is exactly what happened: `ztpPrivateKey`, the
+// zero-touch instance's WireGuard private key, joined `encrypted` on
+// 2026-09-22 and never joined this list, so GET /api/settings returned it in
+// plain text to anyone allowed to read the Settings page, including a
+// delegated non-administrator. No page reads it; the save path already drops a
+// browser's write of it. Deriving the list makes sealing a field mask it.
+//
+// Notification credentials are not here: they live sealed in a channel's
+// `notify_channels.config` and are disclosed only by
+// `GET /api/notify-channels/{id}`, which asks who may EDIT the channel.
+var CredentialFields = append([]string(nil), tables.Encrypted...)
 
 // Mask is the sentinel the browser receives in place of a configured credential.
 // Eight bullets; the page tests for this exact string to decide whether a field

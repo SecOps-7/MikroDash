@@ -165,6 +165,46 @@ func TestTheHandlerNeverSendsACredential(t *testing.T) {
 	}
 }
 
+// TestEverySealedSettingIsMasked is GHSA-5v3x-5xv4-m49f: `ztpPrivateKey`, the
+// zero-touch instance's WireGuard private key, was sealed at rest and returned
+// in plain text by this endpoint, because the masked list was kept by hand
+// beside the encrypted one. The three sealed fields are written here by name,
+// independently of either list, so a sealed field the masking misses fails.
+func TestEverySealedSettingIsMasked(t *testing.T) {
+	s := settingsServer(t, "")
+	plain := map[string]string{
+		"routerPass":    "NOT-A-REAL-ROUTER-PASSWORD",
+		"aiApiKey":      "NOT-A-REAL-AI-KEY",
+		"ztpPrivateKey": "NOT/A/REAL/WIREGUARD/KEY/00000000000000000=",
+	}
+	file := map[string]any{"ztpEnabled": true}
+	sealed := map[string]string{}
+	for k, v := range plain {
+		c, err := s.store.Encrypt(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		file[k], sealed[k] = c, c
+	}
+	raw, _ := json.Marshal(file)
+	if err := os.WriteFile(filepath.Join(s.store.Dir, "settings.json"), raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	admin := &Session{}
+	signedInAdmin(t, s, admin)
+	got := getSettings(t, s, admin)
+	body, _ := json.Marshal(got)
+	for k := range plain {
+		if got[k] != store.Mask {
+			t.Errorf("%s = %#v, want the mask: a sealed setting is disclosed", k, got[k])
+		}
+		if containsStr(string(body), plain[k]) || containsStr(string(body), sealed[k]) {
+			t.Errorf("%s reached the payload, in plain text or sealed", k)
+		}
+	}
+}
+
 func jsonString(s string) string { b, _ := json.Marshal(s); return string(b) }
 
 func containsStr(h, n string) bool {
