@@ -2,6 +2,38 @@
 
 All notable changes to MikroDash will be documented in this file.
 
+## [0.9.3] - A security fix, and the traffic chart on more routers
+
+### Security
+
+- **The zero-touch private key is no longer shown to Settings editors**
+  ([GHSA-5v3x-5xv4-m49f](https://github.com/SecOps-7/MikroDash/security/advisories/GHSA-5v3x-5xv4-m49f)).
+  The Settings page's data carried the zero-touch WireGuard private key in
+  plain text, so a non-administrator allowed to edit Settings could read it.
+  It is now masked like the router password and the AI key. If you have given
+  Settings access to anyone who is not an administrator, consider generating
+  a new zero-touch key.
+
+### Fixed
+
+- **Traffic chart:** an interface the router does not have, such as a WAN
+  left at `ether1`, no longer stops the chart for every interface
+  ([#179](https://github.com/SecOps-7/MikroDash/issues/179)). It is left out
+  and logged once.
+- **Traffic chart:** an interface whose name contains a comma now streams
+  instead of stopping the chart ([#179](https://github.com/SecOps-7/MikroDash/issues/179)).
+- **Reports:** each tab's table is one fixed height and scrolls inside itself.
+- **Spanish:** refined catalogs, thanks [@jodansi90](https://github.com/jodansi90)
+  ([#180](https://github.com/SecOps-7/MikroDash/pull/180)).
+
+### Internal
+
+- When the router ends a stream, the log now gives the router's name and the
+  reason it gave.
+- The masked settings list is derived from the encrypted one, so any newly
+  encrypted setting is masked automatically.
+- The translation glossary lists RouterOS names that stay in English.
+
 ## [0.9.2] - The interface in ten languages
 
 ### New
