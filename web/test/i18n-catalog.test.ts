@@ -64,8 +64,21 @@ function usedKeys(): Use[] {
   return uses;
 }
 
+// A scan rather than a regex replace: a single replace pass can leave a
+// `<!--` behind (CodeQL js/incomplete-multi-character-sanitization). The
+// result only feeds the key scan below, never a page. An unterminated comment
+// runs to the end of the file, as it does in a browser.
 function stripHtmlComments(s: string): string {
-  return s.replace(/<!--[\s\S]*?-->/g, '');
+  let out = '';
+  let i = 0;
+  for (;;) {
+    const open = s.indexOf('<!--', i);
+    if (open < 0) return out + s.slice(i);
+    out += s.slice(i, open);
+    const close = s.indexOf('-->', open + 4);
+    if (close < 0) return out;
+    i = close + 3;
+  }
 }
 
 function markupKeys(text: string, add: (k: string) => void): void {
