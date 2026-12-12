@@ -109,6 +109,42 @@
   min-height: 40px;
 }
 
+/* ── DEFECTS ── */
+/* System card: the update row is pinned to the card's foot and never clipped.
+   The card is whatever height the operator saved, so nothing here assumes the
+   default: the body is a column, the row keeps its own height at the bottom, and
+   the space above it is shared out in order. The gauges scale down (their SVG
+   keeps its aspect, so a shorter gauge is a smaller one, never a cut one); the
+   meta line drops whole lines rather than showing half of one - one line on a
+   short card, none on a very short one. The row holds the card's one action
+   (Update), and at the default height the bottom edge used to cut it in half. */
+#card-system > .card > .card-body {
+  display: flex;
+  flex-direction: column;
+}
+#card-system .gauge-row {
+  flex: 1 1 70px;
+  min-height: 0;
+  margin-bottom: 0;
+}
+#card-system .gauge-arc-wrap { height: 100%; }
+#card-system .sys-meta {
+  flex: 0 0 auto;
+  margin-top: .4rem;
+  overflow: hidden;
+}
+#card-system #rosUpdateRow {
+  flex-shrink: 0;
+  margin-top: auto;
+}
+#card-system .ros-update-row { margin-top: .5rem; }
+@container (max-height: 239px) {
+  #card-system .sys-meta { max-height: 1.1rem; }
+}
+@container (max-height: 159px) {
+  #card-system .sys-meta { display: none; }
+}
+
 
 /* ── Edit mode card border ───────────────────────────────────────────────── */
 .dashboard--editing .dash-card {
