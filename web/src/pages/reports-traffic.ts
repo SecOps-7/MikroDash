@@ -25,6 +25,7 @@ import {
 import { fmtTs, statCard, utilPct } from './reports';
 import { renderTrafficChart, renderBandwidthChart } from './reports-charts';
 import { t } from '../i18n';
+import { ReportPager } from './reports-pager';
 
 export interface TrafficRow {
   ts: number;
@@ -77,8 +78,6 @@ export interface IfaceSummary {
   resolution?: string;
 }
 
-const BW_PAGE_SIZE = 100;
-
 const mbpsOrDash = (v: number | null | undefined): string => (v == null ? '-' : fmtMbps(v));
 
 /**
@@ -116,23 +115,25 @@ const TRAFFIC_COLS: SortCol[] = [
 let trafficRaw: TrafficRow[] = [];
 const trafficSort: SortState = { col: 'ts', dir: 'desc' };
 
-function applyTrafficSort(): void {
-  const sorted = sortRows(trafficRaw, trafficSort.col, trafficSort.dir);
+const trafficPager = new ReportPager<TrafficRow>('Traffic', (slice) => {
   const tbody = el('rptTrafficTbody');
-  if (tbody) {
-    tbody.innerHTML = sorted.length
-      ? sorted.map((r) =>
-        '<tr><td style="color:var(--text-muted)">' + esc(fmtTs(r.ts)) + '</td>' +
-        '<td>' + esc(r.interface || '') + '</td>' +
-        // THREE decimals on a rate where volume gets one: a link idling at
-        // 0.004 Mbps and one at 0.000 are different facts, and rounding to 0.0
-        // loses the distinction this tab exists to show.
-        '<td style="text-align:right;color:var(--accent-rx)">' +
-        esc((+r.rx_mbps).toFixed(3)) + '</td>' +
-        '<td style="text-align:right;color:var(--accent-tx)">' +
-        esc((+r.tx_mbps).toFixed(3)) + '</td></tr>').join('')
-      : '<tr><td colspan="4" class="tbl-empty">' + esc(t('pages.reports.noData')) + '</td></tr>';
-  }
+  if (!tbody) return;
+  tbody.innerHTML = slice.length
+    ? slice.map((r) =>
+      '<tr><td style="color:var(--text-muted)">' + esc(fmtTs(r.ts)) + '</td>' +
+      '<td>' + esc(r.interface || '') + '</td>' +
+      // THREE decimals on a rate where volume gets one: a link idling at
+      // 0.004 Mbps and one at 0.000 are different facts, and rounding to 0.0
+      // loses the distinction this tab exists to show.
+      '<td style="text-align:right;color:var(--accent-rx)">' +
+      esc((+r.rx_mbps).toFixed(3)) + '</td>' +
+      '<td style="text-align:right;color:var(--accent-tx)">' +
+      esc((+r.tx_mbps).toFixed(3)) + '</td></tr>').join('')
+    : '<tr><td colspan="4" class="tbl-empty">' + esc(t('pages.reports.noData')) + '</td></tr>';
+});
+
+function applyTrafficSort(): void {
+  trafficPager.set(sortRows(trafficRaw, trafficSort.col, trafficSort.dir));
   renderSortHeader('rptTrafficThead', TRAFFIC_COLS, trafficSort, applyTrafficSort);
 }
 
@@ -184,50 +185,25 @@ const BW_COLS: SortCol[] = [
 ];
 
 let bwRaw: BandwidthRow[] = [];
-let bwRows: BandwidthRow[] = [];
-let bwPage = 0;
 const bwSort: SortState = { col: 'ts', dir: 'desc' };
 
-/** One page of the bandwidth table. Clamped on render, like the ping pager. */
-export function renderBwPage(): void {
-  const total = bwRows.length;
-  const pages = total ? Math.ceil(total / BW_PAGE_SIZE) : 1;
-  if (bwPage >= pages) bwPage = pages - 1;
-  const start = bwPage * BW_PAGE_SIZE;
-  const slice = bwRows.slice(start, start + BW_PAGE_SIZE);
-  const scroller = el('rptBwScroll');
-  if (scroller) scroller.scrollTop = 0; // a new page starts at its first row, in the table's own scroll
-
+const bwPager = new ReportPager<BandwidthRow>('Bw', (slice) => {
   const tbody = el('rptBwTbody');
-  if (tbody) {
-    tbody.innerHTML = slice.length
-      ? slice.map((r) =>
-        '<tr>' +
-        '<td style="color:var(--text-muted)">' + esc(fmtTs(r.ts)) + '</td>' +
-        '<td>' + esc(r.interface || '') + '</td>' +
-        '<td style="text-align:right;color:var(--accent-rx)">' +
-        esc(fmtDataMB(+r.rx_mb)) + '</td>' +
-        '<td style="text-align:right;color:var(--accent-tx)">' +
-        esc(fmtDataMB(+r.tx_mb)) + '</td></tr>').join('')
-      : '<tr><td colspan="4" class="tbl-empty">' + esc(t('pages.reports.noData')) + '</td></tr>';
-  }
-
-  const pager = el('rptBwPager');
-  if (pager) pager.style.display = total > BW_PAGE_SIZE ? '' : 'none';
-  const info = el('rptBwPageInfo');
-  if (info) {
-    info.textContent = t('pages.reports.pageOf', { page: bwPage + 1, pages, rows: total.toLocaleString() });
-  }
-  const prev = el<HTMLButtonElement>('rptBwPrev');
-  if (prev) prev.disabled = bwPage === 0;
-  const next = el<HTMLButtonElement>('rptBwNext');
-  if (next) next.disabled = bwPage >= pages - 1;
-}
+  if (!tbody) return;
+  tbody.innerHTML = slice.length
+    ? slice.map((r) =>
+      '<tr>' +
+      '<td style="color:var(--text-muted)">' + esc(fmtTs(r.ts)) + '</td>' +
+      '<td>' + esc(r.interface || '') + '</td>' +
+      '<td style="text-align:right;color:var(--accent-rx)">' +
+      esc(fmtDataMB(+r.rx_mb)) + '</td>' +
+      '<td style="text-align:right;color:var(--accent-tx)">' +
+      esc(fmtDataMB(+r.tx_mb)) + '</td></tr>').join('')
+    : '<tr><td colspan="4" class="tbl-empty">' + esc(t('pages.reports.noData')) + '</td></tr>';
+});
 
 function applyBwSort(): void {
-  bwRows = sortRows(bwRaw, bwSort.col, bwSort.dir);
-  bwPage = 0;
-  renderBwPage();
+  bwPager.set(sortRows(bwRaw, bwSort.col, bwSort.dir));
   renderSortHeader('rptBwThead', BW_COLS, bwSort, applyBwSort);
 }
 
@@ -273,19 +249,8 @@ export function renderBandwidth(
   applyBwSort();
 }
 
-/** Wire the bandwidth pager buttons once. */
-export function wireBwPager(): void {
-  el('rptBwPrev')?.addEventListener('click', () => {
-    if (bwPage > 0) {
-      bwPage--;
-      renderBwPage();
-    }
-  });
-  el('rptBwNext')?.addEventListener('click', () => {
-    const pages = Math.ceil(bwRows.length / BW_PAGE_SIZE);
-    if (bwPage < pages - 1) {
-      bwPage++;
-      renderBwPage();
-    }
-  });
+/** Wire the Traffic and Bandwidth pagers once. */
+export function wireTrafficPagers(): void {
+  trafficPager.wire();
+  bwPager.wire();
 }

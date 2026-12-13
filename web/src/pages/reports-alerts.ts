@@ -15,6 +15,7 @@ import { alertName } from '../alert-names';
 import { esc, el, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
 import { fmtTs, fmtDuration, statCard } from './reports';
 import { t } from '../i18n';
+import { ReportPager } from './reports-pager';
 
 export interface AlertRow {
   id: number | string;
@@ -43,40 +44,44 @@ const ALERT_COLS: SortCol[] = [
 let alertRaw: AlertRow[] = [];
 const alertSort: SortState = { col: 'fired_at', dir: 'desc' };
 
-function applyAlertSort(): void {
-  const sorted = sortRows(alertRaw, alertSort.col, alertSort.dir);
+// EVERY TIME CELL IS MUTED, as on the other Reports tables, and a state is a
+// pill: "Open" in amber here, Online and Offline on Connectivity.
+const alertPager = new ReportPager<AlertRow>('Alert', (slice) => {
   const tbody = el('rptAlertTbody');
-  if (tbody) {
-    tbody.innerHTML = sorted.length
-      ? sorted.map((r) => {
-        const res = r.resolved_at
-          ? esc(fmtTs(r.resolved_at))
-          : '<span style="color:var(--accent-warn)">' + esc(t('pages.reports.open')) + '</span>';
-        const dt = r.resolved_at ? fmtDuration(r.resolved_at - r.fired_at) : '-';
-        // An open alert offers the button; a resolved one that was never
-        // acknowledged shows a dash, because acknowledging something already
-        // over is not a thing anyone needs to do.
-        const ack = r.acknowledged_at
-          ? esc(fmtTs(r.acknowledged_at)) +
-            (r.acknowledged_by ? ' · ' + esc(r.acknowledged_by) : '')
-          : (r.resolved_at ? '-'
-            : '<button class="sbtn sbtn-ghost is-sm"' +
-              ' data-ack-id="' + esc(String(r.id)) + '">' + esc(t('pages.reports.acknowledge')) + '</button>');
-        return '<tr>' +
-          '<td style="color:var(--text-muted)">' +
-          esc(fmtTs(r.fired_at)) + '</td>' +
-          '<td>' + esc(alertName(r.alert_type, r.alert_label)) + '</td>' +
-          '<td style="color:var(--text-muted)">' +
-          esc(r.subject || '-') + '</td>' +
-          '<td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
-          esc(r.detail || '-') + '</td>' +
-          '<td>' + res + '</td>' +
-          '<td style="color:var(--text-muted)">' + ack + '</td>' +
-          '<td style="text-align:right">' +
-          esc(dt) + '</td></tr>';
-      }).join('')
-      : '<tr><td colspan="7" class="tbl-empty">' + esc(t('pages.reports.noAlerts')) + '</td></tr>';
-  }
+  if (!tbody) return;
+  tbody.innerHTML = slice.length
+    ? slice.map((r) => {
+      const res = r.resolved_at
+        ? '<td style="color:var(--text-muted)">' + esc(fmtTs(r.resolved_at)) + '</td>'
+        : '<td><span class="pill pill-warn pill-dot">' + esc(t('pages.reports.open')) + '</span></td>';
+      const dt = r.resolved_at ? fmtDuration(r.resolved_at - r.fired_at) : '-';
+      // An open alert offers the button; a resolved one that was never
+      // acknowledged shows a dash, because acknowledging something already
+      // over is not a thing anyone needs to do.
+      const ack = r.acknowledged_at
+        ? esc(fmtTs(r.acknowledged_at)) +
+          (r.acknowledged_by ? ' · ' + esc(r.acknowledged_by) : '')
+        : (r.resolved_at ? '-'
+          : '<button class="sbtn sbtn-ghost is-sm"' +
+            ' data-ack-id="' + esc(String(r.id)) + '">' + esc(t('pages.reports.acknowledge')) + '</button>');
+      return '<tr>' +
+        '<td style="color:var(--text-muted)">' +
+        esc(fmtTs(r.fired_at)) + '</td>' +
+        '<td>' + esc(alertName(r.alert_type, r.alert_label)) + '</td>' +
+        '<td style="color:var(--text-muted)">' +
+        esc(r.subject || '-') + '</td>' +
+        '<td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+        esc(r.detail || '-') + '</td>' +
+        res +
+        '<td style="color:var(--text-muted)">' + ack + '</td>' +
+        '<td style="text-align:right">' +
+        esc(dt) + '</td></tr>';
+    }).join('')
+    : '<tr><td colspan="7" class="tbl-empty">' + esc(t('pages.reports.noAlerts')) + '</td></tr>';
+});
+
+function applyAlertSort(): void {
+  alertPager.set(sortRows(alertRaw, alertSort.col, alertSort.dir));
   renderSortHeader('rptAlertThead', ALERT_COLS, alertSort, applyAlertSort);
 }
 
@@ -112,10 +117,13 @@ export function renderAlerts(rows: AlertRow[]): void {
   const stats = el('rptAlertStats');
   if (stats) {
     stats.innerHTML =
-      statCard(rows.length, t('pages.reports.total')) +
-      statCard(open, t('pages.reports.open')) +
-      statCard(resolved, t('pages.reports.resolved')) +
-      statCard(topType, t('pages.reports.topType'));
+      statCard(rows.length.toLocaleString(), t('pages.reports.total')) +
+      statCard(open.toLocaleString(), t('pages.reports.open')) +
+      statCard(resolved.toLocaleString(), t('pages.reports.resolved')) +
+      // The alert's NAME, as the Type column shows it: the key read
+      // "interface_down" beside a table that said "Interface Down".
+      statCard(topType === '-' ? '-' : alertName(topType, rows.find((r) => r.alert_type === topType)?.alert_label),
+        t('pages.reports.topType'));
   }
 
   alertRaw = (rows || []).map((r) => ({
@@ -128,12 +136,13 @@ export function renderAlerts(rows: AlertRow[]): void {
 }
 
 /**
- * Wire the acknowledge button once.
+ * Wire the acknowledge button and the pager once.
  *
  * DELEGATED, because every sort replaces the whole tbody - a handler bound to a
  * button would be thrown away the first time anyone clicked a column header.
  */
 export function wireAlertAck(): void {
+  alertPager.wire();
   el('rptAlertTbody')?.addEventListener('click', (e) => {
     const target = e.target as HTMLElement | null;
     const btn = target?.closest?.('[data-ack-id]') as HTMLButtonElement | null;

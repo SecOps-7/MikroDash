@@ -20,9 +20,9 @@
 import { fmtTs, fmtTime, fmtMonthDay } from '../timefmt';
 import { esc, el } from '../dom';
 import { onLangChange } from '../i18n';
-import { renderPing, renderConn, wirePingPager, type PingRow, type ConnRow } from './reports-ping';
+import { renderPing, renderConn, wirePingPagers, type PingRow, type ConnRow } from './reports-ping';
 import {
-  renderTraffic, renderBandwidth, wireBwPager,
+  renderTraffic, renderBandwidth, wireTrafficPagers,
   type TrafficRow, type BandwidthRow, type IfaceSummary,
 } from './reports-traffic';
 import { renderAlerts, wireAlertAck, type AlertRow } from './reports-alerts';
@@ -508,8 +508,8 @@ function fillRouterSelect(routers: ReportRouter[]): void {
 export function mountReports(routers: ReportRouter[] = []): void {
   fillRouterSelect(routers);
   restorePreset();
-  wirePingPager();
-  wireBwPager();
+  wirePingPagers();
+  wireTrafficPagers();
   wireAlertAck();
   wireCapacityToggle();
   wireScheduleActions();

@@ -111,11 +111,16 @@
           <a id="rptTrafficPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none" data-i18n="pages.reports.exportPdf">Export PDF</a>
         </div>
         <div class="bw-table-wrap rpt-table-box">
-          <div class="rpt-table-scroll data-scroll">
+          <div class="rpt-table-scroll data-scroll" id="rptTrafficScroll">
           <table class="bw-table">
             <thead><tr id="rptTrafficThead"><th data-i18n="pages.reports.time">Time</th><th data-i18n="common.interface">Interface</th><th style="text-align:right">RX (Mbps)</th><th style="text-align:right">TX (Mbps)</th></tr></thead>
             <tbody id="rptTrafficTbody"><tr><td colspan="4" class="tbl-empty" data-i18n="pages.reports.selectARouterAnd">Select a router and date range, then click Load.</td></tr></tbody>
           </table>
+          </div>
+          <div class="rpt-pager" id="rptTrafficPager" style="display:none">
+            <span class="rpt-pager-info" id="rptTrafficPageInfo"></span>
+            <button class="sbtn sbtn-outline is-sm" id="rptTrafficPrev" data-i18n="pages.reports.prev">&#8592; Prev</button>
+            <button class="sbtn sbtn-outline is-sm" id="rptTrafficNext" data-i18n="pages.reports.next">Next &#8594;</button>
           </div>
         </div>
       </div>
@@ -159,14 +164,19 @@
           <a id="rptAlertPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none" data-i18n="pages.reports.exportPdf">Export PDF</a>
         </div>
         <div class="bw-table-wrap rpt-table-box">
-          <div class="rpt-table-scroll data-scroll">
+          <div class="rpt-table-scroll data-scroll" id="rptAlertScroll">
           <table class="bw-table">
-            <!-- Six columns, matching what _applyAlertSort renders. The static
+            <!-- Seven columns, matching what applyAlertSort renders. The static
                  markup declared five, so the header and the empty-state colspan
                  disagreed with the rendered table until the first Load. -->
             <thead><tr id="rptAlertThead"><th data-i18n="pages.reports.firedAt">Fired At</th><th data-i18n="pages.reports.type">Type</th><th data-i18n="pages.reports.subject">Subject</th><th data-i18n="pages.reports.detail">Detail</th><th data-i18n="pages.reports.resolvedAt">Resolved At</th><th data-i18n="pages.reports.acknowledged">Acknowledged</th><th style="text-align:right" data-i18n="pages.reports.downTime">Down Time</th></tr></thead>
             <tbody id="rptAlertTbody"><tr><td colspan="7" class="tbl-empty" data-i18n="pages.reports.selectARouterAnd">Select a router and date range, then click Load.</td></tr></tbody>
           </table>
+          </div>
+          <div class="rpt-pager" id="rptAlertPager" style="display:none">
+            <span class="rpt-pager-info" id="rptAlertPageInfo"></span>
+            <button class="sbtn sbtn-outline is-sm" id="rptAlertPrev" data-i18n="pages.reports.prev">&#8592; Prev</button>
+            <button class="sbtn sbtn-outline is-sm" id="rptAlertNext" data-i18n="pages.reports.next">Next &#8594;</button>
           </div>
         </div>
       </div>
@@ -179,11 +189,16 @@
           <a id="rptConnPdfLink" class="sbtn sbtn-ghost" href="#" target="_blank" style="display:none" data-i18n="pages.reports.exportPdf">Export PDF</a>
         </div>
         <div class="bw-table-wrap rpt-table-box">
-          <div class="rpt-table-scroll data-scroll">
+          <div class="rpt-table-scroll data-scroll" id="rptConnScroll">
           <table class="bw-table">
-            <thead><tr id="rptConnThead"><th data-i18n="pages.reports.time">Time</th><th data-i18n="common.status">Status</th></tr></thead>
-            <tbody id="rptConnTbody"><tr><td colspan="2" class="tbl-empty" data-i18n="pages.reports.selectARouterAnd">Select a router and date range, then click Load.</td></tr></tbody>
+            <thead><tr id="rptConnThead"><th data-i18n="pages.reports.time">Time</th><th data-i18n="common.status">Status</th><th style="text-align:right" data-i18n="pages.reports.downDuration">Down Duration</th></tr></thead>
+            <tbody id="rptConnTbody"><tr><td colspan="3" class="tbl-empty" data-i18n="pages.reports.selectARouterAnd">Select a router and date range, then click Load.</td></tr></tbody>
           </table>
+          </div>
+          <div class="rpt-pager" id="rptConnPager" style="display:none">
+            <span class="rpt-pager-info" id="rptConnPageInfo"></span>
+            <button class="sbtn sbtn-outline is-sm" id="rptConnPrev" data-i18n="pages.reports.prev">&#8592; Prev</button>
+            <button class="sbtn sbtn-outline is-sm" id="rptConnNext" data-i18n="pages.reports.next">Next &#8594;</button>
           </div>
         </div>
       </div>
@@ -199,16 +214,21 @@
         </div>
         <div class="rpt-export-row" id="rptSchedActions"></div>
         <div class="bw-table-wrap rpt-table-box">
-          <div class="rpt-table-scroll data-scroll">
+          <div class="rpt-table-scroll data-scroll" id="rptSchedScroll">
           <table class="bw-table">
-            <thead><tr>
+            <thead><tr id="rptSchedThead">
               <th data-i18n="common.name">Name</th><th data-i18n="pages.reports.frequency">Frequency</th><th data-i18n="pages.reports.sections">Sections</th><th data-i18n="pages.reports.channel">Channel</th>
-              <th data-i18n="pages.reports.lastRun">Last run</th><th class="text-end" data-i18n="pages.reports.actions">Actions</th>
+              <th data-i18n="pages.reports.lastRun">Last run</th><th style="text-align:right" data-i18n="pages.reports.actions">Actions</th>
             </tr></thead>
             <tbody id="rptSchedTbody">
               <tr><td colspan="6" class="tbl-empty" data-i18n="pages.reports.selectARouterTo">Select a router to see its scheduled reports.</td></tr>
             </tbody>
           </table>
+          </div>
+          <div class="rpt-pager" id="rptSchedPager" style="display:none">
+            <span class="rpt-pager-info" id="rptSchedPageInfo"></span>
+            <button class="sbtn sbtn-outline is-sm" id="rptSchedPrev" data-i18n="pages.reports.prev">&#8592; Prev</button>
+            <button class="sbtn sbtn-outline is-sm" id="rptSchedNext" data-i18n="pages.reports.next">Next &#8594;</button>
           </div>
         </div>
         <div id="rptSchedRuns" style="margin-top:.85rem"></div>

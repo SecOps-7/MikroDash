@@ -47,7 +47,8 @@
 // opened, which is the live app's behaviour.
 
 import { fmtTs } from '../timefmt';
-import { esc, el, fmtBytes } from '../dom';
+import { esc, el, fmtBytes, renderSortHeader, sortRows, type SortCol, type SortState } from '../dom';
+import { ReportPager } from './reports-pager';
 import { confirmAction } from '../confirm';
 import { t } from '../i18n';
 
@@ -146,9 +147,29 @@ function frequencyName(freq: string): string {
 
 /** A last-run summary: when, and how it went. */
 function fmtRun(r: ScheduleRun | null | undefined): string {
-  if (!r) return '-';
-  return fmtTs(r.ran_at, false) + ' · ' + r.outcome;
+  if (!r) return '<span style="color:var(--text-muted)">-</span>';
+  return '<span style="color:var(--text-muted)">' + esc(fmtTs(r.ran_at, false)) + '</span> ' + outcomePill(r.outcome);
 }
+
+/** A run's outcome as a pill, coloured the way Connectivity colours a state. */
+function outcomePill(outcome: string): string {
+  const kind = outcome === 'sent' ? 'pill-ok' : outcome === 'failed' ? 'pill-err' : 'pill-muted';
+  return '<span class="pill ' + kind + ' pill-dot">' + esc(outcome) + '</span>';
+}
+
+// SORTABLE, as every other Reports table is. The sort keys are the words the
+// cells show, so a column sorts the way it reads.
+interface SchedView extends ScheduleRow { freqText: string; sectionsText: string; channelText: string; lastRanAt: number | null }
+
+const SCHED_COLS: SortCol[] = [
+  { key: 'name', label: () => t('common.name'), style: '' },
+  { key: 'freqText', label: () => t('pages.reports.frequency'), style: '' },
+  { key: 'sectionsText', label: () => t('pages.reports.sections'), style: '' },
+  { key: 'channelText', label: () => t('pages.reports.channel'), style: '' },
+  { key: 'lastRanAt', label: () => t('pages.reports.lastRun'), style: '' },
+  { label: () => t('pages.reports.actions'), style: 'text-align:right' },
+];
+const schedSort: SortState = { col: 'name', dir: 'asc' };
 
 export function renderSchedules(): void {
   const body = el('rptSchedTbody');
@@ -174,27 +195,42 @@ export function renderSchedules(): void {
     // THE EMPTY TEXT DIFFERS BY PERMISSION, which is not a flourish: "yet"
     // implies the reader could add one, and saying that to somebody who cannot is
     // an invitation to hunt for a button that is not there.
+    schedPager.set([]); // hides the pager; the body is the message below
     body.innerHTML = '<tr><td colspan="6" class="tbl-empty">' +
-      esc(state.permitted ? t('pages.reports.noSchedulesYet')
-        : t('pages.reports.noSchedules')) + '</td></tr>';
+      esc(state.permitted ? t('pages.reports.noSchedulesYet') : t('pages.reports.noSchedules')) + '</td></tr>';
+    renderSortHeader('rptSchedThead', SCHED_COLS, schedSort, renderSchedules);
     return;
   }
 
-  body.innerHTML = state.rows.map((r) => {
+  const view: SchedView[] = state.rows.map((r) => ({
+    ...r,
+    freqText: t('pages.reports.frequencyAt', { frequency: frequencyName(r.frequency), time: String(r.sendHour).padStart(2, '0') + ':00' }),
+    sectionsText: r.sections.map(sectionName).join(', '),
+    channelText: channelName(r.channelId),
+    lastRanAt: r.lastRun ? r.lastRun.ran_at : null,
+  }));
+  schedPager.set(sortRows(view, schedSort.col, schedSort.dir));
+  renderSortHeader('rptSchedThead', SCHED_COLS, schedSort, renderSchedules);
+}
+
+const schedPager = new ReportPager<SchedView>('Sched', (slice) => {
+  const body = el('rptSchedTbody');
+  if (!body) return;
+  body.innerHTML = slice.map((r) => {
     const acts: string[] = [];
     if (state.permitted) {
-      acts.push('<button class="sbtn sbtn-ghost" data-rs-edit="' + esc(r.id) + '">' + esc(t('common.edit')) + '</button>');
-      acts.push('<button class="sbtn sbtn-ghost" data-rs-run="' + esc(r.id) + '">' + esc(t('pages.reports.sendNow')) + '</button>');
-      acts.push('<button class="sbtn sbtn-ghost" data-rs-del="' + esc(r.id) + '">' + esc(t('pages.reports.remove')) + '</button>');
+      acts.push('<button class="sbtn sbtn-ghost is-sm" data-rs-edit="' + esc(r.id) + '">' + esc(t('common.edit')) + '</button>');
+      acts.push('<button class="sbtn sbtn-ghost is-sm" data-rs-run="' + esc(r.id) + '">' + esc(t('pages.reports.sendNow')) + '</button>');
+      acts.push('<button class="sbtn sbtn-ghost is-sm" data-rs-del="' + esc(r.id) + '">' + esc(t('pages.reports.remove')) + '</button>');
     }
-    acts.push('<button class="sbtn sbtn-ghost" data-rs-runs="' + esc(r.id) + '">' + esc(t('pages.reports.history')) + '</button>');
+    acts.push('<button class="sbtn sbtn-ghost is-sm" data-rs-runs="' + esc(r.id) + '">' + esc(t('pages.reports.history')) + '</button>');
     const why = r.disabledReason
       ? '<div class="bw-mac">' + esc(r.disabledReason) + '</div>' : '';
     return '<tr>' +
       '<td>' + esc(r.name) +
       (r.enabled ? '' : ' <span class="pill pill-muted">' + esc(t('pages.reports.off')) + '</span>') + why + '</td>' +
-      '<td>' + esc(t('pages.reports.frequencyAt', { frequency: frequencyName(r.frequency), time: String(r.sendHour).padStart(2, '0') + ':00' })) + '</td>' +
-      '<td>' + esc(r.sections.map(sectionName).join(', ')) +
+      '<td>' + esc(r.freqText) + '</td>' +
+      '<td>' + esc(r.sectionsText) +
       (r.iface ? '<div class="bw-mac">' + esc(r.iface) + '</div>' : '') + '</td>' +
       // THE CHANNEL'S NAME, where a count of addresses used to be. The count
       // answered "how many" and never "who", which is the question an operator
@@ -204,12 +240,12 @@ export function renderSchedules(): void {
       // says so rather than rendering an empty cell: the schedule will skip
       // every period until it is pointed somewhere, and a blank column is how
       // that goes unnoticed.
-      '<td>' + esc(channelName(r.channelId)) + '</td>' +
-      '<td class="bw-mac">' + esc(fmtRun(r.lastRun)) + '</td>' +
-      '<td class="text-end">' + acts.join(' ') + '</td>' +
+      '<td>' + esc(r.channelText) + '</td>' +
+      '<td>' + fmtRun(r.lastRun) + '</td>' +
+      '<td style="text-align:right">' + acts.join(' ') + '</td>' +
       '</tr>';
   }).join('');
-}
+});
 
 /** Fetch the list for the current router and draw it. */
 export function loadSchedules(): void {
@@ -323,6 +359,7 @@ function renderChannelPicker(chosen: string): void {
  * waiting on.
  */
 export function wireScheduleActions(): void {
+  schedPager.wire();
   el('rptSchedTbody')?.addEventListener('click', async (e) => {
     const target = e.target as HTMLElement | null;
 
@@ -436,8 +473,8 @@ function drawRuns(): void {
     '<th>' + esc(t('pages.reports.detail')) + '</th></tr></thead><tbody>' +
     (runs.length
       ? runs.map((r) =>
-        '<tr><td class="bw-mac">' + esc(fmtTs(r.ran_at, false)) + '</td>' +
-        '<td>' + esc(r.outcome) + '</td>' +
+        '<tr><td style="color:var(--text-muted)">' + esc(fmtTs(r.ran_at, false)) + '</td>' +
+        '<td>' + outcomePill(r.outcome) + '</td>' +
         '<td>' + esc(String(r.recipients_n ?? 0)) + '</td>' +
         // A zero size shows a dash rather than "0 B": a run that sent
         // nothing and one with no size recorded read the same to anybody

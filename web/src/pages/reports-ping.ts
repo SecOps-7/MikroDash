@@ -9,6 +9,7 @@ import { esc, el, maxOf, renderSortHeader, sortRows, type SortCol, type SortStat
 import { fmtTs, fmtDuration, statCard } from './reports';
 import { renderPingChart } from './reports-charts';
 import { t } from '../i18n';
+import { ReportPager } from './reports-pager';
 
 /** One raw or aggregated ping row, as the endpoint sends it. */
 export interface PingRow {
@@ -31,9 +32,6 @@ export interface ConnRow {
   uptime_pct?: number;
 }
 
-/** The live page's page size. A hundred rows is what its pager assumes. */
-const PING_PAGE_SIZE = 100;
-
 // ── Ping ────────────────────────────────────────────────────────────────────
 
 const PING_COLS: SortCol[] = [
@@ -44,65 +42,31 @@ const PING_COLS: SortCol[] = [
 ];
 
 let pingRaw: PingRow[] = [];
-let pingRows: PingRow[] = [];
-let pingPage = 0;
 const pingSort: SortState = { col: 'ts', dir: 'desc' };
 
-/**
- * One page of the ping table.
- *
- * THE PAGE INDEX IS CLAMPED ON RENDER rather than on the click. Re-sorting or
- * re-loading can shrink the row count under a page the operator is already on,
- * and clamping here covers every route into this function - including the ones
- * that do not go through a button.
- */
-export function renderPingPage(): void {
-  const total = pingRows.length;
-  const pages = total ? Math.ceil(total / PING_PAGE_SIZE) : 1;
-  if (pingPage >= pages) pingPage = pages - 1;
-  const start = pingPage * PING_PAGE_SIZE;
-  const slice = pingRows.slice(start, start + PING_PAGE_SIZE);
-  const scroller = el('rptPingScroll');
-  if (scroller) scroller.scrollTop = 0; // a new page starts at its first row, in the table's own scroll
-
+const pingPager = new ReportPager<PingRow>('Ping', (slice) => {
   const tbody = el('rptPingTbody');
-  if (tbody) {
-    tbody.innerHTML = slice.length
-      ? slice.map((r) => {
-        // Loss is coloured by severity, and the thresholds are the original's:
-        // anything above zero warns, 5% or more is an error. A link losing one
-        // packet in a hundred is not healthy and does not read as an outage.
-        const lossClass = r.loss_pct >= 5
-          ? ' style="color:var(--accent-err)"'
-          : r.loss_pct > 0 ? ' style="color:var(--accent-warn)"' : '';
-        return '<tr><td style="color:var(--text-muted)">' + esc(fmtTs(r.ts)) + '</td>' +
-          '<td>' + esc(r.target || '') + '</td>' +
-          '<td style="text-align:right">' +
-          (r.rtt_ms != null ? esc((+r.rtt_ms).toFixed(1)) : '-') + '</td>' +
-          '<td style="text-align:right"' + lossClass + '>' +
-          esc((+r.loss_pct).toFixed(1)) + '%</td></tr>';
-      }).join('')
-      : '<tr><td colspan="4" class="tbl-empty">' + esc(t('pages.reports.noData')) + '</td></tr>';
-  }
-
-  const pager = el('rptPingPager');
-  if (pager) pager.style.display = total > PING_PAGE_SIZE ? '' : 'none';
-  const info = el('rptPingPageInfo');
-  // `toLocaleString` on the count, so 12,345 rows reads as a number rather than
-  // a serial. The original's, and it follows the browser's locale.
-  if (info) {
-    info.textContent = t('pages.reports.pageOf', { page: pingPage + 1, pages, rows: total.toLocaleString() });
-  }
-  const prev = el<HTMLButtonElement>('rptPingPrev');
-  if (prev) prev.disabled = pingPage === 0;
-  const next = el<HTMLButtonElement>('rptPingNext');
-  if (next) next.disabled = pingPage >= pages - 1;
-}
+  if (!tbody) return;
+  tbody.innerHTML = slice.length
+    ? slice.map((r) => {
+      // Loss is coloured by severity, and the thresholds are the original's:
+      // anything above zero warns, 5% or more is an error. A link losing one
+      // packet in a hundred is not healthy and does not read as an outage.
+      const lossClass = r.loss_pct >= 5
+        ? ' style="text-align:right;color:var(--accent-err)"'
+        : r.loss_pct > 0 ? ' style="text-align:right;color:var(--accent-warn)"' : ' style="text-align:right"';
+      return '<tr><td style="color:var(--text-muted)">' + esc(fmtTs(r.ts)) + '</td>' +
+        '<td>' + esc(r.target || '') + '</td>' +
+        '<td style="text-align:right">' +
+        (r.rtt_ms != null ? esc((+r.rtt_ms).toFixed(1)) : '-') + '</td>' +
+        '<td' + lossClass + '>' +
+        esc((+r.loss_pct).toFixed(1)) + '%</td></tr>';
+    }).join('')
+    : '<tr><td colspan="4" class="tbl-empty">' + esc(t('pages.reports.noData')) + '</td></tr>';
+});
 
 function applyPingSort(): void {
-  pingRows = sortRows(pingRaw, pingSort.col, pingSort.dir);
-  pingPage = 0;
-  renderPingPage();
+  pingPager.set(sortRows(pingRaw, pingSort.col, pingSort.dir));
   renderSortHeader('rptPingThead', PING_COLS, pingSort, applyPingSort);
 }
 
@@ -152,21 +116,10 @@ export function renderPing(rows: PingRow[]): void {
   applyPingSort();
 }
 
-/** Wire the pager buttons once. */
-export function wirePingPager(): void {
-  el('rptPingPrev')?.addEventListener('click', () => {
-    if (pingPage > 0) {
-      pingPage--;
-      renderPingPage();
-    }
-  });
-  el('rptPingNext')?.addEventListener('click', () => {
-    const pages = Math.ceil(pingRows.length / PING_PAGE_SIZE);
-    if (pingPage < pages - 1) {
-      pingPage++;
-      renderPingPage();
-    }
-  });
+/** Wire the Ping and Connectivity pagers once. */
+export function wirePingPagers(): void {
+  pingPager.wire();
+  connPager.wire();
 }
 
 // ── Connectivity ────────────────────────────────────────────────────────────
@@ -206,16 +159,14 @@ function isAggregated(rows: ConnRow[], agg: string): boolean {
   return !!agg && rows.length > 0 && rows[0]?.total !== undefined;
 }
 
-function applyConnSort(): void {
-  const sorted = sortRows(connRaw, connSort.col, connSort.dir);
-  const cols = connAgg ? CONN_COLS_AGG : CONN_COLS_RAW;
+const connPager = new ReportPager<ConnRow>('Conn', (slice) => {
   const tbody = el('rptConnTbody');
   if (tbody) {
-    if (!sorted.length) {
+    if (!slice.length) {
       tbody.innerHTML = '<tr><td colspan="' + (connAgg ? 5 : 3) +
         '" class="tbl-empty">' + esc(t('pages.reports.noConnEvents')) + '</td></tr>';
     } else if (connAgg) {
-      tbody.innerHTML = sorted.map((r) =>
+      tbody.innerHTML = slice.map((r) =>
         '<tr>' +
         '<td style="color:var(--text-muted)">' +
         esc(fmtTs(r.ts)) + '</td>' +
@@ -228,7 +179,7 @@ function applyConnSort(): void {
         '<td style="text-align:right">' +
         esc((+(r.uptime_pct as number)).toFixed(1)) + '%</td></tr>').join('');
     } else {
-      tbody.innerHTML = sorted.map((r) => {
+      tbody.innerHTML = slice.map((r) => {
         const badge = r.connected
           ? '<span class="pill pill-ok pill-dot">' + esc(t('common.online')) + '</span>'
           : '<span class="pill pill-err pill-dot">' + esc(t('common.offline')) + '</span>';
@@ -250,6 +201,11 @@ function applyConnSort(): void {
       }).join('');
     }
   }
+});
+
+function applyConnSort(): void {
+  const cols = connAgg ? CONN_COLS_AGG : CONN_COLS_RAW;
+  connPager.set(sortRows(connRaw, connSort.col, connSort.dir));
   renderSortHeader('rptConnThead', cols, connSort, applyConnSort);
 }
 
