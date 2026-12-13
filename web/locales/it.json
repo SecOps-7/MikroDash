@@ -5020,7 +5020,8 @@
         "iconSaved": "Icona salvata.",
         "unreadable": "Impossibile leggere il file come immagine.",
         "iconDefault": "Viene usata l'icona predefinita."
-      }
+      },
+      "adminOnly": "Solo un amministratore può modificare queste impostazioni."
     }
   }
 }

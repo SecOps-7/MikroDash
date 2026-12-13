@@ -1,41 +1,58 @@
 package rbac
 
+import (
+	"sort"
+	"strings"
+)
+
 // Which settings only an administrator may change (GHSA-qj76-gf4p-xr3r).
 //
 // `POST /api/settings` is gated on `system:settings`, which a role can grant
-// to a non-administrator. Most settings are preferences, but a few decide
-// WHERE MikroDash sends a secret, or where routers are told to connect:
+// to a non-administrator. Two groups of settings are not preferences:
 //
-//   - aiBaseUrl and aiTlsPin decide which host receives the stored AI key as
-//     `Authorization: Bearer`. A delegate who could set them could point the
-//     next AI request at a host they run and receive a key no response shows
-//     them. aiApiKey itself is the credential.
-//   - ztpEndpoint and ztpLanUrl are written into every bootstrap script
-//     issued after the change, so they decide where an enrolling router
-//     connects.
+//   - THE AI AGENT (`ai…`). aiBaseUrl and aiTlsPin decide which host receives
+//     the stored AI key as `Authorization: Bearer`: a delegate who could set
+//     them could point the next AI request at a host they run and receive a
+//     key no response shows them. aiConfirmWrites, aiAllowRawCommands and the
+//     two prompts decide what the agent does on routers; the model, token cap
+//     and overview interval decide what is spent on the administrator's key.
+//   - ZERO-TOUCH PROVISIONING (`ztp…`). ztpEnabled opens a UDP port, and the
+//     endpoints are written into every bootstrap script issued afterwards.
 //
-// The rule is the router write's (StripPrivilegedRouterFields, and
-// GHSA-mcwr-rm79-fr4h): whoever may not manage principals may not move a
-// credential's destination. The fields are DROPPED rather than the request
-// refused, because the Settings page saves the whole form and the rest of a
-// delegate's save is legitimate.
-var privilegedSettingsFields = []string{
-	"aiBaseUrl", "aiTlsPin", "aiApiKey", "ztpEndpoint", "ztpLanUrl",
+// A PREFIX, NOT A LIST. The hand-kept masked list missed ztpPrivateKey for
+// three months (GHSA-5v3x-5xv4-m49f); a new ai or ztp setting is covered
+// here without anyone remembering to add it.
+//
+// The fields are DROPPED rather than the request refused, as router writes
+// do (StripPrivilegedRouterFields, GHSA-mcwr-rm79-fr4h): the Settings page
+// saves the whole form and the rest of a delegate's save is legitimate.
+
+// privilegedSetting reports whether only an administrator may change `k`:
+// `ai` or `ztp` followed by an upper-case letter, so a word that merely
+// begins with those letters is not caught.
+func privilegedSetting(k string) bool {
+	for _, p := range []string{"ai", "ztp"} {
+		if rest, ok := strings.CutPrefix(k, p); ok && rest != "" && rest[0] >= 'A' && rest[0] <= 'Z' {
+			return true
+		}
+	}
+	return false
 }
 
 // StripPrivilegedSettingsFields removes the settings only a principal who can
 // manage principals may change. It mutates `body` and reports which keys it
-// dropped, so the caller can audit the attempt.
+// dropped, sorted, so the caller can audit the attempt.
 func StripPrivilegedSettingsFields(body map[string]any, mayManagePrincipals bool) []string {
 	if body == nil || mayManagePrincipals {
 		return nil
 	}
 	var dropped []string
-	for _, k := range privilegedSettingsFields {
-		if _, ok := body[k]; ok {
+	for k := range body {
+		if privilegedSetting(k) {
 			delete(body, k)
 			dropped = append(dropped, k)
 		}
 	}
+	sort.Strings(dropped)
 	return dropped
 }

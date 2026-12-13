@@ -4925,7 +4925,8 @@
         "iconSaved": "Symbol gespeichert.",
         "unreadable": "Die Datei konnte nicht als Bild gelesen werden.",
         "iconDefault": "Standardsymbol wird verwendet."
-      }
+      },
+      "adminOnly": "Nur ein Administrator kann diese Einstellungen ändern."
     }
   }
 }

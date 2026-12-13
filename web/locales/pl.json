@@ -5115,7 +5115,8 @@
         "iconSaved": "Zapisano ikonę.",
         "unreadable": "Nie udało się odczytać pliku jako obrazu.",
         "iconDefault": "Używana jest ikona domyślna."
-      }
+      },
+      "adminOnly": "Tylko administrator może zmienić te ustawienia."
     }
   }
 }

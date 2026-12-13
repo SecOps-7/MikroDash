@@ -404,6 +404,8 @@
       border-top-color:transparent;border-radius:50%;opacity:.85;animation:spin .7s linear infinite}
     .sbtn:disabled{opacity:.75;cursor:default}
     .sbtn:disabled:active{transform:none}
+    .admin-only-note{font-size:.74rem;color:var(--accent-warn);background:rgb(from var(--accent-warn) r g b / .08);border:1px solid rgb(from var(--accent-warn) r g b / .3);border-radius:6px;padding:.5rem .75rem;margin-bottom:.8rem}
+    .admin-locked .scard-body{opacity:.6}
     .sbtn-warn{background:rgb(from var(--accent-warn) r g b / .18);color:var(--accent-warn);border:1px solid rgb(from var(--accent-warn) r g b / .45)}
     .sbtn-warn:hover{background:rgb(from var(--accent-warn) r g b / .3)}
     .sbtn-danger{background:rgb(from var(--accent-err) r g b / .12);color:rgb(from var(--accent-err) r g b / .9);border:1px solid rgb(from var(--accent-err) r g b / .25)}

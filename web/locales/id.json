@@ -4830,7 +4830,8 @@
         "iconSaved": "Ikon tersimpan.",
         "unreadable": "Berkas tidak dapat dibaca sebagai gambar.",
         "iconDefault": "Memakai ikon default."
-      }
+      },
+      "adminOnly": "Hanya administrator yang dapat mengubah pengaturan ini."
     }
   }
 }

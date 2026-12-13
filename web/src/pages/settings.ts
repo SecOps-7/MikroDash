@@ -467,6 +467,20 @@ export function applyPrincipalsVisibility(deps: AuthVisibilityDeps): void {
   // and the sizer returns early on that.
   if (mayManage) deps.sizeCard();
 
+  // THE AI AGENT AND PROVISIONING TABS ARE READ-ONLY without the capability:
+  // the server drops every ai and ztp setting from such a save
+  // (GHSA-qj76-gf4p-xr3r), so an editable form would save nothing and say it
+  // had. `inert` rather than `disabled` on each field, so unlocking cannot
+  // re-enable a field the page had disabled for its own reasons.
+  for (const id of ['stab-ai', 'stab-provisioning']) {
+    const panel = document.getElementById(id);
+    if (!panel) continue;
+    panel.classList.toggle('admin-locked', !mayManage);
+    panel.querySelectorAll('.scard-body').forEach((b) => b.toggleAttribute('inert', !mayManage));
+    const note = panel.querySelector('.admin-only-note') as HTMLElement | null;
+    if (note) note.style.display = mayManage ? 'none' : '';
+  }
+
   // The Users tab is hidden without the capability, AND the selection is moved
   // off it if it was showing: an empty tab that cannot be populated reads as a bug.
   const usersUsable = mayManage;
