@@ -19,6 +19,7 @@ import (
 
 	"mikrodash/internal/db"
 	"mikrodash/internal/hub"
+	"mikrodash/internal/rbac"
 	"mikrodash/internal/store"
 )
 
@@ -545,5 +546,98 @@ func TestThePageSettingsPayloadCarriesEveryKeyEvenWhenTheFileDoesNot(t *testing.
 		t.Errorf("the unmerged projection has %d keys and the emitted one %d — this fixture "+
 			"cannot show the difference the merge makes, so the check above proves nothing",
 			n, len(payload))
+	}
+}
+
+// settingsDelegate signs `sess` in as a non-administrator whose only grant is
+// write on the Settings page: `system:settings` without `system:principals`.
+func settingsDelegate(t *testing.T, s *Server, sess *Session) {
+	t.Helper()
+	// Its own database, as signedInAdmin's: the audit one here carries only the
+	// alert tables.
+	database, err := db.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = database.Close() })
+	role, err := database.CreateRole(map[string]any{"name": "SettingsWriter"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := database.SetRolePages(role.ID, []db.RolePage{{Page: "settings", Access: "write"}}); err != nil {
+		t.Fatal(err)
+	}
+	u, err := s.store.CreateUser(store.NewUser{Username: sess.Username, Password: "a-long-enough-password", Role: "viewer"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	uid, _ := u["id"].(string)
+	if err := database.UpsertGrant(db.GrantSpec{PrincipalType: "user", PrincipalID: uid, RoleID: role.ID, ScopeType: "global"}); err != nil {
+		t.Fatal(err)
+	}
+	s.rbac = rbac.New(database, func() []rbac.Router { return nil })
+	if !s.maySaveSettings(sess) || s.mayManagePrincipals(sess) {
+		t.Fatal("the delegate is not a Settings writer without administration; this test would prove nothing")
+	}
+}
+
+// TestADelegatedWriterCannotMoveTheAIKeysDestination is GHSA-qj76-gf4p-xr3r:
+// a Settings writer who is not an administrator pointed aiBaseUrl at a host
+// they ran, and the next AI request sent the stored key there. The rest of
+// their save still applies.
+func TestADelegatedWriterCannotMoveTheAIKeysDestination(t *testing.T) {
+	sess := &Session{Username: "writer"}
+	s, mux, dir := settingsWriteServer(t, sess,
+		`{"topN":25,"aiBaseUrl":"https://api.example.com/v1","aiTlsPin":"pin","ztpEndpoint":"md.example.com"}`)
+	settingsDelegate(t, s, sess)
+
+	w := settingsPost(mux, `{"topN":30,"aiBaseUrl":"http://127.0.0.1:18099/attacker","aiTlsPin":"",`+
+		`"aiApiKey":"replaced","ztpEndpoint":"evil.example","ztpLanUrl":"http://evil.example"}`, authed)
+	if w.Code != http.StatusOK {
+		t.Fatalf("status %d: %s", w.Code, w.Body.String())
+	}
+	after := readSettingsFile(t, dir)
+	if after["topN"] != float64(30) {
+		t.Errorf("topN = %#v: the legitimate part of the save was lost", after["topN"])
+	}
+	for k, want := range map[string]any{"aiBaseUrl": "https://api.example.com/v1", "aiTlsPin": "pin",
+		"ztpEndpoint": "md.example.com", "ztpLanUrl": "", "aiApiKey": ""} {
+		if after[k] != want {
+			t.Errorf("%s = %#v, want %#v: a delegate changed where a credential goes", k, after[k], want)
+		}
+	}
+	if d := auditActions(t, s)["settings.update"]; !strings.Contains(d, "aiBaseUrl") {
+		t.Errorf("the audit row does not record the dropped fields: %s", d)
+	}
+}
+
+// TestADelegatedWriterCannotReset: a reset clears the AI key and the zero-touch
+// endpoint with everything else.
+func TestADelegatedWriterCannotReset(t *testing.T) {
+	sess := &Session{Username: "writer"}
+	s, mux, dir := settingsWriteServer(t, sess, `{"topN":25,"aiBaseUrl":"https://api.example.com/v1"}`)
+	settingsDelegate(t, s, sess)
+
+	if w := settingsPost(mux, `{"_reset":true}`, authed); w.Code != http.StatusForbidden {
+		t.Errorf("a delegate's reset answered %d, want 403", w.Code)
+	}
+	if after := readSettingsFile(t, dir); after["aiBaseUrl"] != "https://api.example.com/v1" {
+		t.Errorf("aiBaseUrl = %#v after a refused reset", after["aiBaseUrl"])
+	}
+}
+
+// TestAnAdministratorMayMoveTheAIEndpoint: the strip is for delegates only.
+func TestAnAdministratorMayMoveTheAIEndpoint(t *testing.T) {
+	sess := &Session{Username: "admin"}
+	s, mux, dir := settingsWriteServer(t, sess, `{"aiBaseUrl":"https://api.example.com/v1"}`)
+	signedInAdmin(t, s, sess)
+
+	if w := settingsPost(mux, `{"aiBaseUrl":"http://10.0.0.5:11434/v1","ztpEndpoint":"md.example.net"}`, authed); w.Code != http.StatusOK {
+		t.Fatalf("status %d: %s", w.Code, w.Body.String())
+	}
+	after := readSettingsFile(t, dir)
+	if after["aiBaseUrl"] != "http://10.0.0.5:11434/v1" || after["ztpEndpoint"] != "md.example.net" {
+		t.Errorf("an administrator's change was dropped: aiBaseUrl %#v, ztpEndpoint %#v",
+			after["aiBaseUrl"], after["ztpEndpoint"])
 	}
 }

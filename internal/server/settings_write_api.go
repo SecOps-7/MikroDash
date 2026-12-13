@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"mikrodash/internal/audit"
+	"mikrodash/internal/rbac"
 	"mikrodash/internal/store"
 )
 
@@ -66,8 +67,19 @@ func (s *Server) settingsSave(w http.ResponseWriter, r *http.Request) {
 		body = map[string]any{}
 	}
 
+	// GHSA-qj76-gf4p-xr3r: a delegated Settings writer may not move where the
+	// AI key is sent, or where routers enrol. See rbac/settingswrite.go.
+	admin := s.mayManagePrincipals(sess)
+	dropped := rbac.StripPrivilegedSettingsFields(body, admin)
+
 	updates, reset := store.SettingsUpdate(body)
 
+	if reset && !admin {
+		// A reset clears the AI key and the zero-touch endpoint with
+		// everything else, so it is the administrator's alone too.
+		writeJSONErr(w, http.StatusForbidden, "Administrator access required")
+		return
+	}
 	if reset {
 		// AUDITED HERE, not at the end. This branch returns early, and it is the
 		// one write that replaces the entire file.
@@ -117,10 +129,14 @@ func (s *Server) settingsSave(w http.ResponseWriter, r *http.Request) {
 	// ASYMMETRIC ON PURPOSE: the whole previous object against only the changes.
 	// `audit.Diff` walks `after`'s keys, so nothing untouched reads as removed —
 	// and credential VALUES never reach the row, in either direction.
-	s.httpRecorder(r, sess).Record(audit.Event{
+	ev := audit.Event{
 		Action: "settings.update", TargetType: "settings",
 		Before: prev, After: updates,
-	})
+	}
+	if len(dropped) > 0 {
+		ev.Extra = []audit.KV{{Key: "droppedPrivilegedFields", Value: dropped}}
+	}
+	s.httpRecorder(r, sess).Record(ev)
 
 	// THE LIVE POLL INTERVALS, applied to every session that is already running.
 	//
