@@ -751,6 +751,9 @@ func (cn *conn) prepareRemove(res *resource.Resource, req *resRequest) (*prepare
 // commitRemove performs a checked delete and confirms the row is gone.
 func (cn *conn) commitRemove(p *preparedRemove, via string) writeOutcome {
 	res, req, name, row := p.res, p.req, p.name, p.row
+	// Where the row sat, for an ordered table: read before it goes, because
+	// afterwards nothing says what followed it (history.Op.Followers).
+	followers := cn.followersBeforeRemove(res, req.ID)
 	if _, err := cn.rsession.Exec(routeros.Cmd{
 		Path: res.Menu + "/remove", Args: res.IDWords(req.ID)}); err != nil {
 		return writeOutcome{Code: writeFailCode(err), Name: name,
@@ -769,8 +772,10 @@ func (cn *conn) commitRemove(p *preparedRemove, via string) writeOutcome {
 	// and a file's would have made an empty file. A delete that cannot be undone
 	// offers no undo (found building Files, 2026-09-18).
 	if res.UndoesRemoval() {
-		cn.histPush(res.Key, history.Build(res.Key, res.Label, "delete",
-			req.ID, name, histValues(res.RowValues(row)), nil), via)
+		e := history.Build(res.Key, res.Label, "delete",
+			req.ID, name, histValues(res.RowValues(row)), nil)
+		e.Reverse.Followers = followers
+		cn.histPush(res.Key, e, via)
 	}
 
 	// after is `{}` for a delete: Diff walks the keys of `after`, so an empty

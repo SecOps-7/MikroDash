@@ -140,17 +140,46 @@ func (cn *conn) applyOp(res *resource.Resource, op history.Op) (string, []resour
 		if len(errs) > 0 {
 			return "", errs, nil
 		}
+		args := res.BuildArgs(validated)
+		// BACK WHERE IT WAS, in an ordered table: before the first row that
+		// followed it and is still there (history.Op.Followers). Resolved from a
+		// read taken now, inside the write slot, as a move resolves its
+		// neighbour: an id recorded minutes ago may have gone since, and an
+		// unresolvable `place-before` would be refused by the router.
+		anchor, placed := "", res.Ordered && len(op.Followers) > 0
+		if placed {
+			order, err := cn.tableOrder(res)
+			if err != nil {
+				return "", nil, err
+			}
+			if anchor = firstSurvivor(order, op.Followers); anchor != "" {
+				args = append(args, "=place-before="+anchor)
+			}
+		}
 		// The add names its new row, which is the one read back: nothing is
 		// read first (see readRow).
 		var ret string
 		if _, err := cn.rsession.Exec(routeros.Cmd{
-			Path: res.Menu + "/add", Args: res.BuildArgs(validated), Ret: &ret}); err != nil {
+			Path: res.Menu + "/add", Args: args, Ret: &ret}); err != nil {
 			return "", nil, err
 		}
 		// CONFIRMED, as every write is (#97): the row the add named, read back. An
 		// add that named none, or whose row is not there, is an unknown outcome.
 		if ret == "" {
 			return "", nil, errOutcomeUnknown
+		}
+		if placed {
+			// The POSITION is part of what was asked, so it is what is confirmed:
+			// the new row sits immediately before its anchor, or last when none
+			// survived. confirmMoved states exactly that rule.
+			after, err := cn.tableOrder(res)
+			if err != nil {
+				return "", nil, errOutcomeUnknown
+			}
+			if _, ok := confirmMoved(after, ret, anchor); !ok {
+				return "", nil, errOutcomeUnknown
+			}
+			return ret, nil, nil
 		}
 		after, err := cn.readRow(res, ret)
 		if err != nil || rowByID(after, ret) == nil {
@@ -182,6 +211,68 @@ func (cn *conn) applyOp(res *resource.Resource, op history.Op) (string, []resour
 		}
 		return "", nil, nil
 	}
+}
+
+// tableOrder is an ordered table's rows in the router's order, read as ids (and
+// the dynamic flag) only: an undo needs where rows are, not what they say.
+func (cn *conn) tableOrder(res *resource.Resource) ([]routeros.Reply, error) {
+	return cn.rsession.Exec(routeros.Cmd{Path: res.Menu + "/print",
+		Args: []string{"=.proplist=.id,dynamic"}})
+}
+
+// followersBeforeRemove is what history.Op.Followers records for a row about to
+// be removed: nil for a table whose order means nothing, or whose removal has no
+// undo. A failed read records nil as well, and the undo then lands at the end,
+// as every undo did before positions were kept; it does not stop the delete.
+func (cn *conn) followersBeforeRemove(res *resource.Resource, id string) []string {
+	if !res.Ordered || !res.UndoesRemoval() {
+		return nil
+	}
+	order, err := cn.tableOrder(res)
+	if err != nil {
+		return nil
+	}
+	return followersOf(order, id)
+}
+
+// followersOf is the ids after `id` in `order`, nearest first. TABLE-WIDE: a
+// firewall's chains are one sequence on the router, so the row after the last
+// `input` rule may be a `forward` rule, and `place-before` it is still the right
+// place.
+//
+// DYNAMIC ROWS ARE SKIPPED. The router owns them (fasttrack's counter rule, a
+// hotspot's or UPnP's rules), may remove or recreate them at will, and is not
+// documented to accept a static row placed before one; the next static row
+// keeps the static order, which is the order the operator wrote.
+func followersOf(order []routeros.Reply, id string) []string {
+	at := -1
+	for i, r := range order {
+		if r[".id"] == id {
+			at = i
+			break
+		}
+	}
+	if at < 0 {
+		return nil
+	}
+	var out []string
+	for _, r := range order[at+1:] {
+		if r["dynamic"] != "true" && r[".id"] != "" {
+			out = append(out, r[".id"])
+		}
+	}
+	return out
+}
+
+// firstSurvivor is the first of `followers` still in `order`, or "" when none
+// is, which means the end of the table.
+func firstSurvivor(order []routeros.Reply, followers []string) string {
+	for _, f := range followers {
+		if rowByID(order, f) != nil {
+			return f
+		}
+	}
+	return ""
 }
 
 // opMeans translates a recorded operation into the verb the guards speak.
@@ -327,6 +418,14 @@ func (cn *conn) histApply(dir, action string, res *resource.Resource, ack string
 		return writeOutcome{Code: code, Name: entry.Label, Detail: gate}
 	}
 
+	// A remove applied from the history (redo of a delete, undo of a create)
+	// records where the row sat, exactly as the delete path does, so the add
+	// that reverses it puts the row back in the same place.
+	var followers []string
+	if op.Op == "remove" {
+		followers = cn.followersBeforeRemove(res, op.ID)
+	}
+
 	newID, errs, err := cn.applyOp(res, op)
 	if len(errs) > 0 {
 		return writeOutcome{Code: "invalid", Detail: map[string]any{"errors": errs}}
@@ -350,6 +449,14 @@ func (cn *conn) histApply(dir, action string, res *resource.Resource, ack string
 	// Keep the entry pointing at the row that now exists, and at what it now
 	// looks like, so the opposite direction can check it in turn.
 	history.Rebind(entry, newID)
+	if op.Op == "remove" {
+		if entry.Forward.Op == "add" {
+			entry.Forward.Followers = followers
+		}
+		if entry.Reverse.Op == "add" {
+			entry.Reverse.Followers = followers
+		}
+	}
 	if newID != "" {
 		if after, err := cn.readRow(res, newID); err == nil {
 			for _, r := range after {

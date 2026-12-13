@@ -15,22 +15,22 @@
 // pre-shared key, and undoing an edit that changed one leaves the current key
 // alone rather than restoring a value this process never had.
 //
-// ── What this port does NOT carry yet, and why ───────────────────────────────
+// ── Position, for an ordered resource ────────────────────────────────────────
 //
-// The live module also handles `move`, `enable` and `disable`, and records a
-// POSITION for an ordered resource as an ANCHOR — the id of the row it sat
-// immediately before, never an ordinal, because an ordinal is wrong the moment
-// anything else in the table moves and undo exists precisely because time has
-// passed. An anchor that has itself been deleted makes the entry unusable, and
-// the live app refuses it rather than approximating: putting a firewall rule
-// back in roughly the right place is worse than saying it cannot be done.
+// Re-adding a deleted row of an ordered table (firewall, routing rules, IPsec
+// policies, queues) with a plain `add` puts it at the END, which changes what
+// the table does. So the `add` that undoes a removal carries Followers: the ids
+// of the rows that came after it, in the router's order, nearest first. They
+// are ANCHORS, never an ordinal, because an ordinal is wrong the moment
+// anything else in the table moves, and undo exists precisely because time has
+// passed. The server adds with `place-before` the first follower still there
+// (the operator's decision of 2026-12-13: the next surviving row, not a
+// refusal, when the nearest one has gone too), and at the end only when none
+// is. The order is TABLE-WIDE: a firewall's chains share one sequence, so the
+// follower may be in another chain.
 //
-// None of that is here, because nothing that reaches it is ported: no resource
-// declares `Ordered`, and neither `res:action` nor a move path exists on this
-// side. Writing it now would be untestable code guarding a case that cannot
-// occur. It lands with the firewall, the first ordered resource in the queue,
-// and the resource contract table (internal/resource/contract_test.go) pins
-// which forms are `Ordered`, so a port cannot quietly drop it.
+// A move is not recorded at all (the move path pushes no history), so there is
+// no move to undo.
 package history
 
 import "strings"
@@ -48,6 +48,10 @@ type Op struct {
 	ID string
 	// Values are resource-named, as Validate takes them — never RouterOS rows.
 	Values map[string]string
+	// Followers is, for an `add` in an ordered table, the ids of the rows that
+	// followed the removed row, nearest first: where to put it back. Empty
+	// means the end, which is also what an unordered table gets.
+	Followers []string
 }
 
 // Entry is a completed write and its inverse.
