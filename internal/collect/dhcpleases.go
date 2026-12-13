@@ -443,6 +443,54 @@ func (d *DHCPLeases) UsedLeaseIPs() []string {
 	return out
 }
 
+// VlanClients is the VLAN page's client count: per VLAN id, the distinct
+// devices holding a BOUND lease from a DHCP server that serves that VLAN's
+// interface (collect.LeaseCounts).
+//
+// ── WHY THIS JOIN ───────────────────────────────────────────────────────────
+//
+// It is data this collector already holds: each lease is stamped with the
+// VLAN id of its server's interface when it is applied (loadServerMap), so
+// the count costs no read of its own. The alternatives are worse answers to
+// "who is on this VLAN": an ARP entry outlives the device by minutes and
+// includes the router's own neighbours, and the bridge host table counts MACs
+// (a phone and its randomised MAC twice) on ports rather than clients.
+//
+// `bound` ONLY, an allow-list, unlike UsedLeaseIPs: that one asks whether an
+// address is TAKEN, this asks whether a device is THERE. RouterOS documents
+// `bound` as "the client uses the address"; `waiting` is an untaken
+// reservation, `offered` a client that has not yet accepted, and `declined`
+// or `conflict` no client at all. A disabled reservation is never a client.
+//
+// DISTINCT BY MAC (the address when a lease carries none), so a device with
+// two leases on one VLAN counts once. One device bound on two VLANs is a
+// client of both, and counts in each.
+//
+// Keyed by STRING, the vlanId as RouterOS sent it: BuildVlanRows coerces.
+func (d *DHCPLeases) VlanClients() map[string]int {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	seen := map[string]map[string]bool{}
+	for _, l := range d.byIP {
+		if l.VlanID == "" || l.Disabled || !strings.EqualFold(l.Status, "bound") {
+			continue
+		}
+		who := strings.ToUpper(l.MAC)
+		if who == "" {
+			who = l.IP
+		}
+		if seen[l.VlanID] == nil {
+			seen[l.VlanID] = map[string]bool{}
+		}
+		seen[l.VlanID][who] = true
+	}
+	out := make(map[string]int, len(seen))
+	for id, devices := range seen {
+		out[id] = len(devices)
+	}
+	return out
+}
+
 // ── A DISABLED LEASE NEVER RESOLVES A NAME ──────────────────────────────────
 //
 // Issue #139. A disabled reservation kept resolving hostnames, and the way it

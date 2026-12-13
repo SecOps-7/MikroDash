@@ -59,6 +59,7 @@ func TestCollectorEdgesAreDeclared(t *testing.T) {
 			"bandwidth":    "lease names",
 			"apps":         "lease names, for the devices using each app",
 			"topology":     "lease names, via WithSources",
+			"vlans":        "bound leases per VLAN, for the Clients column (VlanClients)",
 		},
 		// ABSENT FROM THE DOCUMENT'S TABLE ALTOGETHER, and found by this test on
 		// its first run. Both consumers take the LAN ranges from here to decide

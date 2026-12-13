@@ -157,6 +157,8 @@ func TestDemandRoomsIsTheAudiencePlusTheDependencies(t *testing.T) {
 			"page-clients", "dash-card-clients",
 			// The device modal's client count (2026-10-01).
 			"device-peek",
+			// The VLAN page's Clients column (2026-12-13).
+			"page-vlans",
 		}},
 		// A collector with no keep-alive entry gets its audience back unchanged.
 		{"dns", []string{"page-dns"}},

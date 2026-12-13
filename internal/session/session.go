@@ -1253,14 +1253,6 @@ func (m *Manager) Acquire(routerID string) (*Session, error) {
 	// mirror of the `_sendNowLimiter` one fixed the same day: both send a reader
 	// looking for work that is already finished.
 	s.bridges = collect.NewBridges(reader{s: s}, emit, s.ifStatus, s.conf().Poll["bridges"])
-	// Rates from `s.ifStatus` here too. STILL nil lease counts, though — and that
-	// half was and remains true, for a reason of its own now that dhcpLeases IS
-	// ported: vlans wants
-	// per-VLAN client counts (`VlanClients()`), and the lease collector offers
-	// addresses (`LeaseIPs()`), which is what dhcpNetworks needs. Joining leases
-	// to VLANs is the vlans page's question, not this one's, so the column keeps
-	// degrading to 0 until someone answers it.
-	s.vlans = collect.NewVlans(reader{s: s}, emit, s.ifStatus, nil, s.conf().Poll["vlans"])
 	s.wan = collect.NewWan(reader{s: s}, emit, s.ifStatus, s.conf().Poll["wan"]).
 		WithDocs(m.docsFor(rec.ID))
 
@@ -1304,8 +1296,15 @@ func (m *Manager) Acquire(routerID string) (*Session, error) {
 	s.routing = collect.NewRouting(reader{s: s}, emit, s.conf().Poll["routing"])
 	// Built BEFORE dhcpNetworks, which takes it as its lease source: a subnet's
 	// client count is the leases that fall inside it, and only this collector
-	// knows what they are. Unlike vlans, this one is no longer nil.
+	// knows what they are.
 	s.dhcpLeases = collect.NewDHCPLeases(reader{s: s}, emit, s.conf().Poll["dhcpLeases"])
+	// vlans is built HERE, after its lease source, rather than beside bridges:
+	// rates come from `s.ifStatus` and the Clients column from
+	// `s.dhcpLeases.VlanClients()`, the leases this collector already holds,
+	// each stamped with its server's VLAN (decision 12, 2026-12-13). Built
+	// earlier it would be handed a nil *DHCPLeases inside a non-nil interface,
+	// and the first rebuild would panic rather than degrade.
+	s.vlans = collect.NewVlans(reader{s: s}, emit, s.ifStatus, s.dhcpLeases, s.conf().Poll["vlans"])
 	// ── BUILT BEFORE ITS FOUR CONSUMERS, AND IT EMITS NOTHING ──────────────
 	//
 	// The ARP table is the only place the router says which MAC is behind which

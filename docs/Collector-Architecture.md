@@ -338,7 +338,8 @@ in-process dependency no emit can express:
   `device-peek` room, which draws the ports.
 - **`dhcpLeases`** emits *router-wide*, so it has no guardable audience at all,
   while the DHCP and Connections pages render it directly. The device modal's
-  `device-peek` room keeps it for the client count.
+  `device-peek` room keeps it for the client count, and the VLAN page
+  (`page-vlans`) for its Clients column.
 - **`arp`** emits nothing whatsoever. Its rooms are its four consumers'.
 
 ---

@@ -245,8 +245,8 @@ func RoomsOf(key string) Rooms {
 // data…", and every connection would render as a bare address.
 //
 // The rooms named are its real consumers: the DHCP page (through `dhcpNetworks`,
-// which shares it), and the four collectors that take it as a source — conns,
-// wireless, topology and bandwidth, wired in session.go.
+// which shares it), and the collectors that take it as a source — conns,
+// wireless, topology, bandwidth, apps and vlans, wired in session.go.
 // DevicePeekRoom is joined, per router, by a browser with the Devices page's
 // device modal open on that router (`internal/server/peek.go`).
 //
@@ -271,8 +271,11 @@ var keepAliveFor = map[string]Rooms{
 	// and sleeps again when none is.
 	"ifStatus": union(bridgesRooms, vlansRooms, wanRooms, bandwidthRooms,
 		Rooms{"dash-card-wireless", DevicePeekRoom}),
+	// vlansRooms since 2026-12-13: the VLAN page's Clients column is
+	// `VlanClients()`, read from this collector's table, so a VLAN page open on
+	// its own must keep the lease poll running or every count reads 0.
 	"dhcpLeases": union(dhcpNetworksRooms, connsRooms, connsDetailRooms,
-		wirelessRooms, topologyRooms, bandwidthRooms, appsRooms, Rooms{DevicePeekRoom}),
+		wirelessRooms, topologyRooms, bandwidthRooms, appsRooms, vlansRooms, Rooms{DevicePeekRoom}),
 	// ── `arp` HAS NO AUDIENCE AT ALL, NOT EVEN A ROUTER-WIDE ONE ───────────
 	//
 	// It emits nothing. Its whole output is an in-memory IP<->MAC index that
