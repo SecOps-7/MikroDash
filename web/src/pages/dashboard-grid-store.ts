@@ -130,6 +130,12 @@ export function applyLayout(l: readonly GridCard[]): void {
     // card displays, and hard-coding `block` here would override it.
     node.style.display = '';
     node.style.gridColumn = c.x + ' / span ' + c.w;
+    // How many columns wide the card is, for a card whose layout depends on
+    // the operator's choice of size rather than on pixels: the same column
+    // count is a different width on every window, and the Bandwidth card's
+    // "bars only below three columns" rule is about the size the operator
+    // picked. Read in dashboard-grid.css as `[data-cols]`.
+    node.dataset.cols = String(c.w);
     node.style.gridRow = c.y + ' / span ' + c.h;
   }
 }

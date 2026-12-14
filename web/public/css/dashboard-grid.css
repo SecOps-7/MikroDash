@@ -532,6 +532,11 @@ html[data-theme="light"] #dc-logs {
   flex: 1;
   gap: .2rem;
   min-height: 0;
+  /* MAY BE NARROWER THAN ITS TEXT. A flex item's minimum width defaults to its
+     content, and the labels and rates never wrap, so in a narrow card the two
+     columns stayed as wide as "12.3 Mbps" and the second bar was pushed out of
+     the card. The text is clipped instead (and hidden below three columns). */
+  min-width: 0;
 }
 .dc-bw-label {
   font-family: var(--font-mono);
@@ -591,6 +596,27 @@ html[data-theme="light"] #dc-logs {
 .dc-bw-rate-unit {
   font-size: .65rem;
   color: var(--text-muted);
+}
+
+/* ── Below three columns the card is its two bars ────────────────────────────
+   At one or two of the grid's 24 columns there is no room for the labels, the
+   percentages and the rates beside two bars, so they are hidden and the bars
+   take the card. Keyed on the card's COLUMN COUNT (`data-cols`, set by
+   dashboard-grid-store.ts), not on pixels: the operator chooses the size in
+   columns, and a pixel threshold lands on a different column count on every
+   window. Not on a phone, where every card is full width whatever its
+   saved size. */
+@media (min-width: 768px) {
+  .dash-card[data-cols="1"] .dc-bw-body,
+  .dash-card[data-cols="2"] .dc-bw-body { padding: .4rem !important; }
+  .dash-card[data-cols="1"] .dc-bw-bars,
+  .dash-card[data-cols="2"] .dc-bw-bars { gap: .3rem; }
+  .dash-card[data-cols="1"] .dc-bw-bar-col,
+  .dash-card[data-cols="2"] .dc-bw-bar-col { gap: 0; }
+  .dash-card[data-cols="1"] :is(.dc-bw-label, .dc-bw-pct, .dc-bw-rate),
+  .dash-card[data-cols="2"] :is(.dc-bw-label, .dc-bw-pct, .dc-bw-rate) {
+    display: none;
+  }
 }
 
 /* Routes donut — constrain canvas inside rt-proto-inner */
