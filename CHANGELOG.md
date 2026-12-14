@@ -2,6 +2,40 @@
 
 All notable changes to MikroDash will be documented in this file.
 
+## [0.9.4] - AI and provisioning settings for administrators only, and tidier Reports
+
+### Security
+
+- **Only an administrator can change the AI agent and zero-touch settings**
+  ([GHSA-qj76-gf4p-xr3r](https://github.com/SecOps-7/MikroDash/security/advisories/GHSA-qj76-gf4p-xr3r)).
+  A non-administrator allowed to edit Settings could point the AI provider
+  address at their own server and receive the stored AI key with the next AI
+  request. Every AI and zero-touch setting is now saved only for an
+  administrator, and only an administrator can reset Settings. Others see
+  those two tabs read-only. Thanks to [@Yusufbek10](https://github.com/Yusufbek10)
+  and [@stilwel](https://github.com/stilwel), who each reported it. If you
+  have given Settings access to anyone who is not an administrator, check the
+  AI provider address and consider replacing the AI key.
+
+### Fixed
+
+- **Undo:** restoring a deleted firewall, NAT, mangle or routing rule puts it
+  back in its old position instead of at the end of the list.
+- **VLANs:** each VLAN's client count is filled in; it always read 0.
+- **Reports:** Ping's loss column shows its amber and red colours again.
+- **Dashboard:** the System card's update row is no longer cut off on a
+  short card.
+
+### Changed
+
+- **Reports:** every table looks and works the same way: 100 rows a page with
+  a pager, sortable headers (Scheduled too), muted times and coloured state
+  pills.
+- **Dashboard:** the Bandwidth card keeps both bars when sized to one or two
+  columns, showing the arrows (and at two columns the rates) instead of the
+  full labels.
+- **Dashboard:** the System card's spec line is centred.
+
 ## [0.9.3] - A security fix, and the traffic chart on more routers
 
 ### Security
