@@ -130,6 +130,7 @@
 #card-system .gauge-arc-wrap { height: 100%; }
 #card-system .sys-meta {
   flex: 0 0 auto;
+  justify-content: center;
   margin-top: .4rem;
   overflow: hidden;
 }
