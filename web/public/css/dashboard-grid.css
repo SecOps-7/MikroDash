@@ -600,8 +600,10 @@ html[data-theme="light"] #dc-logs {
 
 /* ── Below three columns the card is its two bars ────────────────────────────
    At one or two of the grid's 24 columns there is no room for the labels, the
-   percentages and the rates beside two bars, so they are hidden and the bars
-   take the card. Keyed on the card's COLUMN COUNT (`data-cols`, set by
+   percentages and the rates beside two bars. The labels keep only their arrows
+   and the percentages are hidden; two columns keep the rates, each unit wrapped
+   under its number, and one column drops them, so the bars take the card.
+   Keyed on the card's COLUMN COUNT (`data-cols`, set by
    dashboard-grid-store.ts), not on pixels: the operator chooses the size in
    columns, and a pixel threshold lands on a different column count on every
    window. Not on a phone, where every card is full width whatever its
@@ -612,11 +614,16 @@ html[data-theme="light"] #dc-logs {
   .dash-card[data-cols="1"] .dc-bw-bars,
   .dash-card[data-cols="2"] .dc-bw-bars { gap: .3rem; }
   .dash-card[data-cols="1"] .dc-bw-bar-col,
-  .dash-card[data-cols="2"] .dc-bw-bar-col { gap: 0; }
-  .dash-card[data-cols="1"] :is(.dc-bw-label, .dc-bw-pct, .dc-bw-rate),
-  .dash-card[data-cols="2"] :is(.dc-bw-label, .dc-bw-pct, .dc-bw-rate) {
-    display: none;
-  }
+  .dash-card[data-cols="2"] .dc-bw-bar-col { gap: .15rem; }
+  /* The labels keep their arrows and drop their words; the percentages go. */
+  .dash-card[data-cols="1"] .dc-bw-label :is(.dc-bw-long, .dc-bw-short),
+  .dash-card[data-cols="2"] .dc-bw-label :is(.dc-bw-long, .dc-bw-short),
+  .dash-card[data-cols="1"] .dc-bw-pct,
+  .dash-card[data-cols="2"] .dc-bw-pct { display: none; }
+  /* Two columns still have room for the rates, with the unit on its own line
+     under the number. One column has room for neither. */
+  .dash-card[data-cols="2"] .dc-bw-rate-unit { display: block; }
+  .dash-card[data-cols="1"] .dc-bw-rate { display: none; }
 }
 
 /* Routes donut — constrain canvas inside rt-proto-inner */
