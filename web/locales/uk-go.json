@@ -1133,6 +1133,9 @@
         "disabled": {
           "label": "Вимкнено"
         },
+        "hostName": {
+          "label": "Ім'я хоста"
+        },
         "macAddress": {
           "label": "MAC-адреса"
         },

@@ -3354,6 +3354,10 @@ var DHCPLease = &Resource{
 	Fields: []Field{
 		{Name: "address", ROS: "address", Label: "Address", Type: TypeIP, Required: true},
 		{Name: "macAddress", ROS: "mac-address", Label: "MAC Address", Type: TypeMac, Required: true},
+		// READ-ONLY: the name the client sent in its request. RouterOS reports
+		// it and accepts no write, so it is shown and never sent (the
+		// operator's request, 2026-12-17).
+		{Name: "hostName", ROS: "host-name", Label: "Hostname", Type: TypeText, Display: true},
 		{Name: "server", ROS: "server", Label: "Server", Type: TypeText, Placeholder: "all",
 			OptionsFrom: &OptionsFrom{Menu: "/ip/dhcp-server", Value: "name"}},
 		{Name: "comment", ROS: "comment", Label: "Comment", Type: TypeText, Clearable: true},

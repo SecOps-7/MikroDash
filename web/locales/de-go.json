@@ -1133,6 +1133,9 @@
         "disabled": {
           "label": "Deaktiviert"
         },
+        "hostName": {
+          "label": "Hostname"
+        },
         "macAddress": {
           "label": "MAC-Adresse"
         },

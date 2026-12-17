@@ -1133,6 +1133,9 @@
         "disabled": {
           "label": "已禁用"
         },
+        "hostName": {
+          "label": "主机名"
+        },
         "macAddress": {
           "label": "MAC 地址"
         },
