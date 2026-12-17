@@ -25,12 +25,13 @@ import (
 // app: a released lease is a dropped uplink, a reboot is a reboot, and a package
 // uninstall takes effect at the next one. The setting is about ordinary edits.
 //
-// ── THE TYPED NAME IS THE OPERATOR'S, NEVER THE MODEL'S ─────────────────────
+// ── THE APPROVAL IS THE OPERATOR'S, NEVER THE MODEL'S ───────────────────────
 //
-// Every action marked TypedName (the four that reboot, and script_run) requires
-// the router's name typed back, exactly as the page does. That word comes from the
-// approval the operator sends, and this tool takes no `confirm` argument at all:
-// a model that could supply it would be answering its own confirmation.
+// This tool takes no `confirm` argument: a model that could supply one would be
+// answering its own confirmation. Until 2026-12-17 the four actions that reboot
+// and script_run also wanted the router's name typed back in the dialog; the
+// operator chose buttons alone, because a proposal is already bound to the
+// router it was raised on (takeAIProposal refuses it on any other).
 
 // ActionToolName is the second tool that changes anything through a DECLARED
 // action. The two raw command tools below are a different thing again, and are
@@ -118,9 +119,9 @@ type ActionSpec struct {
 	// Modes are the values `mode` may take, for an action that has more than one
 	// shape. Empty means the action takes no mode.
 	Modes []string
-	// TypedName marks a reboot-class action: the operator must type the router's
-	// name into the confirmation before it runs.
-	TypedName bool
+	// Reboots marks an action that restarts the router; the dialog's button
+	// says so.
+	Reboots bool
 	// Credentials marks an action that logs in somewhere else — the bandwidth
 	// test's far server — for which the APPROVER types the user and password in
 	// the dialog. The model never supplies, sees or is told them.
@@ -141,21 +142,21 @@ func Actions() []ActionSpec {
 			Modes: []string{"enable", "disable", "uninstall", "unschedule"},
 			Summary: "Schedule a package change, or cancel one. Nothing happens until the " +
 				"scheduled changes are applied, which reboots the router."},
-		{Key: "packages_apply_and_reboot", Page: "packages", TypedName: true,
+		{Key: "packages_apply_and_reboot", Page: "packages", Reboots: true,
 			Summary: "Apply the scheduled package changes. THIS REBOOTS THE ROUTER."},
-		{Key: "firmware_upgrade_and_reboot", Page: "packages", TypedName: true,
+		{Key: "firmware_upgrade_and_reboot", Page: "packages", Reboots: true,
 			Summary: "Upgrade the RouterBOOT firmware. THIS REBOOTS THE ROUTER."},
 		// MikroMCP parity, 2026-09-21: the RouterOS version upgrade the Packages
 		// page already offers, and a bare reboot, the operator's choice.
-		{Key: "routeros_upgrade_and_reboot", Page: "packages", TypedName: true,
+		{Key: "routeros_upgrade_and_reboot", Page: "packages", Reboots: true,
 			Summary: "Download and install the RouterOS update the router has found (see list_packages " +
 				"for the installed and latest version). THIS REBOOTS THE ROUTER."},
-		{Key: "reboot", Page: "packages", TypedName: true,
+		{Key: "reboot", Page: "packages", Reboots: true,
 			Summary: "Reboot the router. It is unreachable for a minute or two."},
 		// A SCRIPT RUNS CODE: behind codeGate on the Scripts page, and for the
-		// assistant also the raw-command gate with the name typed back, as
-		// changing a script's source is (the operator's choice, 2026-09-18).
-		{Key: "script_run", Page: "scripts", Target: "script", TypedName: true,
+		// assistant also the raw-command gate, as changing a script's source is
+		// (the operator's choice, 2026-09-18).
+		{Key: "script_run", Page: "scripts", Target: "script",
 			Summary: "Run one of the router's own scripts, by name, as the Scripts page's Run does. " +
 				"Only when raw commands are enabled for the assistant and a global administrator approves."},
 		{Key: "fetch_url", Page: "files", Target: "url",
@@ -236,9 +237,6 @@ func actionTool(specs []ActionSpec) Tool {
 		}
 		if len(a.Modes) > 0 {
 			fmt.Fprintf(&b, " Pass `mode`: %s.", strings.Join(a.Modes, ", "))
-		}
-		if a.TypedName {
-			b.WriteString(" The operator has to type the router's name to confirm it.")
 		}
 		if a.Credentials {
 			b.WriteString(" The operator types any login it needs in the confirmation.")

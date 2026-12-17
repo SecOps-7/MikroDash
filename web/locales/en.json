@@ -3986,11 +3986,7 @@
       "runTheCommands": "Run the commands",
       "runTheCommand": "Run the command",
       "runItAndReboot": "Run it and reboot",
-      "runIt": "Run it",
-      "typeCode": "This changes code the router runs. Type its name ({{name}}) to confirm.",
-      "typeRun": "This runs code on the router. Type its name ({{name}}) to confirm.",
-      "typeCommand": "This runs a RouterOS command that MikroDash does not check. Type its name ({{name}}) to confirm.",
-      "typeReboot": "This reboots the router. Type its name ({{name}}) to confirm."
+      "runIt": "Run it"
     },
     "dbcleanup": {
       "trafficGraphs": "Traffic graphs",

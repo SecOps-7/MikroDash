@@ -19,7 +19,7 @@ package server
 // can take them back. There is no automatic rollback: RouterOS has none, and a
 // reversal attempted after a failure is a second change nobody approved.
 //
-// A step may not change code: that needs the router's name typed back, alone.
+// A step may not change code: a code change is put to the operator on its own.
 
 import (
 	"encoding/json"
@@ -93,7 +93,7 @@ func (cn *conn) runAIPlanTool(tc aiprovider.ToolCall) string {
 				strings.Join(settableFields(res, editing), ", "))
 		}
 		if namesCode(res, s.Values) {
-			return fmt.Sprintf("Step %d changes RouterOS code, which needs the router's name typed back on "+
+			return fmt.Sprintf("Step %d changes RouterOS code, which is put to the operator on "+
 				"its own: propose it alone with change_row. Nothing was proposed.", n)
 		}
 		req := &resRequest{Resource: res.Key, ID: s.ID, Values: s.Values, Partial: editing}

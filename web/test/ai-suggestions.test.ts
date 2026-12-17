@@ -28,8 +28,7 @@ const doc = makeDoc([
   'aiAgentLog', 'aiAgentInput', 'aiAgentSend', 'aiAgentThinking', 'aiAgentThinkingLabel',
   'aiAgentClear', 'aiAgentEmpty', 'aiAgentModel',
   'aiProposeBox', 'aiProposeWhat', 'aiProposeCmd', 'aiProposeValues', 'aiProposeWarn',
-  'aiProposeApprove', 'aiProposeReject', 'aiProposeTyped', 'aiProposeTypedLabel',
-  'aiProposeConfirm', 'aiProposeCreds', 'aiProposeUser', 'aiProposePass',
+  'aiProposeApprove', 'aiProposeReject', 'aiProposeCreds', 'aiProposeUser', 'aiProposePass',
 ]);
 (global as never as { document: unknown }).document = doc;
 

@@ -102,17 +102,6 @@
                         word-break:break-all;color:var(--text-main)"></pre>
             <div id="aiProposeValues"
                  style="font-size:.71rem;color:var(--text-muted);margin-top:.45rem"></div>
-            <!-- ── THE TYPED-BACK ROUTER NAME ─────────────────────────────────
-                 Shown only for an action that reboots the router, and the same
-                 gate the Packages page uses: the point is to prove the operator
-                 knows which router this is. The server checks it again against
-                 the router's own label; this box cannot be bypassed by sending
-                 the frame directly, because that check is not here. -->
-            <div id="aiProposeTyped" class="ff ai-propose-field" hidden>
-              <label class="sform-label" for="aiProposeConfirm" id="aiProposeTypedLabel"></label>
-              <input id="aiProposeConfirm" class="sform-input" type="text" autocomplete="off" spellcheck="false"/>
-              <div class="ff-help"></div>
-            </div>
             <!-- A LOGIN THE ACTION NEEDS, typed by the operator here and sent on
                  the approval frame only. The model never supplies or sees it. -->
             <div id="aiProposeCreds" class="ff-row ai-propose-field" hidden>

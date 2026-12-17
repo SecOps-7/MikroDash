@@ -131,7 +131,7 @@ func AIConfirmWrites(s Settings) bool {
 //
 // This is ONE of three gates. The others are checked per call and are not
 // settings: the caller must be a global administrator, and every command is put
-// to the operator with the router's name typed back, whatever `aiConfirmWrites`
+// to the operator to approve, whatever `aiConfirmWrites`
 // says. See internal/server's raw command executor.
 func AIAllowRawCommands(s Settings) bool {
 	v, _ := s["aiAllowRawCommands"].(bool)

@@ -189,7 +189,7 @@ func (cn *conn) aiAsk(raw json.RawMessage) {
 	}
 	// THE RAW COMMAND TOOLS, only past the standing gates (ai_raw.go): a
 	// signed-in global administrator with aiAllowRawCommands on. Each call is
-	// still gated, and put to the operator with the router's name typed back.
+	// still gated, and put to the operator to approve.
 	_, rawNote := cn.rawGateNote()
 	rawOn := rawNote == ""
 	if rawOn {
@@ -841,8 +841,8 @@ func aiPreamble(raw bool) string {
 	if raw {
 		commands = "Besides those, run_command and bulk_execute run RouterOS commands you compose, on " +
 			"the selected device. They skip MikroDash's checks, read-back and undo, so use them " +
-			"only for what no other tool covers. Each command is shown to the operator, who types " +
-			"the router's name to run it. Nothing else changes anything."
+			"only for what no other tool covers. Each command is shown to the operator, who " +
+			"approves it before it runs. Nothing else changes anything."
 	}
 	commands += "\nlist_routers reports on the other routers from MikroDash's own records; every " +
 		"other tool acts only on the device selected, and you cannot reach any other."

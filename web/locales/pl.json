@@ -4124,11 +4124,7 @@
       "runTheCommands": "Uruchom polecenia",
       "runTheCommand": "Uruchom polecenie",
       "runItAndReboot": "Uruchom i zrestartuj",
-      "runIt": "Uruchom",
-      "typeCode": "Zmienia to kod uruchamiany przez router. Wpisz jego nazwę ({{name}}), aby potwierdzić.",
-      "typeRun": "Uruchamia to kod na routerze. Wpisz jego nazwę ({{name}}), aby potwierdzić.",
-      "typeCommand": "Uruchamia to polecenie RouterOS, którego MikroDash nie sprawdza. Wpisz jego nazwę ({{name}}), aby potwierdzić.",
-      "typeReboot": "Uruchamia to router ponownie. Wpisz jego nazwę ({{name}}), aby potwierdzić."
+      "runIt": "Uruchom"
     },
     "dbcleanup": {
       "trafficGraphs": "Wykresy ruchu",

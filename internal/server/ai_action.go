@@ -117,32 +117,32 @@ func (cn *conn) raiseAIActionWarned(spec aitools.ActionSpec, target, mode, ack s
 	if shown == nil {
 		shown = map[string]any{}
 	}
-	// WHY the name is typed: script_run runs code; every other typed-name
-	// action reboots. The card says which, and so does the reply to the model.
+	// What the approve button says: script_run runs code, and the reboot-class
+	// actions reboot.
 	reason := ""
-	if spec.TypedName {
+	if spec.Reboots {
 		reason = "reboot"
-		if spec.Key == "script_run" {
-			reason = "run"
-		}
+	}
+	if spec.Key == "script_run" {
+		reason = "run"
 	}
 	EvAIPropose.Send(cn.srv.hub, cn.c, map[string]any{
 		"token": tok, "kind": "action", "action": spec.Key, "label": aiActionLabel(spec, mode),
 		"name": target, "command": aiActionCommand(spec, target, mode),
-		"routerName": cn.rsession.Label, "typedName": spec.TypedName, "typedReason": reason,
+		"reason":      reason,
 		"credentials": spec.Credentials,
 		"warnCode":    warnCode, "warning": shown, "values": map[string]string{},
 	})
 
 	if reason == "run" {
-		return "Waiting for confirmation. MikroDash is asking the operator to confirm this by " +
-			"typing the router's name, because it runs code on the router. It has not run yet: " +
-			"tell them what the script will do."
+		return "Waiting for confirmation. MikroDash is showing the operator this script run in a " +
+			"confirmation dialog, because it runs code on the router. It has not run yet: tell " +
+			"them what the script will do."
 	}
-	if spec.TypedName {
-		return "Waiting for confirmation. MikroDash is asking the operator to confirm this by " +
-			"typing the router's name, because it reboots the router. It has not run yet: tell " +
-			"them what it will do."
+	if spec.Reboots {
+		return "Waiting for confirmation. MikroDash is showing the operator this action in a " +
+			"confirmation dialog. It reboots the router and has not run yet: tell them what it " +
+			"will do."
 	}
 	return "Waiting for confirmation. MikroDash is showing the operator this action in a " +
 		"confirmation dialog, and it runs when they accept it. Tell them what it will do. It " +
@@ -243,19 +243,14 @@ func aiActionCommand(spec aitools.ActionSpec, target, mode string) string {
 }
 
 // actionApproval is what the operator's approval frame carries besides the
-// token: the router name they typed back, and a login an action needs. None of
-// it ever came from the model.
+// token: a login an action needs. None of it ever came from the model.
 type actionApproval struct {
-	Confirm  string `json:"confirm"`
 	User     string `json:"user"`
 	Password string `json:"password"`
 }
 
-// approveAIAction runs an action the operator accepted. `in.Confirm` is the
-// router name they typed, which only the reboot-class actions read — and they
-// check it themselves, against the router's own label.
+// approveAIAction runs an action the operator accepted.
 func (cn *conn) approveAIAction(p *aiWriteProposal, in actionApproval) {
-	confirm := in.Confirm
 	spec, ok := aitools.ActionByKey(p.actionKey)
 	if !ok {
 		cn.aiActionDone(p.actionKey, false, "That action is not available on this build.")
@@ -271,6 +266,12 @@ func (cn *conn) approveAIAction(p *aiWriteProposal, in actionApproval) {
 		cn.aiActionDone(spec.Key, false, "No device is selected.")
 		return
 	}
+	// THE PACKAGES PAGE'S HANDLERS TAKE THE ROUTER'S NAME TYPED BACK, and the
+	// page still asks for it. Here the operator's approval stands in for it:
+	// the proposal is bound to the router it was raised on (takeAIProposal),
+	// so the label is this router's own. Buttons alone, the operator's choice
+	// on 2026-12-17.
+	confirm := cn.rsession.Label
 
 	var out writeOutcome
 	switch spec.Key {
@@ -291,7 +292,7 @@ func (cn *conn) approveAIAction(p *aiWriteProposal, in actionApproval) {
 	case "reboot":
 		out = cn.runReboot(confirm, "agent")
 	case "script_run":
-		out = cn.runScriptAction(p.target, confirm)
+		out = cn.runScriptAction(p.target)
 	case "clock_set":
 		out = cn.runClockSet(p.target, "agent")
 	case "certificate_sign":
@@ -504,17 +505,14 @@ func (cn *conn) runNamedRowAction(res *resource.Resource, name, action string) w
 
 // runScriptAction is an approved script_run. RUNNING A SCRIPT IS RUNNING CODE:
 // the raw-command gate first (a signed-in global administrator, the
-// aiAllowRawCommands setting), then the router's name typed back, then the
-// Scripts page's Run, whose codeGate checks the administrator again.
-func (cn *conn) runScriptAction(name, confirm string) writeOutcome {
+// aiAllowRawCommands setting), then the Scripts page's Run, whose codeGate
+// checks the administrator again.
+func (cn *conn) runScriptAction(name string) writeOutcome {
 	if _, refusal := cn.rawCommandGate("raw.script"); refusal != "" {
 		return writeOutcome{Code: "denied"}
 	}
 	if cn.rsession == nil {
 		return writeOutcome{Code: "unavailable"}
-	}
-	if label := cn.rsession.Label; label == "" || !strings.EqualFold(strings.TrimSpace(confirm), label) {
-		return writeOutcome{Code: "confirm-mismatch", Name: label, Detail: map[string]any{"routerName": label}}
 	}
 	return cn.runNamedRowAction(resource.Script, name, "run")
 }

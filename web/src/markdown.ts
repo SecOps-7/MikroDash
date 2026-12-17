@@ -245,8 +245,12 @@ export function tokenizeRouterOS(src: string): RosToken[] {
   return out;
 }
 
-/** The tokens as nodes. Every branch ends in textContent, as everywhere here. */
-function rosNodes(src: string): DocumentFragment {
+/**
+ * The tokens as nodes, inside an element of class `md-ros`. Every branch ends
+ * in textContent, as everywhere here. The chat's code blocks and the AI
+ * Agent's approval box both colour a command through this.
+ */
+export function rosNodes(src: string): DocumentFragment {
   const frag = document.createDocumentFragment();
   for (const t of tokenizeRouterOS(src)) {
     if (!t.cls) { frag.appendChild(document.createTextNode(t.text)); continue; }

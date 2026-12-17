@@ -4055,11 +4055,7 @@
       "runTheCommands": "Esegui i comandi",
       "runTheCommand": "Esegui il comando",
       "runItAndReboot": "Eseguilo e riavvia",
-      "runIt": "Eseguilo",
-      "typeCode": "Questa operazione modifica codice eseguito dal router. Digita il suo nome ({{name}}) per confermare.",
-      "typeRun": "Questa operazione esegue codice sul router. Digita il suo nome ({{name}}) per confermare.",
-      "typeCommand": "Questa operazione esegue un comando RouterOS che MikroDash non controlla. Digita il suo nome ({{name}}) per confermare.",
-      "typeReboot": "Questa operazione riavvia il router. Digita il suo nome ({{name}}) per confermare."
+      "runIt": "Eseguilo"
     },
     "dbcleanup": {
       "trafficGraphs": "Grafici del traffico",

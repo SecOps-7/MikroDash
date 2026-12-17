@@ -14,7 +14,7 @@ and the declared actions, so a renamed or removed tool fails the build rather th
 |---|---|---|---|
 | `apply_plan` | `plan_changes` | covered | The operator's approval of a plan is the apply: one card, the steps in order through the write pipeline, stopping at the first that fails or is flagged. |
 | `bandwidth_test` | `run_action:bandwidth_test` | covered | Always proposed; the approver types the far login. |
-| `bulk_execute` | `bulk_execute` | covered | Advertised only to a signed-in global administrator with Settings → AI → raw commands on; approved once with the router's name typed back. |
+| `bulk_execute` | `bulk_execute` | covered | Advertised only to a signed-in global administrator with Settings → AI → raw commands on; approved once in the confirmation box. |
 | `check_router_health` | `list_system_status` | covered | CPU, memory, storage, temperature and uptime, re-read when stale; also in every prompt's context. |
 | `create_backup` | `run_action:backup_run` | covered |  |
 | `delete_file` | `change_row:file` | covered | Create (text, up to 60000 bytes) and delete; a name that would run (*.auto.*) or install (.npk) is refused by the fileName guard. |
@@ -103,7 +103,7 @@ and the declared actions, so a renamed or removed tool fails the build rather th
 | `manage_ntp_client` | `change_row:ntpClient`, `change_row:ntpServer` | covered |  |
 | `manage_ovpn_client` | `change_row:ovpnClient` | covered | Guarded by selfPath and tunnelDefault. |
 | `manage_ovpn_server` | `change_row:ovpnServer` | covered |  |
-| `manage_package` | `run_action:packages_schedule`, `run_action:packages_apply_and_reboot` | covered | Apply needs the router's name typed back. |
+| `manage_package` | `run_action:packages_schedule`, `run_action:packages_apply_and_reboot` | covered | Apply is approved in the confirmation box. |
 | `manage_ppp_profile` | `change_row:pppProfile` | covered |  |
 | `manage_pppoe_client` | `change_row:pppoeClient` | covered | Guarded by selfPath and tunnelDefault. |
 | `manage_queue` | `change_row:simpleQueue`, `change_row:queueTree` | covered | Guarded by queueThrottle. |
@@ -112,7 +112,7 @@ and the declared actions, so a renamed or removed tool fails the build rather th
 | `manage_routing_table` | `change_row:routingTable` | covered | Guarded by tableInUse. |
 | `manage_scheduled_job` | `change_row:scheduler` | covered | On-event behind codeGate. |
 | `manage_script` | `change_row:script` | covered | Source behind codeGate. |
-| `manage_upgrade` | `run_action:routeros_upgrade_and_reboot`, `run_action:firmware_upgrade_and_reboot` | covered | Both need the router's name typed back. |
+| `manage_upgrade` | `run_action:routeros_upgrade_and_reboot`, `run_action:firmware_upgrade_and_reboot` | covered | Both are approved in the confirmation box. |
 | `manage_user` | `change_row:rosUser` | covered | Guarded by selfAccount. |
 | `manage_user_group` | `change_row:rosGroup` | covered | Guarded by selfAccount. |
 | `manage_vlan` | `change_row:vlan` | covered |  |
@@ -122,10 +122,10 @@ and the declared actions, so a renamed or removed tool fails the build rather th
 | `manage_wireguard_peer` | `change_row:wgPeer`, `run_action:wireguard_show_config` | covered | The client configuration opens in the approving operator's browser; the model never receives it. |
 | `ping` | `ping` | covered | Bounded: up to 10 packets. |
 | `plan_changes` | `plan_changes` | covered | Up to 10 create, edit or delete steps; code changes are refused in a plan. |
-| `reboot` | `run_action:reboot` | covered | The router's name typed back; also the Packages page's Reboot button. |
+| `reboot` | `run_action:reboot` | covered | Approved in the confirmation box; also the Packages page's Reboot button. |
 | `rollback_change` | `change_row` | covered | Its `undo: true`: the assistant's own newest change to a resource, through the page's undo path, always approved. |
-| `run_command` | `run_command` | covered | As bulk_execute: every command typed back. |
-| `run_script` | `run_action:script_run` | covered | Behind the raw-command gate and codeGate, with the router's name typed back. |
+| `run_command` | `run_command` | covered | As bulk_execute: every command approved. |
+| `run_script` | `run_action:script_run` | covered | Behind the raw-command gate and codeGate, approved in the confirmation box. |
 | `set_system_clock` | `run_action:clock_set` | covered | Date and time in the router's own time zone, validated strictly (RouterOS wraps a time out of range instead of refusing it); always proposed. The Clock page itself still writes only the time zone. |
 | `torch` | `run_action:torch` | covered | Always proposed; 5 seconds. |
 | `traceroute` | `traceroute` | covered | Bounded: up to 30 hops. |

@@ -3986,11 +3986,7 @@
       "runTheCommands": "Die Befehle ausführen",
       "runTheCommand": "Den Befehl ausführen",
       "runItAndReboot": "Ausführen und neu starten",
-      "runIt": "Ausführen",
-      "typeCode": "Dies ändert Code, den der Router ausführt. Geben Sie seinen Namen ({{name}}) zur Bestätigung ein.",
-      "typeRun": "Dies führt Code auf dem Router aus. Geben Sie seinen Namen ({{name}}) zur Bestätigung ein.",
-      "typeCommand": "Dies führt einen RouterOS-Befehl aus, den MikroDash nicht prüft. Geben Sie seinen Namen ({{name}}) zur Bestätigung ein.",
-      "typeReboot": "Dies startet den Router neu. Geben Sie seinen Namen ({{name}}) zur Bestätigung ein."
+      "runIt": "Ausführen"
     },
     "dbcleanup": {
       "trafficGraphs": "Verkehrsdiagramme",

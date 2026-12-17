@@ -3917,11 +3917,7 @@
       "runTheCommands": "Jalankan perintah-perintah",
       "runTheCommand": "Jalankan perintah",
       "runItAndReboot": "Jalankan dan reboot",
-      "runIt": "Jalankan",
-      "typeCode": "Ini mengubah kode yang dijalankan router. Ketik namanya ({{name}}) untuk mengonfirmasi.",
-      "typeRun": "Ini menjalankan kode di router. Ketik namanya ({{name}}) untuk mengonfirmasi.",
-      "typeCommand": "Ini menjalankan perintah RouterOS yang tidak diperiksa MikroDash. Ketik namanya ({{name}}) untuk mengonfirmasi.",
-      "typeReboot": "Ini me-reboot router. Ketik namanya ({{name}}) untuk mengonfirmasi."
+      "runIt": "Jalankan"
     },
     "dbcleanup": {
       "trafficGraphs": "Grafik lalu lintas",

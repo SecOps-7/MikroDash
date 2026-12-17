@@ -135,17 +135,16 @@ func (cn *conn) raiseAIRawCommand(cmd rawcmd.Command) string {
 	}
 	EvAIPropose.Send(cn.srv.hub, cn.c, map[string]any{
 		"token": tok, "kind": "command", "action": kind, "label": "RouterOS command",
-		"name": cmd.Menu, "command": cmd.Text, "routerName": cn.rsession.Label,
-		"typedName": true, "typedReason": "command",
+		"name": cmd.Menu, "command": cmd.Text, "reason": "command",
 		"warnCode": "", "warning": map[string]any{}, "values": map[string]string{},
 	})
-	return "Waiting for confirmation. MikroDash is asking the operator to confirm this command by " +
-		"typing the router's name; raw commands are always confirmed, reads included. It has not " +
+	return "Waiting for confirmation. MikroDash is showing the operator this command in a " +
+		"confirmation dialog; raw commands are always confirmed, reads included. It has not " +
 		"run yet: tell them exactly what it will do."
 }
 
 // approveAIRawCommand runs a command the operator accepted.
-func (cn *conn) approveAIRawCommand(p *aiWriteProposal, confirm string) {
+func (cn *conn) approveAIRawCommand(p *aiWriteProposal) {
 	cmd := *p.raw
 	done := func(applied bool, text string) {
 		cn.aiWritten(map[string]any{
@@ -159,10 +158,6 @@ func (cn *conn) approveAIRawCommand(p *aiWriteProposal, confirm string) {
 		return
 	}
 	name := cn.rsession.Label
-	if name == "" || !strings.EqualFold(strings.TrimSpace(confirm), name) {
-		done(false, "Not run: the router's name was not typed back correctly.")
-		return
-	}
 
 	var rows []routeros.Reply
 	// THE RATE LIMIT IS THE WRITE LIMIT, and it applies to a read too: a loop of
@@ -241,8 +236,7 @@ func rawOutput(rows []routeros.Reply) string {
 // Six commands confirmed one at a time is six dialogs, and the sixth is answered
 // without being read — which is how a confirmation becomes furniture. The plan is
 // shown WHOLE, in order, and answered once: the operator reads six lines instead
-// of six dialogs, and the gates are otherwise the raw command's own, including
-// the router's name typed back.
+// of six dialogs, and the gates are otherwise the raw command's own.
 //
 // ── PARSED WHOLE, BEFORE ANYTHING RUNS ──────────────────────────────────────
 //
@@ -308,12 +302,11 @@ func (cn *conn) raiseAIPlan(plan []rawcmd.Command) string {
 	EvAIPropose.Send(cn.srv.hub, cn.c, map[string]any{
 		"token": tok, "kind": "command", "action": "plan",
 		"label": fmt.Sprintf("RouterOS plan, %d commands", len(plan)),
-		"name":  "", "command": planText(plan), "routerName": cn.rsession.Label,
-		"typedName": true, "typedReason": "command",
+		"name":  "", "command": planText(plan), "reason": "command",
 		"warnCode": "", "warning": map[string]any{}, "values": map[string]string{},
 	})
 	return fmt.Sprintf("Waiting for confirmation. MikroDash is showing the operator all %d "+
-		"commands as one plan, to confirm by typing the router's name. They run in order and stop "+
+		"commands as one plan in a confirmation dialog. They run in order and stop "+
 		"at the first failure. Nothing has run yet: tell them what the plan does.", len(plan))
 }
 
@@ -338,7 +331,7 @@ type planStep struct {
 }
 
 // approveAIPlan runs a plan the operator accepted.
-func (cn *conn) approveAIPlan(p *aiWriteProposal, confirm string) {
+func (cn *conn) approveAIPlan(p *aiWriteProposal) {
 	plan := p.plan
 	done := func(applied bool, text string) {
 		cn.aiWritten(map[string]any{
@@ -350,10 +343,6 @@ func (cn *conn) approveAIPlan(p *aiWriteProposal, confirm string) {
 		return
 	}
 	name := cn.rsession.Label
-	if name == "" || !strings.EqualFold(strings.TrimSpace(confirm), name) {
-		done(false, "Not run: the router's name was not typed back correctly.")
-		return
-	}
 
 	steps := make([]planStep, 0, len(plan))
 	failed := false

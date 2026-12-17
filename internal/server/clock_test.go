@@ -42,7 +42,7 @@ func TestTheClockActionShowsWhatItWillSend(t *testing.T) {
 	if !ok {
 		t.Fatal("clock_set is not in the catalogue")
 	}
-	if spec.Page != "clock" || spec.Target == "" || spec.TypedName {
+	if spec.Page != "clock" || spec.Target == "" || spec.Reboots {
 		t.Errorf("clock_set is declared as %+v", spec)
 	}
 	if got := aiActionCommand(spec, "2026-09-22T14:05", ""); got != "/system/clock/set date=2026-09-22 time=14:05:00" {

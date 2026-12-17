@@ -78,37 +78,23 @@ func TestEveryDeclaredActionHasAHandler(t *testing.T) {
 	}
 }
 
-// TestEveryRebootActionIsConfirmedByTypedName.
+// TestTheModelCannotAnswerItsOwnConfirmation.
 //
-// Every action marked TypedName must reach a handler that compares the operator's
-// typed word with the router's own label. Re-aimed 2026-09-21: the set was the
-// two reboot-class actions; it is now the four that reboot plus script_run,
-// which runs code (the operator's choice), and its handler takes the target too. The word travels on the APPROVAL
-// frame: `run_action` declares no `confirm` argument, so a model cannot answer
-// its own confirmation, and a branch that dropped it would apply a reboot on one
-// press.
-func TestEveryRebootActionIsConfirmedByTypedName(t *testing.T) {
-	src, err := os.ReadFile("ai_action.go")
-	if err != nil {
-		t.Fatal(err)
-	}
-	body := string(src)
-	typed := 0
+// RE-AIMED 2026-12-17. This was TestEveryRebootActionIsConfirmedByTypedName: the
+// four actions that reboot and script_run wanted the router's name typed back.
+// The operator chose buttons alone, so what is pinned now is the part that
+// still matters: the four reboot-class actions are marked, and `run_action`
+// offers the model no `confirm` argument, so approving stays the operator's.
+func TestTheModelCannotAnswerItsOwnConfirmation(t *testing.T) {
+	reboots := 0
 	for _, a := range aitools.Actions() {
-		if !a.TypedName {
-			continue
-		}
-		typed++
-		re := regexp.MustCompile(`case "` + a.Key + `":\s*\n\s*out = cn\.run\w+\([^)\n]*\bconfirm\b[^)\n]*\)`)
-		if !re.MatchString(body) {
-			t.Errorf("action %q reboots the router; its branch must pass the operator's typed "+
-				"`confirm` to its handler", a.Key)
+		if a.Reboots {
+			reboots++
 		}
 	}
-	if typed != 5 {
-		t.Errorf("%d actions are marked TypedName; the four that reboot and script_run should be", typed)
+	if reboots != 4 {
+		t.Errorf("%d actions are marked Reboots; the four that reboot should be", reboots)
 	}
-	// And the tool itself must not offer the model a way to supply it.
 	for _, tool := range aitools.All() {
 		if tool.Name != aitools.ActionToolName {
 			continue
@@ -121,10 +107,9 @@ func TestEveryRebootActionIsConfirmedByTypedName(t *testing.T) {
 	}
 }
 
-// TestARebootActionApprovedWithTheWrongNameDoesNotRun. The gate, exercised
-// rather than read: an approval carrying the wrong word is refused, and the
-// proposal is spent either way so it cannot be retried with a guess.
-func TestARebootActionApprovedWithTheWrongNameDoesNotRun(t *testing.T) {
+// TestAnActionProposalIsSpentWhenTaken. A token is single use: taking it
+// removes it, so an approval cannot be replayed.
+func TestAnActionProposalIsSpentWhenTaken(t *testing.T) {
 	cn := &conn{proposals: map[string]*aiWriteProposal{}}
 	cn.proposals["tok"] = &aiWriteProposal{
 		token: "tok", actionKey: "packages_apply_and_reboot", raisedAt: time.Now()}
@@ -133,7 +118,7 @@ func TestARebootActionApprovedWithTheWrongNameDoesNotRun(t *testing.T) {
 		t.Fatal("the action proposal was not stored as one")
 	}
 	if len(cn.proposals) != 0 {
-		t.Error("the token survived being used, so a wrong guess can be retried")
+		t.Error("the token survived being used, so an approval can be replayed")
 	}
 }
 

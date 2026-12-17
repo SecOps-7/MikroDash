@@ -3917,11 +3917,7 @@
       "runTheCommands": "运行这些命令",
       "runTheCommand": "运行命令",
       "runItAndReboot": "运行并重启",
-      "runIt": "运行它",
-      "typeCode": "这会更改路由器运行的代码。请输入它的名称（{{name}}）以确认。",
-      "typeRun": "这会在路由器上运行代码。请输入它的名称（{{name}}）以确认。",
-      "typeCommand": "这会运行一条 MikroDash 不检查的 RouterOS 命令。请输入它的名称（{{name}}）以确认。",
-      "typeReboot": "这会重启路由器。请输入它的名称（{{name}}）以确认。"
+      "runIt": "运行它"
     },
     "dbcleanup": {
       "trafficGraphs": "流量图",

@@ -27,7 +27,7 @@
 import type { Socket } from '../socket';
 import { el } from '../dom';
 import { paletteCss } from '../palette';
-import { renderMarkdown } from '../markdown';
+import { renderMarkdown, rosNodes } from '../markdown';
 import { warningText } from '../resource';
 import { t, onLangChange, currentLanguage } from '../i18n';
 
@@ -318,18 +318,10 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
   // afresh - so approving is not replaying a decision, it is making one.
   let proposal = '';
 
-  // The router name an action proposal wants typed back, "" when it wants none.
-  let proposalTyped = '';
-
   function closeProposal(): void {
     proposal = '';
-    proposalTyped = '';
     const box = el('aiProposeBox');
     if (box) box.hidden = true;
-    const typed = el('aiProposeTyped');
-    if (typed) typed.hidden = true;
-    const confirm = el<HTMLInputElement>('aiProposeConfirm');
-    if (confirm) confirm.value = '';
     // THE LOGIN GOES WITH THE DIALOG, answered or not.
     const creds = el('aiProposeCreds');
     if (creds) creds.hidden = true;
@@ -337,18 +329,6 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
     if (user) user.value = '';
     const pass = el<HTMLInputElement>('aiProposePass');
     if (pass) pass.value = '';
-  }
-
-  /** The approve button is live only once a typed name, if one is wanted, matches. */
-  function syncApprove(): void {
-    const approve = el<HTMLButtonElement>('aiProposeApprove');
-    if (!approve) return;
-    if (!proposalTyped) {
-      approve.disabled = false;
-      return;
-    }
-    const got = (el<HTMLInputElement>('aiProposeConfirm')?.value || '').trim().toLowerCase();
-    approve.disabled = got !== proposalTyped.trim().toLowerCase();
   }
 
   socket.on('ai:propose', (d) => {
@@ -385,8 +365,21 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
             (d.name ? ' \u2014 ' + d.name : ''))
         : verbed;
     }
+    // COLOURED AS THE CHAT COLOURS A COMMAND: the same tokenizer and the same
+    // `md-ros` classes, so a command reads the same in the answer and in the
+    // box that runs it. The tokens partition the text, so what is shown is
+    // still the command exactly.
     const cmd = el('aiProposeCmd');
-    if (cmd) cmd.textContent = d.command || t('pages.aiAgent.noCommand');
+    if (cmd) {
+      cmd.textContent = '';
+      if (d.command) {
+        cmd.className = 'md-ros';
+        cmd.appendChild(rosNodes(d.command));
+      } else {
+        cmd.className = '';
+        cmd.textContent = t('pages.aiAgent.noCommand');
+      }
+    }
 
     const vals = el('aiProposeValues');
     if (vals) {
@@ -426,36 +419,12 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
         : d.action === 'move' ? t('pages.aiAgent.moveIt')
         : d.action === 'undo' ? t('pages.aiAgent.undoIt')
         : d.kind === 'plan' ? t('pages.aiAgent.applyThePlan')
-        : d.typedReason === 'code' ? t('pages.aiAgent.applyThisCodeChange')
-        : d.typedReason === 'run' ? t('pages.aiAgent.runTheScript')
-        : d.typedReason === 'command' ? (d.action === 'plan' ? t('pages.aiAgent.runTheCommands') : t('pages.aiAgent.runTheCommand'))
-        : d.typedName ? t('pages.aiAgent.runItAndReboot')
+        : d.reason === 'code' ? t('pages.aiAgent.applyThisCodeChange')
+        : d.reason === 'run' ? t('pages.aiAgent.runTheScript')
+        : d.reason === 'command' ? (d.action === 'plan' ? t('pages.aiAgent.runTheCommands') : t('pages.aiAgent.runTheCommand'))
+        : d.reason === 'reboot' ? t('pages.aiAgent.runItAndReboot')
         : isAction ? t('pages.aiAgent.runIt') : t('pages.aiAgent.applyThisChange');
     }
-
-    // ── THE SECOND GATE, FOR AN ACTION THAT REBOOTS ────────────────────────
-    //
-    // The same one the Packages page uses, and for the same reason: the point is
-    // to prove the operator knows which router this is. The word is sent on the
-    // approval frame and checked SERVER-SIDE against the router's own label, so
-    // this box is a prompt rather than the check.
-    proposalTyped = d.typedName ? (d.routerName || '') : '';
-    const typed = el('aiProposeTyped');
-    if (typed) typed.hidden = !proposalTyped;
-    const label = el('aiProposeTypedLabel');
-    if (label && proposalTyped) {
-      // WHY a name is asked for is part of the prompt: a code change does not
-      // reboot anything, and saying it does would train people to skim both.
-      const vars = { name: proposalTyped };
-      label.textContent = d.typedReason === 'code'
-        ? t('pages.aiAgent.typeCode', vars)
-        : d.typedReason === 'run'
-          ? t('pages.aiAgent.typeRun', vars)
-          : d.typedReason === 'command'
-          ? t('pages.aiAgent.typeCommand', vars)
-          : t('pages.aiAgent.typeReboot', vars);
-    }
-    syncApprove();
 
     // A login the action needs, typed here by the operator: see aitools/actions.go.
     const creds = el('aiProposeCreds');
@@ -475,9 +444,7 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
   el<HTMLButtonElement>('aiProposeApprove')?.addEventListener('click', () => {
     if (!proposal) return;
     const token = proposal;
-    const confirm = (el<HTMLInputElement>('aiProposeConfirm')?.value || '').trim();
     const frame: Record<string, string> = { token };
-    if (confirm) frame.confirm = confirm;
     if (!el('aiProposeCreds')?.hidden) {
       frame.user = (el<HTMLInputElement>('aiProposeUser')?.value || '').trim();
       frame.password = el<HTMLInputElement>('aiProposePass')?.value || '';
@@ -500,7 +467,6 @@ export function initAiAgentPage(socket: Socket, isVisible: (page: string) => boo
   // The markup is composed into the document at build time, so these elements
   // exist from the start; the guards are for the tests, which mount the module
   // against a partial DOM.
-  el<HTMLInputElement>('aiProposeConfirm')?.addEventListener('input', syncApprove);
   sendBtn()?.addEventListener('click', send);
   // A SUGGESTION IS A QUESTION TYPED FOR YOU: it goes through the input and
   // send(), so it is refused while an answer is pending, like any other.

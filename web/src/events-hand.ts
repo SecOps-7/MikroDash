@@ -195,12 +195,8 @@ export interface HandEvents {
     command: string;
     /** "action" for a run_action proposal, "plan" for plan_changes; absent or "row" for a change_row one. */
     kind?: string;
-    /** A reboot-class action: the router's name must be typed to confirm it. */
-    typedName?: boolean;
-    /** Why the name is typed: "reboot", "run" (a script), "code" (a code edit) or "command" (a raw command). */
-    typedReason?: string;
-    /** The router's own label, which the typed name is compared with. */
-    routerName?: string;
+    /** What the approve button says: "reboot", "run" (a script), "code" (a code edit) or "command" (a raw command). */
+    reason?: string;
     /** The action logs in elsewhere: the operator types the user and password. */
     credentials?: boolean;
     /** Present only when a guard warned. The dialog must then always be shown. */

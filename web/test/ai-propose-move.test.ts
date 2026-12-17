@@ -39,8 +39,7 @@ const doc = makeDoc([
   'aiAgentLog', 'aiAgentInput', 'aiAgentSend', 'aiAgentThinking', 'aiAgentThinkingLabel',
   'aiAgentClear', 'aiAgentEmpty', 'aiAgentModel',
   'aiProposeBox', 'aiProposeWhat', 'aiProposeCmd', 'aiProposeValues', 'aiProposeWarn',
-  'aiProposeApprove', 'aiProposeReject', 'aiProposeTyped', 'aiProposeTypedLabel',
-  'aiProposeConfirm', 'aiProposeCreds', 'aiProposeUser', 'aiProposePass',
+  'aiProposeApprove', 'aiProposeReject', 'aiProposeCreds', 'aiProposeUser', 'aiProposePass',
 ]);
 (global as never as { document: unknown }).document = doc;
 
@@ -76,7 +75,6 @@ ok(el('aiProposeValues').textContent.includes('moves ='),
   `the destination is not shown: ${JSON.stringify(el('aiProposeValues').textContent)}`);
 // A move asks for no typed name and no login: those belong to the reboot-class
 // actions, and offering them here would train people to type past them.
-ok(el('aiProposeTyped').hidden === true, 'a move asked for the router name to be typed');
 ok(el('aiProposeApprove').disabled === false, 'Approve was dead for a move');
 
 // ── 2. THE CONTROLS. An edit and a delete are unchanged by the new branch ───

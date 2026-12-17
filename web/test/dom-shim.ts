@@ -282,9 +282,12 @@ function makeDoc(ids, opts) {
     // fresh nodes, so a diffing renderer's "reuse the existing row" path cannot
     // be exercised. Any element built this way must NOT be compared by a gate -
     // it would be comparing the shim's approximation, not the page.
+    // The child's TEXT is kept too, so a box filled node by node (the
+    // assistant's coloured command) still reads back what it shows.
     n.appendChild = (child) => {
       n.innerHTML = store.innerHTML + (child && child.outerHTML !== undefined
         ? child.outerHTML : (child && child.innerHTML) || '');
+      if (child && child.textContent) store.textContent += child.textContent;
       return child;
     };
     // `remove` exists on every element. The shim keeps no parent pointer, so
@@ -514,6 +517,10 @@ function makeDoc(ids, opts) {
     // here - the shim does not model namespaces, and a gate that COMPARED SVG
     // built this way would be comparing the shim's approximation (see rule 8).
     createElementNS: () => mk(''),
+    // A fragment and a text node, so a renderer that builds through them (the
+    // chat's RouterOS highlighter) finishes. Not compared: see rule 8.
+    createDocumentFragment: () => mk(''),
+    createTextNode: (text) => ({ outerHTML: '', textContent: String(text) }),
     dispatch(ev, target) { for (const fn of listeners[ev] || []) fn({ target }); },
     // A page that ANNOUNCES something - `document.dispatchEvent(new
     // CustomEvent('mikrodash:...'))` - must be able to, or it throws partway

@@ -362,14 +362,12 @@ func (cn *conn) raiseAIProposal(res *resource.Resource, req *resRequest,
 		"warnCode": warnCode, "warning": warning, "values": shown,
 	}
 	if code {
-		propose["typedName"] = true
-		propose["typedReason"] = "code"
-		propose["routerName"] = cn.rsession.Label
+		propose["reason"] = "code"
 	}
 	EvAIPropose.Send(cn.srv.hub, cn.c, propose)
 	if code {
-		return "Waiting for confirmation. This changes code the router runs, so MikroDash is " +
-			"asking the operator to type the router's name to confirm it. It has not been " +
+		return "Waiting for confirmation. This changes code the router runs, and MikroDash is " +
+			"showing it to the operator in a confirmation dialog. It has not been " +
 			"applied yet: tell them what the code does."
 	}
 
@@ -399,19 +397,11 @@ func (cn *conn) raiseAIProposal(res *resource.Resource, req *resRequest,
 func (cn *conn) aiWriteApprove(raw json.RawMessage) {
 	p := cn.takeAIProposal(raw)
 	if p != nil && len(p.plan) > 0 {
-		var in struct {
-			Confirm string `json:"confirm"`
-		}
-		_ = json.Unmarshal(raw, &in)
-		cn.approveAIPlan(p, in.Confirm)
+		cn.approveAIPlan(p)
 		return
 	}
 	if p != nil && p.raw != nil {
-		var in struct {
-			Confirm string `json:"confirm"`
-		}
-		_ = json.Unmarshal(raw, &in)
-		cn.approveAIRawCommand(p, in.Confirm)
+		cn.approveAIRawCommand(p)
 		return
 	}
 	if p != nil && p.rowPlan != nil {
@@ -419,8 +409,8 @@ func (cn *conn) aiWriteApprove(raw json.RawMessage) {
 		return
 	}
 	if p != nil && p.actionKey != "" {
-		// The operator's typed-back router name, and a login the action needs,
-		// travel on THIS frame, never on the tool call: see aitools/actions.go.
+		// A login the action needs travels on THIS frame, never on the tool
+		// call: see aitools/actions.go.
 		var in actionApproval
 		_ = json.Unmarshal(raw, &in)
 		cn.approveAIAction(p, in)
@@ -456,23 +446,12 @@ func (cn *conn) aiWriteApprove(raw json.RawMessage) {
 	// router as it is at this moment. `ack` carries the fingerprint of the
 	// warning the operator was shown, so a guard whose verdict has CHANGED since
 	// then gates again rather than being waved through.
-	// A CODE CHANGE needs the gate passed again and the router's name typed back,
-	// on THIS frame, as run_command's approval does.
+	// A CODE CHANGE needs the raw-command gate passed again, as run_command's
+	// approval does.
 	if p.code {
-		var in struct {
-			Confirm string `json:"confirm"`
-		}
-		_ = json.Unmarshal(raw, &in)
 		if _, refusal := cn.rawCommandGate("raw.code"); refusal != "" {
 			cn.aiWritten(map[string]any{
 				"applied": false, "resource": res.Key, "name": "", "text": refusal,
-			})
-			return
-		}
-		if name := cn.rsession.Label; name == "" || !strings.EqualFold(strings.TrimSpace(in.Confirm), name) {
-			cn.aiWritten(map[string]any{
-				"applied": false, "resource": res.Key, "name": "",
-				"text": "Not applied: the router's name was not typed back correctly.",
 			})
 			return
 		}
