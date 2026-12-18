@@ -60,7 +60,7 @@ export const CATEGORIES: { key: string; label: () => string }[] = [
 ];
 
 /** The external generator. A plain link that never carries data. */
-export const GENERATOR_URL = 'https://zille-skill-mikrotik.lovable.app/';
+export const GENERATOR_URL = 'https://extremehosting.nl/configurator/en/mikrotik';
 
 /** Each category's glyph: a 24px stroke icon. */
 const GLYPHS: Record<string, string> = {
