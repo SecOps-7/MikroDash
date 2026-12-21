@@ -21,6 +21,13 @@ package db
 // internal/verify/identity_test.go): a rename must not detach a person from
 // what they saved.
 //
+// ── AN ID IS NEVER REUSED ───────────────────────────────────────────────────
+//
+// AUTOINCREMENT, because a device names its layout by id in routers.json and
+// a delete leaves that name behind (it then reads as none). Plain INTEGER
+// PRIMARY KEY hands the highest deleted id to the next insert, which would
+// silently give those devices somebody's new layout.
+//
 // ── data IS OPAQUE ──────────────────────────────────────────────────────────
 //
 // `{"cards": [...]}`, the shape the dashboard route has always stored. Nothing
@@ -36,7 +43,7 @@ import (
 
 const dashLayoutsDDL = `
 CREATE TABLE IF NOT EXISTS dashboard_layouts (
-  id         INTEGER PRIMARY KEY,
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
   name       TEXT    NOT NULL UNIQUE COLLATE NOCASE,
   data       TEXT    NOT NULL,
   created_by TEXT    NOT NULL,

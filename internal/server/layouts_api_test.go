@@ -300,7 +300,7 @@ INSERT INTO roles (id, name) VALUES ('devmgr', 'Device manager');
 INSERT INTO role_pages (role_id, page, access) VALUES
   ('devmgr', 'dashboard', 'read'), ('devmgr', 'devices', 'write');
 CREATE TABLE IF NOT EXISTS dashboard_layouts (
-  id         INTEGER PRIMARY KEY,
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
   name       TEXT    NOT NULL UNIQUE COLLATE NOCASE,
   data       TEXT    NOT NULL,
   created_by TEXT    NOT NULL,

@@ -116,3 +116,23 @@ CREATE TABLE IF NOT EXISTS user_layouts (
           PRIMARY KEY (user_id, kind)
         );
 `
+
+// TestADeletedLayoutsIdIsNeverGivenToAnother: devices name a layout by id and
+// keep the name after a delete, so the next layout must not inherit it.
+func TestADeletedLayoutsIdIsNeverGivenToAnother(t *testing.T) {
+	d := dashLayoutDB(t)
+	a, err := d.CreateDashLayout("A", map[string]any{"cards": []any{}}, "u1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.DeleteDashLayout(a); err != nil {
+		t.Fatal(err)
+	}
+	b, err := d.CreateDashLayout("B", map[string]any{"cards": []any{}}, "u1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b == a {
+		t.Fatalf("the new layout was given the deleted one's id %d", a)
+	}
+}

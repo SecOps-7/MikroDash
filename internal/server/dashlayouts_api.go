@@ -351,7 +351,9 @@ func (s *Server) mayManageEveryUser(w http.ResponseWriter, sess *Session, id int
 	devs, _ := s.store.Devices()
 	for _, d := range devs {
 		if d.DashboardLayout == id && !s.mayManageRouter(sess, d.ID) {
-			writeJSONErr(w, http.StatusForbidden, "That layout is used by a device you cannot manage.")
+			// THE SAME 403 AS EVERY OTHER REFUSAL: saying why would tell the
+			// caller a device outside their scope uses this layout.
+			writeJSONErr(w, http.StatusForbidden, "Not permitted")
 			return false
 		}
 	}
