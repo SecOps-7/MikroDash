@@ -161,15 +161,19 @@ func (s *Server) shareRouterOK(id string) bool {
 
 // shareLayout snapshots the creator's saved Dashboard layout, or "" for the
 // default one.
-func (s *Server) shareLayout(choice string, sess *Session) string {
+func (s *Server) shareLayout(choice string, sess *Session, routerID string) string {
 	if choice != "mine" || s.auditDB == nil {
 		return ""
 	}
-	blob, err := s.auditDB.Layout(s.userIDFor(sess.Username), "dashboard")
-	if err != nil || len(blob) == 0 {
+	// THE LAYOUT THIS DEVICE SHOWS ITS CREATOR (#181), not their default: a
+	// share of a switch would otherwise carry the router's arrangement. The
+	// shared row and the built-in layout are what a share without a snapshot
+	// shows anyway, so neither is copied.
+	res := s.resolveDashLayout(s.userIDFor(sess.Username), routerID)
+	if res.Source == "shared" || res.Source == "builtin" || len(res.Blob) == 0 {
 		return ""
 	}
-	return string(blob)
+	return string(res.Blob)
 }
 
 // buildShareLink validates a body into a row. It is the one validation path,
@@ -217,7 +221,7 @@ func (s *Server) buildShareLink(b shareBody, sess *Session, now time.Time) (db.S
 			return l, err
 		}
 		if page == "dashboard" {
-			l.Layout = s.shareLayout(b.Layout, sess)
+			l.Layout = s.shareLayout(b.Layout, sess, b.RouterID)
 		}
 	case sharelink.KindFeed:
 		if !s.shareRouterOK(b.RouterID) {
@@ -229,14 +233,13 @@ func (s *Server) buildShareLink(b shareBody, sess *Session, now time.Time) (db.S
 		if err := sharelink.CheckSlides(b.Slides); err != nil {
 			return l, err
 		}
-		layout := s.shareLayout(b.Layout, sess)
 		for i, sl := range b.Slides {
 			if !s.shareRouterOK(sl.RouterID) {
 				return l, errors.New("slide " + strconv.Itoa(i+1) + ": choose a router")
 			}
 			ds := db.ShareSlide{Page: sl.Page, RouterID: sl.RouterID, Seconds: sl.Secs}
 			if sl.Page == "dashboard" {
-				ds.Layout = layout
+				ds.Layout = s.shareLayout(b.Layout, sess, sl.RouterID)
 			}
 			l.Slides = append(l.Slides, ds)
 		}

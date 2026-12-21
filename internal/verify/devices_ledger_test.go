@@ -27,6 +27,7 @@ var devicesCallers = map[string]string{
 	"internal/server/devices_overview.go": "the connectivity strip, which a switch has as a router does",
 	"internal/server/switches.go":         "deviceRecord: one record of either kind, for the switch routes and delete",
 	"internal/server/routers_import.go":   "the bulk import's duplicate check covers switches too",
+	"internal/server/dashlayouts_api.go":  "a switch is assigned a dashboard layout and managed as a router is (#181)",
 }
 
 func TestEveryDevicesCallerIsRecorded(t *testing.T) {

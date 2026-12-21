@@ -120,6 +120,17 @@ var identityColumns = []identityColumn{
 			"someone approves it; copied, never re-resolved, so it stays an id.",
 	},
 	{
+		column: "user_device_layouts.user_id, user_layouts.user_id", kind: "id",
+		file: "internal/server/dashlayouts_api.go", site: "user := s.layoutUser(sess)", sites: 3,
+		why: "a person's dashboard arrangement for one device, its Reset, and Save as my " +
+			"default (#181). The id, as the nav preference's row is, so a rename keeps them.",
+	},
+	{
+		column: "dashboard_layouts.created_by, dashboard_layouts.updated_by", kind: "id",
+		file: "internal/server/dashlayouts_api.go", site: ", s.layoutUser(sess))", sites: 2,
+		why: "who made and who last changed a named dashboard layout (#181): create and update.",
+	},
+	{
 		column: "sso_identities.user_id", kind: "id",
 		file: "internal/server/sso_login.go", site: "UpsertSSOIdentity(row.ID, v.Subject, userID)",
 		sites: 1,

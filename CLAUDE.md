@@ -142,7 +142,8 @@ bytes; the envelope is `iv‖tag‖ciphertext` while Go's `Open` wants `cipherte
 `cmd/compat` checks all three against a real `/data`.
 
 **Database identity columns have no blanket rule.** `grants.principal_id`, `audit_events.actor_id`,
-`user_layouts.user_id`, `report_schedules.created_by`, `cfg_templates.created_by` and
+`user_layouts.user_id`, `user_device_layouts.user_id`, `dashboard_layouts.created_by` and
+`dashboard_layouts.updated_by`, `report_schedules.created_by`, `cfg_templates.created_by` and
 `cfg_runs.created_by`, `ztp_devices.created_by`, `ztp_batches.created_by` and
 `sso_identities.user_id`, `app_rules.created_by`, `app_rules.updated_by` and
 `app_categories.created_by`, `share_links.created_by` and `share_links.revoked_by` (empty when

@@ -8,10 +8,9 @@ package server
 //
 // ── TWO DIFFERENT PERMISSION QUESTIONS, AND THE DIFFERENCE IS THE POINT ─────
 //
-// The dashboard layout carries NO ROUTER, so it asks `CanPageAnywhere` — the
-// live comment: "a scoped check with no target would fail closed and lock
-// everyone out". The topology layout DOES carry one, so it asks the scoped
-// `CanPage` for that router. Issue #108 is why: before it, these "were a
+// The dashboard layout carried NO ROUTER until #181, so it asked
+// `CanPageAnywhere`. It carries one now and asks the scoped check, as the
+// topology layout always has; see dashlayouts_api.go. Issue #108 is why: before it, these "were a
 // cross-router probe: any authenticated session could confirm a router's
 // existence and read its saved node positions".
 //
@@ -27,8 +26,7 @@ import (
 )
 
 func (s *Server) registerLayouts(mux *http.ServeMux) {
-	mux.HandleFunc("GET /api/dashboard-layout", s.dashboardLayoutGet)
-	mux.HandleFunc("POST /api/dashboard-layout", s.dashboardLayoutSave)
+	s.registerDashLayouts(mux)
 	mux.HandleFunc("GET /api/topology-layout", s.topologyLayoutGet)
 	mux.HandleFunc("POST /api/topology-layout", s.topologyLayoutSave)
 }
@@ -43,75 +41,7 @@ func (s *Server) layoutSession(w http.ResponseWriter, r *http.Request) *Session 
 	return sess
 }
 
-// ── the dashboard layout ────────────────────────────────────────────────────
-
-func (s *Server) dashboardLayoutGet(w http.ResponseWriter, r *http.Request) {
-	sess := s.layoutSession(w, r)
-	if sess == nil {
-		return
-	}
-	if !s.mayUseDashboard(w, sess) {
-		return
-	}
-	// OWN LAYOUT FIRST, THEN THE SHARED ONE. The live comment: "No layout of
-	// their own yet — fall back to the shared one so the client's localStorage
-	// cache is refreshed rather than left stale from a previous user." Answering
-	// null instead would leave the previous user's arrangement on screen.
-	// "dashboard" is a STORAGE key here — the row in `user_layouts` — and stays
-	// put though the page is now `home`. See the note on the topology layout.
-	own, err := s.ownLayout(sess, "dashboard")
-	if err == nil && own != nil {
-		writeRawJSON(w, own)
-		return
-	}
-	shared, serr := s.auditDB.Layout(db.SharedLayoutUser, "dashboard")
-	if serr != nil || shared == nil {
-		// `catch (_) { res.json(null) }` — a read failure is null, never a 500.
-		// The dashboard renders its default arrangement and says nothing.
-		writeJSON(w, nil)
-		return
-	}
-	writeRawJSON(w, shared)
-}
-
-func (s *Server) dashboardLayoutSave(w http.ResponseWriter, r *http.Request) {
-	sess := s.layoutSession(w, r)
-	if sess == nil {
-		return
-	}
-	if !s.mayUseDashboard(w, sess) {
-		return
-	}
-	// `cards` MUST BE AN ARRAY and is the ONLY field stored. The live route
-	// writes `{ cards: body.cards }`, so anything else in the body is dropped —
-	// a port storing the whole body would persist whatever a caller sent into a
-	// blob the dashboard later reads.
-	var body struct {
-		Cards *json.RawMessage `json:"cards"`
-	}
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 256*1024)).Decode(&body); err != nil {
-		writeJSON400OK(w)
-		return
-	}
-	if body.Cards == nil || !isJSONArray(*body.Cards) {
-		writeJSON400OK(w)
-		return
-	}
-	user := s.layoutUser(sess)
-	if user == "" {
-		writeJSONErr(w, http.StatusUnauthorized, "not signed in")
-		return
-	}
-	if err := s.auditDB.SetLayout(user, "dashboard",
-		map[string]any{"cards": *body.Cards}); err != nil {
-		writeJSON500OK(w)
-		return
-	}
-	s.httpRecorder(r, sess).Record(audit.Event{
-		Action: "layout.update", TargetType: "layout", TargetName: "dashboard",
-	})
-	writeJSON(w, map[string]any{"ok": true})
-}
+// ── the dashboard layout: see dashlayouts_api.go (#181) ───────────────────
 
 // mayUseDashboard is `_requireDashboard`. A failure to resolve the grant graph
 // REFUSES, rather than falling through to the permissive answer.

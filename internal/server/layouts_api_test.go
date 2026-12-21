@@ -52,6 +52,14 @@ func TestLayoutsNeedASessionAndAPermission(t *testing.T) {
 	for _, c := range []struct{ method, url, body string }{
 		{"GET", "/api/dashboard-layout", ""},
 		{"POST", "/api/dashboard-layout", `{"cards":[]}`},
+		{"GET", "/api/dashboard-layout?routerId=r-A", ""},
+		{"POST", "/api/dashboard-layout", `{"routerId":"r-A","cards":[]}`},
+		{"DELETE", "/api/dashboard-layout?routerId=r-A", ""},
+		{"PUT", "/api/dashboard-layout/default", `{"cards":[]}`},
+		{"GET", "/api/dashboard-layouts", ""},
+		{"POST", "/api/dashboard-layouts", `{"name":"x","cards":[]}`},
+		{"PUT", "/api/dashboard-layouts/1", `{"name":"x"}`},
+		{"DELETE", "/api/dashboard-layouts/1", ""},
 		{"GET", "/api/topology-layout?routerId=r-A", ""},
 		{"POST", "/api/topology-layout", `{"routerId":"r-A","positions":{}}`},
 	} {
@@ -98,13 +106,14 @@ func TestTheTopologyRouteChecksBeforeItValidates(t *testing.T) {
 func TestDashboardLayoutFallsBackToTheSharedRow(t *testing.T) {
 	h, token, d := grantedServer(t, "a-third-layout-password")
 
-	// No row at all: null, and NOT an error.
+	// No row at all: no cards and the built-in source, and NOT an error. (It
+	// answered a bare null before #181 added the source.)
 	rec := layoutReq(t, h, "GET", "/api/dashboard-layout", "", token)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("answered %d with no layout stored, want 200", rec.Code)
 	}
-	if got := trimJSON(rec.Body.Bytes()); got != "null" {
-		t.Errorf("with nothing stored the answer was %s, want null", got)
+	if got := trimJSON(rec.Body.Bytes()); got != `{"cards":null,"layout":null,"source":"builtin"}` {
+		t.Errorf("with nothing stored the answer was %s", got)
 	}
 
 	// A SHARED row and no personal one: the shared row comes back.
@@ -116,8 +125,9 @@ func TestDashboardLayoutFallsBackToTheSharedRow(t *testing.T) {
 		t.Errorf("the shared row was not used as the fallback: %s", rec.Body.String())
 	}
 
-	// A PERSONAL row wins over the shared one.
-	if rec := layoutReq(t, h, "POST", "/api/dashboard-layout",
+	// A PERSONAL row wins over the shared one. Written by "Save as my
+	// default" since #181: a save without a device is refused.
+	if rec := layoutReq(t, h, "PUT", "/api/dashboard-layout/default",
 		`{"cards":["mine"]}`, token); rec.Code != http.StatusOK {
 		t.Fatalf("save answered %d: %s", rec.Code, rec.Body.String())
 	}
@@ -139,15 +149,22 @@ func TestDashboardSaveRequiresACardsArrayAndStoresNothingElse(t *testing.T) {
 			t.Errorf("body %s answered %d, want 400", body, rec.Code)
 		}
 	}
+	// AND A DEVICE (#181): a routerless save would have to guess what it means.
+	if rec := layoutReq(t, h, "POST", "/api/dashboard-layout", `{"cards":["a"]}`, token); rec.Code != http.StatusBadRequest {
+		t.Errorf("a save naming no device answered %d, want 400", rec.Code)
+	}
 
 	// EXTRA FIELDS ARE DROPPED. The live route writes `{ cards: body.cards }`,
 	// so a port storing the whole body would persist whatever a caller sent
 	// into a blob the dashboard later reads back.
 	if rec := layoutReq(t, h, "POST", "/api/dashboard-layout",
-		`{"cards":["a"],"evil":"payload"}`, token); rec.Code != http.StatusOK {
+		`{"routerId":"r-A","cards":["a"],"evil":"payload"}`, token); rec.Code != http.StatusOK {
 		t.Fatalf("a valid save answered %d", rec.Code)
 	}
-	rec := layoutReq(t, h, "GET", "/api/dashboard-layout", "", token)
+	rec := layoutReq(t, h, "GET", "/api/dashboard-layout?routerId=r-A", "", token)
+	if !bytes.Contains(rec.Body.Bytes(), []byte(`"source":"own"`)) {
+		t.Errorf("the save did not come back as the device's own: %s", rec.Body.String())
+	}
 	if bytes.Contains(rec.Body.Bytes(), []byte("evil")) {
 		t.Errorf("an extra field was stored: %s", rec.Body.String())
 	}
@@ -279,6 +296,25 @@ INSERT INTO roles (id, name) VALUES ('viewer', 'Read only');
 INSERT INTO role_pages (role_id, page, access) VALUES
   ('viewer', 'dashboard', 'read'), ('viewer', 'network-topology', 'read'),
   ('viewer', 'router', 'read');
+INSERT INTO roles (id, name) VALUES ('devmgr', 'Device manager');
+INSERT INTO role_pages (role_id, page, access) VALUES
+  ('devmgr', 'dashboard', 'read'), ('devmgr', 'devices', 'write');
+CREATE TABLE IF NOT EXISTS dashboard_layouts (
+  id         INTEGER PRIMARY KEY,
+  name       TEXT    NOT NULL UNIQUE COLLATE NOCASE,
+  data       TEXT    NOT NULL,
+  created_by TEXT    NOT NULL,
+  updated_by TEXT    NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS user_device_layouts (
+  user_id    TEXT    NOT NULL,
+  router_id  TEXT    NOT NULL,
+  data       TEXT    NOT NULL,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, router_id)
+);
 `
 
 // grantedServer is signedInServer with ROUTERS and a GRANT, so the permission
