@@ -121,6 +121,19 @@ async function main() {
   ok(texts[1].includes('Switch'), 'the assigned layout is named');
   say('ok  the Layout dialog names the source');
 
+  // 7. The Layout button is part of the edit: it sits in the edit controls,
+  // which are shown only while editing, and nothing shows it on its own.
+  const shell = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui', 'shell.html'), 'utf8');
+  const strip = shell.slice(shell.indexOf('<div id="dashEditControls">'));
+  // The strip's own closing tag: six spaces in, as it is opened.
+  const stripEnd = strip.indexOf('\n      </div>');
+  ok(strip.indexOf('id="dashLayoutBtn"') > 0 && strip.indexOf('id="dashLayoutBtn"') < stripEnd,
+    'the Layout button is inside the edit controls');
+  const grid = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'dashboard-grid.ts'), 'utf8')
+    + fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'dashboard-grid-edit.ts'), 'utf8');
+  ok(!/layoutBtn\.style\.display/.test(grid), 'no code shows or hides the Layout button by itself');
+  say('ok  the Layout button shows only while editing');
+
   say('dashboard-layout-per-device: all ' + checks + ' checks passed');
 }
 

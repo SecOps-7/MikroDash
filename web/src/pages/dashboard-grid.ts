@@ -126,13 +126,21 @@ export function initDashboardGrid(fixed?: readonly GridCard[] | null): GridEdito
     if (layoutRouter()) origin = { source: 'own', layout: origin.layout };
   });
   const layoutBtn = el('dashLayoutBtn');
+  // THE LAYOUT BUTTON LIVES IN THE EDIT CONTROLS, so it exists only while
+  // editing, and its dialog saves the arrangement being edited (Save as new,
+  // Update). An action ENDS the edit: whatever it did not save is discarded,
+  // and the page shows what the device shows now. Staying in the edit would
+  // leave the page stale, because a refresh is ignored while editing.
   layoutBtn?.addEventListener('click', () => {
-    if (editor.isEditing()) return;
+    if (!editor.isEditing()) return;
     openLayoutDialog({
       routerId: layoutRouter(),
       origin,
       cards: () => editor.getLayout(),
-      refresh: refreshDashboardLayout,
+      refresh: () => {
+        if (editor.isEditing()) editor.exitEditMode(false);
+        return refreshDashboardLayout();
+      },
     });
   });
   el('dashDiscardBtn')?.addEventListener('click', () => editor.exitEditMode(false));
@@ -184,7 +192,6 @@ export function initDashboardGrid(fixed?: readonly GridCard[] | null): GridEdito
     new MutationObserver(() => {
       const active = pageDash.classList.contains('active');
       if (editBtn) editBtn.style.display = active ? 'flex' : 'none';
-      if (layoutBtn) layoutBtn.style.display = active && !fixed ? 'flex' : 'none';
       // Leaving the page DISCARDS. See the header.
       if (!active && editor.isEditing()) editor.exitEditMode(false);
       syncDashRooms(editor.getLayout(), active);
@@ -207,7 +214,6 @@ export function initDashboardGrid(fixed?: readonly GridCard[] | null): GridEdito
   // its visible cards need.
   const isDash = !!pageDash && pageDash.classList.contains('active');
   if (editBtn) editBtn.style.display = isDash ? 'flex' : 'none';
-  if (layoutBtn) layoutBtn.style.display = isDash && !fixed ? 'flex' : 'none';
   if (isDash) syncDashRooms(editor.getLayout(), true);
 
   // The server's copy, which is what carries a layout between browsers. It

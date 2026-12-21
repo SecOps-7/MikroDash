@@ -298,8 +298,7 @@
 
 /* ── Edit Dashboard button (topbar) ──────────────────────────────────────── */
 /* An action button (.sbtn, outline, compact); hidden until the dashboard shows it. */
-#dashEditBtn,
-#dashLayoutBtn {
+#dashEditBtn {
   display: none;
 }
 #dashEditBtn svg,
