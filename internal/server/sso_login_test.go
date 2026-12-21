@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"mikrodash/internal/audit"
 	"mikrodash/internal/db"
 	"mikrodash/internal/hub"
 	"mikrodash/internal/oidc"
@@ -500,5 +501,73 @@ func TestTheCallbackSendsTheRecordedRedirectURI(t *testing.T) {
 	// And it must not reach for the request-derived one in the exchange.
 	if strings.Contains(body, "Exchange(r.Context(), q.Get(\"code\"), rec.Verifier,\n\t\ts.redirectURIFor(r))") {
 		t.Error("the exchange re-derives the redirect URI from this request")
+	}
+}
+
+// ── A RENAME AT THE PROVIDER IS NOT A NEW ACCOUNT (GHSA-hf23-mcvf-jmm9) ────
+//
+// The collision rule above ran only on a FIRST sign-in. A subject already
+// bound as a read-only "alice" who renamed themselves to "admin" at the
+// provider got a session named "admin", and privileges are looked up by name.
+// Once bound, the binding decides who this is; the claim does not.
+func TestABoundSubjectRenamedAtTheProviderStaysItsOwnAccount(t *testing.T) {
+	s, _, _ := ssoServer(t)
+	p := seedSSOProvider(t, s, true)
+	if _, err := s.store.CreateUser(store.NewUser{
+		Username: "admin", Password: "hunter2", Role: "admin"}); err != nil {
+		t.Fatal(err)
+	}
+	aliceID, _, _, err := s.ssoResolveUser(p, verifiedToken("sub-1", "alice", "netops"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	userID, username, _, err := s.ssoResolveUser(p, verifiedToken("sub-1", "admin", "netops"))
+	if err != nil {
+		t.Fatalf("the renamed sign-in was refused outright: %v", err)
+	}
+	if userID != aliceID || username != "alice" {
+		t.Fatalf("a rename to %q resolved to %q/%q, want %q/alice", "admin", userID, username, aliceID)
+	}
+	if s.userIDFor(username) != aliceID {
+		t.Errorf("the session's name %q authorises another account", username)
+	}
+}
+
+// A binding whose account has gone is refused, not answered with the claim.
+func TestABoundSubjectWhoseAccountIsGoneIsRefused(t *testing.T) {
+	s, _, _ := ssoServer(t)
+	p := seedSSOProvider(t, s, true)
+	if err := s.auditDB.UpsertSSOIdentity(p.ID, "sub-ghost", "no-such-user-id"); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, _, err := s.ssoResolveUser(p, verifiedToken("sub-ghost", "admin", "admins")); err == nil {
+		t.Fatal("a binding to a missing account signed in")
+	}
+}
+
+// completeSignIn is the one place a session is made: it refuses a name that is
+// not the account's own, whatever path asked.
+func TestASessionIsNeverMintedUnderAnotherAccountsName(t *testing.T) {
+	s, _, _ := ssoServer(t)
+	if _, err := s.store.CreateUser(store.NewUser{
+		Username: "admin", Password: "hunter2", Role: "admin"}); err != nil {
+		t.Fatal(err)
+	}
+	alice, err := s.store.CreateExternalUser("alice", "viewer")
+	if err != nil {
+		t.Fatal(err)
+	}
+	aliceID, _ := alice["id"].(string)
+	w := httptest.NewRecorder()
+	r := httptest.NewRequest("GET", "/", nil)
+	if err := s.completeSignIn(w, r, aliceID, "admin", "admin", audit.Event{}); err == nil {
+		t.Fatal("a session was minted for alice's id under the name admin")
+	}
+	if w.Header().Get("Set-Cookie") != "" {
+		t.Error("the refused sign-in still set a cookie")
+	}
+	if err := s.completeSignIn(w, r, aliceID, "alice", "viewer", audit.Event{}); err != nil {
+		t.Errorf("the control, alice signing in as alice, was refused: %v", err)
 	}
 }

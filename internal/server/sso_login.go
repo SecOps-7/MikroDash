@@ -442,7 +442,21 @@ func (s *Server) ssoResolveUser(row db.SSOProvider, v *oidc.Verified) (
 	}
 
 	userID = bound
-	if userID == "" {
+	if userID != "" {
+		// ── A BOUND SUBJECT IS THE ACCOUNT IT IS BOUND TO, BY ITS OWN NAME ──
+		//
+		// GHSA-hf23-mcvf-jmm9: the collision rule below ran only on the first
+		// sign-in, and a bound subject's session took the username from the
+		// CURRENT claim. Privileges are looked up by session username, so a
+		// read-only person who renamed themselves at the provider to "admin"
+		// signed in as the local administrator. The claim names an account
+		// only once, when it is created; after that the binding decides.
+		username = s.usernameForID(userID)
+		if username == "" {
+			return "", "", "", oidc.Refuse(oidc.CodeDenied,
+				"the account this identity was linked to no longer exists")
+		}
+	} else {
 		// THE COLLISION RULE.
 		if existing := s.userIDFor(username); existing != "" {
 			return "", username, "", oidc.Refuse(oidc.CodeDenied,

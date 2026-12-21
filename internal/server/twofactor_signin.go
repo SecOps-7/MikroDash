@@ -36,6 +36,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -373,6 +374,13 @@ func (s *Server) secondFactorsFor(userID string) ([]string, error) {
 // never a weaker token.
 func (s *Server) completeSignIn(w http.ResponseWriter, r *http.Request,
 	userID, username, role string, ev audit.Event) error {
+	// THE NAME IS THE ACCOUNT'S OWN (GHSA-hf23-mcvf-jmm9). A session is
+	// authorised by its username, so one minted for an id under any other
+	// name is that other account's session. Checked here, the one place a
+	// session is made, so no sign-in path can hand over a name it was told.
+	if userID == "" || s.usernameForID(userID) != username {
+		return errors.New("sign-in: the session's name is not its account's")
+	}
 	sess, err := s.sessions4Web.Create(userID, username, role, s.sessionTimeout(), nil)
 	if err != nil {
 		return err
