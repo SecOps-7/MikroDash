@@ -23,7 +23,7 @@ import (
 // Stamping anything lower would make `Open` refuse the database it had just
 // written; stamping higher than the migrations listed would claim ones that
 // never ran.
-const schemaVersion = 49
+const schemaVersion = 50
 
 // portMigrations are the schema steps this port owns, keyed by the version they
 // take a database TO.
@@ -357,6 +357,7 @@ var portMigrations = map[int][]string{
 	// 49: the Unnamed traffic's detail past the last hour, and the ledger of
 	// the minutes app usage was recorded in (#176). See appunnamed.go.
 	49: {appUnnamedDDL},
+	50: {dashLayoutsDDL}, // #181: named dashboard layouts, and each person's per device
 }
 
 // createSchema builds a new database at `path`.

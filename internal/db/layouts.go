@@ -99,5 +99,16 @@ func (d *DB) DeleteLayouts(userID string) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
-	return res.RowsAffected()
+	n, err := res.RowsAffected()
+	if err != nil {
+		return n, err
+	}
+	// AND THEIR ARRANGEMENT FOR EVERY DEVICE (#181), which is theirs in the
+	// same way: a later account given the same id must not inherit it.
+	res, err = d.sql.Exec(`DELETE FROM user_device_layouts WHERE user_id = ?`, userID)
+	if err != nil {
+		return n, err
+	}
+	m, err := res.RowsAffected()
+	return n + m, err
 }
