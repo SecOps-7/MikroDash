@@ -344,6 +344,11 @@
           <div id="dashAddPanel"></div>
         </div>
       </div>
+      <!-- Dashboard layout: what is showing, Reset, defaults, named layouts (#181) -->
+      <button id="dashLayoutBtn" class="sbtn sbtn-outline is-sm" type="button" title="Dashboard layout" data-i18n-attr="title:dashLayout.button">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span data-i18n="dashLayout.short">Layout</span>
+      </button>
       <!-- Edit Dashboard button (visible when on Dashboard page) -->
       <button id="dashEditBtn" class="sbtn sbtn-outline is-sm" type="button" title="Customise dashboard layout" data-i18n-attr="title:shell.customiseDashboardLayout">
         <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -964,6 +969,16 @@
               </div>
             </div>
             <div class="ff-help"></div>
+          </div>
+        </div>
+
+        <!-- #181: the named dashboard layout this device shows. Editing only:
+             a device being added has no id to assign it to yet. -->
+        <div class="ff-grid ff-one" id="rtrModalDashLayoutRow" style="display:none">
+          <div class="ff">
+            <label data-i18n="dashLayout.title" class="sform-label" for="rtrModalDashLayout">Dashboard layout</label>
+            <select class="sform-input" id="rtrModalDashLayout"></select>
+            <div data-i18n="dashLayout.fieldHelp" class="ff-help">What this device's dashboard shows anyone who has not arranged it themselves.</div>
           </div>
         </div>
 

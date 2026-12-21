@@ -4097,7 +4097,7 @@ textarea.sform-input.ff-code { white-space: pre; font-size: .74rem; }
 .share-notice p { max-width: 28rem; text-align: center; line-height: 1.5; padding: 0 16px; font: 15px var(--font-ui); }
 .share-notice[hidden], .share-ctl[hidden], #sharePaused[hidden], .share-progress[hidden], .share-strip-count[hidden] { display: none; }
 /* Read-only: what a share must not offer is not drawn. */
-.share-view .hdr-actions, .share-view #dashEditBtn, .share-view #dashAddPanel,
+.share-view .hdr-actions, .share-view #dashEditBtn, .share-view #dashLayoutBtn, .share-view #dashAddPanel,
 .share-view .dash-remove-btn, .share-view .dash-drag-handle, .share-view .dash-resize,
 .share-view [data-cap] { display: none !important; }
 .share-embed body, .share-embed .share-root { background: transparent; }

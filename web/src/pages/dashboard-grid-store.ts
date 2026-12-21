@@ -32,13 +32,14 @@
 // half - leaving a room must be a decision about whether ANY visible card still
 // wants it, never about the one card that was just removed.
 //
-// ── AND `/api/dashboard-layout` IS NOT A GO ENDPOINT ────────────────────────
+// ── ONE LAYOUT PER DEVICE (#181) ────────────────────────────────────────────
 //
-// It is unprefixed, so it reaches Node through the proxy, which serves it from
-// the same SQLite the port would read. That is the same arrangement
-// `/api/nav-prefs` and `/api/topology-layout` are in, and it is recorded in
-// the port record as a cutover item rather than a gap: during coexistence it
-// works, and duplicating it in Go before cutover would mean two writers.
+// The server resolves what a device shows this person (their own arrangement,
+// the device's named layout, their default, the shared row, the built-in one:
+// internal/server/dashlayouts_api.go) and says which with `source`. The cache
+// is keyed per device the same way, and a save is this person's arrangement
+// for the device on screen. `setLayoutRouter` is told the device by the grid,
+// which main.ts's switchRouter tells; nothing else writes it.
 
 import { el } from '../dom';
 import { cloneLayout, gridRows, mergeLayout } from './dashboard-grid-layout';
@@ -63,9 +64,28 @@ export function paintCardTitles(root: ParentNode = document): void {
   }
 }
 
+let routerId = '';
+
+/** The device whose layout is read and saved from now on. */
+export function setLayoutRouter(id: string): void { routerId = id; }
+export function layoutRouter(): string { return routerId; }
+
+/** The cache key for a device: one per device, the old single key for none. */
+export function layoutKey(id: string): string { return id ? LS_KEY + ':' + id : LS_KEY; }
+
+/** Where the layout on screen came from, as the server said, and the device's
+ *  named layout when it has one. 'builtin' until the server has answered. */
+export interface LayoutOrigin {
+  source: 'own' | 'assigned' | 'default' | 'shared' | 'builtin';
+  layout: { id: number; name: string } | null;
+}
+
 export function loadLayout(): GridCard[] {
   try {
-    const raw = localStorage.getItem(LS_KEY);
+    // THIS DEVICE'S CACHE, THEN THE OLD SINGLE ONE: a device opened for the
+    // first time paints what this browser showed before #181, which is the
+    // person's default, until the server says otherwise.
+    const raw = localStorage.getItem(layoutKey(routerId)) ?? localStorage.getItem(LS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.cards) && parsed.cards.length > 0) {
@@ -78,12 +98,14 @@ export function loadLayout(): GridCard[] {
 
 export function saveLayout(layout: readonly GridCard[]): void {
   // Local first: a failed POST must not cost the layout on this machine.
-  localStorage.setItem(LS_KEY, JSON.stringify({ cards: layout }));
-  void fetch('/api/dashboard-layout', {
-    method: 'POST',
+  localStorage.setItem(layoutKey(routerId), JSON.stringify({ cards: layout }));
+  // THIS PERSON'S ARRANGEMENT FOR THIS DEVICE. With no device yet there is
+  // nothing to file it under, so it becomes their default.
+  void fetch(routerId ? '/api/dashboard-layout' : '/api/dashboard-layout/default', {
+    method: routerId ? 'POST' : 'PUT',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'same-origin',
-    body: JSON.stringify({ cards: layout }),
+    body: JSON.stringify(routerId ? { routerId, cards: layout } : { cards: layout }),
   })
     .then((r) => {
       if (!r.ok) console.warn('[MikroDash] dashboard layout save failed - HTTP', r.status);
@@ -172,25 +194,55 @@ export function syncDashRooms(
 }
 
 /**
- * Fetch the server's copy of the layout, and warm the local cache with it.
- *
- * Resolves to null whenever there is nothing usable - no response, a bad shape,
- * an empty list, or the server being unavailable at all. The caller has already
- * painted from localStorage by the time this settles, so "nothing usable" means
- * "keep what is on screen", never "clear it".
+ * Move room membership from one layout to the next: leave only the rooms no
+ * visible card of the new layout wants, join only the ones the old did not
+ * have. A room both want is left alone - leaving and rejoining it would stop
+ * and restart its collector on the router for nothing.
  */
-export async function mergeLayoutFromServer(): Promise<GridCard[] | null> {
+export function moveDashRooms(
+  from: readonly GridCard[], to: readonly GridCard[], rooms: Readonly<Record<string, string>> = CARD_ROOMS,
+): void {
+  const want = (l: readonly GridCard[]): Set<string> => {
+    const s = new Set<string>();
+    for (const c of l) {
+      const r = rooms[c.id];
+      if (c.visible && r) s.add(r);
+    }
+    return s;
+  };
+  const a = want(from);
+  const b = want(to);
+  for (const r of a) if (!b.has(r)) notifyRoom('dashcard:room:blur', r);
+  for (const r of b) if (!a.has(r)) notifyRoom('dashcard:room:focus', r);
+}
+
+/**
+ * Fetch what the server resolves for the current device, and warm that
+ * device's cache with it.
+ *
+ * Resolves to null when there is no usable answer - no response, a bad shape,
+ * or the server unavailable. The caller has already painted from the cache by
+ * then, so null means "keep what is on screen", never "clear it". A
+ * `builtin` answer is real, not a failure: the device shows the default cards.
+ */
+export async function mergeLayoutFromServer(): Promise<{ cards: GridCard[]; origin: LayoutOrigin } | null> {
+  const asked = routerId;
   try {
-    const r = await fetch('/api/dashboard-layout');
+    const r = await fetch('/api/dashboard-layout' + (asked ? '?routerId=' + encodeURIComponent(asked) : ''));
+    if (!r.ok) return null;
     const data = await r.json();
-    if (!data || !Array.isArray(data.cards) || !data.cards.length) return null;
-    const merged = mergeLayout(data.cards);
+    if (!data || typeof data.source !== 'string') return null;
+    const cards = Array.isArray(data.cards) && data.cards.length
+      ? mergeLayout(data.cards) : cloneLayout(DEFAULT_LAYOUT);
+    // A SLOW ANSWER FOR A DEVICE ALREADY LEFT is dropped: filing it under the
+    // device now on screen would show one device's cards on another.
+    if (asked !== routerId) return null;
     // `mergeLayout` REPAIRS, which matters here more than at the other call
     // site: this one writes what it merged back to localStorage, so an
     // unrepaired merge would re-poison the cache the local path had cleaned.
     // See `repairOverlaps`.
-    localStorage.setItem(LS_KEY, JSON.stringify({ cards: merged }));
-    return merged;
+    localStorage.setItem(layoutKey(asked), JSON.stringify({ cards }));
+    return { cards, origin: { source: data.source, layout: data.layout ?? null } };
   } catch {
     // Server unavailable - the local layout stands.
     return null;

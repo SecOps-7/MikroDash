@@ -88,7 +88,7 @@ import { initAbout } from './pages/about';
 import { mountSettingsTabs, populateSettings, initAiPromptControls } from './pages/settings';
 import { initDashboard, resetSysMeta, setConnRouter, setBwRouters, setBwActiveRouter, resetTraffic, resetPing, resetRoutingCards, resetBandwidthCard, resetLogsCard, switchSecScoreCard } from './pages/dashboard';
 import { initIpTip } from './iptip';
-import { initDashboardGrid } from './pages/dashboard-grid';
+import { initDashboardGrid, setDashboardRouter } from './pages/dashboard-grid';
 
 // The pages this bundle can render, and their header text - both from
 // `internal/pages` via cmd/pagesgen, so they cannot drift from the markup
@@ -368,6 +368,9 @@ function switchRouter(socket: Socket, id: string): void {
   if (navSel && navSel.value !== id) navSel.value = id;
   clearDashboardData();
   resetStaleTimers();
+  // THE DASHBOARD'S LAYOUT IS PER DEVICE (#181): the grid repaints the new
+  // device's arrangement and moves the rooms its cards need.
+  setDashboardRouter(id);
   // ── THE SETTINGS TABLE'S "ACTIVE" PILL ────────────────────────────────
   //
   // It is drawn from `activeRouterId`, which the line above has just changed,

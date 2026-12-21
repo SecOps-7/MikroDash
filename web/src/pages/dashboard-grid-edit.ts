@@ -99,6 +99,9 @@ export function createGridEditor(
     el('dash-grid-root')?.classList.add('dashboard--editing');
     const editBtn = el('dashEditBtn'), controls = el('dashEditControls');
     if (editBtn) editBtn.style.display = 'none';
+    // The Layout dialog acts on the saved arrangement, so it waits for the edit.
+    const layoutBtn = el('dashLayoutBtn');
+    if (layoutBtn) layoutBtn.style.display = 'none';
     if (controls) controls.style.display = 'flex';
     updateGridOverlay();
   }
@@ -116,6 +119,8 @@ export function createGridEditor(
     // 'flex', not '': the button is a flex container and the live app restores
     // it explicitly, having hidden it with an inline style on entry.
     if (editBtn) editBtn.style.display = 'flex';
+    const layoutBtn = el('dashLayoutBtn');
+    if (layoutBtn) layoutBtn.style.display = 'flex';
     if (controls) controls.style.display = 'none';
     closeAddPanel();
   }

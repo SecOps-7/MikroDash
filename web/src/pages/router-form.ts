@@ -59,6 +59,8 @@ export interface StoredRouter {
   collection?: { mode?: string };
   /** Set when the device signs in with a MikroDash login profile. */
   loginProfileId?: string;
+  /** The named dashboard layout this device shows (#181); absent or 0 is none. */
+  dashboardLayout?: number;
 }
 
 /** Every value the form shows, for one router or for a fresh Add. */

@@ -157,6 +157,10 @@ const HELPERS = new Set([
   // layout, not a card. When it lands it belongs in neither list without a
   // note explaining which.
   'dashboard-grid-layout',
+  // The Layout dialog (#181): what the device is showing and the per-device,
+  // default and named-layout actions. Page chrome opened by a button, not a
+  // card; it subscribes to nothing and talks to the layout routes only.
+  'dashboard-layout-menu',
   // Persistence, DOM application and room bookkeeping for the grid. Same
   // caveat as the layout arithmetic: a helper until the module that WIRES the
   // grid lands.

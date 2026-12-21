@@ -4829,5 +4829,38 @@
       },
       "adminOnly": "只有管理员可以更改这些设置。"
     }
+  },
+  "dashLayout": {
+    "button": "仪表板布局",
+    "short": "布局",
+    "title": "仪表板布局",
+    "showingOwn": "此设备显示您为其设置的排列。",
+    "showingAssigned": "此设备显示布局“{{name}}”。",
+    "showingDefault": "此设备显示您的默认布局。",
+    "showingShared": "此设备显示共享布局。",
+    "showingBuiltin": "此设备显示标准布局。",
+    "ownHidesAssigned": "此设备设置为使用“{{name}}”。您自己的排列会替代它，因此对“{{name}}”的更改只有在您重置后才会显示。",
+    "reset": "重置此设备",
+    "saveDefault": "保存为我的默认布局",
+    "saveNew": "保存为新布局",
+    "saveNewMsg": "将屏幕上的内容保存为命名布局，供设备使用。",
+    "name": "名称",
+    "assignTitle": "在此设备上使用",
+    "assignMsg": "是否为所有未自行排列的人在此设备上使用此布局？",
+    "assign": "在此设备上使用",
+    "update": "更新“{{name}}”",
+    "updateMsg": "用屏幕上的内容替换此布局。所有使用它的设备都会为未自行排列的人更改。",
+    "updateConfirm": "更新",
+    "named": "命名布局",
+    "devices_other": "{{count}} 台设备",
+    "rename": "重命名",
+    "renameMsg": "为此布局起一个新名称。",
+    "delete": "删除",
+    "deleteMsg_other": "{{count}} 台设备使用此布局。它们将恢复为每个人的默认布局。",
+    "nameTaken": "已存在同名布局。",
+    "notAllowed": "您无权更改此布局。",
+    "failed": "无法保存布局。请重试。",
+    "none": "无：每个人的默认布局",
+    "fieldHelp": "此设备的仪表板向未自行排列的人显示的内容。"
   }
 }

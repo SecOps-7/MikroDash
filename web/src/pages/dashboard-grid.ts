@@ -33,9 +33,62 @@ import { onLangChange } from '../i18n';
 import { createGridEditor, type GridEditor } from './dashboard-grid-edit';
 import { createGridDrag } from './dashboard-grid-drag';
 import { createGridResize } from './dashboard-grid-resize';
-import { applyLayout, loadLayout, mergeLayoutFromServer, paintCardTitles, syncDashRooms } from './dashboard-grid-store';
+import {
+  applyLayout, layoutRouter, loadLayout, mergeLayoutFromServer, moveDashRooms, paintCardTitles,
+  setLayoutRouter, syncDashRooms, type LayoutOrigin,
+} from './dashboard-grid-store';
 import { mergeLayout } from './dashboard-grid-layout';
+import { openLayoutDialog } from './dashboard-layout-menu';
 import type { GridCard } from '../gen/grid-tables';
+
+// ── ONE LAYOUT PER DEVICE (#181) ────────────────────────────────────────────
+//
+// The grid is told the device by `setDashboardRouter`, from main.ts's
+// switchRouter, the one place the active router is written. A switch repaints
+// from that device's cache, moves the rooms the cards need, then asks the
+// server what the device resolves to for this person.
+let grid: GridEditor | null = null;
+let origin: LayoutOrigin = { source: 'builtin', layout: null };
+let fixedLayout = false;
+
+function dashActive(): boolean {
+  return !!el('page-dashboard')?.classList.contains('active');
+}
+
+/** Paint a layout in place of the one on screen, moving rooms by difference. */
+function showLayout(next: GridCard[]): void {
+  if (!grid) return;
+  const before = grid.getLayout();
+  grid.setLayout(next);
+  applyLayout(next);
+  if (dashActive()) moveDashRooms(before, next);
+}
+
+/** Ask the server what the current device shows, and show it. */
+export function refreshDashboardLayout(): Promise<void> {
+  if (!grid || fixedLayout) return Promise.resolve();
+  return mergeLayoutFromServer().then((got) => {
+    if (!got || !grid || grid.isEditing()) return;
+    origin = got.origin;
+    showLayout(got.cards);
+  });
+}
+
+/** The device on screen changed. */
+export function setDashboardRouter(id: string): void {
+  if (id === layoutRouter()) return;
+  setLayoutRouter(id);
+  if (!grid || fixedLayout) return;
+  // An edit belongs to the device it was made on: leaving it discards, as
+  // leaving the page does.
+  if (grid.isEditing()) grid.exitEditMode(false);
+  origin = { source: 'builtin', layout: null };
+  showLayout(loadLayout());
+  void refreshDashboardLayout();
+}
+
+/** What the dashboard is showing and why, for the Layout dialog. */
+export function dashboardOrigin(): LayoutOrigin { return origin; }
 
 /**
  * `fixed`, when given, is the layout to show instead of this browser's saved
@@ -51,6 +104,8 @@ export function initDashboardGrid(fixed?: readonly GridCard[] | null): GridEdito
   if (!gridRoot) return null;
 
   const editor = createGridEditor(fixed ? mergeLayout(fixed) : loadLayout());
+  grid = editor;
+  fixedLayout = !!fixed;
   const drag = createGridDrag(editor);
   const resize = createGridResize(editor);
 
@@ -65,7 +120,21 @@ export function initDashboardGrid(fixed?: readonly GridCard[] | null): GridEdito
   editBtn?.addEventListener('click', () => {
     if (!editor.isEditing()) editor.enterEditMode();
   });
-  el('dashSaveBtn')?.addEventListener('click', () => editor.exitEditMode(true));
+  el('dashSaveBtn')?.addEventListener('click', () => {
+    editor.exitEditMode(true);
+    // A save is this person's arrangement for the device now.
+    if (layoutRouter()) origin = { source: 'own', layout: origin.layout };
+  });
+  const layoutBtn = el('dashLayoutBtn');
+  layoutBtn?.addEventListener('click', () => {
+    if (editor.isEditing()) return;
+    openLayoutDialog({
+      routerId: layoutRouter(),
+      origin,
+      cards: () => editor.getLayout(),
+      refresh: refreshDashboardLayout,
+    });
+  });
   el('dashDiscardBtn')?.addEventListener('click', () => editor.exitEditMode(false));
 
   addCardBtn?.addEventListener('click', (e) => {
@@ -115,6 +184,7 @@ export function initDashboardGrid(fixed?: readonly GridCard[] | null): GridEdito
     new MutationObserver(() => {
       const active = pageDash.classList.contains('active');
       if (editBtn) editBtn.style.display = active ? 'flex' : 'none';
+      if (layoutBtn) layoutBtn.style.display = active && !fixed ? 'flex' : 'none';
       // Leaving the page DISCARDS. See the header.
       if (!active && editor.isEditing()) editor.exitEditMode(false);
       syncDashRooms(editor.getLayout(), active);
@@ -137,6 +207,7 @@ export function initDashboardGrid(fixed?: readonly GridCard[] | null): GridEdito
   // its visible cards need.
   const isDash = !!pageDash && pageDash.classList.contains('active');
   if (editBtn) editBtn.style.display = isDash ? 'flex' : 'none';
+  if (layoutBtn) layoutBtn.style.display = isDash && !fixed ? 'flex' : 'none';
   if (isDash) syncDashRooms(editor.getLayout(), true);
 
   // The server's copy, which is what carries a layout between browsers. It
@@ -144,13 +215,7 @@ export function initDashboardGrid(fixed?: readonly GridCard[] | null): GridEdito
   // nothing and a failed one leaves the local layout alone.
   //
   // Not for a fixed layout: a share has no account to fetch a layout for.
-  if (!fixed) {
-    void mergeLayoutFromServer().then((merged) => {
-      if (!merged) return;
-      editor.setLayout(merged);
-      applyLayout(merged);
-    });
-  }
+  if (!fixed) void refreshDashboardLayout();
 
   return editor;
 }

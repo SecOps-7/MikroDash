@@ -352,12 +352,46 @@ export function initRouterModal(opts: {
     if (hint) hint.innerHTML = seed.hint;
 
 
+    void seedDashLayout(router);
+
     hideTestResult();
     // An EDIT starts ready - its stored credentials already worked. An ADD must
     // test first.
     if (router) gate.pass();
     el('rtrModalBg')?.classList.add('open');
     input('rtrModalHost')?.focus();
+  }
+
+  // ── THE DASHBOARD LAYOUT (#181) ──────────────────────────────────────────
+  //
+  // Filled from the library each time the dialog opens, and marked loaded
+  // only once it is: `body()` sends the field only then, so a list that
+  // failed to load cannot clear an assignment on save. A layout that has
+  // been deleted is not offered and shows as None, which is how the server
+  // reads it too.
+  async function seedDashLayout(router: StoredRouter | null): Promise<void> {
+    const row = el('rtrModalDashLayoutRow');
+    const sel = el<HTMLSelectElement>('rtrModalDashLayout');
+    if (!row || !sel) return;
+    sel.dataset.loaded = '';
+    row.style.display = 'none';
+    if (!router || !router.id) return;
+    try {
+      const r = await fetch('/api/dashboard-layouts', { credentials: 'same-origin' });
+      if (!r.ok) return;
+      const d = await r.json() as { layouts?: { id: number; name: string }[] };
+      sel.innerHTML = '<option value="0">' + esc(t('dashLayout.none')) + '</option>';
+      for (const l of d.layouts || []) {
+        const o = document.createElement('option');
+        o.value = String(l.id);
+        o.textContent = l.name;
+        sel.appendChild(o);
+      }
+      const want = String(router.dashboardLayout || 0);
+      sel.value = Array.from(sel.options).some((o) => o.value === want) ? want : '0';
+      sel.dataset.loaded = '1';
+      row.style.display = '';
+    } catch { /* left hidden, and not sent */ }
   }
 
   // ── test and save ─────────────────────────────────────────────────────────
@@ -379,7 +413,7 @@ export function initRouterModal(opts: {
   }
 
   function body(): Record<string, unknown> {
-    return collectRouterForm({
+    const out = collectRouterForm({
       id: input('rtrModalId')?.value || '',
       label: input('rtrModalLabel')?.value || '',
       // The device's STORED membership, straight from the record this browser
@@ -406,6 +440,9 @@ export function initRouterModal(opts: {
       downThresholdRaw: input('rtrModalDownThresh')?.value || '',
       mode: input('rtrModalMode')?.value || 'stream',
     });
+    const lay = el<HTMLSelectElement>('rtrModalDashLayout');
+    if (lay && lay.dataset.loaded === '1') out.dashboardLayout = Number(lay.value) || 0;
+    return out;
   }
 
   async function runTest(data: Record<string, unknown>): Promise<boolean> {

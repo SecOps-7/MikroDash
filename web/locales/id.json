@@ -4829,5 +4829,38 @@
       },
       "adminOnly": "Hanya administrator yang dapat mengubah pengaturan ini."
     }
+  },
+  "dashLayout": {
+    "button": "Tata letak dasbor",
+    "short": "Tata letak",
+    "title": "Tata letak dasbor",
+    "showingOwn": "Perangkat ini menampilkan susunan Anda sendiri untuknya.",
+    "showingAssigned": "Perangkat ini menampilkan tata letak \"{{name}}\".",
+    "showingDefault": "Perangkat ini menampilkan tata letak default Anda.",
+    "showingShared": "Perangkat ini menampilkan tata letak bersama.",
+    "showingBuiltin": "Perangkat ini menampilkan tata letak standar.",
+    "ownHidesAssigned": "Perangkat ini diatur untuk memakai \"{{name}}\". Susunan Anda sendiri menggantikannya untuk Anda, jadi perubahan pada \"{{name}}\" baru muncul setelah Anda mengatur ulang.",
+    "reset": "Atur ulang perangkat ini",
+    "saveDefault": "Simpan sebagai default saya",
+    "saveNew": "Simpan sebagai tata letak baru",
+    "saveNewMsg": "Simpan yang ada di layar sebagai tata letak bernama yang dapat dipakai perangkat.",
+    "name": "Nama",
+    "assignTitle": "Pakai di perangkat ini",
+    "assignMsg": "Pakai tata letak ini di perangkat ini untuk semua orang yang belum menyusunnya sendiri?",
+    "assign": "Pakai di perangkat ini",
+    "update": "Perbarui \"{{name}}\"",
+    "updateMsg": "Ganti tata letak ini dengan yang ada di layar. Setiap perangkat yang memakainya berubah untuk semua orang yang belum menyusunnya sendiri.",
+    "updateConfirm": "Perbarui",
+    "named": "Tata letak bernama",
+    "devices_other": "{{count}} perangkat",
+    "rename": "Ganti nama",
+    "renameMsg": "Beri tata letak ini nama baru.",
+    "delete": "Hapus",
+    "deleteMsg_other": "{{count}} perangkat memakai tata letak ini. Perangkat tersebut kembali ke default masing-masing orang.",
+    "nameTaken": "Tata letak dengan nama itu sudah ada.",
+    "notAllowed": "Anda tidak diizinkan mengubah tata letak ini.",
+    "failed": "Tata letak tidak dapat disimpan. Coba lagi.",
+    "none": "Tidak ada: default masing-masing orang",
+    "fieldHelp": "Apa yang ditampilkan dasbor perangkat ini kepada siapa pun yang belum menyusunnya sendiri."
   }
 }
