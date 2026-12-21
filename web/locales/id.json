@@ -2217,6 +2217,7 @@
       "disabled": "Nonaktif",
       "running": "running",
       "notRunning": "Tidak berjalan",
+      "bound": "Terikat",
       "capsmanV1": "CAPsMAN v1",
       "nNetworks_other": "{{count}} jaringan",
       "hidden": "Tersembunyi",

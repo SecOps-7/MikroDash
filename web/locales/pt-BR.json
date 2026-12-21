@@ -2315,6 +2315,7 @@
       "disabled": "Desativado",
       "running": "Em execução",
       "notRunning": "Não está em execução",
+      "bound": "Vinculada",
       "capsmanV1": "CAPsMAN v1",
       "nNetworks_one": "{{count}} rede",
       "nNetworks_many": "{{count}} redes",

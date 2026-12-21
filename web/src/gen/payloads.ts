@@ -2025,6 +2025,7 @@ export interface WifiRadio {
   country: string;
   disabled: boolean;
   running: boolean;
+  bound?: boolean;
   capsManaged: boolean;
   readOnlyReason: string;
   profile: string;
@@ -2052,6 +2053,7 @@ export interface WifiNetwork {
   bridge: string;
   disabled: boolean;
   running: boolean;
+  bound?: boolean;
   clients: number;
   comment: string;
   capsManaged: boolean;
@@ -2121,6 +2123,7 @@ export interface WirelessSSID {
   bands: string[];
   disabled: boolean;
   running: boolean;
+  bound?: boolean;
   clients: number;
 }
 

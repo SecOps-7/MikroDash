@@ -75,6 +75,32 @@ func TestBuildWifiViewReadsTheAccessPointFromCap(t *testing.T) {
 	}
 }
 
+func TestWifiRemoteBinding(t *testing.T) {
+	in := WifiViewInput{Ifaces: []routeros.Reply{
+		{"name": "cap24", "cap": "cap-hall@02:00:00:00:0C:00%*7", "bound": "true"},
+		{"name": "guest", "master-interface": "cap24", "bound": "true", "running": "false"},
+		{"name": "idle", "master-interface": "cap24", "bound": "false"},
+		{"name": "off", "master-interface": "cap24", "bound": "true", "disabled": "true"},
+		{"name": "inactive", "master-interface": "cap24", "bound": "true", "inactive": "true"},
+		{"name": "local", "bound": "true"},
+	}}
+	nets, radios := BuildWifiView(in)
+	for _, n := range nets {
+		want := n.Name == "cap24" || n.Name == "guest"
+		if n.Bound != want || n.Running {
+			t.Errorf("%s: bound=%t running=%t, want bound=%t running=false", n.Name, n.Bound, n.Running, want)
+		}
+	}
+	if len(nets) != 6 || len(radios) != 2 || !radios[0].Bound || radios[0].Running || radios[1].Bound {
+		t.Fatalf("unexpected networks (%d) or radios: %+v", len(nets), radios)
+	}
+	in.Ifaces[1]["bound"] = "false"
+	updated, _ := BuildWifiView(in)
+	if wifiFingerprintOf(&WifiPayload{Networks: nets}) == wifiFingerprintOf(&WifiPayload{Networks: updated}) {
+		t.Error("a change in virtual AP binding must trigger a WiFi update")
+	}
+}
+
 // The legacy tree answers the same question through `/caps-man/radio`, because a
 // `/caps-man/interface` row carries no `cap` field at all.
 func TestCapsLegacyAPsJoinsThroughTheRadio(t *testing.T) {

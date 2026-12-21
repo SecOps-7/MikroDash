@@ -2217,6 +2217,7 @@
       "disabled": "已禁用",
       "running": "运行中",
       "notRunning": "未运行",
+      "bound": "已绑定",
       "capsmanV1": "CAPsMAN v1",
       "nNetworks_other": "{{count}} 个网络",
       "hidden": "隐藏",

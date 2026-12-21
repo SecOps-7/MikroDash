@@ -2364,6 +2364,7 @@
       "disabled": "Wyłączone",
       "running": "Działa",
       "notRunning": "Nie działa",
+      "bound": "Powiązany",
       "capsmanV1": "CAPsMAN v1",
       "nNetworks_one": "{{count}} sieć",
       "nNetworks_few": "{{count}} sieci",

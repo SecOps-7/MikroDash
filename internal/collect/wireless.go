@@ -156,9 +156,9 @@ type WirelessSSID struct {
 	// Disabled only when EVERY interface carrying it is: one radio broadcasting
 	// the network is enough for the network to be up.
 	Disabled bool `json:"disabled"`
-	// Running is the honest answer to "is this on the air right now" — an
-	// interface can be enabled and still not running.
+	// A remote CAP can be bound without reporting running on the controller.
 	Running bool `json:"running"`
+	Bound   bool `json:"bound,omitempty"`
 	Clients int  `json:"clients"`
 }
 
@@ -357,10 +357,11 @@ func isWirelessRow(row routeros.Reply) bool {
 
 // parseWirelessSSIDs reads the broadcast networks off the interface list.
 //
-// ONLY name, SSID and state are read. The same rows carry
+// Only name, SSID and state are published from these rows. The same rows carry
 // `security.passphrase` in clear text, and none of it has any business leaving
 // this function — the payload goes to every browser on the page.
 func parseWirelessSSIDs(rows []routeros.Reply) ([]WirelessSSID, int) {
+	capOf := wifiCAPLookup(rows)
 	byName := map[string]*WirelessSSID{}
 	order := []string{}
 	managedElsewhere := 0
@@ -394,6 +395,9 @@ func parseWirelessSSIDs(rows []routeros.Reply) ([]WirelessSSID, int) {
 		}
 		if running {
 			e.Running = true
+		}
+		if _, bound := capOf(r); bound {
+			e.Bound = true
 		}
 	}
 

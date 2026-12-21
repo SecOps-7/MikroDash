@@ -94,9 +94,9 @@ function boot() {
   initWifiPage(socket, () => true);
   return {
     doc,
-    send: () => handlers['wifi:update']({
+    send: (networks = NETWORKS) => handlers['wifi:update']({
       ts: 1, pollMs: 30000, stack: 'wifi', available: true,
-      radios: RADIOS, networks: NETWORKS, secProfiles: [],
+      radios: RADIOS, networks, secProfiles: [],
       totals: { radios: 3, networks: 4, clients: 11, capsManaged: 0, readOnly: 0 },
     }),
     view: (v) => doc.nodes['wnViewBtns'].fire('click', {
@@ -115,6 +115,17 @@ const groups = (html: string): string[] =>
 /** The interface column of every data row. */
 const ifaces = (html: string): string[] =>
   [...html.matchAll(/<td>(cap24|cap24-guest|cap5|wifi1)<\/td>/g)].map((m) => m[1]);
+
+// Bound is distinct from running. A running radio wins for a shared SSID.
+{
+  const { send, view, body, restore } = boot();
+  send(NETWORKS.map((n) => n.radio === 'cap24' ? { ...n, running: false, bound: true } : n));
+  assert.strictEqual(body().match(/>Bound</g)?.length, 2);
+  view('ssid');
+  assert.strictEqual(body().match(/>Bound</g)?.length, 1);
+  assert.strictEqual(body().match(/>Running</g)?.length, 2);
+  restore();
+}
 
 // ── 1. the default is unchanged: one group per radio ────────────────────────
 {

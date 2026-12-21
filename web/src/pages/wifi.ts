@@ -68,6 +68,11 @@ interface SsidRow {
   vlanId: string;
   clients: number;
   running: boolean;
+  bound: boolean;
+}
+
+function stateRank(n: WifiNetwork | SsidRow): number {
+  return n.running ? 2 : n.bound ? 1 : 0;
 }
 
 /**
@@ -93,13 +98,14 @@ function bySsid(nets: WifiNetwork[]): SsidRow[] {
     let row = byName.get(name);
     if (!row) {
       row = { ssid: name, bands: [], ifaces: [], aps: [], security: n.security,
-        vlanId: n.vlanId, clients: 0, running: false };
+        vlanId: n.vlanId, clients: 0, running: false, bound: false };
       byName.set(name, row);
       out.push(row);
     }
     row.ifaces.push(n);
     row.clients += n.clients;
     if (n.running) row.running = true;
+    if (n.bound) row.bound = true;
     if (n.band && row.bands.indexOf(n.band) === -1) row.bands.push(n.band);
     if (n.ap && row.aps.indexOf(n.ap) === -1) row.aps.push(n.ap);
     if (n.security !== row.security) row.security = 'Mixed';
@@ -131,9 +137,10 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
     return '<span class="pill pill-' + tone + '" style="margin-left:.35rem">' + esc(text) + '</span>';
   }
 
-  function stateCell(n: WifiNetwork): string {
-    if (n.disabled) return pill(t('pages.wifiNetworks.disabled'), 'muted');
+  function stateCell(n: WifiNetwork | SsidRow): string {
+    if ('disabled' in n && n.disabled) return pill(t('pages.wifiNetworks.disabled'), 'muted');
     if (n.running) return pill(t('pages.wifiNetworks.running'), 'ok');
+    if (n.bound) return pill(t('pages.wifiNetworks.bound'), 'rx');
     // Enabled but not running is its own answer, and the interesting one: a
     // radio with no country set, or no supported channel, sits exactly here.
     return pill(t('pages.wifiNetworks.notRunning'), 'warn');
@@ -250,9 +257,7 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
       '<td>' + pill(r.security === 'Mixed' ? t('pages.wifiNetworks.mixed') : r.security || '\u2014', secTone) + '</td>' +
       '<td>' + esc(r.vlanId === 'Mixed' ? t('pages.wifiNetworks.mixed') : r.vlanId || '\u2014') + '</td>' +
       '<td>' + esc(String(r.clients)) + '</td>' +
-      '<td>' + (r.running
-        ? pill(t('pages.wifiNetworks.running'), 'ok')
-        : pill(t('pages.wifiNetworks.notRunning'), 'warn')) + '</td>' +
+      '<td>' + stateCell(r) + '</td>' +
     '</tr>';
   }
 
@@ -272,7 +277,7 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
     security: (a, b) => a.security.localeCompare(b.security),
     vlanId: (a, b) => (a.vlanId || '').localeCompare(b.vlanId || ''),
     clients: (a, b) => a.clients - b.clients,
-    state: (a, b) => Number(a.running) - Number(b.running),
+    state: (a, b) => stateRank(a) - stateRank(b),
   };
 
   const SSID_CMP: Record<string, (a: SsidRow, b: SsidRow) => number> = {
@@ -282,7 +287,7 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
     security: (a, b) => a.security.localeCompare(b.security),
     vlanId: (a, b) => a.vlanId.localeCompare(b.vlanId),
     clients: (a, b) => a.clients - b.clients,
-    state: (a, b) => Number(a.running) - Number(b.running),
+    state: (a, b) => stateRank(a) - stateRank(b),
   };
 
   function applySort<T>(rows: T[], cmp: Record<string, (a: T, b: T) => number>): T[] {
