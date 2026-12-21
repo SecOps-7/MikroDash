@@ -62,6 +62,7 @@ func (s *Store) PublicRouters() ([]map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
+	b = canonicalRoutersFile(b) // GHSA-pc5f-rxwc-x66p: see foldkeys.go
 	var raw []map[string]any
 	if err := json.Unmarshal(b, &raw); err != nil {
 		// NOT `[]`. The live `_readFile` swallows this and answers an empty list,

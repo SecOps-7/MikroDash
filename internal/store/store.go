@@ -677,6 +677,7 @@ func (s *Store) Devices() ([]Router, []error) {
 		// first-run router wizard hidden on the one install that needed it.
 		return nil, nil
 	}
+	b = canonicalRoutersFile(b) // GHSA-pc5f-rxwc-x66p: see foldkeys.go
 	var problems []error
 	var out []Router
 	if err := json.Unmarshal(b, &out); err != nil {

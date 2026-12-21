@@ -307,6 +307,7 @@ func (s *Store) appendRouter(rec map[string]any) error {
 			return fmt.Errorf("store: routers.json: %w", err)
 		}
 	}
+	DropFoldedRouterKeys(rec) // GHSA-pc5f-rxwc-x66p: see foldkeys.go
 	encoded, err := encodeRecord(rec)
 	if err != nil {
 		return err

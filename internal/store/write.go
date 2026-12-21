@@ -167,6 +167,11 @@ func (s *Store) UpdateRouter(id string, patch map[string]any) error {
 	// IDEMPOTENT, so the route coercing first costs nothing: a Go `true` through
 	// `jsIsTrue` is `true`, an `int` through `jsInt` is itself. The route still
 	// coerces because its active-router guard reads the value BEFORE this runs.
+	// GHSA-pc5f-rxwc-x66p: a key spelled like a field but not as one is
+	// dropped from both sides, so the merge cannot store one and the record
+	// written back loses any an earlier write left. See foldkeys.go.
+	DropFoldedRouterKeys(patch)
+	DropFoldedRouterKeys(rec)
 	patch = CoerceRouterPatch(patch)
 	if err := checkSealedPassword(patch); err != nil {
 		return err

@@ -279,6 +279,7 @@ func (s *Store) LoginProfileUsers(id string) ([]string, error) {
 	if err != nil || missing {
 		return []string{}, err
 	}
+	b = canonicalRoutersFile(b) // GHSA-pc5f-rxwc-x66p: see foldkeys.go
 	var recs []struct {
 		ID             string `json:"id"`
 		LoginProfileID string `json:"loginProfileId"`

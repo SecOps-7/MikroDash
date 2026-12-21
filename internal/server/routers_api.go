@@ -257,6 +257,14 @@ func (s *Server) routerUpdate(w http.ResponseWriter, r *http.Request) {
 	if body == nil {
 		body = map[string]any{}
 	}
+	// ── A KEY SPELLED LIKE A FIELD BUT NOT AS ONE IS DROPPED FIRST ────────
+	//
+	// GHSA-pc5f-rxwc-x66p: `"hoſt"` (long s) is `host` to the decoder and to
+	// nothing else here, so it passed every check below and repointed the
+	// router. Dropped before any of them runs, so each sees the exact names
+	// only; recorded in the audit row with the privileged fields. The store
+	// drops them again on its own side: see store/foldkeys.go.
+	folded := store.DropFoldedRouterKeys(body)
 	// A SwOS switch is edited through its own allow-list (#142). A router's
 	// body may not carry `kind`: it would turn the record into a switch.
 	if s.isSwitch(id) {
@@ -360,6 +368,9 @@ func (s *Server) routerUpdate(w http.ResponseWriter, r *http.Request) {
 	// and `StripPrivilegedRouterFields` returns the dropped keys for exactly this.
 	if len(dropped) > 0 {
 		ev.Extra = []audit.KV{{Key: "droppedPrivilegedFields", Value: dropped}}
+	}
+	if len(folded) > 0 {
+		ev.Extra = append(ev.Extra, audit.KV{Key: "droppedLookalikeFields", Value: folded})
 	}
 	s.httpRecorder(r, sess).Record(ev)
 

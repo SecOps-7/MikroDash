@@ -66,3 +66,35 @@ func TestAnAdministratorMayStillMoveADevice(t *testing.T) {
 		t.Errorf("an administrator's move did not apply: %v", got)
 	}
 }
+
+// A LOOK-ALIKE KEY IS NOT A WAY ROUND THE REFUSAL (GHSA-pc5f-rxwc-x66p).
+//
+// encoding/json reads `"hoſt"` (U+017F, long s) and `"HOST"` as `host`, and
+// the Kelvin sign in `"\u212Aind"` as `kind`; every check above compared keys
+// exactly. The report's three bodies and two more: none may reach the record,
+// whatever the route answers, and none may be stored to win a later decode.
+func TestADelegateCannotMoveADeviceWithALookalikeKey(t *testing.T) {
+	for _, body := range []string{
+		`{"ho\u017ft":"127.0.0.1"}`,
+		`{"u\u017fername":"evil-user"}`,
+		`{"tl\u017f":true}`,
+		`{"HOST":"127.0.0.1"}`,
+		`{"\u212aind":"swos"}`,
+	} {
+		_, mux, dir := scopedRoutersServer(t)
+		w := routerPut(mux, "r1", body, authed)
+		if w.Code >= 500 {
+			t.Errorf("%s: answered %d %s", body, w.Code, w.Body.String())
+		}
+		got := routerByID(t, dir, "r1")
+		for k := range got {
+			switch k {
+			case "ho\u017ft", "u\u017fername", "tl\u017f", "HOST", "\u212aind":
+				t.Errorf("%s: the look-alike key %q was stored", body, k)
+			}
+		}
+		if got["host"] != "198.51.100.1" || got["username"] != "u" || got["tls"] == true {
+			t.Errorf("%s: the record changed: %v", body, got)
+		}
+	}
+}

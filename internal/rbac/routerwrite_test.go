@@ -99,3 +99,14 @@ func TestTheEndpointAndCredentialAreStrippedFromANonAdministrator(t *testing.T) 
 		t.Errorf("an administrator's fields were stripped: %v", admin)
 	}
 }
+
+// TestALookalikePrivilegedKeyIsStripped (GHSA-pc5f-rxwc-x66p): the strip
+// compares keys as encoding/json does, so a long s or a case change cannot
+// carry a privileged field past it. `label` is the control: kept.
+func TestALookalikePrivilegedKeyIsStripped(t *testing.T) {
+	body := map[string]any{"ho\u017ft": "x", "HOST": "x", "Pa\u017f\u017fword": "x", "label": "kept"}
+	dropped := StripPrivilegedRouterFields(body, false)
+	if len(dropped) != 3 || len(body) != 1 || body["label"] != "kept" {
+		t.Errorf("dropped %v, left %v", dropped, body)
+	}
+}

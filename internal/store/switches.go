@@ -114,6 +114,7 @@ func (s *Store) PublicSwitches() ([]map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
+	b = canonicalRoutersFile(b) // GHSA-pc5f-rxwc-x66p: see foldkeys.go
 	var raw []map[string]any
 	if err := json.Unmarshal(b, &raw); err != nil {
 		return nil, err

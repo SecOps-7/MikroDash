@@ -42,6 +42,8 @@ package rbac
 // that has to be REMEMBERED at the call site is the kind that gets forgotten —
 // the same reasoning `portedGuards` applies to RouterOS writes.
 
+import "strings"
+
 // privilegedRouterFields is every field only an administrator may set.
 var privilegedRouterFields = []string{"siteIds", "siteId",
 	"host", "port", "tls", "tlsInsecure", "username", "password", "loginProfileId"}
@@ -59,10 +61,16 @@ func StripPrivilegedRouterFields(body map[string]any, mayManagePrincipals bool) 
 	// BOTH, and `siteIds` first, matching the original. `siteId` alone would be
 	// enough to inject a device into a scope. Then the endpoint and the
 	// credential: see the header.
+	//
+	// COMPARED AS THE DECODER COMPARES (GHSA-pc5f-rxwc-x66p): `encoding/json`
+	// reads `"hoſt"` or `"HOST"` as `host`, so an exact lookup let a
+	// look-alike through. strings.EqualFold is the same Unicode simple folding.
 	for _, k := range privilegedRouterFields {
-		if _, ok := body[k]; ok {
-			delete(body, k)
-			dropped = append(dropped, k)
+		for bk := range body {
+			if strings.EqualFold(bk, k) {
+				delete(body, bk)
+				dropped = append(dropped, bk)
+			}
 		}
 	}
 	return dropped
