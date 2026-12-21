@@ -557,6 +557,11 @@ type Router struct {
 	BwDownMbps int `json:"bwDownMbps"`
 	BwUpMbps   int `json:"bwUpMbps"`
 
+	// DashboardLayout is the id of the named dashboard layout this device shows
+	// to anybody who has not arranged it themselves (#181). Zero is none: each
+	// person's default. An id whose layout has been deleted also reads as none.
+	DashboardLayout int64 `json:"dashboardLayout"`
+
 	// Password is the DECRYPTED credential, never serialised: nothing here
 	// should ever write a plaintext credential to disk.
 	Password string `json:"-"`

@@ -552,6 +552,11 @@ func (s *Server) routerDelete(w http.ResponseWriter, r *http.Request) {
 		}
 		// Config Management's drift baselines, for the same reason. Its run
 		// ledger stays: see routerPurgeExcluded.
+		// Everybody's dashboard arrangement for this device (#181), for the
+		// same reason as the docs above.
+		if _, err := s.auditDB.DeleteDeviceLayoutsForRouter(id); err != nil {
+			log.Printf("[routers] dashboard layouts for %s: %v", id, err)
+		}
 		if _, err := s.auditDB.DeleteCfgBaselinesForRouter(id); err != nil {
 			log.Printf("[routers] config baselines for %s: %v", id, err)
 		}

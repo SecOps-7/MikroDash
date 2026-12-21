@@ -109,6 +109,16 @@ func CoerceRouterPatch(patch map[string]any) map[string]any {
 	if v, ok := out["bwUpMbps"]; ok {
 		out["bwUpMbps"] = bwOr(v)
 	}
+	// A named layout's id, or nothing (#181). Anything that is not a positive
+	// whole number clears the assignment: a string where a number belongs
+	// would fail the typed decode of the whole file, as the header explains.
+	if v, ok := out["dashboardLayout"]; ok {
+		if n, ok := jsInt(v); ok && n > 0 {
+			out["dashboardLayout"] = n
+		} else {
+			out["dashboardLayout"] = nil
+		}
+	}
 	// `(n >= 0 && n <= 300) ? n : 30`
 	if v, ok := out["connDownThresholdSec"]; ok {
 		out["connDownThresholdSec"] = connDownOr(v)

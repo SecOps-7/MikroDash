@@ -283,7 +283,7 @@ func maskIfSet(p string) string {
 var switchWritable = map[string]bool{
 	"label": true, "host": true, "port": true, "scheme": true, "username": true, "password": true,
 	"siteIds": true, "siteId": true, "alertsEnabled": true, "reportingEnabled": true,
-	"disabled": true, "connDownThresholdSec": true,
+	"disabled": true, "connDownThresholdSec": true, "dashboardLayout": true,
 }
 
 // switchUpdate is routerUpdate's switch branch. The caller has already checked

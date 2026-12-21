@@ -98,3 +98,28 @@ func TestADelegateCannotMoveADeviceWithALookalikeKey(t *testing.T) {
 		}
 	}
 }
+
+// TestADeviceManagerAssignsADashboardLayout (#181): `dashboardLayout` is a
+// device setting under the same `router:manage` as the label. It is stored as
+// a number whatever the form sent, and anything that is not a positive id
+// clears it rather than storing something the typed decode would choke on.
+func TestADeviceManagerAssignsADashboardLayout(t *testing.T) {
+	_, mux, dir := scopedRoutersServer(t)
+	for _, c := range []struct {
+		body string
+		want any
+	}{
+		{`{"dashboardLayout":3}`, float64(3)},
+		{`{"dashboardLayout":"7"}`, float64(7)},
+		{`{"dashboardLayout":"switch"}`, nil},
+		{`{"dashboardLayout":4}`, float64(4)},
+		{`{"dashboardLayout":0}`, nil},
+	} {
+		if w := routerPut(mux, "r1", c.body, authed); w.Code != http.StatusOK {
+			t.Fatalf("%s: answered %d %s", c.body, w.Code, w.Body.String())
+		}
+		if got := routerByID(t, dir, "r1")["dashboardLayout"]; got != c.want {
+			t.Errorf("%s: stored %v (%T), want %v", c.body, got, got, c.want)
+		}
+	}
+}
