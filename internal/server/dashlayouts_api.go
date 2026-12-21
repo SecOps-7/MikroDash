@@ -297,11 +297,13 @@ func (s *Server) dashLayoutsList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// HOW MANY DEVICES USE EACH, so a delete can say what it will unassign.
+	// Only devices this person can see: a count over the whole fleet would
+	// tell a scoped viewer about devices outside their scope.
 	uses := map[int64]int{}
 	if s.store != nil {
 		devs, _ := s.store.Devices()
 		for _, d := range devs {
-			if d.DashboardLayout > 0 {
+			if d.DashboardLayout > 0 && sess.CanReadRouter(d.ID) {
 				uses[d.DashboardLayout]++
 			}
 		}
@@ -339,6 +341,21 @@ func (s *Server) libraryWriter(w http.ResponseWriter, r *http.Request) *Session 
 		return nil
 	}
 	return sess
+}
+
+// mayManageEveryUser: changing or deleting a named layout changes what every
+// device using it shows, so it needs `router:manage` on each of them, not
+// just on one device somewhere. A layout nobody uses needs only the library
+// right libraryWriter already checked.
+func (s *Server) mayManageEveryUser(w http.ResponseWriter, sess *Session, id int64) bool {
+	devs, _ := s.store.Devices()
+	for _, d := range devs {
+		if d.DashboardLayout == id && !s.mayManageRouter(sess, d.ID) {
+			writeJSONErr(w, http.StatusForbidden, "That layout is used by a device you cannot manage.")
+			return false
+		}
+	}
+	return true
 }
 
 func layoutWriteErr(w http.ResponseWriter, err error) {
@@ -400,6 +417,9 @@ func (s *Server) dashLayoutsUpdate(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if !s.mayManageEveryUser(w, sess, id) {
+		return
+	}
 	var body struct {
 		Name  *string         `json:"name"`
 		Cards json.RawMessage `json:"cards"`
@@ -453,6 +473,9 @@ func (s *Server) dashLayoutsDelete(w http.ResponseWriter, r *http.Request) {
 	}
 	id, ok := layoutIDOf(w, r)
 	if !ok {
+		return
+	}
+	if !s.mayManageEveryUser(w, sess, id) {
 		return
 	}
 	l, _ := s.auditDB.DashLayoutByID(id)

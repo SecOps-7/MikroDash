@@ -241,3 +241,34 @@ func TestAShareCarriesTheSharedDevicesLayout(t *testing.T) {
 		t.Errorf("a share of r-A carried %q", got)
 	}
 }
+
+// TestALayoutUsedOutsideYourScopeIsNotYoursToChange: a manager of r-A alone
+// may create layouts, but may not rename, update or delete one that r-B uses,
+// since that would change what r-B shows people they cannot manage. And the
+// device count covers only devices the caller can read.
+func TestALayoutUsedOutsideYourScopeIsNotYoursToChange(t *testing.T) {
+	_, h, token, d, dir := dashLayoutServer(t, "devmgr", "r-A")
+	id, err := d.CreateDashLayout("Switch", map[string]any{"cards": []string{}}, "u-9")
+	if err != nil {
+		t.Fatal(err)
+	}
+	routers := `[{"id":"r-A","label":"A","host":"10.0.0.1"},
+	  {"id":"r-B","label":"B","host":"10.0.0.2","dashboardLayout":` + jsonNum(id) + `},
+	  {"id":"r-lonely","label":"C","host":"10.0.0.3"}]`
+	if err := os.WriteFile(filepath.Join(dir, "routers.json"), []byte(routers), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	url := "/api/dashboard-layouts/" + jsonNum(id)
+	for _, c := range []struct{ method, body string }{{"PUT", `{"name":"Mine now"}`}, {"DELETE", ""}} {
+		if rec := layoutReq(t, h, c.method, url, c.body, token); rec.Code != http.StatusForbidden {
+			t.Errorf("%s of a layout r-B uses answered %d, want 403", c.method, rec.Code)
+		}
+	}
+	if l, _ := d.DashLayoutByID(id); l == nil || l.Name != "Switch" {
+		t.Errorf("the layout changed anyway: %+v", l)
+	}
+	rec := layoutReq(t, h, "GET", "/api/dashboard-layouts", "", token)
+	if !bytes.Contains(rec.Body.Bytes(), []byte(`"devices":0`)) {
+		t.Errorf("the count included a device outside the caller's scope: %s", rec.Body.String())
+	}
+}
