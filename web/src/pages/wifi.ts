@@ -140,10 +140,14 @@ export function initWifiPage(socket: Socket, isVisible: (page: string) => boolea
   function stateCell(n: WifiNetwork | SsidRow): string {
     if ('disabled' in n && n.disabled) return pill(t('pages.wifiNetworks.disabled'), 'muted');
     if (n.running) return pill(t('pages.wifiNetworks.running'), 'ok');
-    if (n.bound) return pill(t('pages.wifiNetworks.bound'), 'rx');
     // Enabled but not running is its own answer, and the interesting one: a
     // radio with no country set, or no supported channel, sits exactly here.
-    return pill(t('pages.wifiNetworks.notRunning'), 'warn');
+    const notRunning = pill(t('pages.wifiNetworks.notRunning'), 'warn');
+    // BOUND DOES NOT REPLACE THE WARNING. A CAP that forwards locally is bound
+    // and never reports running, but so is a bound CAP whose radio cannot start
+    // (a DFS wait, no usable channel). The controller cannot tell the two apart
+    // here, so the row says both and the operator reads which one it is.
+    return n.bound ? pill(t('pages.wifiNetworks.bound'), 'rx') + ' ' + notRunning : notRunning;
   }
 
   function securityCell(n: WifiNetwork): string {

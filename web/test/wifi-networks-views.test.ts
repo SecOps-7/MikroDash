@@ -120,9 +120,12 @@ const ifaces = (html: string): string[] =>
 {
   const { send, view, body, restore } = boot();
   send(NETWORKS.map((n) => n.radio === 'cap24' ? { ...n, running: false, bound: true } : n));
+  // Bound never hides the warning: each bound row also says Not running.
   assert.strictEqual(body().match(/>Bound</g)?.length, 2);
+  assert.strictEqual(body().match(/>Not running</g)?.length, 2);
   view('ssid');
   assert.strictEqual(body().match(/>Bound</g)?.length, 1);
+  assert.strictEqual(body().match(/>Not running</g)?.length, 1);
   assert.strictEqual(body().match(/>Running</g)?.length, 2);
   restore();
 }
