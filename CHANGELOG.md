@@ -2,6 +2,52 @@
 
 All notable changes to MikroDash will be documented in this file.
 
+## [0.9.5] - Dashboard layouts per device, two security fixes and steadier Stream mode
+
+### New
+
+- **Dashboard layouts per device** ([#181](https://github.com/SecOps-7/MikroDash/issues/181)).
+  Each device now remembers your own arrangement of its Dashboard, saved to
+  your account. Press Edit, then Layout, to save an arrangement as a named
+  layout ("Router", "Switch") and use it on a device, or pick one for a device
+  in its settings on the Devices page. Reset brings a device back to its
+  layout. Thanks to [@okoeroo](https://github.com/okoeroo) for the idea.
+
+### Security
+
+- **A device manager can no longer repoint a router with a look-alike key**
+  ([GHSA-pc5f-rxwc-x66p](https://github.com/SecOps-7/MikroDash/security/advisories/GHSA-pc5f-rxwc-x66p)).
+  A field name spelled with a look-alike letter, such as `hoſt`, got past the
+  fix for GHSA-mcwr-rm79-fr4h and could move a router to another address,
+  handing over its stored password. Such fields are now dropped and audited.
+  Thanks to [@m0nk3ygod](https://github.com/m0nk3ygod).
+- **An SSO user renamed at the identity provider stays their own account**
+  ([GHSA-hf23-mcvf-jmm9](https://github.com/SecOps-7/MikroDash/security/advisories/GHSA-hf23-mcvf-jmm9)).
+  Renaming an already linked SSO user to a local administrator's username
+  made MikroDash treat them as that administrator. A linked user now always
+  signs in under their own account's name. Thanks to
+  [@m0nk3ygod](https://github.com/m0nk3ygod) and
+  [@draarivpatel-ui](https://github.com/draarivpatel-ui), who each reported it.
+
+### Fixed
+
+- **Stream mode:** a router with a few hundred connections and IPv6 no longer
+  drops its connection every few minutes with `had no reply in 15s`
+  ([#183](https://github.com/SecOps-7/MikroDash/issues/183)). Thanks to
+  [@sophauer](https://github.com/sophauer) for the detailed diagnosis.
+- **WiFi:** a remote CAP that handles its own traffic shows as Bound instead
+  of Not running, and its networks keep their colour on WiFi Clients
+  ([#182](https://github.com/SecOps-7/MikroDash/pull/182)). Thanks to
+  [@abmantis](https://github.com/abmantis).
+
+### Changed
+
+- **AI Agent:** approving a router command needs only the buttons, no typed
+  router name, and the command is coloured as it is in the chat.
+- **DHCP:** a lease's form shows the client's Hostname, read-only.
+- **Config Management:** the external config generator card opens the
+  extremehosting.nl MikroTik configurator.
+
 ## [0.9.4] - AI and provisioning settings for administrators only, and tidier Reports
 
 ### Security
