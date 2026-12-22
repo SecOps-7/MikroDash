@@ -431,7 +431,7 @@ export function initWirelessPage(socket: Socket, isVisible: (page: string) => bo
     }
     const colours = ssidColours(ssids.map((sd) => sd.ssid));
     list.innerHTML = ssids.map((sd) => {
-      const off = sd.disabled || !sd.running;
+      const off = sd.disabled || (!sd.running && !sd.bound);
       // A DISABLED network keeps the muted treatment rather than its colour -
       // colouring it would say "this one is special" when it means "this one is
       // off".

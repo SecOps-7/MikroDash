@@ -73,9 +73,9 @@ function boot() {
   initWirelessPage(socket, () => true);
   return {
     doc,
-    send: (clients) => handlers['wireless:update']({
+    send: (clients, ssids = []) => handlers['wireless:update']({
       ts: 1, pollMs: 30000, mode: 'wifi', capsmanAvailable: false,
-      clients, ssids: [], ssidsManagedElsewhere: 0,
+      clients, ssids, ssidsManagedElsewhere: 0,
     }),
     /** Press a button in the sort bar, the way a browser delivers the event. */
     sortBy: (key) => doc.nodes['wifiSortBtns'].fire('click', {
@@ -84,6 +84,19 @@ function boot() {
     body: () => String(doc.nodes['wirelessTable'].innerHTML),
     restore: () => { global.document = prevDoc; global.window = prevWin; },
   };
+}
+
+// A remote SSID can be bound without reporting running or having any clients.
+{
+  const { doc, send, restore } = boot();
+  const ssid = { ssid: 'Guest', ifaces: ['cap24-guest'], bands: [], clients: 0, running: false, disabled: false };
+  send([], [{ ...ssid, bound: true }]);
+  const list = doc.nodes['wlSsidList'];
+  assert.match(list.innerHTML, /Guest/);
+  assert.doesNotMatch(list.innerHTML, /wl-ssid-off/);
+  send([], [ssid]);
+  assert.match(list.innerHTML, /wl-ssid-off/);
+  restore();
 }
 
 /** The device names in render order, read out of the rows themselves. */

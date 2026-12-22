@@ -474,6 +474,8 @@ var addedSinceNode = map[string][]addedField{
 		{Spec: "firmware.autoUpgrade", ProvenBy: "TestFirmwareCarriesTheAutoUpgradeSetting"},
 	},
 	"wireless": {
+		// The full interface capture includes remote CAP bindings for the SSID card.
+		added("ssids[].bound"),
 		added("clients[].standard"),
 		{Spec: "clients[].comment", ProvenBy: "TestWirelessClientCarriesTheLeaseComment"},
 		// Management frame protection and the EAP identity, added 2026-11-10 for

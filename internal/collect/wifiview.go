@@ -46,6 +46,7 @@ type WifiNetwork struct {
 	Bridge        string `json:"bridge"`
 	Disabled      bool   `json:"disabled"`
 	Running       bool   `json:"running"`
+	Bound         bool   `json:"bound,omitempty"`
 	Clients       int    `json:"clients"`
 	Comment       string `json:"comment"`
 	CapsManaged   bool   `json:"capsManaged"`
@@ -108,6 +109,7 @@ type WifiRadio struct {
 	Country        string `json:"country"`
 	Disabled       bool   `json:"disabled"`
 	Running        bool   `json:"running"`
+	Bound          bool   `json:"bound,omitempty"`
 	CapsManaged    bool   `json:"capsManaged"`
 	ReadOnlyReason string `json:"readOnlyReason"`
 	Profile        string `json:"profile"`
@@ -288,32 +290,34 @@ type WifiViewInput struct {
 	Ifaces, Configs, Security, Channels, Reg []routeros.Reply
 }
 
-// BuildWifiView builds the modern view.
-func BuildWifiView(in WifiViewInput) ([]WifiNetwork, []WifiRadio) {
+// wifiCAPLookup resolves remote interfaces for both WiFi Networks and Clients.
+func wifiCAPLookup(rows []routeros.Reply) func(routeros.Reply) (string, bool) {
 	// Which AP each interface belongs to. A VIRTUAL AP carries no `cap` of its
 	// own — only the master does — so this is the same master chase the CAPsMAN
 	// collector runs for its client join, and for the same reason.
 	ifaceByName := map[string]routeros.Reply{}
-	for _, r := range in.Ifaces {
+	for _, r := range rows {
 		if n := strings.TrimSpace(r["name"]); n != "" {
 			ifaceByName[n] = r
 		}
 	}
-	apOf := func(r routeros.Reply) string {
+	return func(r routeros.Reply) (string, bool) {
 		cur := r
 		for depth := 0; cur != nil && cur["cap"] == "" && cur["master-interface"] != "" && depth < masterDepth; depth++ {
 			cur = ifaceByName[cur["master-interface"]]
 		}
-		if cur == nil {
-			return ""
-		}
 		identity, _, _, ok := capField(cur["cap"])
 		if !ok {
-			return ""
+			return "", false
 		}
-		return identity
+		// Virtual APs inherit the CAP identity but have their own binding flags.
+		return identity, boolOf(r["bound"]) && !boolOf(r["inactive"]) && !boolOf(r["disabled"])
 	}
+}
 
+// BuildWifiView builds the modern view.
+func BuildWifiView(in WifiViewInput) ([]WifiNetwork, []WifiRadio) {
+	capOf := wifiCAPLookup(in.Ifaces)
 	byConfigName := namedRows(in.Configs)
 	bySecName := namedRows(in.Security)
 	byChanName := namedRows(in.Channels)
@@ -403,8 +407,11 @@ func BuildWifiView(in WifiViewInput) ([]WifiNetwork, []WifiRadio) {
 			readOnlyReason = "provisioned"
 		}
 
+		// With forwarding on the CAP, the controller can report bound without
+		// running.
+		ap, bound := capOf(r)
 		net := WifiNetwork{
-			ID: r[".id"], Name: name, SSID: ssid, AP: apOf(r),
+			ID: r[".id"], Name: name, SSID: ssid, AP: ap, Bound: bound,
 			Radio: firstNonEmpty(master, name), Master: master, IsVirtual: isVirtual,
 			Band: bandText, BandRaw: band,
 			Security: SecurityLabel(authTypes), AuthTypes: authTypes,
@@ -432,7 +439,7 @@ func BuildWifiView(in WifiViewInput) ([]WifiNetwork, []WifiRadio) {
 
 		if !isVirtual {
 			radios = append(radios, WifiRadio{
-				Name: name, AP: net.AP, DefaultName: r["default-name"],
+				Name: name, AP: net.AP, DefaultName: r["default-name"], Bound: net.Bound,
 				Mac:  firstNonEmpty(r["radio-mac"], r["mac-address"]),
 				Band: bandText, BandRaw: band, Frequency: freq, ChannelWidth: width,
 				Country:  r["configuration.country"],

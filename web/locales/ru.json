@@ -2364,6 +2364,7 @@
       "disabled": "Отключено",
       "running": "Работает",
       "notRunning": "Не работает",
+      "bound": "Привязано",
       "capsmanV1": "CAPsMAN v1",
       "nNetworks_one": "{{count}} сеть",
       "nNetworks_few": "{{count}} сети",

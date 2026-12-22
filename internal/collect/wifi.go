@@ -58,7 +58,7 @@ var (
 	// `wifiview.Master` is `master-interface`, a different field — and it came
 	// back out rather than being left as a property nobody consumes.
 	wifiIfaceCmd = routeros.Cmd{Path: "/interface/wifi/print", Args: []string{
-		"=.proplist=.id,name,default-name,disabled,running,master-interface,radio-mac,mac-address," +
+		"=.proplist=.id,name,default-name,disabled,running,bound,inactive,master-interface,radio-mac,mac-address," +
 			"cap,configuration,configuration.ssid,configuration.mode,configuration.hide-ssid," +
 			"configuration.country,configuration.manager,security,security.authentication-types," +
 			"channel,channel.band,channel.frequency,channel.width,datapath,datapath.bridge," +
@@ -522,11 +522,11 @@ func wifiFingerprintOf(p *WifiPayload) string {
 	n := make([][]any, 0, len(p.Networks))
 	for _, x := range p.Networks {
 		n = append(n, []any{x.ID, x.Name, x.SSID, x.Band, x.Security, x.VlanID,
-			x.Disabled, x.Running, x.Hidden, x.Clients, x.Profile})
+			x.Disabled, x.Running, x.Bound, x.Hidden, x.Clients, x.Profile})
 	}
 	r := make([][]any, 0, len(p.Radios))
 	for _, x := range p.Radios {
-		r = append(r, []any{x.Name, x.Band, x.Frequency, x.ChannelWidth, x.Disabled, x.Running})
+		r = append(r, []any{x.Name, x.Band, x.Frequency, x.ChannelWidth, x.Disabled, x.Running, x.Bound})
 	}
 	s := make([][]any, 0, len(p.SecProfiles))
 	for _, x := range p.SecProfiles {

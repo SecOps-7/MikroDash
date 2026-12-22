@@ -197,6 +197,23 @@ func TestParseWirelessSSIDsAggregates(t *testing.T) {
 	}
 }
 
+func TestWirelessSSIDRemoteBinding(t *testing.T) {
+	ssids, _ := parseWirelessSSIDs([]routeros.Reply{
+		{"name": "guest", "master-interface": "cap24", "configuration.ssid": "Guest", "bound": "true"},
+		{"name": "cap24", "cap": "hall@02:00:00:00:0C:00%*7", "configuration.ssid": "Home", "bound": "true"},
+		{"name": "wifi1", "configuration.ssid": "Home", "running": "false"},
+		{"name": "wifi2", "configuration.ssid": "Local", "bound": "true"},
+	})
+	if len(ssids) != 3 {
+		t.Fatalf("got %d SSIDs, want 3", len(ssids))
+	}
+	for _, s := range ssids {
+		if s.Bound != (s.SSID != "Local") || s.Running || s.Disabled {
+			t.Errorf("unexpected SSID state: %+v", s)
+		}
+	}
+}
+
 // TestWirelessClientCarriesTheLeaseComment. The fleet's captures carry no lease
 // comment at all — `tools/capture-fixtures.js` drops the field — so the golden
 // cannot show this one, and `addedSinceNode` names this test instead.

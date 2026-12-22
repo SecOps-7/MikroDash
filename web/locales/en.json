@@ -2266,6 +2266,7 @@
       "disabled": "Disabled",
       "running": "Running",
       "notRunning": "Not running",
+      "bound": "Bound",
       "capsmanV1": "CAPsMAN v1",
       "nNetworks_one": "{{count}} network",
       "nNetworks_other": "{{count}} networks",

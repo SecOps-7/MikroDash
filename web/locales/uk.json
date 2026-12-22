@@ -2364,6 +2364,7 @@
       "disabled": "Вимкнено",
       "running": "Працює",
       "notRunning": "Не працює",
+      "bound": "Прив’язано",
       "capsmanV1": "CAPsMAN v1",
       "nNetworks_one": "{{count}} мережа",
       "nNetworks_few": "{{count}} мережі",

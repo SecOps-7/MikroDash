@@ -1350,7 +1350,7 @@ export function initWifiMapPage(socket: Socket, isVisible: (page: string) => boo
           (pin.floor > 1 ? pill(t('pages.wifiMap.floorPill', { floor: pin.floor }), 'muted') : '') + '</div>' +
         (radios.length ? '<div class="topo-panel-sec">' + esc(t('pages.wifiMap.radiosSec')) + '</div><dl class="topo-kv">' +
           radios.map((r) => row(r.name, [r.band, r.frequency, r.channelWidth].filter(Boolean).join(' · ') +
-            (r.running ? '' : ' · ' + t('pages.wifiMap.notRunning')))).join('') + '</dl>' : '') +
+            (r.running ? '' : ' · ' + (r.bound ? t('pages.wifiNetworks.bound') : t('pages.wifiMap.notRunning'))))).join('') + '</dl>' : '') +
         (nets.length ? '<div class="topo-panel-sec">' + esc(t('pages.wifiMap.networksSec')) + '</div><dl class="topo-kv">' +
           nets.map((n) => row(n.ssid || n.name, [n.name, n.band, t('pages.wifiMap.clientsCount', { count: n.clients })].filter(Boolean)
             .join(' · '))).join('') + '</dl>' : '') +
