@@ -244,9 +244,12 @@ type streamFill struct {
 	// quietSince is when the current run of silence began, reset by any row and
 	// by an intentional reopen. See the empty-table rule in watch.
 	quietSince time.Time
-	// done stops the watchdog. Made with the fill, under the cache's lock, so a
-	// release can never find it nil.
+	// done stops the watchdog and the delivery goroutine. Made with the fill,
+	// under the cache's lock, so a release can never find it nil.
 	done chan struct{}
+	// kick signals the delivery goroutine that a round finished. One slot, nil
+	// for a fill nobody is delivered from (a separate channel). See announce.
+	kick chan struct{}
 	// openMu SERIALISES CHANGING THE CHANNEL: a join's or release's reopen and
 	// the watchdog's restart. Each decided under f.mu and opened outside it, so
 	// two together opened two channels and the second overwrote the first's
@@ -377,6 +380,7 @@ func (c *Cache) JoinStream(j Join) (func(), error) {
 		if j.Channel == "" {
 			menu := j.Menu
 			f.onPublish = func() { c.deliverStreamed(menu) }
+			f.kick = make(chan struct{}, 1)
 		}
 		c.fills[key] = f
 	}
@@ -409,6 +413,9 @@ func (c *Cache) JoinStream(j Join) (func(), error) {
 	}
 	if !existing {
 		go f.watch(s, f.done)
+		if f.kick != nil {
+			go f.deliverRounds(f.kick, f.done)
+		}
 	}
 
 	var once sync.Once
@@ -785,8 +792,9 @@ func (f *streamFill) absorb(r routeros.Reply) {
 		fn(r)
 	}
 	k := f.keyOf(r)
-	// THE ANNOUNCEMENT IS OUTSIDE THE LOCK, for the reason the fan-out above
-	// is: it reaches a collector's derive. The fold is a closure so the unlock
+	// THE ANNOUNCEMENT IS OUTSIDE THE LOCK, because it takes it. It only
+	// signals the delivery goroutine and never runs a delivery here: this is the
+	// stream's reader (see announce, #183). The fold is a closure so the unlock
 	// happens before it rather than after, which a deferred unlock would invert.
 	published := func() bool {
 		f.mu.Lock()
@@ -857,14 +865,50 @@ func (f *streamFill) finishRoundLocked() bool {
 	return true
 }
 
-// announce hands a finished round to the menu's subscribers. Never called with
-// f.mu held.
+// announce tells the fill's delivery goroutine that a round has finished. Never
+// called with f.mu held, and it NEVER WAITS.
+//
+// ── THE DELIVERY IS NOT RUN HERE, BECAUSE OF WHO CALLS THIS (#183) ─────────
+//
+// `absorb` runs on the client's goroutine for this stream, and once that
+// stream's queue is full the connection's ONE reader waits on it. Delivering
+// here ran the subscribers on that goroutine, and a subscriber that reads the
+// router (the connections collector reading the IPv6 table on the same
+// connection) waited for a reply the stalled reader could never read: every
+// command on the connection timed out together and the session dropped. A
+// bigger queue only moves the row count where it happens.
+//
+// So the signal is a one-slot channel. A round finishing while a delivery is
+// still running leaves one more pending, and it loses nothing: a delivery reads
+// the NEWEST round through `Get` when it runs, not the round that signalled it.
 func (f *streamFill) announce() {
 	f.mu.Lock()
-	fn := f.onPublish
+	kick := f.kick
 	f.mu.Unlock()
-	if fn != nil {
-		fn()
+	if kick == nil {
+		return
+	}
+	select {
+	case kick <- struct{}{}:
+	default: // one is already pending, and it will read this round
+	}
+}
+
+// deliverRounds runs the deliveries `announce` signals, one at a time, until
+// the fill is released.
+func (f *streamFill) deliverRounds(kick <-chan struct{}, done <-chan struct{}) {
+	for {
+		select {
+		case <-done:
+			return
+		case <-kick:
+			f.mu.Lock()
+			fn := f.onPublish
+			f.mu.Unlock()
+			if fn != nil {
+				fn()
+			}
+		}
 	}
 }
 

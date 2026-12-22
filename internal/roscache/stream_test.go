@@ -1141,3 +1141,51 @@ func TestTheMergedBoundaryIsTheFinestHolderAsksFor(t *testing.T) {
 			"for a minute by design", f2.stale)
 	}
 }
+
+// TestAFinishedRoundIsNeverDeliveredOnTheStreamsReader (#183). `onRow` runs on
+// the client's goroutine for that stream, and once its 256-row queue is full the
+// connection's ONE reader waits on it. A round that closed on a repeated key
+// used to be delivered right there: `absorb` -> `announce` -> the subscribers,
+// and a subscriber that reads the router (the connections collector reading the
+// IPv6 table) then waited for a reply the stalled reader could never read. Every
+// command on the connection timed out together and the session dropped.
+//
+// So the push must return while a subscriber is still busy, and the subscriber
+// must still be told.
+func TestAFinishedRoundIsNeverDeliveredOnTheStreamsReader(t *testing.T) {
+	p := &pusher{}
+	c := New(p)
+	defer fill(t, c, "/ip/firewall/connection/print")()
+
+	entered := make(chan struct{}, 1)
+	release := make(chan struct{})
+	defer close(release)
+	defer c.Subscribe("/ip/firewall/connection/print", nil, Every(time.Hour),
+		func([]routeros.Reply, error) {
+			select {
+			case entered <- struct{}{}:
+			default:
+			}
+			<-release // a collector waiting on a router read
+		})()
+
+	pushed := make(chan struct{})
+	go func() {
+		defer close(pushed)
+		// "a" again closes the round of a and b, then the next rows keep coming.
+		p.push(routeros.Reply{"name": "a"}, routeros.Reply{"name": "b"},
+			routeros.Reply{"name": "a"}, routeros.Reply{"name": "b"}, routeros.Reply{"name": "c"})
+	}()
+
+	select {
+	case <-pushed:
+	case <-time.After(2 * time.Second):
+		t.Fatal("pushing rows blocked behind a subscriber: a finished round is being " +
+			"delivered on the stream's own reader, which stalls the whole connection")
+	}
+	select {
+	case <-entered:
+	case <-time.After(2 * time.Second):
+		t.Fatal("the finished round never reached its subscriber")
+	}
+}
