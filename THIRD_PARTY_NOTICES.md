@@ -335,6 +335,16 @@ coordinates. Read by `internal/geo`.
 Ships as `dbip-asn-lite.mmdb` and answers which organisation owns an address.
 Read by `internal/asn`.
 
+## IP2Location LITE - CC BY-SA 4.0 (optional)
+
+Not shipped in the image. When `dbip-asn-lite.mmdb` is absent and
+`IP2LOCATION-LITE-ASN.MMDB` is placed in the geo directory, `internal/asn`
+reads it instead, and the About page lists it.
+
+This site or product includes IP2Location LITE data available from
+https://www.ip2location.com. Used under the
+[Creative Commons Attribution-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-sa/4.0/).
+
 ### Why the credit is repeated
 
 The two databases come from one vendor under one licence and were once one

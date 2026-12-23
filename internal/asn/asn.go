@@ -34,6 +34,9 @@
 // the city database beside it. IPinfo and IP2Location were checked and both
 // require an account too.
 //
+// IP2Location ASN, in its MMDB edition, is read as well, but only as an
+// optional fallback when the DB-IP file is absent: see fallbackNames.
+//
 // CC BY 4.0 REQUIRES THE CREDIT TO BE VISIBLE. "IP Geolocation by DB-IP",
 // linked to db-ip.com, on the pages that show the data. See `web/src/ui/` —
 // it is a licence term, not a courtesy, and `internal/verify` pins it.
@@ -47,6 +50,7 @@
 package asn
 
 import (
+	"errors"
 	"fmt"
 	"net/netip"
 	"os"
@@ -62,6 +66,16 @@ import (
 // fail loudly at the download step, not silently pick whichever sorted first.
 const mmdbName = "dbip-asn-lite.mmdb"
 
+// fallbackNames are the IP2Location ASN databases Load tries, in order, when
+// the DB-IP file is not in dir: the free LITE edition under the name it is
+// downloaded as, then the commercial edition. Both are MMDB files in the
+// GeoLite2 ASN layout, with the same two fields this package reads, so they
+// need no reader of their own. They are optional: DB-IP stays the default.
+var fallbackNames = []string{"IP2LOCATION-LITE-ASN.MMDB", "IP2LOCATION-ASN.MMDB"}
+
+// ip2locationLiteName is the free edition's file, which decides the credit.
+const ip2locationLiteName = "IP2LOCATION-LITE-ASN.MMDB"
+
 // record is the subset of a DB-IP ASN row this package reads. Decoded into a
 // struct rather than `any` so maxminddb skips everything not named here; this
 // runs once per distinct destination per tick.
@@ -70,8 +84,12 @@ type record struct {
 	Org string `maxminddb:"autonomous_system_organization"`
 }
 
-// DB is a loaded ASN database.
-type DB struct{ r *maxminddb.Reader }
+// DB is a loaded ASN database. file is the name it was loaded from, so the
+// About page can credit the database that is actually answering.
+type DB struct {
+	r    *maxminddb.Reader
+	file string
+}
 
 var (
 	once   sync.Once
@@ -79,9 +97,26 @@ var (
 	reason string
 )
 
-// Load opens the database in dir.
+// Load opens the database in dir: DB-IP ASN Lite, or when that file is absent
+// an IP2Location ASN database. A DB-IP file that is present but unusable is an
+// error, not a reason to fall back, so a broken default is reported rather
+// than quietly replaced.
 func Load(dir string) (*DB, error) {
-	p := filepath.Join(dir, mmdbName)
+	db, err := loadFile(filepath.Join(dir, mmdbName))
+	if err == nil || !errors.Is(err, os.ErrNotExist) {
+		return db, err
+	}
+	for _, name := range fallbackNames {
+		db, ferr := loadFile(filepath.Join(dir, name))
+		if ferr == nil || !errors.Is(ferr, os.ErrNotExist) {
+			return db, ferr
+		}
+	}
+	// Nothing at all: report the missing default, as before.
+	return nil, err
+}
+
+func loadFile(p string) (*DB, error) {
 	st, err := os.Stat(p)
 	if err != nil {
 		return nil, err
@@ -103,7 +138,7 @@ func Load(dir string) (*DB, error) {
 			"(any other kind answers with no organisation, which looks like missing "+
 			"data rather than the wrong file)", p, t)
 	}
-	return &DB{r: r}, nil
+	return &DB{r: r, file: filepath.Base(p)}, nil
 }
 
 // Shared loads the database once from the usual place, and reports whether it
@@ -126,6 +161,36 @@ func Reason() string { return reason }
 // Current is the database Shared already loaded, for callers with no business
 // knowing where it lives.
 func Current() (*DB, bool) { return shared, shared != nil }
+
+// InUseFile is the ASN database answering lookups: the one Shared loaded, or
+// when nothing has been loaded yet, the one Load would open in dir. It is
+// empty when no usable database is there.
+func InUseFile(dir string) string {
+	if db, ok := Current(); ok {
+		return db.file
+	}
+	db, err := Load(dir)
+	if err != nil {
+		return ""
+	}
+	defer db.r.Close()
+	return db.file
+}
+
+// IsIP2LocationFile reports whether name is one of the IP2Location ASN
+// databases this package can fall back to.
+func IsIP2LocationFile(name string) bool {
+	for _, n := range fallbackNames {
+		if n == name {
+			return true
+		}
+	}
+	return false
+}
+
+// IsIP2LocationLiteFile reports whether name is the free LITE edition, whose
+// CC BY-SA 4.0 licence asks for the IP2Location LITE attribution.
+func IsIP2LocationLiteFile(name string) bool { return name == ip2locationLiteName }
 
 // Owner is who an address belongs to: the AS number, the organisation's display
 // name and its colour category.

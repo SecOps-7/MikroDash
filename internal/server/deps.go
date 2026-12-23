@@ -32,6 +32,8 @@ import (
 	"time"
 
 	"github.com/oschwald/maxminddb-golang/v2"
+
+	"mikrodash/internal/asn"
 )
 
 // Dependency is one thing this build ships.
@@ -280,7 +282,21 @@ func geoDatabases(dir string) []Dependency {
 	out := make([]Dependency, len(geoLibraries))
 	copy(out, geoLibraries)
 	for i := range out {
-		r, err := maxminddb.Open(filepath.Join(dir, geoFiles[i]))
+		file := geoFiles[i]
+		// asnLoaded is the ASN database actually open, if any. A file that is
+		// present but was refused (the wrong kind, or unreadable) is not in use,
+		// and must not be credited as though it were.
+		asnLoaded := ""
+		if i == 1 {
+			asnLoaded = asn.InUseFile(dir)
+			if asnLoaded != "" {
+				file = asnLoaded
+			}
+			if asn.IsIP2LocationFile(asnLoaded) {
+				out[i] = ip2locationLibrary(asnLoaded)
+			}
+		}
+		r, err := maxminddb.Open(filepath.Join(dir, file))
 		if err != nil {
 			continue
 		}
@@ -290,6 +306,17 @@ func geoDatabases(dir string) []Dependency {
 		r.Close()
 	}
 	return out
+}
+
+// ip2locationLibrary is the About page row for an IP2Location ASN database
+// used in place of DB-IP ASN Lite.
+func ip2locationLibrary(file string) Dependency {
+	if asn.IsIP2LocationLiteFile(file) {
+		return Dependency{Name: "IP2Location LITE", Licence: "CC BY-SA 4.0",
+			URL: "https://www.ip2location.com", Kind: KindWeb}
+	}
+	return Dependency{Name: "IP2Location", Licence: "Commercial",
+		URL: "https://www.ip2location.com", Kind: KindWeb}
 }
 
 // Dependencies is what this project DEPENDS ON: the modules `go.mod` names and

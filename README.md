@@ -568,6 +568,8 @@ Concurrent API channels, not data volume, are what strain a small router, so the
 
 Geo-IP data comes from [DB-IP](https://db-ip.com) - City Lite for country and city, ASN Lite for the organisation that owns an address - both bundled into the image at build time under CC BY 4.0. Lookups happen locally; nothing leaves the machine.
 
+If `dbip-asn-lite.mmdb` is not in the geo directory, the organisation lookup falls back to an IP2Location ASN database in MMDB format placed there as `IP2LOCATION-LITE-ASN.MMDB` (the free LITE edition, downloaded from https://download.ip2location.com/lite/) or `IP2LOCATION-ASN.MMDB` (the commercial edition). DB-IP stays the default whenever its file is present. When the LITE edition is used this way: this site or product includes IP2Location LITE data available from https://www.ip2location.com.
+
 ---
 
 ## 💻 Development
