@@ -68,7 +68,8 @@ func (s *Server) settingsSave(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// GHSA-qj76-gf4p-xr3r: a delegated Settings writer may not move where the
-	// AI key is sent, or where routers enrol. See rbac/settingswrite.go.
+	// AI key is sent, where routers enrol, or where a restore fetches the
+	// backup a router then loads. See rbac/settingswrite.go.
 	admin := s.mayManagePrincipals(sess)
 	dropped := rbac.StripPrivilegedSettingsFields(body, admin)
 
