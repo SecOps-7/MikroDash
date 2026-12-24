@@ -2,6 +2,23 @@
 
 All notable changes to MikroDash will be documented in this file.
 
+## [0.9.6] - Security fix for delegated Settings access
+
+### Security
+
+- **A delegated Settings user can no longer redirect a backup restore**
+  ([GHSA-mpx8-fjqc-32pc](https://github.com/SecOps-7/MikroDash/security/advisories/GHSA-mpx8-fjqc-32pc)).
+  A non-administrator with the Settings page could change the address a
+  restore downloads the backup from, so the next restore could load a backup
+  of their choosing onto the router. That setting is now administrator-only.
+  Thanks to [@ucsurf](https://github.com/ucsurf).
+
+### Fixed
+
+- **WiFi:** a bound CAPsMAN interface whose radio is not running shows the
+  Not running warning again next to Bound, so a radio that cannot start no
+  longer looks healthy.
+
 ## [0.9.5] - Dashboard layouts per device, two security fixes and steadier Stream mode
 
 ### New
