@@ -182,6 +182,34 @@ func (t *twoFactorState) dropPendingFor(userID string) {
 			delete(t.pending, k)
 		}
 	}
+	for k, e := range t.enrol {
+		if e.userID == userID {
+			delete(t.enrol, k)
+		}
+	}
+}
+
+// stillPending reports whether `p` is still the sign-in held under `id`. The
+// second-step handlers reserve a sign-in BEFORE reading the request body, so
+// a caller can stall the body across a password reset; this is asked again
+// once the body is in, before anything is stored.
+func (t *twoFactorState) stillPending(id string, p *pendingSignIn) bool {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return p != nil && t.pending[id] == p
+}
+
+// takePending removes the sign-in under `id` and reports whether it was still
+// `p`: consuming it and checking it are one step, so a sign-in dropped while
+// its second step was in flight cannot be turned into a session.
+func (t *twoFactorState) takePending(id string, p *pendingSignIn) bool {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if p == nil || t.pending[id] != p {
+		return false
+	}
+	delete(t.pending, id)
+	return true
 }
 
 func (t *twoFactorState) dropPending(id string) {
@@ -548,7 +576,12 @@ func (s *Server) tfFailed(w http.ResponseWriter, r *http.Request, id string,
 // recovery codes of a factor set up at sign-in).
 func (s *Server) finishSecondStep(w http.ResponseWriter, r *http.Request, id string,
 	p *pendingSignIn, method string, trust bool, more map[string]any) {
-	s.tf.dropPending(id)
+	// TAKEN, NOT DROPPED: a sign-in ended while this request was in flight (a
+	// password reset, a delete, a rename) is not turned into a session.
+	if !s.tf.takePending(id, p) {
+		s.tfRestart(w, http.StatusUnauthorized, "Your sign-in expired. Please sign in again.")
+		return
+	}
 	// The account's count of wrong codes starts again after a right one.
 	s.tf.clearUser(p.userID)
 	w.Header().Add("Set-Cookie", s.tfCookie("", -1))

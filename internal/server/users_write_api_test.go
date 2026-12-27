@@ -892,3 +892,31 @@ func TestAPendingSignInEndsWithTheAccountsSessions(t *testing.T) {
 		}
 	}
 }
+
+// A sign-in dropped while its second step is in flight cannot finish. The
+// confirm handlers reserve the pending sign-in before reading the body, so a
+// caller could stall the body across a password reset and send the code after
+// it; the step must find its sign-in still there at the end.
+func TestASecondStepCannotFinishASignInDroppedMidRequest(t *testing.T) {
+	adminSess := &Session{Username: "alice"}
+	s, _, _ := usersWriteServer(t, adminSess, seedUsersJSON)
+	pid, err := s.tf.addPending(&pendingSignIn{userID: "u-2", username: "bob", role: "viewer", via: "password", enrol: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := s.tf.getPending(pid) // the step has reserved it and is reading the body
+
+	s.tf.dropPendingFor("u-2") // an administrator resets bob's password meanwhile
+
+	if s.tf.stillPending(pid, p) {
+		t.Error("stillPending reports a sign-in that was dropped")
+	}
+	w := httptest.NewRecorder()
+	s.finishSecondStep(w, httptest.NewRequest("POST", "/api/auth/2fa/setup/confirm", nil), pid, p, "totp", false, nil)
+	if n := len(s.sessions4Web.ForUser("u-2")); n != 0 {
+		t.Fatalf("the dropped sign-in finished: %d session(s) for bob", n)
+	}
+	if w.Code == 200 {
+		t.Errorf("the dropped sign-in answered 200: %s", w.Body.String())
+	}
+}

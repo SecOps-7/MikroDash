@@ -204,6 +204,14 @@ func (s *Server) tfSetupConfirm(w http.ResponseWriter, r *http.Request) {
 		s.tfFailed(w, r, id, p, "totp-setup")
 		return
 	}
+	// ASKED AGAIN NOW THE BODY IS IN. The sign-in was reserved before the
+	// body was read, so it may have been ended meanwhile (dropPendingFor), and
+	// a factor stored for an ended sign-in would be the caller's on the
+	// account.
+	if !s.tf.stillPending(id, p) {
+		s.tfRestart(w, http.StatusUnauthorized, "Your sign-in expired. Please sign in again.")
+		return
+	}
 	if err := s.storeTOTP(p.userID, e.secret, step); err != nil {
 		writeJSONErrFrom(w, http.StatusInternalServerError, err)
 		return
