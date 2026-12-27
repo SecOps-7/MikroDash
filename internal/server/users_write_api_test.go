@@ -920,3 +920,35 @@ func TestASecondStepCannotFinishASignInDroppedMidRequest(t *testing.T) {
 		t.Errorf("the dropped sign-in answered 200: %s", w.Body.String())
 	}
 }
+
+// A factor being added from My Account cannot be finished after the account's
+// sessions end: its finish reads the body before taking the ceremony, so a
+// stalled request would otherwise store a passkey across the reset.
+func TestEndingAUsersSessionsEndsTheFactorsTheyWereAdding(t *testing.T) {
+	adminSess := &Session{Username: "alice"}
+	s, _, _ := usersWriteServer(t, adminSess, seedUsersJSON)
+	bobs, err := s.tf.addCeremony(&waCeremony{userID: "u-2"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	alices, err := s.tf.addCeremony(&waCeremony{userID: "u-1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	enrol, err := s.tf.addEnrol("u-2", []byte("secret"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	s.tf.dropPendingFor("u-2")
+
+	if s.tf.takeCeremony(bobs, "u-2") != nil {
+		t.Error("bob's passkey ceremony survived")
+	}
+	if s.tf.getEnrol(enrol, "u-2") != nil {
+		t.Error("bob's authenticator set-up survived")
+	}
+	if s.tf.takeCeremony(alices, "u-1") == nil {
+		t.Error("somebody else's passkey ceremony was dropped")
+	}
+}

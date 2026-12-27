@@ -182,9 +182,17 @@ func (t *twoFactorState) dropPendingFor(userID string) {
 			delete(t.pending, k)
 		}
 	}
+	// And the factors they were adding: an authenticator or a passkey being set
+	// up, at sign-in or from My Account. Each finish reads its body before it
+	// takes these, so a request stalled across the reset finds nothing left.
 	for k, e := range t.enrol {
 		if e.userID == userID {
 			delete(t.enrol, k)
+		}
+	}
+	for k, c := range t.ceremonies {
+		if c.userID == userID {
+			delete(t.ceremonies, k)
 		}
 	}
 }
