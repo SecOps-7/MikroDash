@@ -80,6 +80,19 @@ func qrDataURI(text string) (string, error) {
 }
 
 // acctUser resolves the caller to their users.json record.
+// stillSignedIn asks again, just before a factor is stored, whether the
+// request's session is still live (GHSA-m7h4-2wp4-782v). The session is
+// checked when the request arrives and the body is read after that, so a
+// request held open across a password reset, a rename or a delete would
+// otherwise store an authenticator or a passkey for a session that has ended.
+func (s *Server) stillSignedIn(w http.ResponseWriter, r *http.Request) bool {
+	if sess, err := s.auth.Validate(r.Header.Get("Cookie")); err == nil && sess != nil {
+		return true
+	}
+	writeJSONErr(w, http.StatusUnauthorized, "not signed in")
+	return false
+}
+
 func (s *Server) acctUser(w http.ResponseWriter, r *http.Request) (*Session, store.User, bool) {
 	sess, err := s.auth.Validate(r.Header.Get("Cookie"))
 	if err != nil || sess == nil {
@@ -225,6 +238,9 @@ func (s *Server) acctTOTPConfirm(w http.ResponseWriter, r *http.Request) {
 	before, err := s.auditDB.TwoFactorStatusFor(u.ID)
 	if err != nil {
 		writeJSONErrFrom(w, http.StatusInternalServerError, err)
+		return
+	}
+	if !s.stillSignedIn(w, r) {
 		return
 	}
 	if err := s.storeTOTP(u.ID, e.secret, step); err != nil {

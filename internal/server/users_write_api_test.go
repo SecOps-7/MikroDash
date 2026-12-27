@@ -952,3 +952,34 @@ func TestEndingAUsersSessionsEndsTheFactorsTheyWereAdding(t *testing.T) {
 		t.Error("somebody else's passkey ceremony was dropped")
 	}
 }
+
+// stillSignedIn is asked just before a factor is stored from My Account, so a
+// request held open across the end of its session stores nothing.
+func TestStillSignedInFailsOnceTheSessionHasEnded(t *testing.T) {
+	adminSess := &Session{Username: "alice"}
+	s, _, _ := usersWriteServer(t, adminSess, seedUsersJSON)
+	sess, err := s.sessions4Web.Create("u-2", "bob", "viewer", time.Hour, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.auth.SetLocal(func(tok string) (*Session, bool) {
+		if ws := s.sessions4Web.Get(tok); ws != nil {
+			return &Session{Username: ws.Username}, true
+		}
+		return nil, false
+	})
+	req := httptest.NewRequest("POST", "/api/account/passkeys/finish", nil)
+	req.Header.Set("Cookie", "mikrodash_sid="+sess.Token)
+
+	if !s.stillSignedIn(httptest.NewRecorder(), req) {
+		t.Fatal("a live session was refused")
+	}
+	s.sessions4Web.DeleteForUser("u-2", "")
+	w := httptest.NewRecorder()
+	if s.stillSignedIn(w, req) {
+		t.Fatal("an ended session was still signed in")
+	}
+	if w.Code != http.StatusUnauthorized {
+		t.Errorf("status %d, want 401", w.Code)
+	}
+}

@@ -287,6 +287,9 @@ func (s *Server) acctPasskeyFinish(w http.ResponseWriter, r *http.Request) {
 		writeJSONErrFrom(w, http.StatusInternalServerError, err)
 		return
 	}
+	if !s.stillSignedIn(w, r) {
+		return
+	}
 	name := passkeyName(body.Name)
 	if err := s.auditDB.AddPasskey(db.Passkey{CredID: credID(cred.ID), UserID: u.ID,
 		RPID: rp.id, Name: name, Credential: string(raw)}); err != nil {
