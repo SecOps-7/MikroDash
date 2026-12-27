@@ -29,6 +29,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // usersWriteServer reuses `usersServer`'s harness and adds the write routes.
@@ -712,5 +713,95 @@ func TestOneUsernameRuleEverywhere(t *testing.T) {
 	// Keeping your own name is not a collision.
 	if w := doJSON(mux, "PUT", "/api/users/u-2", `{"username":"bob"}`, authed); w.Code != 200 {
 		t.Errorf("re-saving bob's own name answered %d, want 200 — %s", w.Code, w.Body.String())
+	}
+}
+
+// ── AN ACCOUNT'S SESSIONS END WHEN AN ADMINISTRATOR TAKES IT AWAY ───────────
+//
+// GHSA-m7h4-2wp4-782v: deleting a user left their signed-in browsers working
+// until a restart, because `userDelete` never touched the session store. The
+// same holds for an administrator setting a new password (the case where an
+// account is thought compromised) and for a rename: a session finds its
+// account by USERNAME (`webUserID`), so after a rename it would resolve to
+// whoever takes the old name next.
+
+// bobSessions signs bob (u-2) in twice, as two browsers would be.
+func bobSessions(t *testing.T, s *Server) []string {
+	t.Helper()
+	var toks []string
+	for range 2 {
+		sess, err := s.sessions4Web.Create("u-2", "bob", "viewer", time.Hour, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		toks = append(toks, sess.Token)
+	}
+	return toks
+}
+
+func assertSignedOut(t *testing.T, s *Server, toks []string, why string) {
+	t.Helper()
+	for _, tok := range toks {
+		if s.sessions4Web.Get(tok) != nil {
+			t.Errorf("a session of bob's still resolves after %s", why)
+		}
+	}
+}
+
+func TestDeletingAUserEndsTheirSessions(t *testing.T) {
+	adminSess := &Session{Username: "alice"}
+	s, mux, _ := usersWriteServer(t, adminSess, seedUsersJSON)
+	signedInAdmin(t, s, adminSess)
+	toks := bobSessions(t, s)
+
+	if w := doJSON(mux, "DELETE", "/api/users/u-2", "", authed); w.Code != 200 {
+		t.Fatalf("status %d: %s", w.Code, w.Body.String())
+	}
+	assertSignedOut(t, s, toks, "the account was deleted")
+}
+
+func TestAnAdministratorSettingAPasswordEndsTheirSessions(t *testing.T) {
+	adminSess := &Session{Username: "alice"}
+	s, mux, _ := usersWriteServer(t, adminSess, seedUsersJSON)
+	signedInAdmin(t, s, adminSess)
+	toks := bobSessions(t, s)
+
+	if w := doJSON(mux, "PUT", "/api/users/u-2", `{"password":"a-new-password-1"}`, authed); w.Code != 200 {
+		t.Fatalf("status %d: %s", w.Code, w.Body.String())
+	}
+	assertSignedOut(t, s, toks, "an administrator set a new password")
+}
+
+func TestRenamingAUserEndsTheirSessions(t *testing.T) {
+	adminSess := &Session{Username: "alice"}
+	s, mux, _ := usersWriteServer(t, adminSess, seedUsersJSON)
+	signedInAdmin(t, s, adminSess)
+	toks := bobSessions(t, s)
+
+	if w := doJSON(mux, "PUT", "/api/users/u-2", `{"username":"robert"}`, authed); w.Code != 200 {
+		t.Fatalf("status %d: %s", w.Code, w.Body.String())
+	}
+	assertSignedOut(t, s, toks, "the account was renamed")
+}
+
+// The other edits do not sign anybody out: permissions are read from the
+// grants on every request, so a role or router change already applies to a
+// session that is open, and an empty password field changes nothing.
+func TestOtherUserEditsKeepTheirSessions(t *testing.T) {
+	adminSess := &Session{Username: "alice"}
+	s, mux, _ := usersWriteServer(t, adminSess, seedUsersJSON)
+	signedInAdmin(t, s, adminSess)
+	toks := bobSessions(t, s)
+
+	for _, body := range []string{`{"role":"operator"}`, `{"allowedRouterIds":["r1","r2"]}`,
+		`{"password":""}`, `{"username":"bob"}`} {
+		if w := doJSON(mux, "PUT", "/api/users/u-2", body, authed); w.Code != 200 {
+			t.Fatalf("%s: status %d: %s", body, w.Code, w.Body.String())
+		}
+		for _, tok := range toks {
+			if s.sessions4Web.Get(tok) == nil {
+				t.Fatalf("%s signed bob out, and it changes nothing a session depends on", body)
+			}
+		}
 	}
 }

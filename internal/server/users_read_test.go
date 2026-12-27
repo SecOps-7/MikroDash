@@ -20,6 +20,7 @@ import (
 	"mikrodash/internal/hub"
 	"mikrodash/internal/rbac"
 	"mikrodash/internal/store"
+	"mikrodash/internal/websession"
 )
 
 // usersFixture carries a credential in every shape the record has ever used, so
@@ -121,6 +122,7 @@ func usersServer(t *testing.T, sess *Session, usersJSON string,
 	auth := authFor("tok", sess)
 
 	s := &Server{store: st, auditDB: d, auth: auth, hub: hub.New(),
+		sessions4Web:    websession.New(),
 		devicesWatchers: map[*hub.Client]bool{},
 		conns:           map[*hub.Client]*conn{}}
 	mux := http.NewServeMux()

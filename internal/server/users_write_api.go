@@ -51,6 +51,7 @@ import (
 	"mikrodash/internal/db"
 	"mikrodash/internal/rbac"
 	"mikrodash/internal/store"
+	"mikrodash/internal/websession"
 )
 
 // `usernameRe` (setup_api.go) and `minPasswordLen` (account_api.go) are SHARED
@@ -320,11 +321,29 @@ func (s *Server) userUpdate(w http.ResponseWriter, r *http.Request, sess *Sessio
 	if uname == "" {
 		uname = id
 	}
+	// ── A NEW PASSWORD OR A NEW NAME SIGNS THE ACCOUNT OUT ─────────────────
+	//
+	// GHSA-m7h4-2wp4-782v. An administrator setting a password is the "this
+	// account may be compromised" case, and it left every open session
+	// working. A rename is the other: a session finds its account by USERNAME
+	// (`webUserID`), so after one it would resolve to whoever takes the old name
+	// next. The caller's own session survives an edit of their own account, as
+	// it does when they change their password themselves. A role or router
+	// change signs nobody out: permissions are read from the grants on every
+	// request, so an open session already has the new ones.
+	newPassword := up.Password != nil && *up.Password != ""
+	renamed := up.Username != nil && before != nil && uname != before["username"]
+	var extra []audit.KV
+	if newPassword || renamed {
+		own := websession.ParseCookieHeader(r.Header.Get("Cookie"))[websession.CookieName]
+		extra = []audit.KV{{Key: "sessionsRevoked", Value: len(s.sessions4Web.DeleteForUser(id, own))}}
+	}
+
 	// `updates` may carry a password; the recorder redacts by field name, as
 	// `audit.js` does.
 	s.httpRecorder(r, sess).Record(audit.Event{
 		Action: "user.update", TargetType: "user", TargetID: id, TargetName: uname,
-		Before: before, After: body,
+		Before: before, After: body, Extra: extra,
 	})
 
 	// ── THE PROJECTION, AND THE PROBE IN FRONT OF IT ────────────────────
@@ -413,9 +432,14 @@ func (s *Server) userDelete(w http.ResponseWriter, r *http.Request, sess *Sessio
 			name = u
 		}
 	}
+	// THE ACCOUNT'S SESSIONS GO WITH IT (GHSA-m7h4-2wp4-782v). The store is in
+	// memory and keyed on the user id, and nothing else ends a session but its
+	// expiry or a restart, so a deleted user's open browsers kept working.
+	revoked := len(s.sessions4Web.DeleteForUser(id, ""))
 	s.httpRecorder(r, sess).Record(audit.Event{
 		Action: "user.delete", TargetType: "user", TargetID: id, TargetName: name,
-		Note: "grants, layouts and notification config removed with the account",
+		Note:  "grants, layouts and notification config removed with the account",
+		Extra: []audit.KV{{Key: "sessionsRevoked", Value: revoked}},
 	})
 	// The account's share links die with it. Deferred so the sweep sees the
 	// grant cascade below as well.
