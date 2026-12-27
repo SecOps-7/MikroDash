@@ -327,16 +327,22 @@ func (s *Server) userUpdate(w http.ResponseWriter, r *http.Request, sess *Sessio
 	// account may be compromised" case, and it left every open session
 	// working. A rename is the other: a session finds its account by USERNAME
 	// (`webUserID`), so after one it would resolve to whoever takes the old name
-	// next. The caller's own session survives an edit of their own account, as
-	// it does when they change their password themselves. A role or router
-	// change signs nobody out: permissions are read from the grants on every
-	// request, so an open session already has the new ones.
+	// next. A new password keeps the caller's own session when they change
+	// their own, as the self-service change does; a rename keeps nobody's,
+	// because the session it spared would still carry the old name. A role or
+	// router change signs nobody out: permissions are read from the grants on
+	// every request, so an open session already has the new ones. Sign-ins
+	// waiting at the two-factor step go too (see dropPendingFor).
 	newPassword := up.Password != nil && *up.Password != ""
 	renamed := up.Username != nil && before != nil && uname != before["username"]
 	var extra []audit.KV
 	if newPassword || renamed {
-		own := websession.ParseCookieHeader(r.Header.Get("Cookie"))[websession.CookieName]
-		extra = []audit.KV{{Key: "sessionsRevoked", Value: len(s.sessions4Web.DeleteForUser(id, own))}}
+		keep := ""
+		if !renamed {
+			keep = websession.ParseCookieHeader(r.Header.Get("Cookie"))[websession.CookieName]
+		}
+		s.tf.dropPendingFor(id)
+		extra = []audit.KV{{Key: "sessionsRevoked", Value: len(s.sessions4Web.DeleteForUser(id, keep))}}
 	}
 
 	// `updates` may carry a password; the recorder redacts by field name, as
@@ -435,6 +441,7 @@ func (s *Server) userDelete(w http.ResponseWriter, r *http.Request, sess *Sessio
 	// THE ACCOUNT'S SESSIONS GO WITH IT (GHSA-m7h4-2wp4-782v). The store is in
 	// memory and keyed on the user id, and nothing else ends a session but its
 	// expiry or a restart, so a deleted user's open browsers kept working.
+	s.tf.dropPendingFor(id)
 	revoked := len(s.sessions4Web.DeleteForUser(id, ""))
 	s.httpRecorder(r, sess).Record(audit.Event{
 		Action: "user.delete", TargetType: "user", TargetID: id, TargetName: name,

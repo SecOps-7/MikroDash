@@ -169,6 +169,21 @@ func (t *twoFactorState) getPending(id string) *pendingSignIn {
 	return p
 }
 
+// dropPendingFor ends every sign-in a user has waiting at the two-factor step,
+// with their sessions (GHSA-m7h4-2wp4-782v). A rename or a delete is refused
+// at completeSignIn anyway, but one parked at enrolment needs no second
+// factor to finish, so after a password reset the old password would still
+// complete it.
+func (t *twoFactorState) dropPendingFor(userID string) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	for k, p := range t.pending {
+		if p.userID == userID {
+			delete(t.pending, k)
+		}
+	}
+}
+
 func (t *twoFactorState) dropPending(id string) {
 	t.mu.Lock()
 	delete(t.pending, id)

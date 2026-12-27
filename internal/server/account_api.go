@@ -200,7 +200,9 @@ func (s *Server) accountPassword(w http.ResponseWriter, r *http.Request) {
 	// "A password change is often a response to a suspected compromise, so the
 	// other sessions go with it. The caller's own session is spared, or they
 	// would be signed out by their own security action."
+	// A sign-in waiting at the two-factor step goes too (dropPendingFor).
 	token := websession.ParseCookieHeader(r.Header.Get("Cookie"))[websession.CookieName]
+	s.tf.dropPendingFor(found.ID)
 	revoked := s.sessions4Web.DeleteForUser(s.webUserID(sess), token)
 	log.Printf("[account] password changed — user=%q othersRevoked=%d",
 		logSafe(sess.Username), len(revoked))

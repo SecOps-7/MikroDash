@@ -805,3 +805,90 @@ func TestOtherUserEditsKeepTheirSessions(t *testing.T) {
 		}
 	}
 }
+
+// aliceOwnSession signs alice in for real and makes that the request's cookie,
+// so "the caller's own session" is a token the store holds rather than the
+// fixture's "tok", which it never does.
+func aliceOwnSession(t *testing.T, s *Server, adminSess *Session) (own, other string) {
+	t.Helper()
+	var toks []string
+	for range 2 {
+		sess, err := s.sessions4Web.Create("u-1", "alice", "admin", time.Hour, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		toks = append(toks, sess.Token)
+	}
+	s.auth = authFor(toks[0], adminSess)
+	return toks[0], toks[1]
+}
+
+// Changing your own password keeps the browser you did it from, and signs
+// out the rest, as the self-service password change does.
+func TestYourOwnPasswordChangeKeepsYourSession(t *testing.T) {
+	adminSess := &Session{Username: "alice"}
+	s, mux, _ := usersWriteServer(t, adminSess, seedUsersJSON)
+	signedInAdmin(t, s, adminSess)
+	own, other := aliceOwnSession(t, s, adminSess)
+
+	if w := doJSON(mux, "PUT", "/api/users/u-1", `{"password":"a-new-password-1"}`,
+		"mikrodash_sid="+own); w.Code != 200 {
+		t.Fatalf("status %d: %s", w.Code, w.Body.String())
+	}
+	if s.sessions4Web.Get(own) == nil {
+		t.Error("changing your own password signed you out of the browser you did it from")
+	}
+	if s.sessions4Web.Get(other) != nil {
+		t.Error("your other session survived your password change")
+	}
+}
+
+// Renaming yourself is different: a session finds its account by username,
+// and a session kept under the old name would answer to whoever takes it
+// next, so even the caller's own session ends.
+func TestRenamingYourselfEndsYourOwnSessionToo(t *testing.T) {
+	adminSess := &Session{Username: "alice"}
+	s, mux, _ := usersWriteServer(t, adminSess, seedUsersJSON)
+	signedInAdmin(t, s, adminSess)
+	own, _ := aliceOwnSession(t, s, adminSess)
+
+	if w := doJSON(mux, "PUT", "/api/users/u-1", `{"username":"alicia"}`,
+		"mikrodash_sid="+own); w.Code != 200 {
+		t.Fatalf("status %d: %s", w.Code, w.Body.String())
+	}
+	if s.sessions4Web.Get(own) != nil {
+		t.Error("your own session survived your rename, still under the old name")
+	}
+}
+
+// A sign-in waiting at the two-factor step ends too. One parked at "set up a
+// factor" (two-factor required for everyone, none set up yet) needs no second
+// factor to finish, so the old password alone would still complete it.
+func TestAPendingSignInEndsWithTheAccountsSessions(t *testing.T) {
+	for _, tc := range []struct{ method, body string }{
+		{"PUT", `{"password":"a-new-password-1"}`},
+		{"PUT", `{"username":"robert"}`},
+		{"DELETE", ""},
+	} {
+		adminSess := &Session{Username: "alice"}
+		s, mux, _ := usersWriteServer(t, adminSess, seedUsersJSON)
+		signedInAdmin(t, s, adminSess)
+		pid, err := s.tf.addPending(&pendingSignIn{userID: "u-2", username: "bob", via: "password", enrol: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		alices, err := s.tf.addPending(&pendingSignIn{userID: "u-1", username: "alice", via: "password"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if w := doJSON(mux, tc.method, "/api/users/u-2", tc.body, authed); w.Code != 200 {
+			t.Fatalf("%s %s: status %d: %s", tc.method, tc.body, w.Code, w.Body.String())
+		}
+		if s.tf.getPending(pid) != nil {
+			t.Errorf("%s %s: bob's pending sign-in survived", tc.method, tc.body)
+		}
+		if s.tf.getPending(alices) == nil {
+			t.Errorf("%s %s: somebody else's pending sign-in was dropped", tc.method, tc.body)
+		}
+	}
+}
