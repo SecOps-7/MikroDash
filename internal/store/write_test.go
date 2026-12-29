@@ -283,3 +283,23 @@ func TestTheResultIsStillReadableByTheReadPath(t *testing.T) {
 		t.Errorf("the second router changed: %+v", rs[1])
 	}
 }
+
+// TestAnEditNeverChangesTheID (GHSA-rq6x-66j7-jp8p). Grants, sessions and
+// history are keyed by the id, so a patch naming another router's id made two
+// records answer to it. Nor may a nil clear it: that is how a key is deleted.
+// The store holds this for every caller, not only the HTTP route.
+func TestAnEditNeverChangesTheID(t *testing.T) {
+	for _, v := range []any{"r-2", "r-new", nil} {
+		s := newStore(t)
+		if err := s.UpdateRouter("r-1", map[string]any{"id": v, "label": "Renamed"}); err != nil {
+			t.Fatal(err)
+		}
+		recs := readRecords(t, s)
+		if recs[0]["id"] != "r-1" || recs[1]["id"] != "r-2" {
+			t.Errorf("id %v: the ids are now %v and %v", v, recs[0]["id"], recs[1]["id"])
+		}
+		if recs[0]["label"] != "Renamed" {
+			t.Errorf("id %v: the rest of the patch did not apply", v)
+		}
+	}
+}

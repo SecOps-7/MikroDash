@@ -123,3 +123,54 @@ func TestADeviceManagerAssignsADashboardLayout(t *testing.T) {
 		}
 	}
 }
+
+// AN EDIT CANNOT CHANGE A DEVICE'S ID (GHSA-rq6x-66j7-jp8p).
+//
+// Grants, sessions and history are keyed by the id. carol may edit r1, and
+// `{"id":"r2"}` on r1 left two records called r2: grants resolve the first
+// one (hers, in her site) while the live connection under that id was the
+// other site's router, so her role on her own device reached a device she
+// may only read. The id is minted once and no edit, a delegate's or an
+// administrator's, may change it; the rest of the edit still applies.
+func TestAnEditCannotChangeADevicesID(t *testing.T) {
+	adminSess := &Session{Username: "admin"}
+	for _, c := range []struct {
+		who string
+		mux func(t *testing.T) (*http.ServeMux, string)
+	}{
+		{"a delegate", func(t *testing.T) (*http.ServeMux, string) {
+			_, mux, dir := scopedRoutersServer(t)
+			return mux, dir
+		}},
+		{"an administrator", func(t *testing.T) (*http.ServeMux, string) {
+			srv, mux, dir := routersServer(t, adminSess, "")
+			signedInAdmin(t, srv, adminSess)
+			return mux, dir
+		}},
+	} {
+		for _, body := range []string{
+			`{"id":"r2","label":"Renamed"}`,
+			`{"id":null,"label":"Renamed"}`,
+			`{"label":"Renamed","id":"r-new"}`,
+		} {
+			mux, dir := c.mux(t)
+			w := routerPut(mux, "r1", body, authed)
+			if w.Code != http.StatusOK {
+				t.Errorf("%s, %s: answered %d %s", c.who, body, w.Code, w.Body.String())
+			}
+			var ids []any
+			for _, r := range routerFile(t, dir) {
+				ids = append(ids, r["id"])
+			}
+			if len(ids) != 2 || ids[0] != "r1" || ids[1] != "r2" {
+				t.Errorf("%s, %s: the ids are now %v, want [r1 r2]", c.who, body, ids)
+			}
+			if got := routerByID(t, dir, "r1"); got["label"] != "Renamed" {
+				t.Errorf("%s, %s: the rest of the edit did not apply: %v", c.who, body, got)
+			}
+			if got := routerByID(t, dir, "r2"); got["label"] != "Two" {
+				t.Errorf("%s, %s: the other device changed: %v", c.who, body, got)
+			}
+		}
+	}
+}

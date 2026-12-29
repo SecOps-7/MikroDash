@@ -172,6 +172,15 @@ func (s *Store) UpdateRouter(id string, patch map[string]any) error {
 	// written back loses any an earlier write left. See foldkeys.go.
 	DropFoldedRouterKeys(patch)
 	DropFoldedRouterKeys(rec)
+	// THE ID IS NEVER PATCHED (GHSA-rq6x-66j7-jp8p). Grants, sessions and
+	// history are keyed by it, and AddRouter mints it once. A delegate who may
+	// edit one device sent `{"id":"<another device's id>"}`, leaving two records
+	// with one id: grants resolved the first (hers, in her site) while the live
+	// connection under that id was the other site's router. Deleted here, from
+	// the caller's own map, so every caller is covered and the route's audit row
+	// does not show a change that was never made. A folded spelling ("ID") is
+	// already gone, above.
+	delete(patch, "id")
 	patch = CoerceRouterPatch(patch)
 	if err := checkSealedPassword(patch); err != nil {
 		return err
