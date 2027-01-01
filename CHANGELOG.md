@@ -2,6 +2,24 @@
 
 All notable changes to MikroDash will be documented in this file.
 
+## [0.9.7] - Two security fixes: sessions of removed users, and device ids
+
+### Security
+
+- **Deleting a user, or resetting their password, now signs them out**
+  ([GHSA-m7h4-2wp4-782v](https://github.com/SecOps-7/MikroDash/security/advisories/GHSA-m7h4-2wp4-782v)).
+  A removed account's open session kept working until MikroDash restarted.
+  Deleting, renaming or setting a new password now ends that person's
+  sessions, including a sign-in halfway through two-factor. Changing your
+  own password keeps the session you changed it from.
+  Thanks to [@pmchloekingscxh](https://github.com/pmchloekingscxh).
+- **Editing a device can no longer change its id**
+  ([GHSA-rq6x-66j7-jp8p](https://github.com/SecOps-7/MikroDash/security/advisories/GHSA-rq6x-66j7-jp8p)).
+  A user with write access to Devices on one site could give their device
+  another site's device id and use their own role, terminal included, on
+  that other router. A device's id is now fixed once it is added.
+  Thanks to Tyler Graves ([@NotACop38](https://github.com/NotACop38)).
+
 ## [0.9.6] - Security fix for delegated Settings access
 
 ### Security
