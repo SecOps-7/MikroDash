@@ -4,7 +4,7 @@
       "type": "stdio",
       "command": "bunx",
       "args": [
-        "@tikoci/rosetta@latest"
+        "@tikoci/rosetta@0.12.2"
       ],
       "env": {}
     }
